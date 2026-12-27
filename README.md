@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.4.0
+# Omega CNC Studio | Engineering preview 0.5.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -16,6 +16,16 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
+
+## Multi-operation CAM in 0.5.0
+
+Open [06-Layered-sign.ocnc](examples/06-Layered-sign.ocnc) and select **Operations**. The example hatches a panel, marks a score line with the same engraving tip, then switches to an end mill for the outside profile with tabs.
+
+1. Choose **Load in CAM** on any row to copy its settings into the editor. Play the path and adjust the tool or feed. Return to **Operations** and choose **Replace with current** on that row. Loading another row overwrites the current CAM controls.
+2. To build your own list, select a single layer and strategy in CAM, then **Add to operations**. Use Engrave for a centreline score. Move steps up or down and save the project. Up to 12 steps share the current geometry, stock, sheet number, machine constraints, sequence and fixtures. Changing those inputs affects all steps. Verify ordering yourself, especially before releasing a part.
+3. **Setup sheet** exports a text summary. **Review package** exports JSON with separate simulation strings and settings for each operation. Choose a supported simulation post in CAM first. Every operation must pass its checks. Plans are limited to 250,000 moves total.
+
+Each step starts independently at the origin and repeats the current sequence. Times exclude tool changes and repositioning between steps. Tool change indicators compare preset name and diameter. Verify custom tool identity separately. The preview does not track material left by earlier steps or simulate transitions between tools. Never concatenate or run these simulations on equipment.
 
 ## Advanced CAM walkthrough
 
@@ -93,7 +103,7 @@ Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the reposit
     node tools/cam-samples.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
-The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 3 and a project property. Versions 1 and 2 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 4 and a project property. Versions 1, 2 and 3 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
 
 
 ## Verification

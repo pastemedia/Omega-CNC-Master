@@ -326,3 +326,51 @@ function hatchLines(p,items){
  if(!paths.length)throw Error('No fill strokes. Reduce hatch pitch.')
  return paths
 }
+
+// An operation owns only its cutting parameters. Stock, fixtures, sheet,
+// sequence and machine limits are read from the current job every time.
+const opFields=['strategy','camLayer','tool','diameter','feed','plunge','rapid','side','order','direction','cutDepth','passDepth','clearance','stepOver','hatchPitch','hatchAxis','tabCount','tabWidth','tabHeight']
+function takeOperation(p){
+ return Object.fromEntries(opFields.map(k=>[k,p[k]]))
+}
+function checkOperations(p){
+ if(!Array.isArray(p.operations)||p.operations.length>12)throw Error('Use at most 12 operations')
+ for(const op of p.operations){
+  if(!op||typeof op!=='object'||Object.keys(op).length!==opFields.length||
+   opFields.some(k=>!Object.hasOwn(op,k)||typeof op[k]!==typeof p[k]||
+   typeof op[k]==='number'&&(!Number.isFinite(op[k])||op[k]<0||op[k]>1e8))||
+   !Object.hasOwn(toolBank,op.tool)||!['Inside','Outside','Centre'].includes(op.side))throw Error('Invalid CAM operation')
+  validateCam({...p,...op})
+ }
+}
+function operationJob(p,op){
+ const next=validate({...p,...takeOperation(op),operations:[]})
+ if(next.camLayer==='All'){
+  const layers=new Set(next.shape==='Artwork'?next.paths.map(v=>v.layer):['Cut'])
+  if(layers.size!==1)throw Error('Choose one CAM layer for each operation')
+  next.camLayer=[...layers][0]
+ }
+ if(next.camLayer!=='Cut'&&!['Engrave','Hatch'].includes(next.strategy))throw Error('Use Engrave or Hatch on this layer')
+ return next
+}
+function operationPlan(p,includePosts=false){
+ checkOperations(p)
+ if(!p.operations.length)throw Error('Add a CAM operation first')
+ let minutes=0,moves=0,changes=0,previous
+ const rows=p.operations.map((op,i)=>{
+  try{
+   const q=operationJob(p,op)
+   const m=motion(q)
+   moves+=m.moves.length
+   if(moves>250000)throw Error('Reduce total moves to 250,000 or fewer')
+   const change=!!previous&&(previous.tool!==q.tool||previous.diameter!==q.diameter)
+   if(change)changes++
+   previous=q
+   const start=minutes
+   minutes+=m.minutes
+   return {number:i+1,settings:takeOperation(q),change,start,minutes:m.minutes,paths:m.paths.length,passes:m.passes,stats:m.stats,
+    ...(includePosts?{simulation:dryRun(q)}:{})}
+  }catch(e){throw Error('Operation '+(i+1)+' — '+e.message)}
+ })
+ return {sheet:p.sheetIndex,minutes,moves,changes,rows}
+}

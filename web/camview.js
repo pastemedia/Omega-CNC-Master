@@ -15,7 +15,7 @@ function camView(){
  const limits=fields(['travelX','X travel'],['travelY','Y travel'],z&&['travelZ','Z travel'],['maxFeed','Max feed'],z&&['plunge','Plunge mm/min'],['rapid','Rapid mm/min'])
  const tabs=z&&p.strategy==='Profile'?group('Holding tabs',fields(['tabCount','Tabs per outer'],['tabWidth','Width'],['tabHeight','Height from base'])+'<p>Zero disables tabs. Verify positions near corners and openings.</p>',!!p.tabCount):''
  const zone=group('Exclusion zone',fields(['keepX','Left'],['keepY','Top'],['keepW','Width'],['keepH','Height'])+'<p>Measured from the upper left. Zero width and height disable the zone. Checked at all heights, including rapid moves.</p>',!!p.keepW)
- return '<div class="work cam"><div class="panel"><div class="spread"><h2>CAM setup</h2><small>mm</small></div><div class="row"><button onclick="toolShelf()">Tool library</button><button onclick="tab=0;editor()">Edit stock</button></div>'+setup+tabs+group('Machine travel and rates',limits+'<p>Unset limits are zero. Enter actual measured travel before post-processing.</p>')+zone+(posts(p).length>1?fields(['controller','Simulation post',posts(p),true]):'<p>Geometry review only for this profile.</p>')+'</div><div id="camResult"></div></div>'
+ return '<div class="work cam"><div class="panel"><div class="spread"><h2>CAM setup</h2><small>mm</small></div><div class="row"><button onclick="toolShelf()">Tool library</button><button onclick="reviseOperation(&quot;add&quot;)">Add to operations</button><button onclick="tab=0;editor()">Edit stock</button></div>'+setup+tabs+group('Machine travel and rates',limits+'<p>Unset limits are zero. Enter actual measured travel before post-processing.</p>')+zone+(posts(p).length>1?fields(['controller','Simulation post',posts(p),true]):'<p>Geometry review only for this profile.</p>')+'</div><div id="camResult"></div></div>'
 }
 const toolKeys=['diameter','feed','plunge','passDepth','stepOver']
 function toolShelf(){
@@ -166,5 +166,81 @@ function sweptView(){
   }
   slider.oninput=draw;draw()
   $('#imageSave').onclick=()=>{const link=document.createElement('a');link.download=p.id+'-footprint.png';link.href=c.toDataURL();link.click()}
+ })
+}
+
+function reviseOperation(action,i){
+ safe(()=>{
+  const list=job.operations.slice()
+  if(action==='load'){
+   job={...job,...takeOperation(list[i])}
+   tab=8
+  }else if(action==='remove'){
+   if(!confirm('Remove operation '+(i+1)+'?'))return
+   list.splice(i,1)
+  }else if(action==='up'||action==='down'){
+   const target=i+(action==='up'?-1:1)
+   if(target<0||target>=list.length)return
+   list.splice(target,0,list.splice(i,1)[0])
+  }else{
+   const current=operationJob(job,job)
+   motion(current)
+   if(action==='replace'&&!confirm('Replace operation '+(i+1)+' with current CAM settings?'))return
+   list[action==='add'?list.length:i]=takeOperation(current)
+   checkOperations({...job,operations:list})
+   tab=9
+  }
+  job.operations=list
+  markDirty()
+  editor()
+ })
+}
+function operationLabel(o){
+ return o.camLayer+' · '+o.strategy+' · '+o.tool+' (Ø '+o.diameter+' mm)'
+}
+function operationsView(){
+ const p=job
+ let planResult,summary=''
+ if(p.operations.length){
+  try{
+   planResult=operationPlan(p)
+   const r=planResult
+   summary='<div class="spread"><h2>'+fmt(r.minutes)+' min · '+r.moves+' moves · '+r.changes+' tool changes</h2><div class="row"><button onclick="exportOperations(false)">Setup sheet</button><button onclick="exportOperations(true)">Review package</button></div></div>'
+  }catch(e){summary='<p role="alert"><b>'+esc(e.message)+'</b> · Exports blocked</p>'}
+ }
+ const button=(label,a,i)=>'<button onclick="reviseOperation(&quot;'+a+'&quot;,'+i+')">'+label+'</button>'
+ const cards=p.operations.map((op,i)=>{
+  const r=planResult?.rows[i]
+  return '<div class="block"><div class="spread"><b>'+(i+1)+' &nbsp; '+esc(operationLabel(op))+'</b><div class="row">'+
+   (i?button('Move up','up',i):'')+(i+1<p.operations.length?button('Move down','down',i):'')+button('Load in CAM','load',i)+button('Replace with current','replace',i)+button('Remove','remove',i)+'</div></div><p>'+
+   (r?(r.change?'<strong>Change tool · </strong>':'')+fmt(r.start)+' min start · '+fmt(r.minutes)+' min duration · '+r.paths+' paths · ':'')+
+   op.feed+' mm/min'+(mill(p)?' · '+op.cutDepth+' mm deep · '+op.passDepth+' mm stepdown':'')+'</p></div>'
+ }).join('')
+ return '<div class="panel"><div class="spread"><h2>Operation order · Sheet '+p.sheetIndex+'</h2><span class="badge">Offline simulation</span></div><p>Load a step to edit it in CAM, then return here and replace it. Stock, artwork, sheet, fixtures and sequence apply to every step. Check that marking and internal cuts precede release cuts.</p>'+
+ '<div class="spread"><p>Current CAM · '+esc(operationLabel(p))+'</p><div class="row"><button onclick="tab=8;editor()">Edit CAM</button><button class="primary" onclick="reviseOperation(&quot;add&quot;)">Add current operation</button></div></div>'+
+ summary+(cards||'<p>Choose a layer and strategy in CAM. Add up to 12 operations and save the project to keep them.</p>')+
+ '<p>Each step restarts at the origin. Estimates exclude repositioning between steps and tool changes. Setup sheet exports text. Review package requires a supported post for every step. Never send simulations to equipment.</p></div>'
+}
+function exportOperations(postsRequested){
+ safe(()=>{
+  const r=operationPlan(job,postsRequested),file=job.id+'-sheet-'+r.sheet
+  const warning='OFFLINE REVIEW ONLY. Independent simulations from origin. Never send to equipment.'
+  if(postsRequested){
+   download(file+'-review.json',JSON.stringify({warning,controller:job.controller,project:job.name,stock:[job.W,job.H,job.thickness],...r},null,2),'application/json')
+   return
+  }
+  const lines=[warning,job.name,job.id+' · '+job.material+' · '+job.W+' × '+job.H+' mm · Sheet '+r.sheet,
+   fmt(r.minutes)+' min excluding changes and repositioning · '+r.changes+' tool changes']
+  for(const row of r.rows){
+   const o=row.settings
+   lines.push('',row.number+'. '+operationLabel(o)+(row.change?' — CHANGE TOOL':''),
+    fmt(row.start)+' min start · '+fmt(row.minutes)+' min duration · '+row.paths+' paths · '+row.passes+' passes',
+    o.feed+' mm/min feed · '+o.rapid+' mm/min rapid · '+o.side+' · '+o.order+' · '+o.direction)
+   if(mill(job))lines.push(o.cutDepth+' mm depth · '+o.passDepth+' mm stepdown · '+o.plunge+' mm/min plunge · '+o.clearance+' mm clearance')
+   if(o.tabCount)lines.push(o.tabCount+' tabs per outer · '+o.tabWidth+' × '+o.tabHeight+' mm')
+   if(o.strategy==='Hatch')lines.push(o.hatchAxis+' · '+o.hatchPitch+' mm pitch')
+   if(o.strategy==='Pocket')lines.push(o.stepOver+'% stepover')
+  }
+  download(file+'-setup.txt',lines.join('\r\n'))
  })
 }

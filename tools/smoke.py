@@ -27,6 +27,15 @@ with sync_playwright() as w:
  p.locator('#f_cutDepth').fill('3')
  p.locator('#f_strategy').select_option('Pocket')
  assert 'Cycle' in p.locator('#camResult').inner_text()
+ click('Add to operations')
+ click('Add current operation')
+ p.get_by_text('Move up',exact=True).first.click()
+ with p.expect_download() as sheet:click('Setup sheet')
+ assert '2. Cut' in sheet.value.path().read_text()
+ with p.expect_download() as package:click('Review package')
+ import json
+ assert len(json.loads(package.value.path().read_text())['rows'])==2
+ p.get_by_text('Load in CAM',exact=True).first.click()
  click('Tool library')
  p.locator('#toolName').fill('Shop cutter')
  click('Save new preset')

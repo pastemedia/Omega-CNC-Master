@@ -1,0 +1,232 @@
+{
+  "version": 4,
+  "project": {
+    "hatchPitch": 1,
+    "hatchAxis": "Horizontal",
+    "strategy": "Profile",
+    "camLayer": "Cut",
+    "order": "Inside first",
+    "direction": "As drawn",
+    "stepOver": 45,
+    "clearance": 3,
+    "plunge": 110,
+    "rapid": 2000,
+    "tabCount": 4,
+    "tabWidth": 5,
+    "tabHeight": 1,
+    "keepX": 0,
+    "keepY": 0,
+    "keepW": 0,
+    "keepH": 0,
+    "sheetIndex": 1,
+    "operations": [
+      {
+        "strategy": "Hatch",
+        "camLayer": "Engrave",
+        "tool": "0.5 mm engraving tip",
+        "diameter": 0.5,
+        "feed": 250,
+        "plunge": 110,
+        "rapid": 2000,
+        "side": "Centre",
+        "order": "Inside first",
+        "direction": "As drawn",
+        "cutDepth": 0.3,
+        "passDepth": 2,
+        "clearance": 3,
+        "stepOver": 45,
+        "hatchPitch": 2,
+        "hatchAxis": "Horizontal",
+        "tabCount": 0,
+        "tabWidth": 5,
+        "tabHeight": 1
+      },
+      {
+        "strategy": "Engrave",
+        "camLayer": "Score",
+        "tool": "0.5 mm engraving tip",
+        "diameter": 0.5,
+        "feed": 250,
+        "plunge": 110,
+        "rapid": 2000,
+        "side": "Centre",
+        "order": "Inside first",
+        "direction": "As drawn",
+        "cutDepth": 0.3,
+        "passDepth": 2,
+        "clearance": 3,
+        "stepOver": 45,
+        "hatchPitch": 1,
+        "hatchAxis": "Horizontal",
+        "tabCount": 0,
+        "tabWidth": 5,
+        "tabHeight": 1
+      },
+      {
+        "strategy": "Profile",
+        "camLayer": "Cut",
+        "tool": "3 mm end mill",
+        "diameter": 3,
+        "feed": 480,
+        "plunge": 110,
+        "rapid": 2000,
+        "side": "Outside",
+        "order": "Inside first",
+        "direction": "As drawn",
+        "cutDepth": 6,
+        "passDepth": 2,
+        "clearance": 3,
+        "stepOver": 45,
+        "hatchPitch": 1,
+        "hatchAxis": "Horizontal",
+        "tabCount": 4,
+        "tabWidth": 5,
+        "tabHeight": 1
+      }
+    ],
+    "registration": false,
+    "maxFeed": 0,
+    "travelX": 260,
+    "travelY": 180,
+    "travelZ": 40,
+    "diameter": 3,
+    "side": "Outside",
+    "passDepth": 2,
+    "cutDepth": 6,
+    "tool": "3 mm end mill",
+    "delay": 500,
+    "timeout": 3000,
+    "repeat": 2,
+    "sensor": "On",
+    "grain": "Free",
+    "gripper": 0,
+    "foldType": "Accordion",
+    "shorten": 0,
+    "signature": 16,
+    "creep": 0,
+    "duplex": "Single sided",
+    "glue": 0,
+    "allowance": 0,
+    "mediaCost": 0,
+    "setupCost": 0,
+    "rate": 0,
+    "minutes": 0,
+    "waste": 0,
+    "markup": 0,
+    "currency": "INR",
+    "stockCount": 0,
+    "outline": [],
+    "roles": [],
+    "paths": [
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "layer": "Engrave",
+        "points": [
+          [
+            0.21739130434782608,
+            0.2903225806451613
+          ],
+          [
+            0.782608695652174,
+            0.2903225806451613
+          ],
+          [
+            0.782608695652174,
+            0.7096774193548387
+          ],
+          [
+            0.21739130434782608,
+            0.7096774193548387
+          ],
+          [
+            0.21739130434782608,
+            0.2903225806451613
+          ]
+        ]
+      },
+      {
+        "layer": "Score",
+        "points": [
+          [
+            0.10869565217391304,
+            0.8387096774193549
+          ],
+          [
+            0.8913043478260869,
+            0.8387096774193549
+          ]
+        ]
+      }
+    ],
+    "layout": "Grid",
+    "pins": "",
+    "thickness": 6,
+    "id": "CNC-002",
+    "name": "Layered sign · mark before cut",
+    "model": "",
+    "material": "Plywood",
+    "W": 260,
+    "H": 180,
+    "w": 92,
+    "h": 62,
+    "m": 12,
+    "gap": 12,
+    "q": 4,
+    "rotate": false,
+    "shape": "Artwork",
+    "panels": 3,
+    "pages": 128,
+    "caliper": 0.1,
+    "depth": 50,
+    "tab": 15,
+    "bleed": 0,
+    "feed": 480,
+    "notes": "Fictional dimensions and rates for simulation only. Never send to equipment.",
+    "intent": "Existing machine",
+    "board": "Uno R3 · ATmega328P",
+    "axes": 3,
+    "sequence": [
+      "Load",
+      "Register",
+      "Route",
+      "Eject",
+      "Count"
+    ],
+    "points": [],
+    "controller": "LinuxCNC XYZ",
+    "revision": "",
+    "inputs": "",
+    "outputs": "",
+    "make": "",
+    "machineModel": "",
+    "manual": "",
+    "firmware": "",
+    "drives": "",
+    "limits": "",
+    "maintenance": ""
+  }
+}

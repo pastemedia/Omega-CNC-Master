@@ -80,7 +80,7 @@ jobs:
 
   preview:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.4.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.5.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,6 +94,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v0.4.0 installer/* --target "$GITHUB_SHA" --prerelease \
-            --title "Omega CNC Studio 0.4.0 — Engineering preview" \
-            --notes "New in 0.4.0 — advanced CAM, pocket and island roughing, depth-aware simulation, holding tabs, circular drilling, hatch fill, ordering, tool library and controller-specific review files. Includes five example jobs. Opens v1/v2 projects and saves v3. Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."
+          gh release create v0.5.0 installer/* --target "$GITHUB_SHA" --prerelease \
+            --title "Omega CNC Studio 0.5.0 — Engineering preview" \
+            --notes "New in 0.5.0 — saved multi-operation CAM plans, tool change indicators, per-sheet timing, setup sheets and separate simulations in a JSON review package. Includes six examples. Opens v1–v3 projects and saves v4. Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."

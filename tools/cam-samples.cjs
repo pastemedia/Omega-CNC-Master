@@ -5,7 +5,11 @@ eval(src+`
 const rect=(x,y,w,h)=>({layer:'Cut',points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]})
 const detail=bundle([rect(0,0,92,62),rect(32,21,28,20)])
 const base={...defaults('CNC-002'),W:260,H:180,travelX:260,travelY:180,travelZ:40,m:12,gap:12,rotate:false,q:4,thickness:6,tool:'3 mm end mill',diameter:3,feed:480,plunge:110,rapid:2000,controller:'LinuxCNC XYZ',cutDepth:6,passDepth:2,notes:'Fictional dimensions and rates for simulation only. Never send to equipment.'}
+const sign={...base,...bundle([rect(0,0,92,62),{...rect(20,18,52,26),layer:'Engrave'},{layer:'Score',points:[[10,52],[82,52]]}]),name:'Layered sign · mark before cut',camLayer:'Cut',side:'Outside',tabCount:4}
+const mark={...sign,tool:'0.5 mm engraving tip',diameter:.5,side:'Centre',tabCount:0,cutDepth:.3,feed:250}
+sign.operations=[takeOperation({...mark,camLayer:'Engrave',strategy:'Hatch',hatchPitch:2}),takeOperation({...mark,camLayer:'Score',strategy:'Engrave'}),takeOperation(sign)]
 const examples={
+ '06-Layered-sign':sign,
  '01-Profile-and-tabs':{...base,...detail,name:'Window frames · inside first',tabCount:4,tabHeight:1.5,tabWidth:6,side:'Outside',order:'Nearest eligible'},
  '02-Pocket-and-island':{...base,...detail,name:'Recess with island',strategy:'Pocket',cutDepth:2.5,passDepth:1.5,stepOver:48,q:1},
  '03-Drill-pattern':{...base,name:'Drill grid · partial last peck',strategy:'Drill',tool:'5 mm drill',w:5,h:5,shape:'Ellipse',diameter:5,q:24,passDepth:2.5,gap:32,controller:'GRBL 1.1 XYZ',order:'Nearest eligible'},
@@ -14,8 +18,9 @@ const examples={
 }
 fs.mkdirSync('examples',{recursive:true})
 for(const [file,p] of Object.entries(examples)){
- const content=JSON.stringify({version:3,project:p},null,2)+'\\n'
+ const content=JSON.stringify({version:4,project:p},null,2)+'\\n'
  const loaded=validate(JSON.parse(content).project)
+ if(loaded.operations.length&&operationPlan(loaded,true).changes!==1)throw Error('Check sign operation plan')
  if(!dryRun(loaded))throw Error('Missing simulation')
  console.log(file,motion(loaded).moves.length,'moves')
  fs.writeFileSync('examples/'+file+'.ocnc',content)

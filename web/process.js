@@ -18,7 +18,7 @@ function recipe(id){
  return [...new Set(['Load','Register',...ops,'Eject','Count'])]
 }
 const programSteps=[...new Set([...Object.values(operations).join(' ').split(/[ +]/),'Load','Register','Eject','Stop','Wait for sensor','Delay','If sensor','End if','Repeat','End repeat'])]
-const extra={...camDefaults,
+const extra={...camDefaults,operations:[],
  registration:false,maxFeed:0,travelX:0,travelY:0,travelZ:0,diameter:0,side:'Centre',passDepth:1,cutDepth:1,
  tool:'Custom',delay:500,timeout:3000,repeat:2,sensor:'On',grain:'Free',gripper:0,
  foldType:'Accordion',shorten:0,signature:16,creep:0,duplex:'Single sided',glue:0,
@@ -34,6 +34,7 @@ function checkExtras(p){
  if(!Array.isArray(p.outline)||p.outline.length>200||p.outline.join('').length>250000||p.outline.some(x=>typeof x!=='string'||x.length>50000))throw Error('Invalid vector data')
  checkArtwork(p)
  validateCam(p)
+ checkOperations(p)
  if(!Number.isInteger(p.repeat)||p.repeat<1||p.repeat>100||!Number.isInteger(p.delay)||p.delay>60000||!Number.isInteger(p.timeout)||p.timeout<1||p.timeout>60000)throw Error('Check repeat count and timer settings')
 }
 function envelope(p){
