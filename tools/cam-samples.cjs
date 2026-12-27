@@ -16,7 +16,20 @@ const drawing=[...tray.map(a=>({...a,points:a.points.map(([x,y])=>[x+20,y+20])})
 const packageJob={...defaults('LAS-001'),...bundle(tray),W:180,H:145,m:20,rotate:false,travelX:180,travelY:145,controller:'GRBL 1.1',q:1,name:'Open tray with registration guides',camLayer:'Cut',outline:drawing.map(a=>'M'+a.points.join('L')),roles:drawing.map(a=>a.layer)}
 const carrier={...defaults('CNC-003'),...detail,q:1,board:'RP2040',axes:4,ports:[1,0,3,2],partCosts:[480,320,75,95,260],name:'Four-axis Pico carrier · example prices',intent:'New machine'}
 carrier.ioMap=checkedDesign(carrier).pins
+const printJob=(id,name,material,q,settings)=>({...defaults(id),name,material,q,...settings})
+const press={W:640,H:450,m:8,gripper:12,bleed:3,registration:true,gap:3}
 const examples={
+ '11-Offset-cards':printJob('PRT-003','Business cards · work and turn','350 gsm silk',1000,{...press,w:90,h:50,duplex:'Work and turn',waste:5}),
+ '12-A5-flyers':printJob('PRT-003','A5 flyers · single sided','130 gsm gloss',2500,{...press,w:148,h:210}),
+ '13-Postcards':printJob('PRT-002','Postcards · work and tumble','300 gsm board',1200,{...press,w:148,h:105,duplex:'Work and tumble'}),
+ '14-Guillotine':printJob('PAP-001','A4 letterheads · trim plan','100 gsm uncoated',500,{W:640,H:900,m:5,gap:0,w:210,h:297}),
+ '15-Roll-fold':printJob('BND-001','DL leaflet · roll fold','150 gsm silk',750,{W:297,H:210,panels:3,foldType:'Roll',shorten:3}),
+ '16-Signatures':printJob('BND-013','A5 catalogue · perfect binding','90 gsm book paper',300,{W:148,H:210,pages:120,caliper:.105,signature:16,glue:.6,allowance:6,creep:.08}),
+ '17-Carton':printJob('PKG-003','Tea carton · concept net','Folding boxboard',1000,{W:720,H:510,w:70,h:110,depth:40,tab:14,gap:6,m:10,grain:'Fixed'}),
+ '18-Shipping-box':printJob('PKG-004','Mailer carton · concept net','E-flute board',120,{W:1400,H:1000,w:260,h:160,depth:90,tab:30,gap:10,m:20,grain:'Fixed'}),
+ '19-Labels':printJob('LBL-002','Round labels · sheet cut','Adhesive paper',96,{W:320,H:450,w:55,h:55,shape:'Ellipse',m:12,gap:6,travelX:320,travelY:450}),
+ '20-Sleeve':printJob('PKG-002','Product sleeve · cut and crease','Scored board',20,{W:700,H:500,m:10,gap:6,travelX:700,travelY:500,...bundle([rect(0,0,300,100),...[80,140,220,280].map(x=>({layer:'Score',points:[[x,0],[x,100]]}))]),camLayer:'Cut'}),
+
  '10-Feeder-PLC':{...defaults('PAP-013'),...feedDemo(),name:'Sheet feeder · PLC training'},
  '09-Pico-controller':carrier,
  '08-Tray-and-guides':packageJob,
@@ -33,10 +46,17 @@ for(const [file,p] of Object.entries(examples)){
  const content=JSON.stringify({version:7,project:p},null,2)+'\\n'
  const loaded=validate(JSON.parse(content).project)
  if(loaded.operations.length&&operationPlan(loaded,true).changes!==1)throw Error('Check sign operation plan')
- if(file==='10-Feeder-PLC'){scanPLC(loaded,newScan());console.log(file,'virtual scan');continue}
+ const layout=plan(loaded)
+ if(loaded.rungs.length)scanPLC(loaded,newScan())
  if(file==='09-Pico-controller')checkedDesign(loaded)
- else if(!dryRun(loaded))throw Error('Missing simulation')
- console.log(file,motion(loaded).moves.length,'moves')
- fs.writeFileSync('examples/'+file+'.ocnc',content)
+ if(layout.k==='path'){
+  if(loaded.controller!=='Unspecified'&&!dryRun(loaded))throw Error('Missing simulation')
+  motion(loaded)
+ }
+ const path='examples/'+file+'.ocnc'
+ if(process.argv.includes('--check')){
+  if(fs.readFileSync(path,'utf8').replaceAll(String.fromCharCode(13),'')!==content)throw Error('Regenerate '+file)
+ }else fs.writeFileSync(path,content)
+ console.log(file,layout.k)
 }
 `)

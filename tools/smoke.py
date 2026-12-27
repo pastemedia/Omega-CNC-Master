@@ -289,7 +289,7 @@ with sync_playwright() as w:
  assert 'Sheets 13' in p.locator('dialog').inner_text()
  click('Edit settings');click('Change template')
  p.locator('#family').select_option('samples')
- assert p.locator('#start option').count()==10
+ assert p.locator('#start option').count()==20
  p.locator('#start').select_option('sample-5')
  click('Set up project');click('Review setup');click('Create project')
  assert p.evaluate('tab===13 && job.operations.length===3')
@@ -316,5 +316,32 @@ with sync_playwright() as w:
  assert p.evaluate("new Set(saved.map(x=>x.key)).size===saved.length")
  p.reload()
  assert p.evaluate("saved.length") == 2*before
+ click('Examples')
+ assert p.locator('.exampleCard').count()==20
+ if os.environ.get('GALLERY_SCREENSHOT'):p.screenshot(path=os.environ['GALLERY_SCREENSHOT'])
+ p.locator('#exampleGroup').select_option('PRT')
+ assert p.locator('.exampleCard').count()==3
+ p.locator('[data-sample="10"]').click()
+ click('Setup assistant')
+ new_size=p.evaluate('stockChoices(job).map(v=>[v.W,v.H])[1]')
+ p.locator('[data-format="1"]').click()
+ assert p.evaluate('[job.W,job.H]')==new_size
+ p.evaluate("Storage.prototype.setItem=()=>{throw Error('full')};markDirty()")
+ assert 'storage unavailable' in p.locator('#saveState').inner_text()
+ p.reload()
+ click('Close')
+ click('Recovery')
+ with p.expect_download() as draft:click('Download draft')
+ assert 'PRT-003' in draft.value.path().read_text()
+ p.evaluate("clearDraft();localStorage.setItem('omega1jobs',JSON.stringify([...saved,null]))")
+ p.reload()
+ assert p.evaluate("store('jobs',[])") is False
+ click('Recovery')
+ with p.expect_download() as raw:click('Download original')
+ p.once('dialog',lambda d:d.accept())
+ click('Repair library')
+ assert p.evaluate("read('repairArchive',{}).raw")==raw.value.path().read_text()
+ p.reload()
+ assert p.evaluate("!libraryState.rejected&&saved.length")==2*before
  assert not errors
  print('Browser tests passed')

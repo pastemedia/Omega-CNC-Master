@@ -1,4 +1,4 @@
-"""Open the same browser profile with RC1 and RC2 and check saved data."""
+"""Open the same browser profile with the previous release and current build and check saved data."""
 import os,sys
 from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
@@ -76,4 +76,4 @@ with sync_playwright() as w:
   p.evaluate("document.querySelector('#toast').style.display='none';scrollTo(0,0)")
   click('Fit selection');p.wait_for_timeout(250);p.screenshot(path=os.environ['CAD_FILE'],full_page=True)
  assert not errors,errors
- print('RC1 migration, equipment, manual and CAD exchange passed')
+ print('Browser profile migration, equipment, manual and CAD exchange passed')

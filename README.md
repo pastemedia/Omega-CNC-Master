@@ -1,14 +1,24 @@
-# Omega CNC Studio | 1.0.0 Release Candidate 2
+# Omega CNC Studio | 1.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [engineering prereleases](https://github.com/pastemedia/Omega-CNC-Master/releases) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.0.0
+
+This release covers offline planning and simulation. Install Edge WebView2 for the Windows x64 app. Export a backup before upgrading. See [Upgrade.txt](Upgrade.txt) for profile and file locations.
+
+- Open **Examples** to filter 20 editable projects by industry or search for a job. The ten new projects cover work and turn, work and tumble, flyers, guillotine trimming, roll folding, signature binding, two carton concepts, round labels and a scored sleeve.
+- Open **Setup assistant** in Job settings for checks specific to the planner. For sheet layouts, select a stock size to apply it. The list ranks total nominal sheet area for the order, excluding spoilage, prices and inventory. Verify grain, machine travel and material cost after changing sizes.
+- Use **Recovery** in the library to export the latest draft or open a copy. A damaged project library opens read-only. Download its original data before repairing. Repair retains readable projects and saves a local archive of the original if space permits. Close other instances first. A subsequent repair replaces that archive.
+- Diagnostics include the applicable project review checks. An unsaved draft warning appears if validation or local storage fails. Export a valid .ocnc file before closing.
+- Keep VERSION in sync with the app, installer and release workflow. The build checks the version. Run node tools/cam-samples.cjs --check to verify the worked examples.
 
 ## Changes in RC2
 
-Use **Manual** in the header to search nine offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search ten offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 
@@ -18,7 +28,7 @@ For CAD SVG import use plain paths, lines, rectangles, polygons, polylines, circ
 
 ## First steps
 
-Select **New project** to choose from 200 templates grouped by industry. Choose **Worked examples** to open any of the ten bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
+Select **New project** to choose from 200 templates grouped by industry. Choose **Worked examples** to open any of the 20 bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
 
 The second screen asks for the settings relevant to the machine. Dimensions are in millimetres. Zero travel means unset. Changing controller or axis count resets custom pin and connector assignments. Review the setup, then choose **Create project**. A new project starts as an unsaved draft. Save it explicitly to include it in a library backup.
 

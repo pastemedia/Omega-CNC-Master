@@ -76,17 +76,21 @@ function boardView(p){
  return '<svg viewBox="134 116 118 83" style="width:100%;background:#17594f;border-radius:6px;margin-top:12px">'+lines+pads+'</svg>'
 }
 function diagnostics(){
- const checks=[]
- for(const [name,fn] of Object.entries({'Stock and geometry':()=>plan(job),'Sequence':()=>{const events=compileCycle(job);if(events.some(e=>e.fault||e.op==='Stop'))throw Error('Halted')},'Measured travel':()=>{if(!envelope(job).every(Boolean))throw Error('Set X and Y')},'Simulation export':()=>dryRun(job)})){
- try{fn();checks.push(name+' — passed')}catch(e){checks.push(name+' — '+e.message)}
- }
+ const checks=['Omega CNC Studio 1.0.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
+ if(draftProblem)checks.push(draftProblem)
  return '<div class="panel"><h2>Diagnostics</h2><pre>'+esc(checks.join('\n'))+'</pre><p>No live machine connected. Checks are limited to the configured model.</p><button id="report">Save report</button></div>'
 }
+let draftProblem=''
 function markDirty(){
- dirty=true;saveStatus()
- if(job)try{localStorage.setItem('omega1draft',JSON.stringify({p:validate(job),key:activeKey}))}catch{}
+ dirty=true
+ draftProblem=''
+ if(job)try{
+  const data=JSON.stringify({p:validate(job),key:activeKey})
+  try{localStorage.setItem('omega1draft',data)}catch{draftProblem='Draft storage unavailable · export .ocnc'}
+ }catch{draftProblem='Invalid settings · draft not updated'}
+ saveStatus()
 }
-function clearDraft(){try{localStorage.removeItem('omega1draft')}catch{}}
+function clearDraft(){draftProblem='';try{localStorage.removeItem('omega1draft')}catch{}}
 function recover(){
  const d=read('draft',null)
  if(!d)return

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -295,7 +295,7 @@ for(const t of library){
  assert(projectReport(created).includes('PLANNING REPORT'))
 }
 const builtins=fs.readdirSync('examples').filter(v=>v.endsWith('.ocnc')).sort().map(v=>JSON.parse(fs.readFileSync('examples/'+v)).project)
-assert.equal(builtins.length,10)
+assert.equal(builtins.length,20)
 for(let i=0;i<builtins.length;i++){
  const preset=wizardBase('sample-'+i,builtins)
  const created=wizardProject(preset,{})
@@ -314,10 +314,10 @@ assert.deepEqual(archiveProjects(backup),builtins)
 assert.throws(()=>archiveProjects('{}'))
 assert.throws(()=>archiveProjects(JSON.stringify({...JSON.parse(backup),projects:[router,{id:'UNKNOWN'}]})))
 const copies=restoreCopies(existing,archiveProjects(backup))
-assert.equal(copies.length,20)
-assert.equal(new Set(copies.map(e=>e.key)).size,20)
-assert.equal(new Set(copies.map(e=>e.p.name)).size,20)
-assert.deepEqual(copies.slice(10),existing)
+assert.equal(copies.length,2*existing.length)
+assert.equal(new Set(copies.map(e=>e.key)).size,2*existing.length)
+assert.equal(new Set(copies.map(e=>e.p.name)).size,2*existing.length)
+assert.deepEqual(copies.slice(existing.length),existing)
 assert.equal(projectArchive(existing).includes('restored'),false)
 const hugeLayout={...router,layout:'Mixed rows',W:1000,H:1000,m:0,w:6,h:9,gap:0,q:5,travelX:0,travelY:0}
 const hugePlan=plan(hugeLayout)
@@ -343,5 +343,18 @@ assert.throws(()=>applyEquipment({...router,W:1500},equip))
 assert.throws(()=>applyEquipment(defaults('PAP-001'),equip))
 assert.throws(()=>applyEquipment(router,equipmentPreset({...router,maxFeed:10},'Low')))
 for(const project of builtins.slice(0,8))assert.equal(formatSimulation(project,motion(project)),dryRun(project))
+for(const project of builtins){
+ const advice=setupAdvice(project,plan(project))
+ assert.ok(advice.length&&!/NaN|undefined/.test(advice.join(' ')),project.name)
+ const options=stockChoices(project)
+ assert.ok(options.every((v,i)=>!i||options[i-1].area<=v.area))
+ for(const v of options)assert.equal(v.count,Math.ceil(project.q/plan({...project,W:v.W,H:v.H}).n))
+}
+assert.equal(stockChoices({...builtins[10],travelX:5}).length,0)
+assert.ok(!stockChoices({...builtins[10],grain:'Fixed'}).some(v=>v.W===420&&v.H===297))
+assert.equal(inspectLibrary('{').rejected,1)
+const damaged=inspectLibrary(JSON.stringify([...existing,null,existing[0],{key:'bad key',p:builtins[0]}]))
+assert.equal(damaged.rejected,3)
+assert.deepEqual(damaged.entries,existing)
 console.log('OK')
 `)

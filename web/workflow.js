@@ -271,6 +271,7 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Compare stock and recover work','Open Examples and select an editable project. In Job settings open Setup assistant. Select a stock size, then check cost, grain and travel.','Restore an unsaved draft on startup or close the prompt and use Recovery in the library. Download damaged data before repair. Repair keeps readable records and stores the original locally. If storage is full, export individual projects.'],
  ['Create a project','Choose New project and filter by industry. For a walkthrough, use Worked examples. Enter dimensions in millimetres and rates in mm/min. Zero travel means unset.','Check Project review and open each flagged section. Some templates supply a job ticket only. Save explicitly to include the project in a backup.'],
  ['Cut and score a packaging tray','Choose Worked examples → Open tray with registration guides. Open CAD and inspect the Cut, Score and Guide layers. Use Tray dieline on a blank drawing to create a custom size.','Choose Select all and Use selected artwork. Guides stay in CAD. In CAM choose Score and Engrave, then Add to operations. Add a Cut profile last. Verify slits, folds and glue ears on a physical mockup.'],
  ['Import artwork and check scale','Use CAD for plain SVG shapes, PDF tracing and planar DXF. Flatten transforms, styles and text to paths before SVG import. Rectangles with rounded corners must be converted to paths. Verify a known dimension in the selection panel.','DXF uses declared mm, cm, metres or inches. Unitless drawings assume mm. Export DXF flattens visible layers including guides to polylines. The drawing is rebased on import. CSV and TSV accept two columns with an optional X,Y header in the job planner.'],
@@ -282,18 +283,18 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · RC2','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.0 RC2',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
  if(el){
-  el.textContent=dirty?'Unsaved changes':activeKey?'Saved locally':'New project'
+  el.textContent=dirty?(draftProblem||'Unsaved changes'):activeKey?'Saved locally':'New project'
   el.classList.toggle('pending',dirty)
  }
 }

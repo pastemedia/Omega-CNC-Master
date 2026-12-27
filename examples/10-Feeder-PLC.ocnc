@@ -9,8 +9,8 @@
     "direction": "As drawn",
     "stepOver": 45,
     "clearance": 3,
-    "plunge": 110,
-    "rapid": 2000,
+    "plunge": 100,
+    "rapid": 1800,
     "tabCount": 0,
     "tabWidth": 5,
     "tabHeight": 1,
@@ -157,14 +157,14 @@
     "stockSizes": [],
     "registration": false,
     "maxFeed": 0,
-    "travelX": 260,
-    "travelY": 180,
-    "travelZ": 40,
-    "diameter": 3,
+    "travelX": 0,
+    "travelY": 0,
+    "travelZ": 0,
+    "diameter": 0,
     "side": "Centre",
-    "passDepth": 2,
-    "cutDepth": 6,
-    "tool": "3 mm end mill",
+    "passDepth": 1,
+    "cutDepth": 1,
+    "tool": "Custom",
     "delay": 500,
     "timeout": 3000,
     "repeat": 2,
@@ -199,94 +199,43 @@
     "stockCount": 0,
     "outline": [],
     "roles": [],
-    "paths": [
-      {
-        "layer": "Cut",
-        "points": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            0
-          ]
-        ]
-      },
-      {
-        "layer": "Cut",
-        "points": [
-          [
-            0.34782608695652173,
-            0.3387096774193548
-          ],
-          [
-            0.6521739130434783,
-            0.3387096774193548
-          ],
-          [
-            0.6521739130434783,
-            0.6612903225806451
-          ],
-          [
-            0.34782608695652173,
-            0.6612903225806451
-          ],
-          [
-            0.34782608695652173,
-            0.3387096774193548
-          ]
-        ]
-      }
-    ],
+    "paths": [],
     "layout": "Grid",
     "pins": "",
-    "thickness": 6,
-    "id": "CNC-002",
+    "thickness": 3,
+    "id": "PAP-013",
     "name": "Sheet feeder · PLC training",
     "model": "",
-    "material": "Plywood",
-    "W": 260,
-    "H": 180,
-    "w": 92,
-    "h": 62,
-    "m": 12,
-    "gap": 12,
-    "q": 4,
-    "rotate": false,
-    "shape": "Artwork",
+    "material": "Paper",
+    "W": 900,
+    "H": 640,
+    "w": 210,
+    "h": 297,
+    "m": 5,
+    "gap": 4,
+    "q": 100,
+    "rotate": true,
+    "shape": "Rectangle",
     "panels": 3,
     "pages": 128,
     "caliper": 0.1,
     "depth": 50,
     "tab": 15,
     "bleed": 0,
-    "feed": 480,
-    "notes": "Fictional dimensions and rates for simulation only. Never send to equipment.",
+    "feed": 300,
+    "notes": "",
     "intent": "Existing machine",
     "board": "Uno R3 · ATmega328P",
     "axes": 3,
     "sequence": [
       "Load",
       "Register",
-      "Route",
+      "Feed",
       "Eject",
       "Count"
     ],
     "points": [],
-    "controller": "LinuxCNC XYZ",
+    "controller": "Unspecified",
     "revision": "",
     "inputs": "",
     "outputs": "",

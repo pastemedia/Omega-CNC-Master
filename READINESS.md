@@ -1,4 +1,4 @@
-# Omega CNC Studio 1.0 RC2 engineering assessment
+# Omega CNC Studio 1.0.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -6,12 +6,16 @@
 
 | Area | Verification | Boundary |
 | --- | --- | --- |
-| Planning | Node regression suite covers all 200 templates, ten worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
+| Planning | Node regression suite covers all 200 templates, 20 worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
 | Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
-| Persistence | The browser upgrade test loads RC1 and RC2 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads RC2 and 1.0.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## 1.0.0 recovery checks
+
+Browser tests cover blocked draft writes, draft download, damage to one library record, read-only protection, confirmed repair and retention of the original data. The repair archive uses the same local storage as the library. Keep an external copy. Profile deletion, concurrent edits and recovery of unreadable records are outside these checks.
 
 ## RC2 audit findings
 
@@ -29,4 +33,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the RC1 Omega.html from commit e5cdc94ab5ccd5a12fd16ef7e574b90121bbacdb to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the RC2 Omega.html from commit d9d5f0d2ed74d0d6d814e50efc4b46fe0a1643bb to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

@@ -1,4 +1,4 @@
-Omega CNC Studio 1.0.0 RC2
+Omega CNC Studio 1.0.0
 Windows 10/11 x64 - offline planning and simulation
 
 Before upgrading
@@ -16,7 +16,7 @@ Install Microsoft Edge WebView2 Runtime if required by the desktop app.
 For browser use, open Omega.html in current Edge or Chrome. Browser storage
 is separate. Use Open project or Backups to transfer work.
 
-This unsigned release candidate supports offline engineering review. No
+This unsigned release supports offline engineering review. No
 machine is commissioned. Do not send simulations to physical machinery or
 fabricate experimental boards. The existing AVR LED wizard is only for
 qualified technicians with isolated test fixtures and blank chips.
