@@ -384,7 +384,10 @@ for(const pattern of ['Rectangle','Ellipse','Drill','Pocket']){
  const {p,m,code}=firstProgram({...first12,pattern})
  assert.equal(p.maxFeed,400)
  assert(p.drives.includes('review 100 steps/mm'))
- assert.equal(reviewLinear(p,code).moves.length,m.moves.length)
+ // The XYZ post adds a clearance block before the simulated CAM moves.
+ const parsed12=reviewLinear(p,code).moves
+ assert.deepEqual(parsed12[0],{x:0,y:0,z:p.clearance,fast:true,line:4})
+ assert.equal(parsed12.length,m.moves.length+1)
 }
 const router12=firstProgram(first12)
 assert.throws(()=>firstProgram({...first12,feed:450}),/maximum/)
