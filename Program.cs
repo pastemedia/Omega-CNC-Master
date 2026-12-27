@@ -9,9 +9,11 @@ namespace Omega;
 public static class Program
 {
     [STAThread]
-    public static void Main()
+    public static int Main(string[] args)
     {
         var app = new Application();
+        bool smoke=Array.IndexOf(args,"--smoke-test")>=0;
+        SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
         var browser = new WebView2();
         var window = new Window { Title="Omega CNC Studio", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
         window.Loaded += async (_,_) =>
@@ -19,6 +21,7 @@ public static class Program
             try
             {
                 string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OmegaCNC");
+                if(smoke) home=Directory.CreateTempSubdirectory("OmegaSmoke").FullName;
                 Directory.CreateDirectory(home);
                 using var stream = typeof(Program).Assembly.GetManifestResourceStream("Omega.Omega.html");
                 using var reader = new StreamReader(stream);
@@ -28,6 +31,14 @@ public static class Program
                 var core = browser.CoreWebView2;
                 var bench=new Bench(window);
                 core.WebMessageReceived+=bench.Handle;
+                core.WebMessageReceived+=new Revisions(home).Handle;
+                if(smoke){
+                    core.NavigationCompleted+=async (_,nav)=>{
+                        if(!nav.IsSuccess){app.Shutdown(2);return;}
+                        var result=await core.ExecuteScriptAsync("library.length===200 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
+                        app.Shutdown(result=="true"?0:3);
+                    };
+                }
                 window.Closing+=(_,e)=>e.Cancel=bench.IsBusy;
                 const string url = "https://omega.invalid/index.html";
                 core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
@@ -48,11 +59,12 @@ public static class Program
             }
             catch(Exception ex)
             {
+                if(smoke){Console.Error.WriteLine(ex);app.Shutdown(4);return;}
                 MessageBox.Show("Omega could not start. Check Microsoft Edge WebView2 Runtime or open Omega.html.\n"+ex.Message,"Omega CNC Studio");
                 window.Close();
             }
         };
         window.Closed += (_,_)=>browser.Dispose();
-        app.Run(window);
+        return app.Run(window);
     }
 }

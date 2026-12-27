@@ -1,14 +1,14 @@
-# Omega CNC Studio | Engineering preview 0.1
+# Omega CNC Studio | Engineering preview 0.2.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [engineering prereleases](https://github.com/pastemedia/Omega-CNC-Master/releases) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
 ## Open and try a job
 
-Extract the complete Windows ZIP and launch OmegaCNC.exe on Windows 10/11 x64 with Microsoft Edge WebView2 Runtime installed. The portable build is unsigned. It includes .NET 10. For a browser-only version open Omega.html locally in Edge or Chrome. No login is needed.
+Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.exe on Windows 10/11 x64 with Microsoft Edge WebView2 Runtime installed. The portable build is unsigned. It includes .NET 10. For a browser-only version open Omega.html locally in Edge or Chrome. No login is needed.
 
 1. Open PAP-001. The 900 × 640 mm sheet fits eight 210 × 297 mm pieces with a 5 mm margin. The 100-piece order requires 13 sheets. The ticket gives reference edges for the first sheet. Allow for trim, gripper, grain and waste before production.
 2. Select Save project to store a local copy. Save copy duplicates it. The .ocnc button exports portable JSON. Use Open project to import it. Browser and desktop storage are separate. Export important work before clearing site data.
@@ -17,9 +17,18 @@ Extract the complete Windows ZIP and launch OmegaCNC.exe on Windows 10/11 x64 wi
 5. Play contour shows the path at illustrative speed. Select generic GRBL 1.1 on CNC-002 or LAS-001 to review first-sheet XY simulation text. Never send it to machinery. Even without tool activation, commands can move axes. No Z clearance, compensation, homing, machine limits, tool settings or collisions are calculated.
 6. Use Sequence to reorder and preview steps. This plays labels only. The equipment record stores your notes. No connection to a working machine is required.
 
+## Planning and testing a job
+
+- Open a contour job and enter measured X/Y travel. Zero indicates an unset travel value. Legacy limits accept only positive X × Y millimetres. If both sets exist the stricter values apply. Review GRBL settings from a previously captured report in Equipment record. No live commands are sent.
+- Choose a tool, compensation side, gap and material thickness. Toolpath shows centre offsets. Only the generic CNC-002 and LAS-001 profiles export XY simulation text. Depth passes are repeated XY traces with no Z moves. One motion operation covers the first sheet. Conditions use the selected virtual sensor. Stop and sensor timeout block motion. Diagnostics reports reasons.
+- The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG paths in mm or trace the largest dark silhouette from a raster image. Select one continuous contour to transfer it to a contour job. Save a separate SVG to retain multiple paths. No PDF, AI, CDR, full DXF, font conversion or multi-layer machining.
+- Build a cycle with paired Repeat and End repeat, If sensor and End if, Delay, Count and Wait for sensor. The trace is bounded at 1,000 events. Arduino and IEC Structured Text downloads replay simulated states without actuator outputs. Timers on the PLC preview are recorded values. These exports do not implement machine firmware or real-time control. The LED wizard remains independent.
+- Print layouts support a gripper allowance, opposing duplex positions and trim marks. Pagination CSV uses nested four-page folding pairs inside each signature. Confirm binding direction, creep, paper grain and press allowances. The packaging view is a concept net and envelope. 3D views are illustrative and do not check fixtures or mechanical collisions.
+- Costing uses manually supplied stock on hand, unit cost, waste, time, rate, setup and markup. Estimates exclude tax. Save and use History for prior revisions. Draft recovery stores the last valid edit. Windows retains up to 12 explicit versions per saved project in %LOCALAPPDATA%/OmegaCNC/projects.db, the browser up to five versions in local storage. Export .ocnc backups separately.
+
 ## Coverage
 
-The 200 catalog entries cover eight industries. 101 use shared geometric planners and 99 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Layouts compare two uniform grid orientations and report bounding rectangle utilization. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
+The 200 catalog entries cover eight industries. 101 use shared geometric planners and 99 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
 
 Manufacturer references are for identification and preliminary sizing. The first two pages supply the metric envelopes used in the app. Verify the installed model and manual before relying on any dimension.
 
@@ -32,18 +41,32 @@ Manufacturer references are for identification and preliminary sizing. The first
 
 ## Electronics and firmware
 
-The two- and three-axis ATmega328P DIP drafts are placement and connectivity studies only. Open in KiCad 9 for review. The 3-axis DRC reported 37 unconnected items and 14 library warnings. Footprints are embedded drafts. The 1×6 ISP breakout is not a standard keyed header. Verify every pin. Routing, oscillator values, supply protection, driver interfaces, isolation, independent safety functions and engineering review remain outstanding. Do not fabricate or connect these drafts to equipment.
+The two- and three-axis ATmega328P DIP drafts are placement and connectivity studies only. Open in KiCad 9 for review. Default KiCad 9 checks on both routed drafts reported zero unconnected pads, zero footprint errors and zero design-rule violations. No library equivalence, electrical, EMI, safety or manufacturability assessment is implied. Footprints are embedded drafts. The 1×6 ISP breakout is not a standard keyed header. Verify every pin. Oscillator and capacitor selection, supply protection, driver interfaces, isolation, independent safety functions and engineering review remain outstanding. Do not fabricate or connect these drafts to equipment.
 
 The Windows bench wizard is experimental. It requires a separately installed, trusted AVRDUDE executable with USBasp support and a dedicated isolated test fixture. Use a factory-new ATmega328P with a current-limited LED on PB5. No connected tools, motors, output modules or production boards. A technician must check wiring and supply. The wizard reads the chip signature, low and high fuses and flash, then requests a second confirmation for flash erase/write/verify. A wrong signature, clock or nonblank flash aborts the wizard. Never override checks. It does not change fuses. The optional manual instructions bypass the wizard's blank check. Use only on a known blank chip. A flash operation can erase data.
 
-The HEX file pulses the LED according to sequence length. It cannot run a machine. Other platforms are interface references only. No physical programming, OEM integrations, production firmware, safety validation, or Windows runtime testing has been performed. Do not use for production.
+The HEX file pulses the LED according to sequence length. It cannot run a machine. Other platforms are interface references only. Physical programming, OEM integrations, production firmware and safety validation remain untested or unavailable. Do not use for production.
 
 ## Build from source
 
 Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the repository root run
 
+    npm ci --ignore-scripts
     python build.py
     node test.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
 The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 1 and a project property. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+
+
+## Verification
+
+The Windows workflow launches the packaged application in an isolated profile and checks the catalog and default job before building the user-level Inno Setup installer. The optional browser suite runs on Linux with Chromium and Python Playwright via `python tools/smoke.py`. Reproduce the board study with the commands below from the repository root. Keep generated files in a separate working directory.
+
+    python tools/route.py
+    mkdir -p dist
+    node tools/board.cjs dist
+    kicad-cli pcb drc --exit-code-violations -o dist/check2.txt dist/avr2.kicad_pcb
+    kicad-cli pcb drc --exit-code-violations -o dist/check3.txt dist/avr3.kicad_pcb
+
+This release has no certified production post-processors, machine drivers, closed-loop feedback, vendor PLC uploads or live tool actuation. Any production integration requires the exact controller, documentation, machine-specific safety design and supervised commissioning. The application is unsigned. Automatic updates and external inventory, accounting and press integrations are not included.

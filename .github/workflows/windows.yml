@@ -25,26 +25,50 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm ci --ignore-scripts
       - name: Assemble offline interface
         run: python build.py
-      - name: Test catalog and planning calculations
+      - name: Test catalog, planning, geometry and motion guards
         run: node test.cjs
       - name: Publish Windows x64
         run: dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true -o dist
-      - name: Package application and documentation
+      - name: Launch Windows app and check WebView2
         shell: pwsh
         run: |
-          if (!(Test-Path dist/OmegaCNC.exe)) { throw 'Missing Windows executable' }
+          $proc = Start-Process dist/OmegaCNC.exe -ArgumentList "--smoke-test" -PassThru
+          if (!$proc.WaitForExit(90000)) { $proc.Kill(); throw "Launch check timed out" }
+          if ($proc.ExitCode -ne 0) { throw "Launch check failed with $($proc.ExitCode)" }
+      - name: Build installer and portable archive
+        shell: pwsh
+        run: |
           Copy-Item Omega.html,README.md,Machines.csv,tag.csv dist/
           Copy-Item Notices dist/ -Recurse
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" Omega.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
+          Compress-Archive -Path dist/OmegaCNC.exe,dist/Omega.html,dist/README.md,dist/Machines.csv,dist/tag.csv,dist/Notices -DestinationPath installer/Omega-Portable-x64.zip
+          Get-FileHash installer/* | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content installer/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Omega-Windows-x64
-          path: |
-            dist/OmegaCNC.exe
-            dist/Omega.html
-            dist/README.md
-            dist/Machines.csv
-            dist/tag.csv
-            dist/Notices/
+          path: installer/
           if-no-files-found: error
+
+  preview:
+    needs: windows
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.2.0]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Omega-Windows-x64
+          path: installer
+      - name: Publish engineering preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.2.0 installer/* --target "$GITHUB_SHA" --prerelease \
+            --title "Omega CNC Studio 0.2.0 — Engineering preview" \
+            --notes "Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."

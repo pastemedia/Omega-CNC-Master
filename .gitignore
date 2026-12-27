@@ -6,3 +6,5 @@ dist/
 *.suo
 *.ocnc
 __pycache__/
+node_modules/
+installer/
