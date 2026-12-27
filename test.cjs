@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','process','engine','art','hardware','traces','studio','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','process','engine','art','hardware','traces','studio','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -81,5 +81,33 @@ for(const axes of [2,3]){
  assert(design.includes('(segment'))
  assert(!design.includes('NaN'))
 }
+const cut=points=>({layer:'Cut',points})
+const outside=cut([[10,10],[110,10],[110,110],[10,110],[10,10]])
+const hole=cut([[30,30],[30,50],[50,50],[50,30],[30,30]])
+const score={layer:'Score',points:[[10,60],[110,60]]}
+const guideSample={layer:'Guide',points:[[0,0],[500,400]]}
+const composite={...router,...bundle([outside,hole,score,guideSample]),q:2}
+assert.equal(composite.paths.length,3)
+assert.equal(composite.w,100)
+assert.equal(composite.h,100)
+assert.equal(area(composite,'path'),9600)
+assert.equal(contours(composite,plan(composite)).length,6)
+assert.equal(layerAt(composite,5),'Score')
+assert.throws(()=>dryRun(composite),/Mixed operations/)
+assert.throws(()=>motion({...composite,diameter:2,side:'Outside'}),/Grouped/)
+assert.equal(dryRun({...router,...bundle([outside,hole]),q:1}).match(/G0 X/g).length,2)
+assert.equal(bundle([outside]).shape,'Polyline')
+assert.throws(()=>bundle([guideSample]))
+assert.throws(()=>validate({...router,roles:['Cut']}))
+assert.throws(()=>validate({...composite,paths:[{layer:'Other',points:[]}]}))
+assert.throws(()=>validate({...composite,paths:[cut([[2,3],[0,0]])]}))
+assert.throws(()=>validate({...composite,paths:[]}))
+assert.deepEqual(validate(JSON.parse(JSON.stringify(composite))),composite)
+const dxfFile=[0,'SECTION',2,'ENTITIES',0,'LINE',8,'SCORE_REVIEW',10,10,20,25,11,40,21,5,0,'LWPOLYLINE',90,3,70,1,10,10,20,25,10,20,20,5,10,40,20,25,0,'ENDSEC']
+const asLines=a=>a.join(String.fromCharCode(10))
+assert.deepEqual(dxfGeometry(asLines(dxfFile))[0],{points:[[0,0],[30,20]],closed:false,role:'Score'})
+assert.equal(dxfGeometry(asLines(dxfFile))[1].closed,true)
+assert.throws(()=>dxfGeometry(asLines(dxfFile).replace('LINE','ARC')))
+assert.throws(()=>dxfGeometry(asLines([9,'$INSUNITS',70,1,...dxfFile])))
 console.log('OK')
 `)

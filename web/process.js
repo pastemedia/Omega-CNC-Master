@@ -23,7 +23,7 @@ const extra={
  tool:'Custom',delay:500,timeout:3000,repeat:2,sensor:'On',grain:'Free',gripper:0,
  foldType:'Accordion',shorten:0,signature:16,creep:0,duplex:'Single sided',glue:0,
  allowance:0,mediaCost:0,setupCost:0,rate:0,minutes:0,waste:0,markup:0,currency:'INR',
- stockCount:0,outline:[],layout:'Grid',pins:'',thickness:3
+ stockCount:0,outline:[],roles:[],paths:[],layout:'Grid',pins:'',thickness:3
 }
 function checkExtras(p){
  const choices={side:['Centre','Inside','Outside'],sensor:['On','Off'],grain:['Free','Fixed'],
@@ -32,6 +32,7 @@ function checkExtras(p){
  for(const [key,list] of Object.entries(choices))if(!list.includes(p[key]))throw Error('Invalid '+key)
  for(const [key,def] of Object.entries(extra))if(typeof def==='number'&&(p[key]<0||p[key]>1e8))throw Error('Check '+key)
  if(!Array.isArray(p.outline)||p.outline.length>200||p.outline.join('').length>250000||p.outline.some(x=>typeof x!=='string'||x.length>50000))throw Error('Invalid vector data')
+ checkArtwork(p)
  if(!Number.isInteger(p.repeat)||p.repeat<1||p.repeat>100||!Number.isInteger(p.delay)||p.delay>60000||!Number.isInteger(p.timeout)||p.timeout<1||p.timeout>60000)throw Error('Check repeat count and timer settings')
 }
 function envelope(p){
@@ -95,6 +96,10 @@ function polyArea(pts){
 }
 function area(p,k){
  if(k==='path'){
+  if(p.shape==='Artwork'){
+   const ratio=artworkArea(p.paths)
+   return ratio===null?null:ratio*p.w*p.h
+  }
   if(p.shape==='Ellipse')return Math.PI*p.w*p.h/4
   if(p.shape==='Polyline'){
    const f=polyArea(p.points)
@@ -132,6 +137,7 @@ function slot(p,r,i){
 function camPaths(p,r){
  const paths=contours(p,r)
  if(p.side==='Centre'||!p.diameter)return paths
+ if(p.shape==='Artwork')throw Error('Grouped artwork requires centreline review. Offset each outline separately in CAD.')
  if(p.diameter>Math.min(p.w,p.h))throw Error('Tool is too large')
  const result=paths.map(pts=>{
   if(pts[0].join()!==pts.at(-1).join())throw Error('Offset needs closed contours')
@@ -154,7 +160,7 @@ function motion(p,r=plan(p)){
  const count=paths.reduce((n,a)=>n+a.length,0)
  if(count*repeats*passes>150000)throw Error('Reduce copies, repeats or passes')
  const radius=p.diameter/2
- if(paths.length>1&&p.gap+1e-6<(p.side==='Outside'?2:p.side==='Inside'?0:1)*p.diameter)throw Error('Increase gap for the selected tool')
+ if(Math.min(p.q,r.n)>1&&p.gap+1e-6<(p.side==='Outside'?2:p.side==='Inside'?0:1)*p.diameter)throw Error('Increase gap for the selected tool')
  let length=0
  for(const pts of paths)pts.forEach(([x,y],i)=>{
   if(!Number.isFinite(x+y)||x<radius||y<radius||x>p.W-radius||y>p.H-radius)throw Error('Tool exceeds stock. Increase margin.')

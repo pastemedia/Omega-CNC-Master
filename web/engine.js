@@ -32,7 +32,7 @@ function validate(p){
  r[key]=v
  }
  if(!['Existing machine','Upgrade machine','New machine'].includes(r.intent))throw Error('Invalid workflow')
- if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
+ if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline','Artwork'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
  checkExtras(r)
  if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')
  return r
@@ -101,16 +101,14 @@ function plan(p){
 function fmt(v){return Number(v.toFixed(3))}
 function contours(p,r){
  let shape=p.shape==='Polyline'?p.points:p.shape==='Ellipse'?Array.from({length:65},(_,i)=>[(1+Math.cos(i*Math.PI/32))/2,(1+Math.sin(i*Math.PI/32))/2]):[[0,0],[1,0],[1,1],[0,1],[0,0]]
- if(shape.length*Math.min(r.n,p.q)>120000)throw Error('Reduce the number of points or copies')
- return Array.from({length:Math.min(p.q,r.n)},(_,i)=>{
-  const t=slot(p,r,i)
-  return shape.map(([x,y])=>[fmt(t.x+t.a*(t.rot?1-y:x)),fmt(t.y+t.b*(t.rot?x:y))])
- })
+ return projectLines(p,r,p.shape==='Artwork'?p.paths.map(a=>a.points):[shape])
+
 }
 function dryRun(p){
  const r=plan(p)
  if(!['CNC-002','LAS-001'].includes(p.id)||p.model||p.controller!=='GRBL 1.1')throw Error('Select a generic GRBL profile')
  if(!envelope(p).every(Boolean))throw Error('Enter measured X and Y travel')
+ if(p.shape==='Artwork'&&p.paths.some(a=>a.layer!=='Cut'))throw Error('Mixed operations are for SVG and DXF review only')
  const {events,paths,passes}=motion(p,r)
  const lines=['(SIMULATION ONLY - XY motion - no tool - lower left origin)','G21 G90 G17 G94','M5 M9']
  for(const e of events){

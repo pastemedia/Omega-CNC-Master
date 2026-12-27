@@ -1,8 +1,8 @@
 from pathlib import Path
 root=Path(__file__).parent
 def read(p):return (root/p).read_text(encoding='utf8')
-modules=['catalog','process','engine','art','hardware','traces','studio','cad','app']
-libs=['clipper-lib/clipper.js','paper/dist/paper-core.min.js']
+modules=['catalog','artwork','process','engine','art','hardware','traces','studio','cad','app']
+libs=['opentype.js/dist/opentype.min.js','clipper-lib/clipper.js','paper/dist/paper-core.min.js']
 code='\n;\n'.join([read('node_modules/'+p) for p in libs]+[read('web/'+p+'.js') for p in modules])
 page=read('web/frame.html').replace('/*STYLE*/',read('web/style.css')).replace('/*APP*/',code.replace('</script','<\\/script'))
 (root/'Omega.html').write_bytes(page.encode())

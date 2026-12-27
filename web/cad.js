@@ -1,9 +1,30 @@
 // Paper.js artwork is persisted as path geometry, never executable SVG markup.
 function cadView(){
- return '<div class="panel"><div class="spread"><h2>Vector editor</h2><small>Millimetres · drag to draw · Shift-click to select multiple outlines</small></div><div class="row" id="pens"></div><div class="row" id="effects"></div><div class="row"><label>Snap mm<input type="number" id="snap" value="1" min="0" style="width:85px"></label><label>Width<input type="number" id="cw" style="width:90px"></label><label>Height<input type="number" id="ch" style="width:90px"></label><button id="size">Resize</button><small id="dims"></small></div><canvas id="artboard" width="1100" height="570" style="width:100%;background:#edf3f7;touch-action:none;margin:12px 0"></canvas><div class="row"><button id="apply" class="primary">Use selected contour</button><button id="saveSVG">Drawing SVG</button><button id="readSVG">Import SVG paths</button><button id="bitmap">Trace silhouette</button></div><p>One selected path transfers to contour jobs. Drawing SVG preserves all paths. Trace uses the outer boundary of dark artwork on white.</p></div>'
+ return `<div class="panel cad">
+  <div class="spread"><div><h2>Vector workspace</h2><small>${job.W} × ${job.H} mm · Shift-click to select several objects</small></div>
+  <div class="row"><button id="openDXF">Import DXF</button><button id="readSVG">Import SVG</button><button id="bitmap">Trace image</button><button id="saveSVG">Export SVG</button><button id="apply" class="primary">Use selected contour</button></div></div>
+  <div class="row" id="pens"></div>
+  <div class="cad-main"><div class="cad-left">
+   <div class="drawingboard"><canvas id="artboard" width="1100" height="610"></canvas></div>
+   <div class="spread"><small id="dims"></small><div class="row"><label class="row">Snap mm<input type="number" id="snap" value="1" min="0"></label><button id="minus">−</button><button id="fit">Fit sheet</button><button id="plus">+</button><button id="focus">Fit selection</button></div></div>
+   <div class="row" id="effects"></div>
+   <p>Transfer makes a snapshot. Guide lines stay in the drawing. Apply changes again to refresh the planner.</p>
+  </div>
+  <div class="cad-side"><h3>Layers</h3><p>Choose the drawing layer. Use the checkboxes to show or hide it.</p>
+   <div id="inks"></div><button id="assign">Move selection to layer</button>
+   <hr><h3>Selection · mm</h3>
+   <div class="fields">${[['cx','X'],['cy','Y'],['cw','Width'],['ch','Height']].map(([id,label])=>'<label>'+label+'<input type="number" step="any" id="'+id+'"></label>').join('')}</div>
+   <div class="row"><button id="move">Position</button><button id="size">Resize</button></div>
+   <div class="row"><input aria-label="Rotation in degrees" id="degrees" type="number" value="45"><button id="spin">Rotate °</button></div>
+   <div class="row"><input aria-label="Offset in millimetres" id="offset" type="number" value="2"><button id="expand">Offset mm</button></div>
+   <hr><h3>Object list</h3><div id="objects"></div>
+  </div></div>
+ </div>`
 }
+let cadScope
 function startCad(){
- const scope=new paper.PaperScope()
+ if(!(job.W>0&&job.H>0&&Math.max(job.W,job.H)<=100000)){ $('.cad').textContent='Correct the stock dimensions in Job planner before opening CAD.';return }
+ const scope=cadScope=new paper.PaperScope()
  scope.setup($('#artboard'))
  const {Path,Point,Group,Rectangle,CompoundPath,view}=scope
  const bg=new Group(),group=new Group()
@@ -16,48 +37,90 @@ function startCad(){
  for(let x=grid;x<job.W;x+=grid)bg.addChild(new Path.Line(pt(x,0),pt(x,job.H)))
  for(let y=grid;y<job.H;y+=grid)bg.addChild(new Path.Line(pt(0,y),pt(job.W,y)))
  bg.strokeColor='#dce6ec';bg.strokeWidth=.7/zoom
- let mode='Select',selection=[],start,original,shape,segment,history=[job.outline],cursor=0
+ let mode='Select',selection=[],start,original,shape,segment,history=[{data:job.outline,roles:job.roles}],cursor=0
  const toolbar=(el,name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>safe(fn);$(el).append(b);return b}
- function add(path){
-  path.strokeColor='#0b7169';path.strokeWidth=1.8/zoom
-  path.fillColor=path.closed?'#0a96811a':null
+ let activeLayer='Cut'
+ const hidden=new Set()
+ function paint(a,role){
+  a.data.role=role;a.visible=!hidden.has(role);a.strokeColor=inks[role];a.strokeWidth=1.7;a.strokeScaling=false
+  a.fillColor=a.closed&&role!=='Guide'?inks[role]+'15':null
+  a.dashArray=role==='Guide'?[5,3]:[]
+ }
+ function add(path,role=path.data.role||activeLayer){
+  paint(path,role)
   group.addChild(path);return path
  }
  function select(items){
-  for(const el of group.children)el.selected=items.includes(el)
-  selection=items;dimensions()
+  selection=items.filter(a=>a.visible)
+  for(const el of group.children)el.selected=selection.includes(el)
+  dimensions()
  }
  function dimensions(){
-  const b=selection[0]?.bounds
-  $('#cw').value=b?fmt(b.width):'';$('#ch').value=b?fmt(b.height):''
-  $('#dims').textContent=b?selection.length+' selected · X '+fmt(b.x)+' Y '+fmt(b.y):group.children.length+' objects'
+  const b=selection.length?dimensionsOf(selection):null
+  for(const [key,id] of Object.entries({x:'cx',y:'cy',width:'cw',height:'ch'}))$('#'+id).value=b?fmt(b[key]):''
+  $('#dims').textContent=b?selection.length+' selected · '+fmt(b.width)+' × '+fmt(b.height)+' mm':group.children.length+' objects'
+  $('#apply').textContent=selection.length>1?'Use selected artwork':'Use selected contour'
+  $('#objects').replaceChildren()
+  group.children.forEach((a,i)=>{
+   const el=toolbar('#objects',(i+1)+' · '+a.data.role+' · '+fmt(a.bounds.width)+' mm',()=>select([a]))
+   el.disabled=!a.visible;el.className=selection.includes(a)?'active':''
+   el.onclick=e=>select(e.shiftKey?[...new Set([...selection,a])]:[a])
+  })
  }
- function load(paths){
+ function load(data,roles){
   group.removeChildren()
-  for(const d of paths)add(new CompoundPath(d))
+  for(const [i,d] of data.entries()){
+   const item=new CompoundPath(d)
+   if(item.children.length===1){const only=item.firstChild;only.remove();item.remove();add(only,roles[i]||'Cut')}
+   else add(item,roles[i]||'Cut')
+  }
   select([])
  }
  function snapshot(){
-  const data=group.children.map(e=>e.pathData)
-  if(data.length>200||data.join('').length>250000||data.some(d=>d.length>50000)){load(job.outline);throw Error('Simplify artwork first')}
-  job.outline=data;markDirty();history.splice(++cursor);history.push(data)
+  const data=group.children.map(e=>e.pathData),roles=group.children.map(e=>e.data.role)
+  if(data.length>200||data.join('').length>250000||data.some(d=>!d||d.length>50000)){load(job.outline,job.roles);throw Error('Simplify artwork first')}
+  if(JSON.stringify(history[cursor])===JSON.stringify({data,roles}))return
+  Object.assign(job,{outline:data,roles});markDirty();history.splice(++cursor);history.push({data,roles})
   if(history.length>40){history.shift();cursor--}
   dimensions()
  }
  function undo(d){
-  if(history[cursor+d]){cursor+=d;job.outline=history[cursor];load(job.outline);markDirty()}
+  if(history[cursor+d]){
+   cursor+=d;const {data,roles}=history[cursor]
+   Object.assign(job,{outline:data,roles});load(data,roles);markDirty()
+  }
  }
+ for(const role of layerNames){
+  const row=document.createElement('div')
+  row.innerHTML='<input type="checkbox" checked aria-label="Show '+role+'"><button><i style="background:'+inks[role]+'"></i>'+role+'</button>'
+  const toggle=row.firstChild,button=row.lastChild
+  button.className=role===activeLayer?'active':''
+  button.onclick=()=>{
+   activeLayer=role
+   for(const b of $('#inks').querySelectorAll('button'))b.className=b===button?'active':''
+   if(!toggle.checked)toggle.click()
+  }
+  toggle.onchange=()=>{
+   if(!toggle.checked&&role===activeLayer){toggle.checked=true;toast('Choose another drawing layer first');return}
+   toggle.checked?hidden.delete(role):hidden.add(role)
+   group.children.filter(a=>a.data.role===role).forEach(a=>a.visible=toggle.checked)
+   select(selection)
+  }
+  $('#inks').append(row)
+ }
+ $('#assign').onclick=()=>safe(()=>{selected();selection.forEach(a=>paint(a,activeLayer));snapshot()})
  function pickTool(name){
   mode=name;for(const b of $('#pens').children)b.className=b.textContent===name?'active':''
  }
- for(const name of ['Select','Nodes','Line','Rectangle','Ellipse','Polygon','Arc','Bézier'])toolbar('#pens',name,()=>pickTool(name))
- pickTool('Select');load(job.outline)
+ for(const name of ['Select','Nodes','Pan','Line','Rectangle','Ellipse','Polygon','Arc','Bézier'])toolbar('#pens',name,()=>pickTool(name))
+ pickTool('Select');load(job.outline,job.roles)
  const snap=p=>{const n=Math.max(0,Number($('#snap').value));return n?pt(Math.round(p.x/n)*n,Math.round(p.y/n)*n):p}
  const tool=new scope.Tool()
  tool.onMouseDown=e=>{
   start=snap(e.point);shape=null;segment=null
+  if(mode==='Pan'){original=e.point;return}
   if(['Select','Nodes'].includes(mode)){
-   const hit=group.hitTest(e.point,{stroke:true,fill:true,segments:true,tolerance:7/zoom})
+   const hit=group.hitTest(e.point,{stroke:true,fill:true,segments:true,tolerance:7})
    if(!hit){select([]);return}
    let target=hit.item
    while(target.parent!==group)target=target.parent
@@ -68,6 +131,7 @@ function startCad(){
  }
  tool.onMouseDrag=e=>{
   const end=snap(e.point),delta=end.subtract(start)
+  if(mode==='Pan'){view.center=view.center.add(original.subtract(e.point));return}
   if(mode==='Select')selection.forEach((a,i)=>a.position=original[i].add(delta))
   else if(mode==='Nodes'){if(segment)segment.point=end}
   else{
@@ -82,7 +146,7 @@ function startCad(){
    if(mode==='Bézier'){shape=new Path();shape.moveTo(start);shape.cubicCurveTo(pt(start.x,end.y),pt(end.x,start.y),end)}
    if(shape)add(shape)
   }
-  dimensions()
+  if(selection.length)$('#dims').textContent=fmt(selection[0].bounds.x)+' × '+fmt(selection[0].bounds.y)+' mm'
  }
  tool.onMouseUp=()=>safe(()=>{if(shape)select([shape]);if(selection.length)snapshot()})
  const selected=()=>{if(!selection.length)throw Error('Select artwork first');return selection[0]}
@@ -92,45 +156,125 @@ function startCad(){
  action('Rotate 90°',()=>selection.forEach(a=>a.rotate(90)))
  action('Mirror',()=>selection.forEach(a=>a.scale(-1,1)))
  action('Align left',a=>selection.forEach(v=>v.translate(pt(a.bounds.left-v.bounds.left,0))))
- action('Centre',a=>a.position=view.center)
+ action('Centre',()=>{const d=sheet.bounds.center.subtract(dimensionsOf(selection).center);selection.forEach(a=>a.translate(d))})
  action('Join ends',a=>{const path=a.children?.[0]||a;path.closed=true;path.fillColor='#0a96811a'})
  for(const [label,method] of Object.entries({Union:'unite',Subtract:'subtract',Intersect:'intersect'}))action(label,a=>{
-  if(selection.length!==2)throw Error('Shift-click a second object')
+  if(selection.length!==2||a.data.role!==selection[1].data.role)throw Error('Select two objects on the same layer')
   const b=a[method](selection[1],{insert:false})
   if(!b.pathData)throw Error('Empty result')
-  selection.forEach(x=>x.remove());select([add(b)])
+  selection.forEach(x=>x.remove());select([add(b,a.data.role)])
  })
  action('Delete',()=>{selection.forEach(a=>a.remove());select([])})
+ function resetFrame(bounds){
+  const b=bounds||sheet.bounds
+  view.zoom=Math.min(1e4,1040/Math.max(b.width,.1),550/Math.max(b.height,.1))
+  view.center=b.center
+ }
+ $('#fit').onclick=()=>resetFrame()
+ $('#focus').onclick=()=>safe(()=>{selected();resetFrame(dimensionsOf(selection))})
+ $('#plus').onclick=()=>view.zoom=Math.min(10000,view.zoom*1.35)
+ $('#minus').onclick=()=>view.zoom=Math.max(zoom/4,view.zoom/1.35)
+ $('#move').onclick=()=>safe(()=>{
+  selected()
+  const b=dimensionsOf(selection),x=$('#cx').valueAsNumber,y=$('#cy').valueAsNumber
+  if(!(Math.abs(x)<=100000&&Math.abs(y)<=100000))throw Error('Check position')
+  selection.forEach(a=>a.translate(pt(x-b.x,y-b.y)));snapshot()
+ })
  $('#size').onclick=()=>safe(()=>{
-  const a=selected(),w=+$('#cw').value,h=+$('#ch').value
-  if(!(w>0&&h>0&&a.bounds.width&&a.bounds.height&&Math.max(w,h)<=100000))throw Error('Check dimensions')
-  a.scale(w/a.bounds.width,h/a.bounds.height);snapshot()
+  selected()
+  const b=dimensionsOf(selection),w=$('#cw').valueAsNumber,h=$('#ch').valueAsNumber
+  if(!(w>0&&h>0&&b.width&&b.height&&Math.max(w,h)<=100000))throw Error('Check dimensions')
+  selection.forEach(a=>a.scale(w/b.width,h/b.height,b.topLeft));snapshot()
+ })
+ $('#spin').onclick=()=>safe(()=>{
+  selected();const angle=$('#degrees').valueAsNumber
+  if(!Number.isFinite(angle))throw Error('Enter a rotation in degrees')
+  const pivot=dimensionsOf(selection).center
+  selection.forEach(a=>a.rotate(angle,pivot));snapshot()
+ })
+ function flatten(item){
+  const path=item.clone({insert:false})
+  path.flatten(.04)
+  const pts=path.segments.map(({point:p})=>[p.x,p.y])
+  if(path.closed&&pts.length)pts.push(pts[0])
+  return pts
+ }
+ $('#expand').onclick=()=>safe(()=>{
+  const a=selected(),mm=$('#offset').valueAsNumber
+  if(selection.length!==1||a.children?.length>1||!(a.children?.[0]||a).closed||!mm||Math.abs(mm)>1000)throw Error('Select a single closed outline and a nonzero offset within 1,000 mm')
+  const co=new ClipperLib.ClipperOffset(2,10),out=[]
+  co.AddPath(flatten(a.children?.[0]||a).slice(0,-1).map(([x,y])=>({X:Math.round(x*1000),Y:Math.round(y*1000)})),ClipperLib.JoinType.jtRound,ClipperLib.EndType.etClosedPolygon)
+  co.Execute(out,Math.round(mm*1000))
+  if(!out.length)throw Error('Offset collapses this shape')
+  select(out.map(line=>{const path=new Path(line.map(p=>pt(p.X/1000,p.Y/1000)));path.closed=true;return add(path)}));snapshot()
  })
  $('#apply').onclick=()=>safe(()=>{
   if(kind(byID(job.id))!=='path')throw Error('Open a contour template to transfer paths')
-  const a=selected()
-  if(selection.length!==1||a.children?.length>1)throw Error('Use one continuous path')
-  const path=(a.children?.[0]||a).clone({insert:false})
-  path.flatten(.05)
-  const b=path.bounds
-  if(Math.min(b.width,b.height)<1||path.segments.length>2499)throw Error('Select a simpler path at least 1 mm wide and high')
-  const pts=path.segments.map(({point:p})=>[(p.x-b.x)/b.width,(p.y-b.y)/b.height].map(v=>Math.max(0,Math.min(1,v))))
-  if(path.closed)pts.push(pts[0])
-  Object.assign(job,{points:pts,shape:'Polyline',w:b.width,h:b.height});markDirty();tab=0;editor()
+  selected()
+  const transfer=bundle(selection.flatMap(a=>(a.children||[a]).map(path=>({layer:a.data.role,points:flatten(path)}))))
+  Object.assign(job,transfer);markDirty();tab=0;editor()
  })
- $('#saveSVG').onclick=()=>download('artwork.svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+job.W+'mm" height="'+job.H+'mm" viewBox="0 0 '+job.W+' '+job.H+'">'+job.outline.map(d=>'<path stroke="black" fill="none" d="'+esc(d)+'"/>').join('')+'</svg>','image/svg+xml')
+ $('#saveSVG').onclick=()=>download('artwork.svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+job.W+'mm" height="'+job.H+'mm" viewBox="0 0 '+job.W+' '+job.H+'">'+group.children.filter(a=>a.visible).map(a=>'<path data-layer="'+a.data.role+'" stroke="'+inks[a.data.role]+'" fill="none" d="'+esc(a.pathData)+'"/>').join('')+'</svg>','image/svg+xml')
+ $('#openDXF').onclick=()=>pick('.dxf',s=>{
+  if(scope!==cadScope)return
+  const shapes=dxfGeometry(s)
+  if(!confirm('Place DXF at the top left using millimetres? Unrecognized layer names become Cut. Check dimensions and layers.'))return
+  select(shapes.map(({points,closed,role})=>{
+   const path=new Path(points.map(([x,y])=>pt(x,y)))
+   path.closed=closed
+   return add(path,role)
+  }))
+  snapshot()
+ })
  $('#readSVG').onclick=()=>pick('.svg',s=>{
+  if(scope!==cadScope)return
   const xml=new DOMParser().parseFromString(s,'image/svg+xml')
   const paths=[...xml.querySelectorAll('path')]
-  if(!paths.length||paths.length>100||xml.querySelector('parsererror,[transform],use,image,rect,circle,polyline,polygon,ellipse,text,line'))throw Error('Convert to plain SVG paths with transforms applied')
+  if(!paths.length||paths.length>200||xml.querySelector('parsererror,[transform],use,image,rect,circle,polyline,polygon,ellipse,text,line'))throw Error('Convert to plain SVG paths with transforms applied')
   if(!confirm('Import path coordinates as millimetres? Verify scale before use.'))return
-  select(paths.map(e=>add(new CompoundPath(e.getAttribute('d')))));snapshot()
+  const pending=paths.map(e=>{
+   const path=new CompoundPath({pathData:e.getAttribute('d'),insert:false})
+   if(!path.pathData)throw Error('Empty SVG path')
+   return [path,e.getAttribute('data-layer')]
+  })
+  select(pending.map(([path,name])=>add(path,layerNames.includes(name)?name:activeLayer)));snapshot()
+ })
+ toolbar('#pens','Text to curves',()=>{
+  show('Text to curves','<p>Select a local TTF or OTF font. Only outlines are saved in the project.</p><div class="fields"><label class="full">Font file<input id="localfont" type="file" accept=".ttf,.otf"></label><label class="full">Text<input id="letters" maxlength="80" value="OMEGA"></label><label>Em size mm<input id="emsize" type="number" min="1" value="24"></label></div><p id="fontError"></p><button id="makeText" class="primary">Insert outlines</button>')
+  $('#makeText').onclick=async()=>{
+   try{
+    const f=$('#localfont').files[0],value=$('#letters').value,n=$('#emsize').valueAsNumber
+    if(!f||f.size>16000000||!value.trim()||!(n>=1&&n<=1000))throw Error('Check font, size and text. Maximum font size is 16 MB.')
+    const font=opentype.parse(await f.arrayBuffer())
+    if(!modal.open||!$('#makeText'))return
+    if([...value].some(c=>!font.charToGlyphIndex(c)))throw Error('The font lacks one or more characters')
+    const d=font.getPath(value,0,0,n).toPathData(4)
+    if(!d||d.length>50000)throw Error('Use shorter text')
+    const path=new CompoundPath(d);path.position=sheet.bounds.center
+    select([add(path)]);snapshot();modal.close();pickTool('Select')
+   }catch(e){if($('#fontError'))$('#fontError').textContent=e.message}
+  }
+ })
+ toolbar('#effects','Select all',()=>select(group.children.filter(a=>a.visible)))
+ toolbar('#effects','Grid copies',()=>{
+  selected()
+  show('Grid copies','<div class="fields"><label>Columns<input id="columns" type="number" value="2"></label><label>Rows<input id="rows" type="number" value="2"></label><label>Gap mm<input id="pitch" type="number" value="5"></label></div><p id="gridError"></p><button id="gridApply">Create copies</button>')
+  $('#gridApply').onclick=()=>{
+   const cols=+$('#columns').value,rows=+$('#rows').value,g=+$('#pitch').value
+   if(![cols,rows].every(a=>Number.isInteger(a)&&a>0)||g<0||g>10000||group.children.length+(cols*rows-1)*selection.length>200){$('#gridError').textContent='Use positive whole counts, nonnegative spacing and at most 200 objects.';return}
+   const b=dimensionsOf(selection),all=[...selection]
+   for(let i=1;i<cols*rows;i++)for(const a of selection){
+    const copy=add(a.clone(),a.data.role);copy.translate(pt((b.width+g)*(i%cols),(b.height+g)*Math.floor(i/cols)));all.push(copy)
+   }
+   modal.close();select(all);safe(snapshot)
+  }
  })
  $('#bitmap').onclick=()=>{
   const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg'
   input.onchange=async()=>{
    try{
     const img=await createImageBitmap(input.files[0]),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+    if(scope!==cadScope){img.close();return}
     const ratio=300/Math.max(img.width,img.height),w=canvas.width=Math.max(1,Math.round(img.width*ratio)),h=canvas.height=Math.max(1,Math.round(img.height*ratio))
     ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);img.close()
     const data=ctx.getImageData(0,0,w,h).data,rects=[]
@@ -201,4 +345,7 @@ function start3d(){
    timer=setInterval(()=>{if(!c.isConnected){clearInterval(timer);return}$('#progress').value=(+$('#progress').value+1)%101;draw()},60)}
   draw()
  }catch(e){$('#sceneNote').textContent=e.message}
+}
+function disposeCad(){
+ if(cadScope){cadScope.remove();cadScope=null}
 }

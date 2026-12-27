@@ -1,7 +1,7 @@
-from pathlib import Path
+import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/chromium')
+ b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
  p=b.new_page(viewport={'width':1400,'height':920})
  errors=[]
  def error(e):
@@ -36,6 +36,40 @@ with sync_playwright() as w:
  click('History');assert p.locator('#versions button').count()==1;click('Close')
  p.reload();p.locator('aside button').nth(2).click();p.locator('.card').first.click();click('CAD')
  assert p.evaluate('job.outline.length')==1
+ p.locator('#objects button').first.click()
+ p.locator('#cw').fill('120');p.locator('#ch').fill('80');click('Resize')
+ p.locator('#cx').fill('50');p.locator('#cy').fill('50');click('Position')
+ click('Duplicate');p.locator('#cw').fill('30');p.locator('#ch').fill('20');click('Resize')
+ click('Select all')
+ click('Use selected artwork')
+ assert p.evaluate("job.shape==='Artwork' && job.paths.length===2 && job.w===120 && job.h===80")
+ assert p.locator('.drawing polyline').count()>=2
+ click('CAD');p.locator('#objects button').last.click()
+ click('Score');click('Move selection to layer')
+ assert p.evaluate("job.roles.join()==='Cut,Score'")
+ click('Undo');assert p.evaluate("job.roles.join()==='Cut,Cut'")
+ click('Redo');assert p.evaluate("job.roles.join()==='Cut,Score'")
+ click('Select all');click('Use selected artwork')
+ assert p.locator('.drawing [data-layer="Score"]').count()>0
+ click('Review G-code')
+ assert 'Mixed operations' in p.locator('#toast').inner_text()
+ click('Save project');click('CAD')
+ assert p.evaluate("job.roles.join()==='Cut,Score'")
+ click('Text to curves')
+ p.locator('#localfont').set_input_files('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+ click('Insert outlines')
+ p.wait_for_function("job.outline.length===3")
+ click('Fit sheet')
+ p.evaluate('scrollTo(0,0)')
+ p.wait_for_timeout(200)
+ if os.environ.get('OMEGA_SCREENSHOT'):p.screenshot(path=os.environ['OMEGA_SCREENSHOT'],full_page=True)
+ click('Undo')
+ click('Cut');p.locator('#objects button').first.click()
+ click('Offset mm');assert p.evaluate('job.outline.length===3')
+ click('Undo')
+ p.locator('#objects button').first.click();click('Grid copies');click('Create copies')
+ assert p.evaluate('job.outline.length===5')
+ click('Undo')
  click('Equipment record');p.locator('#f_make').fill('Sample')
  click('Drive calculator');assert '400 steps' in p.locator('#driveResult').inner_text();click('Close')
  with p.expect_download() as out:click('.ocnc')

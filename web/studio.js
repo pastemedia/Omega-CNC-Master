@@ -193,9 +193,9 @@ function dxf(){
  safe(()=>{
   const p=job,{paths}=motion(p)
   const lines=[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES']
-  for(const path of paths){
+  for(const [index,path] of paths.entries()){
    const closed=path[0].join()===path.at(-1).join(),a=closed?path.slice(0,-1):path
-   lines.push(0,'LWPOLYLINE',100,'AcDbEntity',8,'TOOL_REVIEW',100,'AcDbPolyline',90,a.length,70,closed?1:0)
+   lines.push(0,'LWPOLYLINE',100,'AcDbEntity',8,layerAt(p,index).toUpperCase()+'_REVIEW',100,'AcDbPolyline',90,a.length,70,closed?1:0)
    for(const [x,y] of a)lines.push(10,x,20,fmt(p.H-y))
   }
   download(p.id+'-review.dxf',[...lines,0,'ENDSEC',0,'EOF'].join('\r\n'))

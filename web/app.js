@@ -15,7 +15,7 @@ function catalogCSV(){download('Omega-catalog.csv','\ufeffID,Machine,Industry,Pl
 function nav(id,title,n,symbol){return '<button class="nav '+(category===id?'active':'')+'" onclick="browse(\''+id+'\')">'+symbol+title+'<small>'+n+'</small></button>'}
 function browse(id=''){
  if(dirty&&!confirm('Discard unsaved edits?'))return
- if(dirty)clearDraft();dirty=false;clearInterval(ticker);job=null;category=id;filter='';cap='';limit=12
+ disposeCad();if(dirty)clearDraft();dirty=false;clearInterval(ticker);job=null;category=id;filter='';cap='';limit=12
  main.innerHTML='<aside><h4>Workspace</h4>'+nav('','All machines',200,icon('grid'))+nav('fav','Favourites',stars.length,icon('heart'))+nav('jobs','My projects',saved.length,icon('folder'))+'<hr><h4>Industries</h4>'+Object.entries(groups).map(([k,[title,list]])=>nav(k,title,list.split('|').length,dot(k))).join('')+'<hr><button onclick="catalogCSV()">'+icon('down')+' Export catalog</button></aside><section><div class="spread"><div><h1>'+(groups[id]?.[0]||({fav:'Favourites',jobs:'My projects'})[id]||'Machine library')+'</h1><p id="amount"></p></div><button class="primary" onclick="newProject()">'+icon('plus')+' New project</button></div><div class="row tools"><div class="search">'+icon('search')+'<input type="search" aria-label="Search machines" placeholder="Search machines, models or template IDs" oninput="filter=this.value;limit=12;results()"></div><select aria-label="Planner" onchange="cap=this.value;limit=12;results()"><option value="">All planners</option>'+Object.entries(types).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><div class="row switch">'+['grid','list'].map(v=>'<button aria-label="'+v+' view" id="'+v+'" onclick="mode=\''+v+'\';results()">'+icon(v)+'</button>').join('')+'</div></div><div id="cards"></div><button id="more" onclick="limit+=24;results()">Show more</button></section>'
  results();scrollTo(0,0)
 }
@@ -38,7 +38,7 @@ function pick(accept,cb){
  let i=document.createElement('input');i.type='file';i.accept=accept
  i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e6)throw Error('Use a file below 2 MB');cb(await f.text())}catch(e){toast('Cannot import. '+e.message)}};i.click()
 }
-function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(r.version!==1)throw Error('Expected an Omega v1 project');edit(r.project.id,'',validate(r.project));markDirty()})}
+function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(![1,2].includes(r.version))throw Error('Expected an Omega project');edit(r.project.id,'',validate(r.project));markDirty()})}
 function edit(id,key='',data){
  clearInterval(ticker);activeKey=key;job=validate(data||structuredClone(saved.find(x=>x.key===key)?.p||defaults(id)));dirty=false;tab=0;editor();scrollTo(0,0)
 }
@@ -50,7 +50,7 @@ function save(copy=false){
  catch(e){toast(e.message)}
 }
 function removeJob(){if(confirm('Remove this local project and its version history?')){let next=saved.filter(x=>x.key!==activeKey);if(store('jobs',next)){revision('remove');saved=next;clearDraft();dirty=false;browse('jobs')}}}
-function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:1,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
+function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:2,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
 function field(k,title,options=null,full=false){
  const v=job[k],attrs=' aria-label="'+title+'" id="f_'+k+'" '
  return '<label class="'+(full?'full':'')+'">'+title+(options?'<select '+attrs+' onchange="update(\''+k+'\',this.value,true)">'+options.map(x=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x||'Generic template')+'</option>').join('')+'</select>':'<input '+attrs+' type="'+(typeof v==='number'?'number" step="any':'text')+'" value="'+esc(v)+'" oninput="update(\''+k+'\',this.value)">')+'</label>'
@@ -66,7 +66,7 @@ function setup(t){
  const k=kind(t),models=refs.filter(r=>r[0]===t.id),src=models.find(r=>r[1]===job.model),nest=['guillotine','sheet','box','path','print'].includes(k)
  let fields=field('name','Project name',null,true)+field('intent','Workflow',['Existing machine','Upgrade machine','New machine'],true)+(models.length?field('model','Model reference',['',...models.map(r=>r[1])],true):'')+field('material','Material')+field('q','Quantity')+field('W',k==='book'?'Trim width':'Stock width')+field('H',k==='book'?'Trim height':'Stock height')
  if(nest)fields+=field('w','Piece width')+field('h','Piece height')+field('m','Margin')+field('gap','Gap')+'<label class="row full"><input style="width:auto" type="checkbox" '+(job.rotate?'checked':'')+' onchange="update(\'rotate\',this.checked)">Allow 90° rotation</label>'
- if(k==='path')fields+=field('shape','Geometry',['Rectangle','Ellipse','Polyline'],true)+'<button class="full" onclick="importPath()">Import CSV, SVG or DXF contour</button>'
+ if(k==='path')fields+=field('shape','Geometry',['Rectangle','Ellipse','Polyline',...(job.paths.length?['Artwork']:[])],true)+'<button class="full" onclick="importPath()">Import CSV, SVG or DXF contour</button>'
  if(k==='box')fields+=field('depth','Depth')+field('tab','Glue tab')
  if(k==='print')fields+=field('bleed','Bleed per side')+'<label class="row full"><input type="checkbox" style="width:auto" '+(job.registration?'checked':'')+' onchange="update(\'registration\',this.checked)">2 mm trim marks inside bleed</label>'
  if(k==='book')fields+=field('pages','Pages')+field('caliper','Leaf caliper')
@@ -88,7 +88,7 @@ function drawing(p,r){
  if(r.k==='reference')return machine(byID(p.id))
  if(r.k==='book'){items=rect(0,0,W,H)+rect(W+r.spine+2*p.allowance,0,W,H)+line(W,0,W,H)+line(W+r.spine+2*p.allowance,0,W+r.spine+2*p.allowance,H);W=W*2+r.spine+2*p.allowance}
  else if(r.k==='fold'){for(let i=1;i<p.panels;i++)items+=line(r.panel*i,0,r.panel*i,H)}
- else if(r.k==='path')items=contours(p,r).map(pts=>'<polyline fill="none" points="'+pts.join(' ')+'"/>').join('')
+ else if(r.k==='path')items=layeredSVG(p,r)
  else for(let i=0;i<r.n;i++){
  const {x,y}=slot(p,r,i)
  if(r.k==='box'){
@@ -112,7 +112,7 @@ function preview(){
  const p=job,t=byID(p.id)
  try{
  const r=plan(p)
- $('#preview').innerHTML='<div class="panel"><div class="spread"><h2>'+types[r.k]+'</h2><span class="badge">'+t.id+' · Planning only</span></div><p>'+esc(p.name)+' · '+esc(p.material)+' · '+p.W+' × '+p.H+' mm · Qty '+p.q+'</p><div class="drawing">'+drawing(p,r)+'</div><div class="metrics">'+r.metrics.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div>'+r.notes.map(n=>'<p>'+n+'</p>').join('')+review(p,r)+'<p>'+esc(p.sequence.join(' → '))+'</p><p>'+esc(p.notes)+'</p><div class="note">'+({reference:'Reference template. Record specifications and review the workflow in Sequence.',box:'Concept net only. Orange lines show folds. Check flaps, tab and board allowances.',path:'First sheet only. Nominal paths exclude kerf, depth and tool compensation.',print:'Single-sided repeat layout. Verify bleed, gripper and registration.'}[r.k]||'Planning estimates only. Verify dimensions and machine clearances.')+'</div><div class="row"><button class="primary" onclick="window.print()">Print job ticket</button>'+(r.k==='path'?'<button onclick="playPath()">Play contour</button><button onclick="toolPreview()">Toolpath</button>':'') +jobExports(r)+(r.k==='book'?'<button onclick="download(\'pagination.csv\',signatureCSV(job))">Pagination CSV</button>':'')+(r.k==='reference'?'':'<button onclick="download(job.id+\'-review.svg\',drawing(job,plan(job)),\'image/svg+xml\')">Export SVG</button>')+(p.controller==='GRBL 1.1'&&!p.model&&['CNC-002','LAS-001'].includes(p.id)?'<button onclick="codePreview()">Review G-code</button>':'')+'</div></div>'
+ $('#preview').innerHTML='<div class="panel"><div class="spread"><h2>'+types[r.k]+'</h2><span class="badge">'+t.id+' · Planning only</span></div><p>'+esc(p.name)+' · '+esc(p.material)+' · '+p.W+' × '+p.H+' mm · Qty '+p.q+'</p><div class="drawing">'+drawing(p,r)+'</div><div class="metrics">'+r.metrics.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div>'+r.notes.map(n=>'<p>'+n+'</p>').join('')+artworkLegend(p)+review(p,r)+'<p>'+esc(p.sequence.join(' → '))+'</p><p>'+esc(p.notes)+'</p><div class="note">'+({reference:'Reference template. Record specifications and review the workflow in Sequence.',box:'Concept net only. Orange lines show folds. Check flaps, tab and board allowances.',path:'First sheet only. Nominal paths exclude kerf, depth and tool compensation.',print:'Single-sided repeat layout. Verify bleed, gripper and registration.'}[r.k]||'Planning estimates only. Verify dimensions and machine clearances.')+'</div><div class="row"><button class="primary" onclick="window.print()">Print job ticket</button>'+(r.k==='path'?'<button onclick="playPath()">Play contour</button><button onclick="toolPreview()">Toolpath</button>':'') +jobExports(r)+(r.k==='book'?'<button onclick="download(\'pagination.csv\',signatureCSV(job))">Pagination CSV</button>':'')+(r.k==='reference'?'':'<button onclick="download(job.id+\'-review.svg\',drawing(job,plan(job)),\'image/svg+xml\')">Export SVG</button>')+(p.controller==='GRBL 1.1'&&!p.model&&['CNC-002','LAS-001'].includes(p.id)?'<button onclick="codePreview()">Review G-code</button>':'')+'</div></div>'
  }catch(e){$('#preview').innerHTML='<div class="note bad">'+esc(e.message)+'</div>'}
 }
 function codePreview(){try{const code=dryRun(job);show('GRBL 1.1 · XY simulation','<p>Motion commands can move a real machine. Use only in an offline simulator. XY travel checked against project inputs. No Z clearance or tool activation.</p><pre>'+esc(code.slice(0,6000))+'</pre><button onclick="download(\'simulation-only.nc.txt\',dryRun(job))">Save simulation text</button>')}catch(e){toast(e.message)}}
@@ -132,6 +132,7 @@ function hardware(){
 }
 function showProgrammer(){show('USBasp · blank chip only','<p>With power off, have a technician verify ISP connections, target supply and PB5 LED resistor. Use a dedicated blank ATmega328P on an isolated fixture. Requires AVRDUDE and USBasp. Do not use on installed boards.</p><p>From the folder containing the downloaded file, first check the chip identity.</p><pre>avrdude -c usbasp -p m328p -B 10 -n</pre><p>Only for signature 0x1E950F and a confirmed blank target, program and verify with</p><pre>avrdude -c usbasp -p m328p -B 10 -U flash:w:omega-led.hex:i -U flash:v:omega-led.hex:i</pre><p>Stop on any mismatch. Never override the signature check. Disconnect ISP before observing the LED.</p>')}
 function editor(){
+ disposeCad()
  clearInterval(ticker)
  const t=byID(job.id)
  main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics'].map((v,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'</div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():diagnostics())+'</section>'
