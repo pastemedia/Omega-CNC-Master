@@ -76,7 +76,7 @@ function boardView(p){
  return '<svg viewBox="134 116 118 83" style="width:100%;background:#17594f;border-radius:6px;margin-top:12px">'+lines+pads+'</svg>'
 }
 function diagnostics(){
- const checks=['Omega CNC Studio 1.1.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
+ const checks=['Omega CNC Studio 1.2.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
  if(draftProblem)checks.push(draftProblem)
  return '<div class="panel"><h2>Diagnostics</h2><pre>'+esc(checks.join('\n'))+'</pre><p>No live machine connected. Checks are limited to the configured model.</p><button id="report">Save report</button></div>'
 }
@@ -126,7 +126,7 @@ function showHistory(data){
  }
 }
 if(typeof window!=='undefined'&&window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>showHistory(e.data))
-function controllerReport(input){
+function controllerReport(input,count=3){
  const fields=new Map(),axes=[]
  for(const line of input.trim().split(/\r?\n/)){
   const match=line.trim().match(/^\$(\d+)=(\d+(?:\.\d+)?)(?:\s+.*)?$/)
@@ -135,7 +135,7 @@ function controllerReport(input){
    fields.set(+match[1],Number(match[2]))
   }
  }
- for(let i=0;i<3;i++){
+ for(let i=0;i<count;i++){
   const travel=fields.get(130+i),steps=fields.get(100+i),feed=fields.get(110+i)
   if(!Number.isFinite(travel)||travel<=0||travel>100000)throw Error('Missing or invalid GRBL $'+(130+i)+' travel')
   axes.push({travel,steps,feed})

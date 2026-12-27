@@ -1,10 +1,20 @@
-# Omega CNC Studio | 1.1.0 · Offline planning
+# Omega CNC Studio | 1.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.2.0 · CNC setup and programming
+
+1. From the library choose **Set up CNC**. Pick an XYZ router (GRBL 1.1 or LinuxCNC), XY laser (GRBL 1.1) or vinyl plotter (HP-GL). Name the machine and record its firmware revision. These are generic simulation formats.
+2. Enter each axis's usable travel in mm and maximum feed in mm/min. For GRBL you can paste one saved $$ report with steps ($100–102), rates ($110–112) and travel ($130–132). XY profiles need only the first two entries in each group. Controller settings can differ from measured limits. Verify the numbers before continuing. The lowest selected axis limit caps program feeds.
+3. Optionally enter current steps/mm, requested distance and measured distance. The suggested scale equals current scale × requested / measured. It appears alongside the existing value in the project drives record. Investigate backlash, units and mechanical errors independently. No controller settings are changed.
+4. Choose a rectangle or ellipse profile, or a router pocket or drill operation. Enter actual stock, tool and program dimensions. The examples are illustrative. XY zero is the lower-left stock corner. Z zero is the top surface. Preview the simulation and download the setup report. **Open in CAM** creates an unsaved editable project. Save it and use **Equipment record → Equipment presets** to reuse its limits.
+5. In generic router or laser CAM, **Check G-code** accepts a text file, pasted program or current simulation. It checks a restricted linear subset and reports the first rejected line. Declare G21 G90 G94. Use explicit G0 or G1 blocks with space-separated words, a separate Z block on routers, a positive feed for the first G1 and M2 or M30 to finish. XY stays within stock including tool radius. Router XY rapids require clearance. Exclusion checks assume straight segments. Controller-specific rapid trajectories, actual work offsets, machine state, fixtures, arcs, macros and live tooling fall outside the checker. Plotter output has no G-code checker.
+
+The wizard never connects to machinery. The simulation text can contain motion commands. Keep it off physical controllers. Commissioning, wiring, safety circuits, homing, hardware limits and physical verification require qualified personnel and the manufacturer procedure.
 
 ## New in 1.1.0
 
@@ -28,7 +38,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search twelve offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search fourteen offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

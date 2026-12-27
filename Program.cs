@@ -15,7 +15,7 @@ public static class Program
         bool smoke=Array.IndexOf(args,"--smoke-test")>=0;
         SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
         var browser = new WebView2();
-        var window = new Window { Title="Omega CNC Studio 1.1.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
+        var window = new Window { Title="Omega CNC Studio 1.2.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
         window.Loaded += async (_,_) =>
         {
             try

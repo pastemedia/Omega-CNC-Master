@@ -271,6 +271,8 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Set up CNC','From the library select Set up CNC. Choose a machine and simulation format. Enter usable travel and feed limits from your equipment record or import a saved GRBL settings report. Verify every value. The smallest axis limit caps the program feed.','To review calibration, enter the current steps/mm, requested distance and measured distance per axis. Verify the calculated scale independently. The app never writes these values to the controller.','Preview the first program, download the review text and open CAM. Save the project. Under Equipment record use Equipment presets to reuse the measured limits. Select the simulation post again on each new job.'],
+ ['Check G-code','In generic router or laser CAM, use Check G-code. Open a text file or use the current simulation. This checks a restricted set of linear moves in absolute millimetres with explicit feed per minute. Use a separate Z block for a router.','Inspect the first reported error. Unsupported commands stop the review. The check assumes a lower-left origin and stock surface Z zero. It cannot verify the physical machine, tool, fixtures, homing or controller state.'],
  ['Make a carton and export a batch','In CAD, select Flap carton or Box sleeve. Enter dimensions between scores. Check the glue tab and allowance on a physical proof. The drawing is centred on the sheet.','For single closed outlines use Batch nesting. Optimize the batch, download All sheets backup and restore it through Backups to review each sheet separately.'],
  ['Review a bench controller','Use Controller designer to exchange a Logic profile. Pin labels .h contains string labels for review. Connector CSV maps the MCU harness to each header. Do not fabricate unrouted board drafts.','In Equipment record, open GRBL status. Paste a captured log or listen on an isolated Windows bench port. Port opening can reset a device. Disconnect motors, tools and machine wiring. No serial commands are transmitted.'],
 
@@ -286,13 +288,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

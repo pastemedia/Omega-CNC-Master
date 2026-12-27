@@ -376,5 +376,31 @@ assert(statusReport('<Idle|MPos:1,2,-3.1><Alarm|WPos:4,5,6>').includes('Work XYZ
 assert.throws(()=>statusReport('<Idle|MPos:1,NaN,2>'))
 assert.throws(()=>statusReport('<Run|MPos:1,2,3|WPos:4,5,6>'))
 assert.throws(()=>controllerReport(['$130=1','$130=2'].join(String.fromCharCode(10))),/Duplicate/)
+const first12={id:'CNC-002',name:'Study',firmware:'Test',controller:'GRBL 1.1 XYZ',pattern:'Rectangle',axes:[{travel:200,limit:800,steps:80,commanded:100,actual:80},{travel:150,limit:900},{travel:25,limit:400}],W:100,H:80,w:40,h:30,m:10,diameter:3,feed:200,plunge:80,clearance:3,thickness:3,cutDepth:1,passDepth:.5}
+assert.equal(axisScale(80,100,80),100)
+assert.throws(()=>axisScale(80,20,0))
+assert.equal(controllerReport(['$130=100','$131=80'].join(String.fromCharCode(10)),2).length,2)
+for(const pattern of ['Rectangle','Ellipse','Drill','Pocket']){
+ const {p,m,code}=firstProgram({...first12,pattern})
+ assert.equal(p.maxFeed,400)
+ assert(p.drives.includes('review 100 steps/mm'))
+ assert.equal(reviewLinear(p,code).moves.length,m.moves.length)
+}
+const router12=firstProgram(first12)
+assert.throws(()=>firstProgram({...first12,feed:450}),/maximum/)
+assert.throws(()=>firstProgram({...first12,W:240}),/travel/)
+assert.throws(()=>firstProgram({...first12,m:0}),/radius/)
+assert.throws(()=>firstProgram({...first12,clearance:25}),/Z travel/)
+for(const [id,controller] of [['LAS-001','GRBL 1.1'],['SIG-001','HP-GL review']]){
+ const {p,code}=firstProgram({...first12,id,controller,axes:first12.axes.slice(0,2)})
+ assert.equal(p.axes,2)
+ if(id==='LAS-001')assert(reviewLinear(p,code).linear>0)
+ else assert(code.startsWith('IN;PA;'))
+}
+const check12=(...lines)=>reviewLinear(router12.p,['G21 G90 G94','G0 Z3','G0 X10 Y10',...lines,'G0 Z3','M2'].join(String.fromCharCode(10)))
+assert.equal(check12('G1 X20 F100').linear,10)
+for(const bad of ['G1 X200 F100','G1 Z-3 F50','G1 X30 F401','G1 X20 X30 F20','G91','G2 X5','M3','G1 X5','G0 Z-1','G1 X20 Z0 F100'])assert.throws(()=>check12(bad,'G1 X20 F100'),/Line 4/)
+assert.throws(()=>check12('G1 Z-1 F50','G0 X40'),/clearance/)
+assert.throws(()=>reviewLinear({...router12.p,keepX:20,keepY:0,keepW:5,keepH:80},router12.code),/zone/)
 console.log('OK')
 `)
