@@ -189,7 +189,7 @@ function runNest(){
  let r
  try{r=nestPlan(validate(job))}catch(e){result.textContent=e.message;throw e}
  const metrics=[['Pieces',r.count],['Sheets',r.sheets.length],['Utilization',fmt(r.used/r.area*100)+'%'],['Unused',fmt((r.area-r.used)/1e6)+' m²'],['Material',r.priced?job.currency+' '+fmt(r.cost):'Unpriced']]
- result.innerHTML='<div class="spread"><h2>Batch report</h2><button id="nestReport">Batch CSV</button></div><div class="metrics">'+metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+r.mode+' · Estimated material only. No labor, tax or setup.</p><div class="spread"><select aria-label="Preview sheet" id="nestPage">'+r.sheets.map((s,i)=>'<option value="'+i+'">Sheet '+(i+1)+' · '+s.w+' × '+s.h+' mm</option>').join('')+'</select><button id="nestExport">Sheet SVG</button></div><div id="nestPreview"></div>'
+ result.innerHTML='<div class="spread"><h2>Batch report</h2><button id="nestReport">Batch CSV</button></div><div class="metrics">'+metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+r.mode+' · Estimated material only. No labor, tax or setup.</p><div class="spread"><select aria-label="Preview sheet" id="nestPage">'+r.sheets.map((s,i)=>'<option value="'+i+'">Sheet '+(i+1)+' · '+s.w+' × '+s.h+' mm</option>').join('')+'</select><button id="nestCAM">Save batch and open sheet in CAM</button><button id="nestExport">Sheet SVG</button></div><div id="nestPreview"></div>'
  const page=$('#nestPage')
  function draw(){
   const s=r.sheets[page.value]
@@ -197,8 +197,23 @@ function runNest(){
    const n=s.items.filter(a=>a.id===i).length
    return n?'<p><span class="dot" style="--c:'+colors[i%colors.length]+'"></span> '+esc(b.name)+' × '+n+'</p>':''
   }).join('')
+  $('#nestCAM').onclick=()=>safe(()=>{
+   const next=sheetCAM(job,s,+page.value+1)
+   save()
+   if(dirty||!activeKey)throw Error('Save the batch before opening a separate sheet')
+   edit(next.id,'',next);markDirty();tab=8;editor()
+  })
   $('#nestExport').onclick=()=>download('nest-sheet-'+(+page.value+1)+'.svg',nestSVG(s),'image/svg+xml')
  }
  page.onchange=draw;draw()
  $('#nestReport').onclick=()=>download('batch.csv',nestCSV(job,r),'text/csv')
+}
+
+// One sheet is one full-size part so that grid fitting cannot move its origin.
+function sheetCAM(p,s,index){
+ const W=s.w,H=s.h
+ const paths=s.items.map(a=>({layer:'Cut',points:[...a.pts,a.pts[0]].map(([x,y])=>[x/(1000*W),y/(1000*H)])}))
+ const next=validate({...p,name:p.name.slice(0,80)+' · Sheet '+index,W,H,w:W,h:H,m:0,q:1,sheetIndex:1,shape:'Artwork',paths,points:[],rotate:false,layout:'Grid',outline:[],roles:[],operations:[],batch:[],stockSizes:[],camLayer:'Cut',strategy:'Profile',side:'Centre',tabCount:0,controller:'Unspecified'})
+ plan(next)
+ return next
 }

@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.6.0
+# Omega CNC Studio | Engineering preview 0.7.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -17,6 +17,18 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
 
+## CAD and imports in 0.7.0
+
+Open [08-Tray-and-guides.ocnc](examples/08-Tray-and-guides.ocnc) and choose **CAD**. The sample uses a 100 × 65 mm base, 20 mm walls and 10 mm glue ears. Use **Tray dieline** in a blank drawing to change these dimensions. The perimeter and four slits are Cut paths. The eight folds are Score lines. Check board caliper, grain, crease allowances and assembly on a physical mockup before use.
+
+- **Registration marks** creates four corner crosses on the Guide layer. Visible guides appear in the CAD SVG and are omitted from CAM transfer. These are visual references only. There is no camera alignment, distortion correction or vendor mark protocol.
+- **Import PDF** accepts a page number. **Trace image** accepts a PNG or JPEG and its full width in millimetres. Select a threshold, destination layer and either all dark regions including holes or the largest silhouette. Files are processed locally (20 MB maximum). PDF.js renders a single page at 1,400 pixels on the long side without annotations. Scale is approximate. Thin details, unsupported fonts, large embedded images and fine gaps may disappear. Inspect the curves and measure a known dimension. No OCR or native PDF path recovery is performed.
+- **Import DXF** converts planar circular arcs and circles to straight segments with nominal chord error up to 0.04 mm. Convert splines, bulges, blocks and nonplanar geometry before import.
+- **Nodes** lets you drag anchors and Bézier handles. **Smooth nodes** changes the selected geometry. Use Undo to revert. **Text to curves** keeps up to six local TTF/OTF fonts in memory for this session. Pick a session font or supply a new file. Engrave is the default text layer. Only the resulting paths are stored.
+- **Nesting → Optimize batch → Save batch and open sheet in CAM** saves the batch locally and opens a separate unsaved project. The selected sheet is a single full-size drawing, preserving all part coordinates. It starts with a centre profile, no tabs, no saved operations and an unspecified controller. Verify stock, travel, cutter spacing and compensation again. Save this project separately.
+
+The offline build embeds PDF.js 5.4.624 under the Apache 2.0 license (see Notices/PDFjs.txt). Use a current Chrome, Edge or WebView2 runtime.
+
 ## Mixed-part nesting in 0.6.0
 
 Open [07-Mixed-sign-batch.ocnc](examples/07-Mixed-sign-batch.ocnc), select **Nesting**, then **Optimize batch**. Two 110 × 110 mm sheets each hold a corner bracket and a plaque within its recess. One 75 × 75 mm sheet holds the last plaque. The five parts use 22,875 mm² of 29,825 mm². The example costs 72 INR in stock. Select each sheet to inspect its placement.
@@ -28,7 +40,7 @@ Open [07-Mixed-sign-batch.ocnc](examples/07-Mixed-sign-batch.ocnc), select **Nes
 
 The planner tests three greedy arrangements with different stock and part priorities. It compares complete layouts by total material cost when all sizes are priced, then by sheet area and count. With missing prices it uses area and count. This bounded search may miss feasible or better arrangements. Split large batches if the search limit is reached.
 
-Limits are 16 part types, 8 sheet sizes, 500 total copies and 3–128 vertices per simple polygon. Minimum gap is 0.01 mm. Coordinates round to 0.001 mm. Curves are approximated. Holes, open paths, multiple layers, guillotine constraints, automatic kerf compensation and fixture detection are unsupported. Nesting is an independent material planning view. CAM, Operations and Costing continue to use the original job. Check machine travel and stock suitability separately.
+Limits are 16 part types, 8 sheet sizes, 500 total copies and 3–128 vertices per simple polygon. Minimum gap is 0.01 mm. Coordinates round to 0.001 mm. Curves are approximated. Holes, open paths, multiple layers, guillotine constraints, automatic kerf compensation and fixture detection are unsupported. The batch report is separate from Costing. Transfer a selected sheet to a new CAM project as described above. Check machine travel and stock suitability separately.
 
 ## Multi-operation CAM in 0.5.0
 
@@ -72,7 +84,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 
 ## Planning and testing a job
 
-- The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG paths in mm or trace the largest dark silhouette from a raster image. Transfer visible selected paths into one contour job. PDF, AI, CDR, full DXF and multi-operation machine output are outside this preview.
+- The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG paths in mm or trace dark contours from PNG, JPEG or PDF pages. Transfer visible selected paths into one contour job. Native PDF vector extraction, AI, CDR, full DXF and multi-operation machine output are outside this preview.
 - Build a cycle with paired Repeat and End repeat, If sensor and End if, Delay, Count and Wait for sensor. The trace is bounded at 1,000 events. Arduino and IEC Structured Text downloads replay simulated states without actuator outputs. Timers on the PLC preview are recorded values. These exports do not implement machine firmware or real-time control. The LED wizard remains independent.
 - Print layouts support a gripper allowance, opposing duplex positions and trim marks. Pagination CSV uses nested four-page folding pairs inside each signature. Confirm binding direction, creep, paper grain and press allowances. The packaging view is a concept net and envelope. 3D views are illustrative and do not check fixtures or mechanical collisions.
 - Costing uses manually supplied stock on hand, unit cost, waste, time, rate, setup and markup. Estimates exclude tax. Save and use History for prior revisions. Draft recovery stores the last valid edit. Windows retains up to 12 explicit versions per saved project in %LOCALAPPDATA%/OmegaCNC/projects.db, the browser up to five versions in local storage. Export .ocnc backups separately.
@@ -82,7 +94,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 1. Start a CNC-002 router job and open CAD. Draw a rectangle, set its width and height and click Resize. Use X and Y with Position to set the top left. Snap controls the drawing grid interval in mm. Pan by dragging with the Pan tool. Use Fit selection to zoom in.
 2. Draw a smaller ellipse inside the panel on Cut. Use Shift-click on the object list to select the cutout and the panel. Select Use selected artwork. Both paths retain their shared dimensions and positions when nested. Area uses the even-odd rule on closed cut boundaries. Union overlapping solids before transfer. Open cut paths do not have a fill area.
 3. Back in CAD, choose Score or Engrave before drawing, or move a selection to that layer. Choose another layer before hiding the active layer. Visibility resets on reopening CAD. Guides are excluded from job transfers. Drawing SVG includes visible guides. The planner stores a separate snapshot. Reapply after editing. The 3D path view shows centre lines.
-4. Import SVG path elements in millimetres without transforms. Import DXF LINE and straight LWPOLYLINE entities in millimetres. DXF coordinates are rebased to the upper left. Unknown layers become Cut. Text to curves uses a local TTF or OTF, saved as geometry. Check glyph shaping and dimensions before use. The original font is not stored.
+4. Import SVG path elements in millimetres without transforms. Import DXF LINE, CIRCLE, ARC and straight LWPOLYLINE entities in millimetres. DXF coordinates are rebased to the upper left. Unknown layers become Cut. Text to curves uses a local TTF or OTF, saved as geometry. Check glyph shaping and dimensions before use. The original font is not stored.
 5. Use Grid copies for repeated objects. Offset mm creates an additional closed contour and leaves the source in place. Use a negative offset for an inset. Grouped artwork supports compensated cut profiles. Use SVG and DXF to review mixed layers, then filter by layer in CAM for single-operation simulation.
 
 ## Coverage

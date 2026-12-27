@@ -54,7 +54,7 @@ function artworkLegend(p){
  if(p.shape!=='Artwork')return ''
  return '<div class="row">'+layerNames.filter(s=>p.paths.some(a=>a.layer===s)).map(s=>'<b style="color:'+inks[s]+'">'+s+' × '+p.paths.filter(a=>a.layer===s).length+'</b>').join('')+'</div><p>CAD snapshot per piece · even-odd cut area. Reapply after editing the drawing.</p>'
 }
-// Read straight-segment DXF entities without executing embedded content.
+// Read planar DXF entities without executing embedded content.
 function dxfGeometry(source){
  const lines=source.trim().split(/\r?\n/).map(v=>v.trim())
  if(lines.length%2)throw Error('Incomplete DXF pair')
@@ -71,23 +71,57 @@ function dxfGeometry(source){
   if(key==='999')continue
   if(key!=='0')throw Error('Invalid entity')
   if(type==='ENDSEC'){done=true;break}
-  if(!['LINE','LWPOLYLINE'].includes(type))throw Error('Convert '+type+' to LINE or LWPOLYLINE')
+  if(!['LINE','LWPOLYLINE','ARC','CIRCLE'].includes(type))throw Error('Convert '+type+' to LINE or LWPOLYLINE')
   const tags=[]
   while(i<pairs.length&&pairs[i][0]!=='0')tags.push(pairs[i++])
   const values=id=>tags.filter(([k])=>k===id).map(([,v])=>v)
   if(tags.some(([k,v])=>['30','31','42','38','210','220'].includes(k)&&+v!==0||k==='230'&&+v!==1))throw Error('Use planar geometry without bulges')
   const x=values('10'),y=values('20')
   if(type==='LINE'){x.push(...values('11'));y.push(...values('21'))}
+  if(type==='CIRCLE'||type==='ARC'){
+   const read=k=>{
+    const v=values(k)
+    if(v.length!==1||!v[0]||!Number.isFinite(+v[0])||Math.abs(+v[0])>1e6)throw Error('Invalid DXF curve')
+    return +v[0]
+   }
+   const cx=read('10'),cy=read('20'),radius=read('40'),circle=type==='CIRCLE'
+   const a=circle?0:read('50'),sweep=circle?360:((read('51')-a)%360+360)%360
+   if(radius<=0||!sweep)throw Error('Invalid radius or arc sweep')
+   const steps=Math.ceil(sweep/360)*4*Math.ceil(Math.PI/4/Math.acos(Math.max(0,1-.04/radius)))
+   const n=Math.max(circle?32:2,Math.ceil(steps*sweep/360))
+   x.length=y.length=0
+   for(let j=0;j<(circle?n:n+1);j++){
+    const angle=(a+sweep*j/n)*Math.PI/180
+    x.push(String(cx+radius*Math.cos(angle)));y.push(String(cy+radius*Math.sin(angle)))
+   }
+  }
   if(x.length<2||x.length!==y.length||values('90').length&&+values('90')[0]!==x.length||[...x,...y].some(v=>!v||!Number.isFinite(+v)||Math.abs(+v)>1e6))throw Error('Invalid DXF coordinates')
   const name=values('8')[0]||'0'
   const role=layerNames.find(s=>name.toUpperCase().replace(/_REVIEW$/,'')===s.toUpperCase())||'Cut'
   total+=x.length
   if(total>12000||result.length>=200)throw Error('Simplify the DXF before import')
-  result.push({points:x.map((v,j)=>[+v,+y[j]]),closed:!!(+values('70')[0]&1),role})
+  result.push({points:x.map((v,j)=>[+v,+y[j]]),closed:type==='CIRCLE'||type==='LWPOLYLINE'&&!!(+values('70')[0]&1),role})
  }
  if(!done||!result.length)throw Error('No complete drawing found')
  const flat=result.flatMap(a=>a.points)
  const left=Math.min(...flat.map(a=>a[0])),top=Math.max(...flat.map(a=>a[1]))
  for(const line of result)line.points=line.points.map(([x,y])=>[x-left,top-y])
  return result
+}
+
+// Open tray with four integral glue ears, in mm. Scores stay separate.
+function trayNet(w,h,d,t){
+ if(![w,h,d,t].every(v=>Number.isFinite(v)&&v>=1&&v<=10000)||t>=d||t*2>=h)throw Error('Use positive dimensions and tabs shorter than the wall and half the base height')
+ const x=d+w,y=d+h,r=x+d,b=y+d,k=Math.min(t*.35,d*.2)
+ const cut=[[d,0],[x,0],[x, d-t],[r-k,d-t],[r,d],[r,y],[r-k,y+t],[x,y+t],[x,b],[d,b],[d,y+t],[k,y+t],[0,y],[0,d],[k,d-t],[d,d-t],[d,0]]
+ // Separate the glue ears from the end walls along the adjoining edges.
+ const slits=[d,x].flatMap(a=>[[[a,d-t],[a,d]],[[a,y],[a,y+t]]])
+ const score=[[[d,d],[x,d]],[[d,y],[x,y]],[[d,d],[d,y]],[[x,d],[x,y]],[[0,d],[d,d]],[[x,d],[r,d]],[[0,y],[d,y]],[[x,y],[r,y]]]
+ return [cut,...slits,...score].map((points,i)=>({points,layer:i<5?'Cut':'Score'}))
+}
+function registrationGuides(W,H,inset,size){
+ if(![W,H,inset,size].every(Number.isFinite)||size<=0||inset<=size/2||inset*2+size>=Math.min(W,H))throw Error('Keep all four crosses inside the sheet and apart')
+ return [inset,W-inset].flatMap(x=>[inset,H-inset].flatMap(y=>[
+  [[x-size/2,y],[x+size/2,y]],[[x,y-size/2],[x,y+size/2]]
+ ]))
 }

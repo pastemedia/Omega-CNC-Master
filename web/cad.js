@@ -21,6 +21,20 @@ function cadView(){
   </div></div>
  </div>`
 }
+const fontShelf=new Map()
+let pdfModule
+async function getPDFModule(){
+ if(pdfModule)return pdfModule
+ async function source(encoded){
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  return URL.createObjectURL(new Blob([await new Response(stream).arrayBuffer()],{type:'text/javascript'}))
+ }
+ const lib=await import(await source('__PDF_MODULE__'))
+ lib.GlobalWorkerOptions.workerSrc=await source('__PDF_WORKER__')
+ pdfModule=lib
+ return lib
+}
 let cadScope
 function startCad(){
  if(!(job.W>0&&job.H>0&&Math.max(job.W,job.H)<=100000)){ $('.cad').textContent='Correct the stock dimensions in Job planner before opening CAD.';return }
@@ -38,7 +52,7 @@ function startCad(){
  for(let x=grid;x<job.W;x+=grid)bg.addChild(new Path.Line(pt(x,0),pt(x,job.H)))
  for(let y=grid;y<job.H;y+=grid)bg.addChild(new Path.Line(pt(0,y),pt(job.W,y)))
  bg.strokeColor='#dce6ec';bg.strokeWidth=.7/zoom
- let mode='Select',selection=[],start,original,shape,segment,history=[{data:job.outline,roles:job.roles}],cursor=0
+ let mode='Select',selection=[],start,original,shape,segment,handle,history=[{data:job.outline,roles:job.roles}],cursor=0
  const toolbar=(el,name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>safe(fn);$(el).append(b);return b}
  let activeLayer='Cut'
  const hidden=new Set()
@@ -53,7 +67,7 @@ function startCad(){
  }
  function select(items){
   selection=items.filter(a=>a.visible)
-  for(const el of group.children)el.selected=selection.includes(el)
+  for(const el of group.children)el.fullySelected=selection.includes(el)&&mode==='Nodes',el.selected=selection.includes(el)
   dimensions()
  }
  function dimensions(){
@@ -111,7 +125,7 @@ function startCad(){
  }
  $('#assign').onclick=()=>safe(()=>{selected();selection.forEach(a=>paint(a,activeLayer));snapshot()})
  function pickTool(name){
-  mode=name;for(const b of $('#pens').children)b.className=b.textContent===name?'active':''
+  mode=name;select(selection);for(const b of $('#pens').children)b.className=b.textContent===name?'active':''
  }
  for(const name of ['Select','Nodes','Pan','Line','Rectangle','Ellipse','Polygon','Arc','Bézier'])toolbar('#pens',name,()=>pickTool(name))
  pickTool('Select');load(job.outline,job.roles)
@@ -121,11 +135,11 @@ function startCad(){
   start=snap(e.point);shape=null;segment=null
   if(mode==='Pan'){original=e.point;return}
   if(['Select','Nodes'].includes(mode)){
-   const hit=group.hitTest(e.point,{stroke:true,fill:true,segments:true,tolerance:7})
+   const hit=group.hitTest(e.point,{stroke:true,fill:true,segments:true,handles:mode==='Nodes',tolerance:7})
    if(!hit){select([]);return}
    let target=hit.item
    while(target.parent!==group)target=target.parent
-   if(mode==='Nodes')segment=hit.segment
+   if(mode==='Nodes'){segment=hit.segment;handle=hit.type==='handle-in'?'handleIn':hit.type==='handle-out'?'handleOut':null}
    select(e.modifiers.shift?[...new Set([...selection,target])]:[target])
    original=selection.map(a=>a.position.clone())
   }else select([])
@@ -134,7 +148,7 @@ function startCad(){
   const end=snap(e.point),delta=end.subtract(start)
   if(mode==='Pan'){view.center=view.center.add(original.subtract(e.point));return}
   if(mode==='Select')selection.forEach((a,i)=>a.position=original[i].add(delta))
-  else if(mode==='Nodes'){if(segment)segment.point=end}
+  else if(mode==='Nodes'){if(segment){if(handle)segment[handle]=end.subtract(segment.point);else segment.point=end}}
   else{
    shape?.remove();shape=null
    if(delta.length<.01)return
@@ -153,6 +167,7 @@ function startCad(){
  const selected=()=>{if(!selection.length)throw Error('Select artwork first');return selection[0]}
  toolbar('#effects','Undo',()=>undo(-1));toolbar('#effects','Redo',()=>undo(1))
  const action=(name,fn)=>toolbar('#effects',name,()=>{fn(selected());snapshot()})
+ action('Smooth nodes',()=>selection.forEach(a=>(a.children||[a]).forEach(path=>path.smooth())))
  action('Duplicate',()=>select(selection.map(a=>{const b=add(a.clone());b.translate(pt(5,5));return b})))
  action('Rotate 90°',()=>selection.forEach(a=>a.rotate(90)))
  action('Mirror',()=>selection.forEach(a=>a.scale(-1,1)))
@@ -241,18 +256,26 @@ function startCad(){
   select(pending.map(([path,name])=>add(path,layerNames.includes(name)?name:activeLayer)));snapshot()
  })
  toolbar('#pens','Text to curves',()=>{
-  show('Text to curves','<p>Select a local TTF or OTF font. Only outlines are saved in the project.</p><div class="fields"><label class="full">Font file<input id="localfont" type="file" accept=".ttf,.otf"></label><label class="full">Text<input id="letters" maxlength="80" value="OMEGA"></label><label>Em size mm<input id="emsize" type="number" min="1" value="24"></label></div><p id="fontError"></p><button id="makeText" class="primary">Insert outlines</button>')
+  show('Text to curves','<p>Choose a TTF or OTF file to keep in this session. Projects save only outlines.</p><div class="fields"><label>Session font<select id="fontShelf"><option value="">New file</option>'+[...fontShelf.keys()].map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label><button id="forgetFont">Forget font</button><label>Output layer<select id="fontRole"><option>Engrave</option><option>Cut</option><option>Score</option></select></label><label class="full">Font file<input id="localfont" type="file" accept=".ttf,.otf"></label><label class="full">Text<input id="letters" maxlength="80" value="OMEGA"></label><label>Em size mm<input id="emsize" type="number" min="1" value="24"></label></div><p id="fontError"></p><button id="makeText" class="primary">Insert outlines</button>')
+  $('#forgetFont').onclick=()=>{
+   const select=$('#fontShelf')
+   if(select.value){fontShelf.delete(select.value);select.selectedOptions[0].remove();select.selectedIndex=0}
+  }
   $('#makeText').onclick=async()=>{
    try{
     const f=$('#localfont').files[0],value=$('#letters').value,n=$('#emsize').valueAsNumber
-    if(!f||f.size>16000000||!value.trim()||!(n>=1&&n<=1000))throw Error('Check font, size and text. Maximum font size is 16 MB.')
-    const font=opentype.parse(await f.arrayBuffer())
+    if(!f&&!fontShelf.has($("#fontShelf").value)||f&&f.size>16000000||!value.trim()||!(n>=1&&n<=1000))throw Error('Check font, size and text. Maximum font size is 16 MB.')
+    const font=f?opentype.parse(await f.arrayBuffer()):fontShelf.get($('#fontShelf').value)
+    if(f){
+     if(fontShelf.size>=6&&!fontShelf.has(f.name))throw Error('Forget a font before adding another')
+     fontShelf.set(f.name,font)
+    }
     if(!modal.open||!$('#makeText'))return
     if([...value].some(c=>!font.charToGlyphIndex(c)))throw Error('The font lacks one or more characters')
     const d=font.getPath(value,0,0,n).toPathData(4)
     if(!d||d.length>50000)throw Error('Use shorter text')
     const path=new CompoundPath(d);path.position=sheet.bounds.center
-    select([add(path)]);snapshot();modal.close();pickTool('Select')
+    select([add(path,$('#fontRole').value)]);snapshot();modal.close();pickTool('Select')
    }catch(e){if($('#fontError'))$('#fontError').textContent=e.message}
   }
  })
@@ -270,32 +293,93 @@ function startCad(){
    modal.close();select(all);safe(snapshot)
   }
  })
- $('#bitmap').onclick=()=>{
-  const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg'
-  input.onchange=async()=>{
+ function drawLines(lines,dx=0,dy=0){
+  select(lines.map(({points,layer})=>{
+   const loop=closed(points)
+   const path=new Path((loop?points.slice(0,-1):points).map(([x,y])=>pt(x+dx,y+dy)))
+   path.closed=loop
+   return add(path,layer)
+  }))
+  snapshot();modal.close();pickTool('Select')
+ }
+ function wizard(title,inputs,fn){
+  show(title,'<div class="fields">'+inputs.map(([label,value],i)=>'<label>'+label+' mm<input id="dim'+i+'" type="number" value="'+value+'" step="any"></label>').join('')+'</div><p id="cadError"></p><button class="primary" id="generate">Insert geometry</button>')
+  $('#generate').onclick=()=>{
+   try{fn(...inputs.map((_,i)=>$('#dim'+i).valueAsNumber))}
+   catch(e){if($('#cadError'))$('#cadError').textContent=e.message}
+  }
+ }
+ toolbar('#pens','Tray dieline',()=>wizard('Open tray · Cut and Score',[['Base width',100],['Base height',65],['Wall',20],['Glue ear',10]],(w,h,d,t)=>{
+  const lines=trayNet(w,h,d,t),x=(job.W-w-2*d)/2,y=(job.H-h-2*d)/2
+  if(x<0||y<0)throw Error('Increase sheet dimensions or reduce the tray')
+  drawLines(lines,x,y)
+ }))
+ toolbar('#pens','Registration marks',()=>wizard('Four corner crosses · Guide only',[['Centre inset',10],['Cross span',6]],(a,b)=>{
+  drawLines(registrationGuides(job.W,job.H,a,b).map(points=>({layer:'Guide',points})))
+ }))
+ function traceDialog(pdf){
+  show(pdf?'Trace PDF page':'Trace image','<p>Convert dark regions to editable contours. Inspect small features and verify scale before transferring. PDF pages are rasterized locally.</p><div class="fields"><label class="full">Source<input id="traceFile" type="file" accept="'+(pdf?'.pdf':'image/png,image/jpeg')+'"></label>'+
+   (pdf?'<label>Page number<input id="tracePage" type="number" value="1"></label>':'<label>Image width mm<input id="traceWidth" type="number" value="100"></label>')+
+   '<label>Darkness threshold (1–254)<input id="threshold" type="number" value="128"></label><label>Layer<select id="traceRole">'+layerNames.map(k=>'<option '+(k===activeLayer?'selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Contours<select id="traceMode"><option>All including holes</option><option>Largest only</option></select></label></div><p id="traceStatus"></p><button id="runTrace" class="primary">Trace outlines</button>')
+  const run=$('#runTrace'),status=$('#traceStatus')
+  run.onclick=async()=>{
+   run.disabled=true;status.textContent='Reading artwork…'
    try{
-    const img=await createImageBitmap(input.files[0]),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
-    if(scope!==cadScope){img.close();return}
-    const ratio=300/Math.max(img.width,img.height),w=canvas.width=Math.max(1,Math.round(img.width*ratio)),h=canvas.height=Math.max(1,Math.round(img.height*ratio))
-    ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);img.close()
+    const f=$('#traceFile').files[0],threshold=$('#threshold').valueAsNumber,role=$('#traceRole').value,all=!$('#traceMode').selectedIndex
+    if(!f||f.size>20000000||!(threshold>=1&&threshold<=254))throw Error('Choose a file under 20 MB and a threshold from 1 to 254')
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+    let width
+    if(pdf){
+     const pageNumber=$('#tracePage').valueAsNumber
+     const lib=await getPDFModule()
+     const task=lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useWasm:false,maxImageSize:25000000,stopAtErrors:true})
+     try{
+      const doc=await task.promise
+      if(!Number.isInteger(pageNumber)||pageNumber<1||pageNumber>doc.numPages)throw Error('Choose page 1 through '+doc.numPages)
+      const page=await doc.getPage(pageNumber),base=page.getViewport({scale:1})
+      width=base.width*25.4/72
+      const viewport=page.getViewport({scale:1400/Math.max(base.width,base.height)})
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height)
+      await page.render({canvasContext:ctx,viewport,annotationMode:0}).promise
+     }finally{await task.destroy()}
+    }else{
+     width=$('#traceWidth').valueAsNumber
+     const img=await createImageBitmap(f),scale=Math.min(1,1400/Math.max(img.width,img.height))
+     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+     ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);img.close()
+    }
+    if(!modal.open||!run.isConnected||scope!==cadScope)return
+    const w=canvas.width,h=canvas.height,mm=width/w
+    if(!(width>=1&&width<=100000&&h*mm<=100000))throw Error('Check image dimensions')
     const data=ctx.getImageData(0,0,w,h).data,rects=[]
     for(let y=0;y<h;y++){
      let from=-1
      for(let x=0;x<=w;x++){
-      const i=(x+w*y)*4,ink=x<w&&data[i]+data[i+1]+data[i+2]<384
+      const i=(x+w*y)*4,ink=x<w&&data[i]+data[i+1]+data[i+2]<3*threshold
       if(ink&&from<0)from=x
-      if(!ink&&from>=0){rects.push([[from,y],[x,y],[x,y+1],[from,y+1]].map(([X,Y])=>({X,Y})));from=-1}
+      if(!ink&&from>=0){
+       if(rects.length>=50000)throw Error('Reduce detail or adjust the threshold')
+       rects.push([[from,y],[x,y],[x,y+1],[from,y+1]].map(([X,Y])=>({X,Y})));from=-1
+      }
      }
     }
     const c=new ClipperLib.Clipper(),out=[]
     c.AddPaths(rects,0,true);c.Execute(1,out,1,1)
-    const a=out.sort((a,b)=>Math.abs(ClipperLib.Clipper.Area(b))-Math.abs(ClipperLib.Clipper.Area(a)))[0]
-    if(!a)throw Error('No dark shape')
-    const path=new Path(a.map(({X,Y})=>pt(X,Y)));path.closed=true;path.simplify(1)
-    path.fitBounds(sheet.bounds.scale(.75));select([add(path)]);snapshot()
-   }catch(e){toast(e.message)}
-  };input.click()
+    const paths=out.sort((a,b)=>Math.abs(ClipperLib.Clipper.Area(b))-Math.abs(ClipperLib.Clipper.Area(a))).slice(0,all?out.length:1)
+    if(!paths.length)throw Error('No dark shapes detected')
+    if(paths.length+group.children.length>200||paths.reduce((n,a)=>n+a.length,0)>25000)throw Error('Too many details. Choose Largest only or adjust the threshold.')
+    select(paths.map(a=>{
+     const path=new Path(a.map(({X,Y})=>pt(X*mm,Y*mm)));path.closed=true
+     if(a.length>12)path.simplify(mm*.8)
+     return add(path,role)
+    }))
+    snapshot();modal.close();resetFrame(dimensionsOf(selection))
+   }catch(e){status.textContent=e.message;run.disabled=false}
+  }
  }
+ $('#bitmap').onclick=()=>traceDialog(false)
+ toolbar('#pens','Import PDF',()=>traceDialog(true))
+
 }
 function view3d(){
  return '<div class="panel"><div class="spread"><h2>3D geometry review</h2><small>Concept view · no collision certification</small></div><canvas id="scene" width="1120" height="520" style="width:100%;background:#eff4f8;margin-top:15px"></canvas><div class="fields"><label>Orbit<input id="angle" type="range" min="-180" max="180" value="32"></label><label>Progress<input id="progress" type="range" min="0" max="100" value="50"></label></div><button id="animate">Play / pause</button><p id="sceneNote"></p></div>'

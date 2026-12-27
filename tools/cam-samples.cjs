@@ -11,7 +11,11 @@ sign.operations=[takeOperation({...mark,camLayer:'Engrave',strategy:'Hatch',hatc
 const corner={...base,...bundle([{layer:'Cut',points:[[0,0],[100,0],[100,30],[30,30],[30,100],[0,100],[0,0]]}]),name:'Corner bracket',q:2,m:5,gap:3,W:110,H:110}
 const batch={...corner,name:'Mixed sign batch',batch:[nestPart(corner),nestPart({...base,name:'Square plaque',w:65,h:65,q:3})],stockSizes:[{w:110,h:110,qty:2,cost:30},{w:75,h:75,qty:1,cost:12}]}
 if(nestPlan(batch).sheets.length!==3)throw Error('Unexpected sheet count')
+const tray=trayNet(100,65,20,10)
+const drawing=[...tray.map(a=>({...a,points:a.points.map(([x,y])=>[x+20,y+20])})),...registrationGuides(180,145,10,6).map(points=>({points,layer:'Guide'}))]
+const packageJob={...defaults('LAS-001'),...bundle(tray),W:180,H:145,m:20,rotate:false,travelX:180,travelY:145,controller:'GRBL 1.1',q:1,name:'Open tray with registration guides',camLayer:'Cut',outline:drawing.map(a=>'M'+a.points.join('L')),roles:drawing.map(a=>a.layer)}
 const examples={
+ '08-Tray-and-guides':packageJob,
  '07-Mixed-sign-batch':batch,
  '06-Layered-sign':sign,
  '01-Profile-and-tabs':{...base,...detail,name:'Window frames · inside first',tabCount:4,tabHeight:1.5,tabWidth:6,side:'Outside',order:'Nearest eligible'},
