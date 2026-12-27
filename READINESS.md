@@ -1,0 +1,32 @@
+# Omega CNC Studio 1.0 RC2 engineering assessment
+
+**Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Software checks
+
+| Area | Verification | Boundary |
+| --- | --- | --- |
+| Planning | Node regression suite covers all 200 templates, ten worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
+| Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
+| Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
+| Persistence | The browser upgrade test loads RC1 and RC2 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
+| Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## RC2 audit findings
+
+- The planner had a separate DXF reader that ignored unit declarations. Both import routes now share the planar reader, which converts inches, centimetres and metres and rejects unsupported units. Files without units still assume millimetres.
+- Mixed-row optimization could return only a piece count when the best layout exceeded 5,000 slots. It now retains the regular grid when an explicit mixed layout would exceed that limit.
+- Imported projects could refer to an unknown tool preset. Validation now rejects it before CAM review.
+- Simulation review previously planned the same moves twice. It now checks the selected format against the motion already calculated. Multi-operation exports reuse each step's validated motion.
+- Unsupported SVG transforms and styling are rejected. SVG shapes with explicit physical dimensions and a matching viewBox are scaled before transfer. Documented unit assumptions still require operator review.
+
+## Outstanding production requirements
+
+Before any separate production deployment, qualified engineers must verify the specific model and controller documentation, electrical design, independent safety functions, interlocks, limits, fixtures, tooling, material behavior, post-processor output and actual hardware response. The simulator cannot establish safe motion. Do not send training files to equipment, fabricate the experimental boards or treat virtual PLC signals as safety functions.
+
+The isolated AVR LED bench wizard is a separate physical flash operation. It can erase chip contents. This release assessment does not verify flash hardware or authorize bench testing on installed controllers.
+
+## Reproduce
+
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the RC1 Omega.html from commit e5cdc94ab5ccd5a12fd16ef7e574b90121bbacdb to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

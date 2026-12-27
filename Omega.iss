@@ -1,7 +1,7 @@
 [Setup]
 AppId=OmegaCNCStudio
 AppName=Omega CNC Studio
-AppVersion=1.0.0-rc.1
+AppVersion=1.0.0-rc.2
 VersionInfoVersion=1.0.0.0
 AppSupportURL=https://github.com/pastemedia/Omega-CNC-Master
 AppUpdatesURL=https://github.com/pastemedia/Omega-CNC-Master/releases
@@ -24,6 +24,7 @@ WizardStyle=modern
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
+Source: "READINESS.md"; DestDir: "{app}"
 Source: "Upgrade.txt"; DestDir: "{app}"
 Source: "dist\OmegaCNC.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\Omega.html"; DestDir: "{app}"

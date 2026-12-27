@@ -125,7 +125,7 @@ function mixed(p,w,h,r){
   const n=i*cols(w)+j*cols(h)
   if(n>best){best=n;u=i;v=j}
  }
- if(!u||best>5000)return best>5000?{n:best}:r
+ if(!u||best>5000)return r
  const slots=[]
  for(let i=0;i<u+v;i++){
   const rot=i>=u,a=rot?h:w,b=rot?w:h

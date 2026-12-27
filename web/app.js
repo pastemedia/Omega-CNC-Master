@@ -7,7 +7,6 @@ const colors=['#dc8838','#ce5851','#3884ca','#169688','#7084d6','#8162be','#c292
 const dot=g=>'<i class="dot" style="--c:'+colors[Object.keys(groups).indexOf(g)]+'"></i>'
 function toast(x){$('#toast').textContent=x;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3700)}
 function show(title,body){modal.innerHTML='<div class="spread"><h2>'+esc(title)+'</h2><button onclick="modal.close()">Close</button></div>'+body;if(!modal.open)modal.showModal()}
-function guide(){show('About Omega CNC Studio','<p>Choose a machine, enter measurements in millimetres and review the plan. Save locally or download an .ocnc project for transfer. Open projects with the header button.</p><p>All 200 machine types are generic. Model references supply catalog details only. No machine is commissioned. Sequences use virtual inputs and timers. The training exports have no actuator outputs.</p><p>Designs and G-code are for review. Never send a simulation to equipment. Hardware safety systems require independent engineering and testing.</p><button onclick="catalogCSV()">Download machine catalog (CSV)</button>')}
 function download(file,data,type='text/plain'){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -68,7 +67,7 @@ function setup(t){
  const k=kind(t),models=refs.filter(r=>r[0]===t.id),src=models.find(r=>r[1]===job.model),nest=['guillotine','sheet','box','path','print'].includes(k)
  let fields=field('name','Project name',null,true)+field('intent','Workflow',['Existing machine','Upgrade machine','New machine'],true)+(models.length?field('model','Model reference',['',...models.map(r=>r[1])],true):'')+field('material','Material')+field('q','Quantity')+field('W',k==='book'?'Trim width':'Stock width')+field('H',k==='book'?'Trim height':'Stock height')
  if(nest)fields+=field('w','Piece width')+field('h','Piece height')+field('m','Margin')+field('gap','Gap')+'<label class="row full"><input style="width:auto" type="checkbox" '+(job.rotate?'checked':'')+' onchange="update(\'rotate\',this.checked)">Allow 90° rotation</label>'
- if(k==='path')fields+=field('shape','Geometry',['Rectangle','Ellipse','Polyline',...(job.paths.length?['Artwork']:[])],true)+'<button class="full" onclick="importPath()">Import CSV, SVG or DXF contour</button>'
+ if(k==='path')fields+=field('shape','Geometry',['Rectangle','Ellipse','Polyline',...(job.paths.length?['Artwork']:[])],true)+'<button class="full" onclick="importPath()">Import CSV, TSV, SVG or DXF contour</button>'
  if(k==='box')fields+=field('depth','Depth')+field('tab','Glue tab')
  if(k==='print')fields+=field('bleed','Bleed per side')+'<label class="row full"><input type="checkbox" style="width:auto" '+(job.registration?'checked':'')+' onchange="update(\'registration\',this.checked)">2 mm trim marks inside bleed</label>'
  if(k==='book')fields+=field('pages','Pages')+field('caliper','Leaf caliper')
@@ -76,12 +75,12 @@ function setup(t){
  if(posts(job).length>1)fields+=field('controller','Simulation',posts(job))+field('feed','Feed mm/min')
  return '<div class="work"><div class="panel"><div class="spread"><h3>Job settings</h3><span class="badge">mm</span></div><div class="fields">'+fields+settings(job,k)+field('notes','Operator notes',null,true)+'</div>'+(src?'<p>Manufacturer reference · '+(src[2]?src[2]+' × '+src[3]+' mm':'Family only')+'</p><p>'+esc(src[4])+'</p>':'')+'</div><div id="preview"></div></div>'
 }
-function importPath(){pick('.csv,.txt,.svg,.dxf',s=>{
+function importPath(){pick('.csv,.tsv,.txt,.svg,.dxf',s=>{
  let pts=parseXY(s)
- if(pts.length<2||pts.length>2500||pts.some(x=>x.length!==2||!x.every(Number.isFinite)))throw Error('Use 2–2500 numeric x,y rows, no header')
+ if(pts.length<2||pts.length>2500||pts.some(x=>x.length!==2||!x.every(Number.isFinite)))throw Error('Use 2–2500 numeric X,Y pairs')
  const axis=i=>pts.map(pt=>pt[i]),lo=[0,1].map(i=>Math.min(...axis(i))),size=lo.map((x,i)=>Math.max(...axis(i))-x)
  if(Math.min(...size)<1)throw Error('Both dimensions must be at least 1 mm')
- if(!confirm('Imported contour bounds '+fmt(size[0])+' × '+fmt(size[1])+' mm. Each coordinate unit is treated as 1 mm. Confirm scale before use.'))return;job.points=pts.map(pt=>pt.map((n,i)=>(n-lo[i])/size[i]));[job.w,job.h]=size;update('shape','Polyline',true)
+ if(!confirm('Imported contour bounds '+fmt(size[0])+' × '+fmt(size[1])+' mm. DXF units are converted. Unitless values use mm. Confirm scale before use.'))return;job.points=pts.map(pt=>pt.map((n,i)=>(n-lo[i])/size[i]));[job.w,job.h]=size;update('shape','Polyline',true)
 })}
 function drawing(p,r){
  let {W,H,m,gap,depth:d,tab:g,w,h}=p,items=''
@@ -137,7 +136,8 @@ function editor(){
  disposeCad()
  clearInterval(ticker)
  const t=byID(job.id)
- main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'<button class="'+(tab===12?'active':'')+'" onclick="tab=12;editor()">PLC &amp; HMI</button><button class="'+(tab===13?'active':'')+'" onclick="tab=13;editor()">Project review</button></div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():tab===12?plcView():tab===13?workflowView():diagnostics())+'</section>'
+ main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><div class="projectTitle"><div><h1>'+esc(t.name)+'</h1><p>'+t.id+' · '+t.category+' · '+esc(job.intent)+' · Uncommissioned</p></div><span id="saveState"></span></div><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'<button class="'+(tab===12?'active':'')+'" onclick="tab=12;editor()">PLC &amp; HMI</button><button class="'+(tab===13?'active':'')+'" onclick="tab=13;editor()">Project review</button></div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():tab===12?plcView():tab===13?workflowView():diagnostics())+'</section>'
+ saveStatus()
  if(!tab)preview()
  if(tab===4)showCost()
  if(tab===5)startCad()
@@ -146,10 +146,10 @@ function editor(){
  if(tab===12)startPLC()
  if(tab===7)$('#report').onclick=()=>download('diagnostics.txt',job.id+'\n'+$('main pre').textContent)
 }
-$('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')
+$('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')+' Manual'
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 browse();recover()
 function record(){
- return '<div class="panel"><h2>Equipment record</h2><p>Document the exact machine for this project. Travel and feed constrain the simulation. Zero means unset. Equipment notes do not certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Legacy X × Y mm')+field('travelX','X travel mm')+field('travelY','Y travel mm')+field('travelZ','Z travel mm')+field('maxFeed','Max feed mm/min')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div><div class="row"><button onclick="readController()">Inspect GRBL report</button><button onclick="calibration()">Drive calculator</button></div></div>'
+ return '<div class="panel"><div class="spread"><h2>Equipment record</h2><button onclick="equipmentShelf()">Equipment presets</button></div><p>Document the exact machine for this project. Travel and feed constrain the simulation. Zero means unset. Equipment notes do not certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Legacy X × Y mm')+field('travelX','X travel mm')+field('travelY','Y travel mm')+field('travelZ','Z travel mm')+field('maxFeed','Max feed mm/min')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div><div class="row"><button onclick="readController()">Inspect GRBL report</button><button onclick="calibration()">Drive calculator</button></div></div>'
 }
 

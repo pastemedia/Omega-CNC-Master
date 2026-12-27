@@ -1,11 +1,11 @@
-Omega CNC Studio 1.0.0 RC1
+Omega CNC Studio 1.0.0 RC2
 Windows 10/11 x64 - offline planning and simulation
 
 Before upgrading
 Save work and close all instances. In versions before RC1, export important
-projects individually with the .ocnc button. In RC1, use Backups in the library
+projects individually with the .ocnc button. In RC1 or later, use Backups in the library
 to export the latest saved projects together. Store exports outside the app
-folder. Backups exclude unsaved drafts, history, favourites and tool presets.
+folder. Backups exclude unsaved drafts, history, favourites, equipment and tool presets.
 
 The installer reuses the previous per-user install directory. Your Windows
 profile remains under %LOCALAPPDATA%\OmegaCNC. The portable executable uses

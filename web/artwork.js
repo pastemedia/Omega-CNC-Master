@@ -61,7 +61,8 @@ function dxfGeometry(source){
  const pairs=[]
  for(let i=0;i<lines.length;i+=2)pairs.push([lines[i],lines[i+1]])
  const unit=pairs.findIndex(([k,v])=>k==='9'&&v==='$INSUNITS')
- if(unit>=0&&!['0','4'].includes(pairs[unit+1]?.[1]))throw Error('Convert the DXF to millimetres first')
+ const scale=unit<0?1:new Map([['0',1],['1',25.4],['4',1],['5',10],['6',1000]]).get(pairs[unit+1]?.[1])
+ if(!scale||unit>=0&&pairs[unit+1]?.[0]!=='70')throw Error('Unsupported DXF units. Use mm, cm, metres or inches.')
  const start=pairs.findIndex(([k,v])=>k==='2'&&v==='ENTITIES')
  if(start<0)throw Error('Missing ENTITIES section')
  const result=[]
@@ -77,7 +78,7 @@ function dxfGeometry(source){
   const values=id=>tags.filter(([k])=>k===id).map(([,v])=>v)
   if(tags.some(([k,v])=>['30','31','42','38','210','220'].includes(k)&&+v!==0||k==='230'&&+v!==1))throw Error('Use planar geometry without bulges')
   const x=values('10'),y=values('20')
-  if(type==='LINE'){x.push(...values('11'));y.push(...values('21'))}
+  if(type==='LINE'){if(['10','20','11','21'].some(k=>values(k).length!==1))throw Error('Invalid LINE');x.push(...values('11'));y.push(...values('21'))}
   if(type==='CIRCLE'||type==='ARC'){
    const read=k=>{
     const v=values(k)
@@ -86,8 +87,8 @@ function dxfGeometry(source){
    }
    const cx=read('10'),cy=read('20'),radius=read('40'),circle=type==='CIRCLE'
    const a=circle?0:read('50'),sweep=circle?360:((read('51')-a)%360+360)%360
-   if(radius<=0||!sweep)throw Error('Invalid radius or arc sweep')
-   const steps=Math.ceil(sweep/360)*4*Math.ceil(Math.PI/4/Math.acos(Math.max(0,1-.04/radius)))
+   if(radius<=0||radius*scale>1e6||!sweep)throw Error('Invalid radius or arc sweep')
+   const steps=Math.ceil(sweep/360)*4*Math.ceil(Math.PI/4/Math.acos(Math.max(0,1-.04/(radius*scale))))
    const n=Math.max(circle?32:2,Math.ceil(steps*sweep/360))
    x.length=y.length=0
    for(let j=0;j<(circle?n:n+1);j++){
@@ -105,7 +106,7 @@ function dxfGeometry(source){
  if(!done||!result.length)throw Error('No complete drawing found')
  const flat=result.flatMap(a=>a.points)
  const left=Math.min(...flat.map(a=>a[0])),top=Math.max(...flat.map(a=>a[1]))
- for(const line of result)line.points=line.points.map(([x,y])=>[x-left,top-y])
+ for(const line of result)line.points=line.points.map(([x,y])=>[(x-left)*scale,(top-y)*scale])
  return result
 }
 
@@ -124,4 +125,38 @@ function registrationGuides(W,H,inset,size){
  return [inset,W-inset].flatMap(x=>[inset,H-inset].flatMap(y=>[
   [[x-size/2,y],[x+size/2,y]],[[x,y-size/2],[x,y+size/2]]
  ]))
+}
+
+// A physical SVG viewport must map uniformly to the viewBox. Unitless
+// drawings retain Omega's convention of one coordinate unit per millimetre.
+function svgFrame(attrs){
+ function length(s){
+  if(s==null)return null
+  const match=String(s).trim().match(/^([0-9]+(?:\.[0-9]+)?)(mm|cm|in|px|pt)?$/)
+  if(!match||!(+match[1]>0))throw Error('Use positive SVG dimensions in mm, cm, in, px or pt')
+  return +match[1]*({mm:1,cm:10,in:25.4,px:25.4/96,pt:25.4/72}[match[2]]||1)
+ }
+ const w=length(attrs.width),h=length(attrs.height)
+ if(!attrs.viewBox){
+  if([attrs.width,attrs.height].some(s=>s&&/(cm|in|px|pt)$/.test(s.trim())))throw Error('Add a viewBox to scale this SVG')
+  return {x:0,y:0,scale:1}
+ }
+ const v=attrs.viewBox.trim().split(/[\s,]+/).map(Number)
+ if(v.length!==4||!v.every(Number.isFinite)||v[2]<=0||v[3]<=0)throw Error('Invalid SVG viewBox')
+ const sx=w/v[2],sy=h/v[3]
+ if(sx&&sy&&Math.abs(1-sx/sy)>.0001)throw Error('Match SVG page and viewBox proportions')
+ return {x:v[0],y:v[1],scale:sx||sy||1}
+}
+function cadDXF(lines){
+ const data=[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES']
+ if(!lines.length||lines.length>200)throw Error('Export 1–200 visible paths')
+ let count=0
+ for(const {role,points} of lines){
+  const loop=closed(points),pts=loop?points.slice(0,-1):points
+  count+=pts.length
+  if(pts.length<2||count>12000||!layerNames.includes(role)||pts.some(pt=>!pt.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)))throw Error('Check drawing size or simplify geometry before DXF export')
+  data.push(0,'LWPOLYLINE',100,'AcDbEntity',8,role,100,'AcDbPolyline',90,pts.length,70,loop?1:0)
+  for(const [x,y] of pts)data.push(10,fmt(x),20,fmt(-y))
+ }
+ return [...data,0,'ENDSEC',0,'EOF'].join('\r\n')
 }

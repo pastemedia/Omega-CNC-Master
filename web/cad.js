@@ -2,7 +2,7 @@
 function cadView(){
  return `<div class="panel cad">
   <div class="spread"><div><h2>Vector workspace</h2><small>${job.W} × ${job.H} mm · Shift-click to select several objects</small></div>
-  <div class="row"><button id="openDXF">Import DXF</button><button id="readSVG">Import SVG</button><button id="bitmap">Trace image</button><button id="saveSVG">Export SVG</button><button id="apply" class="primary">Use selected contour</button></div></div>
+  <div class="row"><button id="openDXF">Import DXF</button><button id="readSVG">Import SVG</button><button id="bitmap">Trace image</button><button id="cadDXF">Export DXF</button><button id="saveSVG">Export SVG</button><button id="apply" class="primary">Use selected contour</button></div></div>
   <div class="row" id="pens"></div>
   <div class="cad-main"><div class="cad-left">
    <div class="drawingboard"><canvas id="artboard" width="1100" height="610"></canvas></div>
@@ -234,7 +234,7 @@ function startCad(){
  $('#openDXF').onclick=()=>pick('.dxf',s=>{
   if(scope!==cadScope)return
   const shapes=dxfGeometry(s)
-  if(!confirm('Place DXF at the top left using millimetres? Unrecognized layer names become Cut. Check dimensions and layers.'))return
+  if(!confirm('Place DXF at the top left? Declared units convert to mm. Unitless files assume mm. Unrecognized layer names become Cut. Check dimensions and layers.'))return
   select(shapes.map(({points,closed,role})=>{
    const path=new Path(points.map(([x,y])=>pt(x,y)))
    path.closed=closed
@@ -242,16 +242,50 @@ function startCad(){
   }))
   snapshot()
  })
+ $('#cadDXF').onclick=()=>safe(()=>{
+  const lines=group.children.filter(a=>a.visible).flatMap(a=>(a.children||[a]).map(path=>({role:a.data.role,points:flatten(path)})))
+  download('artwork.dxf',cadDXF(lines),'application/dxf')
+ })
  $('#readSVG').onclick=()=>pick('.svg',s=>{
   if(scope!==cadScope)return
-  const xml=new DOMParser().parseFromString(s,'image/svg+xml')
-  const paths=[...xml.querySelectorAll('path')]
-  if(!paths.length||paths.length>200||xml.querySelector('parsererror,[transform],use,image,rect,circle,polyline,polygon,ellipse,text,line'))throw Error('Convert to plain SVG paths with transforms applied')
-  if(!confirm('Import path coordinates as millimetres? Verify scale before use.'))return
-  const pending=paths.map(e=>{
-   const path=new CompoundPath({pathData:e.getAttribute('d'),insert:false})
-   if(!path.pathData)throw Error('Empty SVG path')
-   return [path,e.getAttribute('data-layer')]
+  const xml=new DOMParser().parseFromString(s,'image/svg+xml'),root=xml.documentElement
+  if(root.localName!=='svg'||xml.querySelector('parsererror,[transform],[style],[clip-path],[mask],[visibility],[display]'))throw Error('Use plain visible geometry. Flatten transforms and styling before import.')
+  const nodes=[...root.querySelectorAll('*')]
+  if(nodes.some(e=>!['path','rect','circle','ellipse','polygon','polyline','line','g','title','desc'].includes(e.localName)))throw Error('Convert unsupported SVG elements to plain paths')
+  const shapes=nodes.filter(e=>!['g','title','desc'].includes(e.localName))
+  if(!shapes.length||shapes.length>200)throw Error('Use 1–200 SVG objects')
+  const frame=svgFrame({width:root.getAttribute('width'),height:root.getAttribute('height'),viewBox:root.getAttribute('viewBox')})
+  if(!confirm('Scale '+frame.scale.toPrecision(6)+' mm per coordinate unit. Verify dimensions and layer assignments after import.'))return
+  const pending=shapes.map(e=>{
+   const read=(key,fallback)=>{
+    const v=e.getAttribute(key)??fallback
+    if(v==null||!String(v).trim()||!Number.isFinite(+v))throw Error('Use numeric SVG coordinates for '+key)
+    return +v
+   }
+   const positive=k=>{const n=read(k);if(n<=0)throw Error('Check SVG '+k);return n}
+   let path
+   switch(e.localName){
+    case 'rect':
+     if(e.hasAttribute('rx')||e.hasAttribute('ry'))throw Error('Convert rounded rectangles to paths')
+     path=new Path.Rectangle({point:[read('x',0),read('y',0)],size:[positive('width'),positive('height')],insert:false});break
+    case 'circle':
+    case 'ellipse':{
+     const radius=e.localName==='circle'?[positive('r'),positive('r')]:[positive('rx'),positive('ry')]
+     path=new Path.Ellipse({center:[read('cx',0),read('cy',0)],radius,insert:false});break
+    }
+    case 'line':
+     path=new Path({segments:[[read('x1',0),read('y1',0)],[read('x2',0),read('y2',0)]],insert:false});break
+    case 'path':
+     path=new CompoundPath({pathData:e.getAttribute('d'),insert:false});break
+    default:{
+     const values=(e.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number)
+     if(values.length%2||values.length<4||!values.every(Number.isFinite))throw Error('Check SVG points')
+     path=new Path({segments:Array.from({length:values.length/2},(_,i)=>values.slice(i*2,i*2+2)),closed:e.localName==='polygon',insert:false})
+    }
+   }
+   path.translate(pt(-frame.x,-frame.y));path.scale(frame.scale,pt(0,0))
+   if(!path.pathData||![path.bounds.x,path.bounds.y,path.bounds.width,path.bounds.height].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error('Check SVG dimensions or empty paths')
+   return [path,e.closest('[data-layer]')?.getAttribute('data-layer')]
   })
   select(pending.map(([path,name])=>add(path,layerNames.includes(name)?name:activeLayer)));snapshot()
  })

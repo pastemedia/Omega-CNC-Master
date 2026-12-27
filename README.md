@@ -1,4 +1,4 @@
-# Omega CNC Studio | 1.0.0 Release Candidate 1
+# Omega CNC Studio | 1.0.0 Release Candidate 2
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -6,7 +6,17 @@
 
 Use the [engineering prereleases](https://github.com/pastemedia/Omega-CNC-Master/releases) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## First steps in RC1
+## Changes in RC2
+
+Use **Manual** in the header to search nine offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+
+**Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
+
+The project wizard includes grain orientation, press duplex settings and contour feed limits where applicable. The planner and CAD share a DXF reader with automatic conversion for declared inch, cm and metre units. Unknown declared units are rejected. Unitless drawings use mm.
+
+For CAD SVG import use plain paths, lines, rectangles, polygons, polylines, circles and ellipses. Uniform physical scaling supports mm, cm, in, px (96 per inch) and pt (72 per inch) with a viewBox. Unitless values are treated as mm. Flatten transforms, styling, text and rounded rectangles first. Confirm a known dimension and check layers. **Export DXF** flattens visible objects to planar polylines with mm units, including visible Guide marks. Reimport places drawing bounds at the upper left. This is a geometry review file.
+
+## First steps
 
 Select **New project** to choose from 200 templates grouped by industry. Choose **Worked examples** to open any of the ten bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
 
@@ -19,7 +29,7 @@ The second screen asks for the settings relevant to the machine. Dimensions are 
 ## Backups and Windows upgrades
 
 - Before upgrading from an older version, export important jobs individually as .ocnc files. Store copies outside the application directory. See [Upgrade.txt](Upgrade.txt) for installation and runtime notes.
-- On the RC1 library screen use **Backups → Download backup**. The .omega-backup file contains the latest saved projects in readable JSON. Keep it private. Unsaved edits, version history, favourites and tool presets are excluded.
+- On the library screen use **Backups → Download backup**. The .omega-backup file contains the latest saved projects in readable JSON. Keep it private. Unsaved edits, version history, favourites, equipment and tool presets are excluded.
 - Choose **Backups → Choose backup** to validate a file of up to 16 MB and preview project names. **Restore copies** creates new project IDs and adds a suffix to duplicate names. Invalid archives or insufficient local storage leave the existing library unchanged. The application does not merge histories or overwrite originals.
 - The per-user installer retains the application ID and previous install path. It offers a desktop shortcut. The Windows executable uses the existing WebView2 profile. The browser has separate storage. The installer replaces its bundled examples. Back up edited copies before reinstalling.
 
@@ -30,7 +40,7 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 1. Open PAP-001. The 900 × 640 mm sheet fits eight 210 × 297 mm pieces with a 5 mm margin. The 100-piece order requires 13 sheets. The ticket gives reference edges for the first sheet. Allow for trim, gripper, grain and waste before production.
 2. Select Save project to store a local copy. Save copy duplicates it. The .ocnc button exports portable JSON. Use Open project to import it. Browser and desktop storage are separate. Export important work before clearing site data.
 3. Try PKG-001 for a conceptual carton net, BND-001 for equal folds, BND-013 for a book block, or PRT-003 for single-sided repeat imposition.
-4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
+4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV and TSV accept X,Y pairs with optional headers. Semicolon-separated coordinates also work. Use a plain SVG polygon or polyline or one planar DXF Cut entity. Check scale and orientation. The example tag.csv is closed.
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
 
@@ -129,7 +139,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 
 ## Planning and testing a job
 
-- The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG paths in mm or trace dark contours from PNG, JPEG or PDF pages. Transfer visible selected paths into one contour job. Native PDF vector extraction, AI, CDR, full DXF and multi-operation machine output are outside this preview.
+- The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG shapes or trace dark contours from PNG, JPEG or PDF pages. Transfer visible selected paths into one contour job. Native PDF vector extraction, AI, CDR, full DXF and multi-operation machine output are outside this preview.
 - Build a cycle with paired Repeat and End repeat, If sensor and End if, Delay, Count and Wait for sensor. The trace is bounded at 1,000 events. Arduino and IEC Structured Text downloads replay simulated states without actuator outputs. Timers on the PLC preview are recorded values. These exports do not implement machine firmware or real-time control. The LED wizard remains independent.
 - Print layouts support a gripper allowance, opposing duplex positions and trim marks. Pagination CSV uses nested four-page folding pairs inside each signature. Confirm binding direction, creep, paper grain and press allowances. The packaging view is a concept net and envelope. 3D views are illustrative and do not check fixtures or mechanical collisions.
 - Costing uses manually supplied stock on hand, unit cost, waste, time, rate, setup and markup. Estimates exclude tax. Save and use History for prior revisions. Draft recovery stores the last valid edit. Windows retains up to 12 explicit versions per saved project in %LOCALAPPDATA%/OmegaCNC/projects.db, the browser up to five versions in local storage. Export .ocnc backups separately.
@@ -139,7 +149,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 1. Start a CNC-002 router job and open CAD. Draw a rectangle, set its width and height and click Resize. Use X and Y with Position to set the top left. Snap controls the drawing grid interval in mm. Pan by dragging with the Pan tool. Use Fit selection to zoom in.
 2. Draw a smaller ellipse inside the panel on Cut. Use Shift-click on the object list to select the cutout and the panel. Select Use selected artwork. Both paths retain their shared dimensions and positions when nested. Area uses the even-odd rule on closed cut boundaries. Union overlapping solids before transfer. Open cut paths do not have a fill area.
 3. Back in CAD, choose Score or Engrave before drawing, or move a selection to that layer. Choose another layer before hiding the active layer. Visibility resets on reopening CAD. Guides are excluded from job transfers. Drawing SVG includes visible guides. The planner stores a separate snapshot. Reapply after editing. The 3D path view shows centre lines.
-4. Import SVG path elements in millimetres without transforms. Import DXF LINE, CIRCLE, ARC and straight LWPOLYLINE entities in millimetres. DXF coordinates are rebased to the upper left. Unknown layers become Cut. Text to curves uses a local TTF or OTF, saved as geometry. Check glyph shaping and dimensions before use. The original font is not stored.
+4. Import SVG shapes without transforms. Import DXF LINE, CIRCLE, ARC and straight LWPOLYLINE entities in millimetres. DXF coordinates are rebased to the upper left. Unknown layers become Cut. Text to curves uses a local TTF or OTF, saved as geometry. Check glyph shaping and dimensions before use. The original font is not stored.
 5. Use Grid copies for repeated objects. Offset mm creates an additional closed contour and leaves the source in place. Use a negative offset for an inset. Grouped artwork supports compensated cut profiles. Use SVG and DXF to review mixed layers, then filter by layer in CAM for single-operation simulation.
 
 ## Coverage

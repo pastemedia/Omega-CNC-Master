@@ -34,3 +34,25 @@ dialog:has(#wizError) .fields{gap:9px}dialog:has(#createJob) .reviewRow{padding:
 .reviewRow .badge.bad{color:#9a301d;background:#ffe6de}
 .reviewRow .badge[data-state="Checked"]{color:#086654;background:#e5f7f0}
 .reviewRow .badge[data-state="Review"]{color:#86591e;background:#fff3d8}
+header{height:64px;background:#122a3e;color:#f8fbff;border:0;box-shadow:0 2px 10px #112f4614}
+header .brand strong{background:#1ca58d;color:#fff}
+header .brand span{color:#c3d5e0}
+header .online{color:#9fe4d4;white-space:nowrap}
+header #open,header #help{color:white;background:#ffffff0b;border:1px solid #ffffff32;padding:8px 12px}
+header #open:hover,header #help:hover{background:#ffffff24}
+header #help svg{height:18px;width:18px}
+aside{top:64px;height:calc(100vh - 64px)}
+section{padding-top:23px}
+.projectTitle{display:flex;align-items:center;justify-content:space-between;margin:20px 0 15px;gap:15px}
+.projectTitle h1{font-size:26px}
+#saveState{background:#e1f3ec;color:#176550;border-radius:18px;padding:7px 13px;font-weight:600}
+#saveState.pending{color:#885018;background:#ffefda}
+.tabs{background:white;border:1px solid var(--line);padding:5px;border-radius:12px;gap:2px;margin:10px 0 18px}
+.tabs button{padding:9px;font-size:13px}
+.tabs .active{background:#087b70;color:white}
+.tabs button:hover:not(.active){background:#eff5f7}
+dialog:has(#manualSearch){width:min(700px,94vw)}
+#lessons details{border-bottom:1px solid var(--line);padding:12px 0}
+#lessons summary{color:#125c5a;font-weight:650;cursor:pointer}
+#lessons p{margin:8px 12px;line-height:1.6}
+@media(max-width:850px){header .online{display:none}header{padding-inline:12px}.projectTitle{flex-wrap:wrap}.tabs button{padding:7px}}

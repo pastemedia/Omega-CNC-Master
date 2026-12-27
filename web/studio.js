@@ -83,7 +83,7 @@ function diagnostics(){
  return '<div class="panel"><h2>Diagnostics</h2><pre>'+esc(checks.join('\n'))+'</pre><p>No live machine connected. Checks are limited to the configured model.</p><button id="report">Save report</button></div>'
 }
 function markDirty(){
- dirty=true
+ dirty=true;saveStatus()
  if(job)try{localStorage.setItem('omega1draft',JSON.stringify({p:validate(job),key:activeKey}))}catch{}
 }
 function clearDraft(){try{localStorage.removeItem('omega1draft')}catch{}}

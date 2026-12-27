@@ -19,11 +19,12 @@ function wizardFields(p){
   fields.push(['w','Piece width'],['h','Piece height'],['m','Margin'],['gap','Gap'])
  }
  if(k==='box')fields.push(['depth','Carton depth'],['tab','Glue tab'])
- if(k==='print')fields.push(['bleed','Bleed'],['gripper','Gripper allowance'])
+ if(k==='print')fields.push(['bleed','Bleed'],['gripper','Gripper allowance'],['duplex','Sheet layout',['Single sided','Work and turn','Work and tumble']])
+ if(['sheet','path','print','guillotine','box'].includes(k))fields.push(['grain','Orientation',['Free','Fixed']])
  if(k==='fold')fields.push(['panels','Panels'],['foldType','Pattern',['Accordion','Roll']])
  if(k==='book')fields.push(['pages','Pages'],['caliper','Leaf thickness'])
  if(k==='path'){
-  fields.push(['travelX','X travel'],['travelY','Y travel'])
+  fields.push(['travelX','X travel'],['travelY','Y travel'],['feed','Feed mm/min'],['maxFeed','Maximum feed mm/min'])
   if(mill(p))fields.push(['travelZ','Z travel'],['thickness','Thickness'],['cutDepth','Cut depth'],['passDepth','Stepdown'])
  }
  fields.push(['board','Controller platform',Object.keys(boards)],['axes','Controller axes',[2,3,4,5]])
@@ -58,13 +59,16 @@ function reviewProject(p){
  })
  if(k==='reference')add('Equipment record',3,'Job ticket only. Add machine and controller documentation.')
  if(k==='path'){
+  add('Equipment record',3,[p.make,p.machineModel,p.firmware].filter(Boolean).join(' · ')||'Apply a machine preset or enter measured settings.')
   add('CAD',5,p.outline.length?p.outline.length+' objects · Reapply changes to update planner geometry.':'Planner uses '+p.shape+'. Draw or import artwork here.')
   if(!p.travelX||!p.travelY||mill(p)&&!p.travelZ)add('Machine travel',3,'Enter measured travel. Zero means unset.')
+  if(!p.diameter)add('Tool width',8,'Point preview only. Set a measured diameter or kerf.')
+  let previewMotion
   test('CAM simulation',8,()=>{
-   const m=motion(p)
+   const m=previewMotion=motion(p,r)
    return 'Sheet '+p.sheetIndex+' · '+p.strategy+' · '+m.paths.length+' paths · '+fmt(m.minutes)+' min'
   })
-  if(p.controller!=='Unspecified')test('Simulation post',8,()=>{dryRun(p);return p.controller+' · preview generated'})
+  if(p.controller!=='Unspecified')test('Simulation post',8,()=>{if(!previewMotion)throw Error('Resolve CAM simulation errors first');formatSimulation(p,previewMotion,true);return p.controller+' · format checked'})
   if(p.operations.length)test('Operations',9,()=>{
    const v=operationPlan(p);return v.rows.length+' operation'+(v.rows.length===1?'':'s')+' · '+v.changes+' tool change'+(v.changes===1?'':'s')+' · '+fmt(v.minutes)+' min'
   })
@@ -192,7 +196,7 @@ function restoreCopies(entries,projects){
  return [...restored,...entries]
 }
 function backupLibrary(){
- show('Project backups','<p>Back up the latest saved copy of each project on this device. Unsaved drafts, version history, favourites and tool presets are excluded.</p><div class="row"><button id="backupJobs">Download backup ('+saved.length+')</button><button id="loadJobs">Choose backup</button></div><p id="backupInfo" role="status"></p><div id="backupReview"></div>')
+ show('Project backups','<p>Back up the latest saved copy of each project on this device. Unsaved drafts, version history, favourites and tool and equipment presets are excluded.</p><div class="row"><button id="backupJobs">Download backup ('+saved.length+')</button><button id="loadJobs">Choose backup</button></div><p id="backupInfo" role="status"></p><div id="backupReview"></div>')
  const info=$('#backupInfo'),review=$('#backupReview')
  $('#backupJobs').disabled=!saved.length
  $('#backupJobs').onclick=()=>{
@@ -219,5 +223,77 @@ function backupLibrary(){
    }catch(e){info.textContent=e.message}
   }
   input.click()
+ }
+}
+
+// Equipment presets never change stock, artwork, CAM posts or control logic.
+const equipmentKeys=['make','machineModel','revision','firmware','drives','limits','travelX','travelY','travelZ','maxFeed','manual']
+function equipmentPreset(p,name){
+ const label=name.trim()
+ if(!label||label.length>60)throw Error('Use a preset name of 1–60 characters')
+ const valid=validate(p)
+ return {id:p.id,label,values:Object.fromEntries(equipmentKeys.map(k=>[k,valid[k]]))}
+}
+function applyEquipment(p,preset){
+ if(preset?.id!==p.id)throw Error('This preset belongs to another machine template')
+ const next={...p}
+ for(const key of equipmentKeys){
+  if(!Object.hasOwn(preset.values,key))throw Error('Incomplete machine settings')
+  next[key]=preset.values[key]
+ }
+ const valid=validate(next)
+ envelope(valid)
+ if(valid.maxFeed&&kind(byID(valid.id))==='path'&&valid.feed>valid.maxFeed)throw Error('Reduce the job feed before applying this preset')
+ return valid
+}
+function equipmentShelf(){
+ const list=read('machines',[])
+ show('Equipment presets','<p>'+job.id+' · Reuse identity, revision, firmware, drives, travel, maximum feed and manual reference on this device. Settings stay in the project after applying. Verify each value independently.</p><label>Preset name<input id="equipLabel" maxlength="60" value="'+esc(job.machineModel)+'"></label><div class="row"><button class="primary" id="saveEquipment">Save settings</button></div><p id="equipError" class="bad" role="alert"></p><div id="presetRows"></div>')
+ const run=fn=>{try{fn()}catch(e){$('#equipError').textContent=e.message}}
+ $('#saveEquipment').onclick=()=>run(()=>{
+  const item=equipmentPreset(job,$('#equipLabel').value)
+  if(list.length>=100||list.some(v=>v.id===item.id&&v.label===item.label))throw Error('Use a unique name. Limit 100 presets.')
+  if(!store('machines',[...list,item]))throw Error('Storage full')
+  equipmentShelf()
+ })
+ list.forEach((item,i)=>{
+  if(item.id!==job.id)return
+  const el=document.createElement('div'),v=item.values
+  el.className='block'
+  el.innerHTML='<strong>'+esc(item.label)+'</strong><p>Travel · '+[v.travelX,v.travelY,v.travelZ].map(x=>esc(x||'unset')).join(' × ')+' mm</p><div class="row"><button>Apply settings</button><button>Remove</button></div>'
+  el.querySelector('button').onclick=()=>run(()=>{
+   const next=applyEquipment(job,item)
+   if(!confirm('Replace equipment settings in this project with '+item.label+'?'))return
+   job=next;markDirty();modal.close();editor()
+  })
+  el.querySelectorAll('button')[1].onclick=()=>{if(confirm('Remove this preset?')&&store('machines',list.filter((_,j)=>i!==j)))equipmentShelf()}
+  $('#presetRows').append(el)
+ })
+}
+const lessons=[
+ ['Create a project','Choose New project and filter by industry. For a walkthrough, use Worked examples. Enter dimensions in millimetres and rates in mm/min. Zero travel means unset.','Check Project review and open each flagged section. Some templates supply a job ticket only. Save explicitly to include the project in a backup.'],
+ ['Cut and score a packaging tray','Choose Worked examples → Open tray with registration guides. Open CAD and inspect the Cut, Score and Guide layers. Use Tray dieline on a blank drawing to create a custom size.','Choose Select all and Use selected artwork. Guides stay in CAD. In CAM choose Score and Engrave, then Add to operations. Add a Cut profile last. Verify slits, folds and glue ears on a physical mockup.'],
+ ['Import artwork and check scale','Use CAD for plain SVG shapes, PDF tracing and planar DXF. Flatten transforms, styles and text to paths before SVG import. Rectangles with rounded corners must be converted to paths. Verify a known dimension in the selection panel.','DXF uses declared mm, cm, metres or inches. Unitless drawings assume mm. Export DXF flattens visible layers including guides to polylines. The drawing is rebased on import. CSV and TSV accept two columns with an optional X,Y header in the job planner.'],
+ ['Review a layered sign','Open the layered sign example and choose Operations. Load a step in CAM. Press Play, inspect the timeline and check the tool footprint at several depths.','Return to Operations and use Replace with current for changes. Inspect tool changes and export the setup sheet. Independent steps restart from the origin. Never concatenate or run simulations on equipment.'],
+ ['Nest a mixed batch','Open Mixed sign batch. Select Nesting → Optimize batch. Check each sheet, spacing, inventory and orientation. Use a locked orientation for grain-sensitive parts.','Export Batch CSV and Sheet SVG. Opening a nested sheet in CAM saves the batch and creates a separate draft. Recheck travel, kerf, part spacing, clamps and depth.'],
+ ['Equipment and controller setup','Open Equipment record and enter your machine identity and measured limits. Save an Equipment preset to reuse those fields for the same template. Revisiting a preset does not change the controller or post.','Open Electronics & firmware → Open controller designer. Review pin conflicts and toggle virtual limits. KiCad carrier files are unrouted studies. Do not fabricate or connect them. The separate LED wizard erases a blank AVR chip and requires an isolated fixture.'],
+ ['Test the paper feeder PLC','Open Sheet feeder and choose PLC & HMI. Toggle Start request and Guard closed. Step five times. Toggle Sheet detected on and off, advancing after each change. Repeat for three sheets.','Turn Jam on and step. Turn it off and step, then acknowledge. Outputs can resume automatically. Export logs before saving or leaving. This is an independent simulator without live I/O.'],
+ ['Back up and restore','Save all projects, then open Library → Backups → Download backup. Keep the JSON archive private and outside the install folder. Drafts, history, favourites, tool presets and equipment presets are excluded.','Choose backup and review the list before Restore copies. New project IDs protect existing entries. The browser and desktop have separate storage. Use .ocnc for individual transfers.'],
+ ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
+]
+function guide(){
+ show('Offline manual · RC2','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ function render(){
+  const query=$('#manualSearch').value.trim().toLowerCase()
+  $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
+ }
+ $('#manualSearch').oninput=render;render()
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.0 RC2',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+}
+function saveStatus(){
+ const el=$('#saveState')
+ if(el){
+  el.textContent=dirty?'Unsaved changes':activeKey?'Saved locally':'New project'
+  el.classList.toggle('pending',dirty)
  }
 }

@@ -110,22 +110,25 @@ function parseXY(s){
  const ns=s.match(/\bpoints\s*=\s*["']([^"']+)["']/i)?.[1].trim().split(/[\s,]+/).map(Number)
  if(!ns||ns.length%2||ns.length>4998)throw Error('Invalid polygon')
  const a=Array.from({length:ns.length/2},(_,i)=>ns.slice(i*2,i*2+2))
+ const attrs=Object.fromEntries([...s.match(/<svg\b[^>]*>/i)[0].matchAll(/\b(width|height|viewBox)\s*=\s*["']([^"']+)["']/g)].map(m=>[m[1],m[2]]))
+ const frame=svgFrame(attrs)
+ for(const point of a){
+  point[0]=(point[0]-frame.x)*frame.scale
+  point[1]=(point[1]-frame.y)*frame.scale
+ }
  if(/<polygon\b/i.test(s))a.push(a[0])
  return a
  }
- if(/LWPOLYLINE/i.test(s)){
- const arr=s.trim().split(/\r?\n/).map(x=>x.trim()),pairs=[]
- for(let i=0;i<arr.length;i+=2)pairs.push([arr[i],arr[i+1]])
- const start=pairs.findIndex(([k,v])=>k==='0'&&v==='ENTITIES')
- const sub=pairs.slice(pairs.findIndex(([k,v])=>k==='2'&&v==='ENTITIES')+1)
- const end=sub.findIndex(([k,v])=>k==='0'&&v==='ENDSEC')
- const rows=sub.slice(0,end)
- if(start>=0||end<0||rows.filter(([k])=>k==='0').length!==1||rows[0][1]!=='LWPOLYLINE'||rows.some(([k,v])=>['42','38','210','220'].includes(k)&&+v!==0||k==='230'&&+v!==1))throw Error('Use one flat, straight-segment DXF LWPOLYLINE')
- const x=rows.filter(([k])=>k==='10'),y=rows.filter(([k])=>k==='20')
- if(x.length!==y.length||x.length<2)throw Error('Missing coordinates')
- const pts=x.map(([,v],i)=>[Number(v),-Number(y[i][1])])
- if(Number(rows.find(([k])=>k==='70')?.[1])&1)pts.push(pts[0])
- return pts
+ if(/ENTITIES/i.test(s)){
+  const shapes=dxfGeometry(s)
+  if(shapes.length!==1||shapes[0].role!=='Cut')throw Error('Use CAD for multiple DXF entities or non-cut layers')
+  const {points,closed}=shapes[0]
+  return closed&&dist(points[0],points.at(-1))>0?[...points,points[0]]:points
  }
- return s.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim()?Number(x):NaN))
+ const rows=s.trim().split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+ const separator=rows[0]?.includes('\t')?'\t':rows[0]?.includes(';')?';':','
+ if(/^x(?:\s*\(mm\))?\s*[,;\t]\s*y(?:\s*\(mm\))?$/i.test(rows[0]))rows.shift()
+ const result=rows.map(row=>row.split(separator).map(x=>x.trim()?Number(x):NaN))
+ if(result.length<2||result.length>2500||result.some(pt=>pt.length!==2||!pt.every(Number.isFinite)))throw Error('Use 2–2500 rows of X and Y coordinates in millimetres')
+ return result
 }

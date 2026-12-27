@@ -24,6 +24,7 @@ function camControls(p){
  camLayer:['All','Cut','Score','Engrave'],order:['Inside first','Nearest eligible','Drawing order'],direction:['As drawn','Clockwise','Counterclockwise']}
 }
 function validateCam(p){
+ if(!Object.hasOwn(toolBank,p.tool))throw Error('Unknown tool preset')
  for(const [key,options] of Object.entries(camControls(p)))if(!options.includes(p[key]))throw Error('Unsupported '+key+' for this machine')
  if(!Number.isInteger(p.sheetIndex)||p.sheetIndex<1)throw Error('Use a positive whole sheet number')
  if(!Number.isInteger(p.tabCount)||p.tabCount>24)throw Error('Use 0–24 holding tabs')
@@ -250,21 +251,22 @@ function motion(p,r=plan(p)){
  }
  return {events,items,paths,passes,repeats,minutes,stats,moves}
 }
-function dryRun(p){
- const r=plan(p)
+function dryRun(p){return formatSimulation(p,motion(p))}
+function formatSimulation(p,m,checkOnly=false){
  if(!posts(p).includes(p.controller)||p.controller==='Unspecified')throw Error('Select a supported generic simulation post')
  if(!envelope(p).every(Boolean))throw Error('Enter measured X and Y travel')
  const xyz=p.controller.endsWith('XYZ'),linux=p.controller==='LinuxCNC XYZ'
  if(xyz&&!p.travelZ)throw Error('Enter measured Z travel for XYZ simulation')
- const m=motion(p,r)
  if(new Set(m.items.map(a=>a.layer)).size>1)throw Error('Mixed operations are for SVG and DXF review only. Select one layer.')
  if(m.items[0].layer!=='Cut'&&!['Engrave','Hatch'].includes(p.strategy))throw Error('Use Engrave or Hatch for non-cut layers.')
  if(!xyz&&(p.tabCount||['Drill','Pocket'].includes(p.strategy)||mill(p)&&p.strategy==='Hatch'))throw Error('Select an XYZ post for tabs, mill hatching, pockets or drilling')
  if(p.controller==='HP-GL review'){
   if(m.moves.some(v=>v.kind==='delay'))throw Error('HP-GL cannot represent a delay')
   if(Math.max(p.W,p.H)*40>32767)throw Error('Sheet exceeds this HP-GL review range')
+  if(checkOnly)return
   return ['IN;PA;',...m.moves.map(v=>(v.kind==='rapid'?'PU':'PD')+Math.round(v.x*40)+','+Math.round((p.H-v.y)*40)+';'),'PU;'].join('\n')
  }
+ if(checkOnly)return
  const lines=['(SIMULATION ONLY - tool off - millimetres - lower left origin)','G21 G90 G17 G94','M5 M9']
  if(linux)lines.push('G40 G49 G80','G61')
  if(xyz)lines.push('G0 Z'+fmt(p.clearance))
@@ -369,7 +371,7 @@ function operationPlan(p,includePosts=false){
    const start=minutes
    minutes+=m.minutes
    return {number:i+1,settings:takeOperation(q),change,start,minutes:m.minutes,paths:m.paths.length,passes:m.passes,stats:m.stats,
-    ...(includePosts?{simulation:dryRun(q)}:{})}
+    ...(includePosts?{simulation:formatSimulation(q,m)}:{})}
   }catch(e){throw Error('Operation '+(i+1)+' — '+e.message)}
  })
  return {sheet:p.sheetIndex,minutes,moves,changes,rows}
