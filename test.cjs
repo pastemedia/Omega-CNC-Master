@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','engine','art','hardware','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','nest','engine','art','hardware','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -189,5 +189,29 @@ assert.throws(()=>operationPlan({...signJob,operations:[{...signJob.operations[0
 const oldSign={...signJob}
 delete oldSign.operations
 assert.deepEqual(validate(oldSign).operations,[])
+const batchJob=validate(JSON.parse(fs.readFileSync('examples/07-Mixed-sign-batch.ocnc')).project)
+const packing=nestPlan(batchJob)
+assert.equal(packing.count,5)
+assert.equal(packing.cost,72)
+assert.equal(packing.used,22875)
+assert.equal(packing.sheets[0].items.length,2)
+assert(nestSVG(packing.sheets[0]).includes('polygon'))
+assert(nestCSV(batchJob,packing).includes('Corner bracket'))
+for(const s of packing.sheets)for(const [i,a] of s.items.entries()){
+ assert(a.pts.every(([x,y])=>x>=5000&&x<=(s.w-5)*1000&&y>=5000&&y<=(s.h-5)*1000))
+ assert(!s.items.slice(i+1).some(b=>nestOverlap(a,b,3000)))
+}
+assert.throws(()=>nestPlan({...batchJob,gap:6}),/No layout/)
+assert.throws(()=>nestPlan({...batchJob,stockSizes:batchJob.stockSizes.slice(0,1)}),/No layout/)
+assert.throws(()=>nestPlan({...batchJob,material:'Paper'}),/matching material/)
+assert.throws(()=>nestPlan({...batchJob,gap:0}),/gap/)
+assert.throws(()=>validate({...batchJob,batch:[{...batchJob.batch[0],points:[[0,0],[5000,3000],[0,3000],[4000,0]]}]}),/self-intersections/)
+const narrow={...batchJob,batch:[nestPart({...batchJob,rotate:true,shape:'Rectangle',w:50,h:20,q:1})],stockSizes:[{w:30,h:60,qty:1,cost:8}]}
+assert.equal(nestPlan(narrow).sheets[0].items[0].angle,90)
+assert.throws(()=>nestPlan({...narrow,grain:'Fixed'}),/No layout/)
+const cheap={...narrow,stockSizes:[...narrow.stockSizes,{w:90,h:90,qty:1,cost:3}]}
+assert.equal(nestPlan(cheap).cost,3)
+assert.equal(nestPlan({...cheap,stockSizes:cheap.stockSizes.map(s=>({...s,cost:0}))}).area,1800)
+assert.deepEqual(nestPlan(batchJob),packing)
 console.log('OK')
 `)

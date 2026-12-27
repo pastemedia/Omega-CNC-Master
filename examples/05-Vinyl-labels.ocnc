@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "project": {
     "hatchPitch": 1,
     "hatchAxis": "Horizontal",
@@ -20,6 +20,8 @@
     "keepH": 0,
     "sheetIndex": 1,
     "operations": [],
+    "batch": [],
+    "stockSizes": [],
     "registration": false,
     "maxFeed": 0,
     "travelX": 420,

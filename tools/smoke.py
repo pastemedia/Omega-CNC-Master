@@ -135,5 +135,27 @@ with sync_playwright() as w:
  assert p.evaluate("job.make==='Sample'&&tab===0&&dirty")
  p.evaluate('dirty=false;browse()')
  assert not p.evaluate("""library.map(t=>{edit(t.id);return document.querySelector('#preview .bad')?.textContent}).filter(Boolean)""")
+ with p.expect_file_chooser() as inp:click('Open project')
+ inp.value.set_files('examples/07-Mixed-sign-batch.ocnc')
+ p.locator('#f_name').wait_for()
+ click('Nesting');click('Optimize batch')
+ assert p.locator('#nestPreview polygon').count()==2
+ if os.environ.get('NEST_SCREENSHOT'):
+  p.evaluate("document.querySelector('#toast').style.display='none';scrollTo(0,0)")
+  p.screenshot(path=os.environ['NEST_SCREENSHOT'],full_page=True)
+ p.locator('#nestPage').select_option('2')
+ with p.expect_download() as svg:click('Sheet SVG')
+ assert '75mm' in svg.value.path().read_text()
+ with p.expect_download() as report:click('Batch CSV')
+ assert 'Square plaque' in report.value.path().read_text()
+ p.locator('#f_gap').fill('6')
+ assert p.locator('#nestReport').count()==0
+ click('Optimize batch')
+ assert 'No layout' in p.locator('#toast').inner_text()
+ p.locator('#f_gap').fill('3')
+ click('Add current part')
+ assert p.evaluate('job.batch.length===3')
+ click('Add sheet size')
+ assert p.evaluate('job.stockSizes.length===3')
  assert not errors
  print('Browser tests passed')

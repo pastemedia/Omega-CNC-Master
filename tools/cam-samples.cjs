@@ -1,6 +1,6 @@
 // Generate deterministic preview jobs. No external measurements or real fixture data.
 const fs=require('node:fs'),ClipperLib=require('clipper-lib')
-const src=['catalog','artwork','cam','process','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
+const src=['catalog','artwork','cam','process','nest','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
 eval(src+`
 const rect=(x,y,w,h)=>({layer:'Cut',points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]})
 const detail=bundle([rect(0,0,92,62),rect(32,21,28,20)])
@@ -8,7 +8,11 @@ const base={...defaults('CNC-002'),W:260,H:180,travelX:260,travelY:180,travelZ:4
 const sign={...base,...bundle([rect(0,0,92,62),{...rect(20,18,52,26),layer:'Engrave'},{layer:'Score',points:[[10,52],[82,52]]}]),name:'Layered sign · mark before cut',camLayer:'Cut',side:'Outside',tabCount:4}
 const mark={...sign,tool:'0.5 mm engraving tip',diameter:.5,side:'Centre',tabCount:0,cutDepth:.3,feed:250}
 sign.operations=[takeOperation({...mark,camLayer:'Engrave',strategy:'Hatch',hatchPitch:2}),takeOperation({...mark,camLayer:'Score',strategy:'Engrave'}),takeOperation(sign)]
+const corner={...base,...bundle([{layer:'Cut',points:[[0,0],[100,0],[100,30],[30,30],[30,100],[0,100],[0,0]]}]),name:'Corner bracket',q:2,m:5,gap:3,W:110,H:110}
+const batch={...corner,name:'Mixed sign batch',batch:[nestPart(corner),nestPart({...base,name:'Square plaque',w:65,h:65,q:3})],stockSizes:[{w:110,h:110,qty:2,cost:30},{w:75,h:75,qty:1,cost:12}]}
+if(nestPlan(batch).sheets.length!==3)throw Error('Unexpected sheet count')
 const examples={
+ '07-Mixed-sign-batch':batch,
  '06-Layered-sign':sign,
  '01-Profile-and-tabs':{...base,...detail,name:'Window frames · inside first',tabCount:4,tabHeight:1.5,tabWidth:6,side:'Outside',order:'Nearest eligible'},
  '02-Pocket-and-island':{...base,...detail,name:'Recess with island',strategy:'Pocket',cutDepth:2.5,passDepth:1.5,stepOver:48,q:1},
@@ -18,7 +22,7 @@ const examples={
 }
 fs.mkdirSync('examples',{recursive:true})
 for(const [file,p] of Object.entries(examples)){
- const content=JSON.stringify({version:4,project:p},null,2)+'\\n'
+ const content=JSON.stringify({version:5,project:p},null,2)+'\\n'
  const loaded=validate(JSON.parse(content).project)
  if(loaded.operations.length&&operationPlan(loaded,true).changes!==1)throw Error('Check sign operation plan')
  if(!dryRun(loaded))throw Error('Missing simulation')

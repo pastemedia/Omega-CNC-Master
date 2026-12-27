@@ -1,0 +1,207 @@
+{
+  "version": 5,
+  "project": {
+    "hatchPitch": 1,
+    "hatchAxis": "Horizontal",
+    "strategy": "Profile",
+    "camLayer": "All",
+    "order": "Inside first",
+    "direction": "As drawn",
+    "stepOver": 45,
+    "clearance": 3,
+    "plunge": 110,
+    "rapid": 2000,
+    "tabCount": 0,
+    "tabWidth": 5,
+    "tabHeight": 1,
+    "keepX": 0,
+    "keepY": 0,
+    "keepW": 0,
+    "keepH": 0,
+    "sheetIndex": 1,
+    "operations": [],
+    "batch": [
+      {
+        "name": "Corner bracket",
+        "q": 2,
+        "free": false,
+        "material": "Plywood",
+        "thickness": 6,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            100000,
+            0
+          ],
+          [
+            100000,
+            30000
+          ],
+          [
+            30000,
+            30000
+          ],
+          [
+            30000,
+            100000
+          ],
+          [
+            0,
+            100000
+          ]
+        ]
+      },
+      {
+        "name": "Square plaque",
+        "q": 3,
+        "free": false,
+        "material": "Plywood",
+        "thickness": 6,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            65000,
+            0
+          ],
+          [
+            65000,
+            65000
+          ],
+          [
+            0,
+            65000
+          ]
+        ]
+      }
+    ],
+    "stockSizes": [
+      {
+        "w": 110,
+        "h": 110,
+        "qty": 2,
+        "cost": 30
+      },
+      {
+        "w": 75,
+        "h": 75,
+        "qty": 1,
+        "cost": 12
+      }
+    ],
+    "registration": false,
+    "maxFeed": 0,
+    "travelX": 260,
+    "travelY": 180,
+    "travelZ": 40,
+    "diameter": 3,
+    "side": "Centre",
+    "passDepth": 2,
+    "cutDepth": 6,
+    "tool": "3 mm end mill",
+    "delay": 500,
+    "timeout": 3000,
+    "repeat": 2,
+    "sensor": "On",
+    "grain": "Free",
+    "gripper": 0,
+    "foldType": "Accordion",
+    "shorten": 0,
+    "signature": 16,
+    "creep": 0,
+    "duplex": "Single sided",
+    "glue": 0,
+    "allowance": 0,
+    "mediaCost": 0,
+    "setupCost": 0,
+    "rate": 0,
+    "minutes": 0,
+    "waste": 0,
+    "markup": 0,
+    "currency": "INR",
+    "stockCount": 0,
+    "outline": [],
+    "roles": [],
+    "paths": [],
+    "layout": "Grid",
+    "pins": "",
+    "thickness": 6,
+    "id": "CNC-002",
+    "name": "Mixed sign batch",
+    "model": "",
+    "material": "Plywood",
+    "W": 110,
+    "H": 110,
+    "w": 100,
+    "h": 100,
+    "m": 5,
+    "gap": 3,
+    "q": 2,
+    "rotate": false,
+    "shape": "Polyline",
+    "panels": 3,
+    "pages": 128,
+    "caliper": 0.1,
+    "depth": 50,
+    "tab": 15,
+    "bleed": 0,
+    "feed": 480,
+    "notes": "Fictional dimensions and rates for simulation only. Never send to equipment.",
+    "intent": "Existing machine",
+    "board": "Uno R3 · ATmega328P",
+    "axes": 3,
+    "sequence": [
+      "Load",
+      "Register",
+      "Route",
+      "Eject",
+      "Count"
+    ],
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0.3
+      ],
+      [
+        0.3,
+        0.3
+      ],
+      [
+        0.3,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "controller": "LinuxCNC XYZ",
+    "revision": "",
+    "inputs": "",
+    "outputs": "",
+    "make": "",
+    "machineModel": "",
+    "manual": "",
+    "firmware": "",
+    "drives": "",
+    "limits": "",
+    "maintenance": ""
+  }
+}

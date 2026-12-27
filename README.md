@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.5.0
+# Omega CNC Studio | Engineering preview 0.6.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -16,6 +16,19 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
+
+## Mixed-part nesting in 0.6.0
+
+Open [07-Mixed-sign-batch.ocnc](examples/07-Mixed-sign-batch.ocnc), select **Nesting**, then **Optimize batch**. Two 110 × 110 mm sheets each hold a corner bracket and a plaque within its recess. One 75 × 75 mm sheet holds the last plaque. The five parts use 22,875 mm² of 29,825 mm². The example costs 72 INR in stock. Select each sheet to inspect its placement.
+
+1. Start with a contour template such as CNC-002. Set the part name, dimensions, material and thickness. Add the current part with a copy count, edit the job and add another, or import a matching contour project. Each batch entry freezes one closed Cut outline. Re-add a part after changing its geometry. Material and thickness must match across the batch.
+2. Add each usable sheet size, available quantity and unit cost. Dimensions are millimetres. Set prices in the currency selected under Costing. Zero means unknown. Inventory is local to this plan and is never decremented automatically.
+3. Enter the margin and part gap. Fixed grain prohibits turns for all parts. Free grain allows 90° increments for unlocked parts. Click a part's rotation button to toggle its lock. Grain, margin and gap also affect the job planner.
+4. Optimize and save the project to retain batch inputs. Recalculate after reopening. **Batch CSV** includes sheet costs, unused area, utilization, part IDs, upper-left coordinates and clockwise rotations. **Sheet SVG** is a scale drawing of the selected layout. Costs exclude labor, tooling, setup, tax and other allowances.
+
+The planner tests three greedy arrangements with different stock and part priorities. It compares complete layouts by total material cost when all sizes are priced, then by sheet area and count. With missing prices it uses area and count. This bounded search may miss feasible or better arrangements. Split large batches if the search limit is reached.
+
+Limits are 16 part types, 8 sheet sizes, 500 total copies and 3–128 vertices per simple polygon. Minimum gap is 0.01 mm. Coordinates round to 0.001 mm. Curves are approximated. Holes, open paths, multiple layers, guillotine constraints, automatic kerf compensation and fixture detection are unsupported. Nesting is an independent material planning view. CAM, Operations and Costing continue to use the original job. Check machine travel and stock suitability separately.
 
 ## Multi-operation CAM in 0.5.0
 
@@ -103,7 +116,7 @@ Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the reposit
     node tools/cam-samples.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
-The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 4 and a project property. Versions 1, 2 and 3 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 5 and a project property. Versions 1 through 4 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
 
 
 ## Verification
