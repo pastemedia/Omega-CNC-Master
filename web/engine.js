@@ -80,7 +80,7 @@ function plan(p){
   if(p.layout==='Mixed rows'&&k==='path')r=mixed(p,w,h,r)
  }
  if(r.n<=0)throw Error('Piece does not fit inside the stock margins')
- if(r.n>5000)throw Error('Use a smaller sheet for layouts above 5,000 pieces')
+ if((k==='path'?Math.min(q,r.n):r.n)>5000)throw Error('Use a smaller sheet for layouts above 5,000 pieces')
  const notes=[r.slots?'Mixed row orientations':r.rot?'Rotate pieces 90°':'Original orientation']
  if(k==='print'){
   notes.push(p.duplex+' · '+p.gripper+' mm reserved along '+(p.duplex==='Work and tumble'?'both gripper edges':'bottom edge'))
@@ -103,24 +103,6 @@ function contours(p,r){
  let shape=p.shape==='Polyline'?p.points:p.shape==='Ellipse'?Array.from({length:65},(_,i)=>[(1+Math.cos(i*Math.PI/32))/2,(1+Math.sin(i*Math.PI/32))/2]):[[0,0],[1,0],[1,1],[0,1],[0,0]]
  return projectLines(p,r,p.shape==='Artwork'?p.paths.map(a=>a.points):[shape])
 
-}
-function dryRun(p){
- const r=plan(p)
- if(!['CNC-002','LAS-001'].includes(p.id)||p.model||p.controller!=='GRBL 1.1')throw Error('Select a generic GRBL profile')
- if(!envelope(p).every(Boolean))throw Error('Enter measured X and Y travel')
- if(p.shape==='Artwork'&&p.paths.some(a=>a.layer!=='Cut'))throw Error('Mixed operations are for SVG and DXF review only')
- const {events,paths,passes}=motion(p,r)
- const lines=['(SIMULATION ONLY - XY motion - no tool - lower left origin)','G21 G90 G17 G94','M5 M9']
- for(const e of events){
-  lines.push('('+e.op+')')
-  if(e.op==='Delay')lines.push('G4 P'+p.delay/1000)
-  if(e.op!==station(p.id).at(-1))continue
-  for(const path of paths)for(let n=1;n<=passes;n++){
-   lines.push('(Pass '+n+' of '+passes+')')
-   path.forEach(([x,y],i)=>lines.push((i?'G1':'G0')+' X'+x+' Y'+fmt(p.H-y)+(i===1?' F'+fmt(p.feed):'')))
-  }
- }
- return [...lines,'M5','M2'].join('\n')
 }
 function parseXY(s){
  if(s.trimStart().startsWith('<')){

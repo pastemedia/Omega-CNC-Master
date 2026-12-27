@@ -303,7 +303,7 @@ function view3d(){
 function start3d(){
  const c=$('#scene'),ctx=c.getContext('2d')
  try{
-  const p=job,r=plan(p),paths=r.k==='path'?motion(p,r).paths:null
+  const p=job,r=plan(p),simulation=r.k==='path'?motion(p,r):null,paths=simulation?.paths
   const carton=r.k==='box',book=r.k==='book',w=carton?p.w:book?2*p.W+2*p.allowance+r.spine:p.W,h=carton?p.depth:p.H,z=carton?p.h:book?r.spine:p.thickness
   const scale=Math.min(750/Math.hypot(w,h),420/(.58*Math.hypot(w,h)+z))
   function draw(){
@@ -332,13 +332,17 @@ function start3d(){
     face(base.map(p=>[...p,top]),carton?'#e7b56f77':'#f6fffd')
     if(paths){
      paths.forEach(points=>line(points.map(pt=>[...pt,top]),'#078577'))
-     const index=Math.min(paths.length-1,Math.floor(f*paths.length)),pts=paths[index],k=(f*paths.length-index)*(pts.length-1),a=pts[Math.floor(k)],b=pts[Math.ceil(k)]
-     const point=a.map((n,i)=>n+(b[i]-n)*(k%1))
-     line([[...point,top],[...point,top+65/scale]],'#df6526')
-     const xy=project([...point,top]);ctx.beginPath();ctx.arc(...xy,7,0,Math.PI*2);ctx.fillStyle='#de6529';ctx.fill()
+     const {x,y,z:toolZ,move}=sampleMove(p,simulation,f)
+     const bottom=[x,y,top+toolZ]
+     const colour=move.kind==='rapid'?'#4d7198':move.kind==='bridge'?'#e83d2c':'#df6526'
+     line([bottom,[x,y,top+Math.max(toolZ,0)+65/scale]],colour)
+     const xy=project(bottom)
+     ctx.beginPath();ctx.arc(...xy,Math.max(4,p.diameter*scale/2),0,Math.PI*2);ctx.fillStyle=colour;ctx.fill()
+     $('#sceneNote').textContent='Sheet '+p.sheetIndex+' · '+move.kind+' · X '+x+' Y '+fmt(p.H-y)+' Z '+toolZ+' mm · '+fmt(f*simulation.minutes)+' min'
+     return
     }
    }
-   $('#sceneNote').textContent=carton?'Assembled envelope · height study, flaps excluded':paths?'First sheet · cutter centre · illustrative speed':r.k==='fold'?'Accordion geometry study':'Stock envelope · dimensions in mm'
+   $('#sceneNote').textContent=carton?'Assembled envelope · height study, flaps excluded':r.k==='fold'?'Accordion geometry study':'Stock envelope · dimensions in mm'
   }
   $('#angle').oninput=$('#progress').oninput=draw
   let timer=null

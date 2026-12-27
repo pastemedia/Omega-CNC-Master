@@ -3,9 +3,9 @@ function settings(p,k){
  let h=''
  if(['path','print','box','sheet','guillotine'].includes(k))h+=field('grain','Orientation',['Free','Fixed'])
  if(k==='path'){
-  h+=field('layout','Nesting',['Grid','Mixed rows'])+field('tool','Tool preset',['Custom','3 mm end mill','6 mm end mill','0.2 mm kerf','0.4 mm blade'])+field('side','Compensation',['Centre','Inside','Outside'])+field('diameter','Diameter / kerf')+field('thickness','Stock thickness')
-  if(p.id==='CNC-002')h+=field('cutDepth','Depth')+field('passDepth','Depth per pass')
-  if(!['CNC-002','LAS-001'].includes(p.id)||p.model)h+=field('feed','Feed mm/min')
+  h+=field('layout','Nesting',['Grid','Mixed rows'])+field('tool','Tool preset',Object.keys(toolBank))+field('side','Compensation',['Centre','Inside','Outside'])+field('diameter','Diameter / kerf')+field('thickness','Stock thickness')
+  if(mill(p))h+=field('cutDepth','Depth')+field('passDepth','Depth per pass')
+  if(posts(p).length===1)h+=field('feed','Feed mm/min')
  }
  if(k==='fold')h+=field('foldType','Pattern',['Accordion','Roll'])+field('shorten','Tuck reduction')
  if(k==='book')h+=field('glue','Glue buildup')+field('allowance','Hinge per side')+field('signature','Signature pages',[4,8,12,16,24,32])+field('creep','Creep per sheet')
@@ -33,7 +33,7 @@ function review(p,r){
   if(ev.some(e=>e.fault||e.op==='Stop'))throw Error('Cycle halted. Motion is blocked.')
   if(r.k!=='path')return ''
   const m=motion(p,r)
-  return '<p>'+m.paths.length+' contours · '+m.passes+' passes · '+m.repeats+' operations · '+fmt(m.minutes)+' min first sheet, excluding travel and acceleration.</p>'
+  return '<p>'+p.strategy+' · sheet '+p.sheetIndex+' · '+m.paths.length+' paths · '+m.passes+' passes · '+m.repeats+' operations · '+fmt(m.minutes)+' min including travel, excluding acceleration and setup.</p>'
  }catch(e){return '<div class="note bad">'+esc(e.message)+'</div>'}
 }
 function controls(){
@@ -68,26 +68,6 @@ function runSequence(){
    else if(e.op!=='Stop')ticker=setTimeout(advance,delay||420)
   }
   advance()
- })
-}
-function toolPreview(){
- safe(()=>{
-  const m=motion(job),paths=m.paths
-  show('Tool centre · first sheet','<p>Orange shows the compensated centreline. Click Play to follow all operations and passes. Preview speed is illustrative.</p><svg id="toolmap" viewBox="0 0 '+job.W+' '+job.H+'" style="width:100%;height:310px;background:#f0f5f6">'+paths.map(a=>'<polyline fill="none" stroke="#ca6e29" stroke-width="'+Math.min(job.W,job.H)/300+'" points="'+a.join(' ')+'"/>').join('')+'</svg><button id="startTool">Play</button>')
-  $('#startTool').onclick=()=>{
-   const svg=$('#toolmap'),els=[...svg.querySelectorAll('polyline')],dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
-   svg.querySelector('circle')?.remove()
-   dot.setAttribute('r',Math.min(job.W,job.H)/60);dot.setAttribute('fill','#005c55');svg.append(dot)
-   const n=els.length*m.passes*m.repeats,start=performance.now()
-   function frame(t){
-    if(!modal.open||!dot.isConnected)return
-    const f=Math.max(0,Math.min(n-1e-8,(t-start)/Math.min(30000,n*1300)*n))
-    const line=els[Math.floor(f/m.passes)%els.length],pt=line.getPointAtLength(line.getTotalLength()*(f%1))
-    dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y)
-    if(f<n-1e-8)requestAnimationFrame(frame)
-   }
-   requestAnimationFrame(frame)
-  }
  })
 }
 function boardView(p){
@@ -191,14 +171,18 @@ function productionCSV(){
 }
 function dxf(){
  safe(()=>{
-  const p=job,{paths}=motion(p)
+  const p=job,{paths,items}=motion(p)
   const lines=[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES']
   for(const [index,path] of paths.entries()){
+   if(p.strategy==='Drill'){
+    lines.push(0,'CIRCLE',100,'AcDbEntity',8,'DRILL_REVIEW',100,'AcDbCircle',10,path[0][0],20,fmt(p.H-path[0][1]),40,p.diameter/2)
+    continue
+   }
    const closed=path[0].join()===path.at(-1).join(),a=closed?path.slice(0,-1):path
-   lines.push(0,'LWPOLYLINE',100,'AcDbEntity',8,layerAt(p,index).toUpperCase()+'_REVIEW',100,'AcDbPolyline',90,a.length,70,closed?1:0)
+   lines.push(0,'LWPOLYLINE',100,'AcDbEntity',8,items[index].layer.toUpperCase()+'_REVIEW',100,'AcDbPolyline',90,a.length,70,closed?1:0)
    for(const [x,y] of a)lines.push(10,x,20,fmt(p.H-y))
   }
-  download(p.id+'-review.dxf',[...lines,0,'ENDSEC',0,'EOF'].join('\r\n'))
+  download(p.id+'-sheet-'+p.sheetIndex+'-review.dxf',[...lines,0,'ENDSEC',0,'EOF'].join('\r\n'))
  })
 }
 function contactSheet(){

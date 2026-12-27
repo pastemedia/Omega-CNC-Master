@@ -1,0 +1,154 @@
+{
+  "version": 3,
+  "project": {
+    "hatchPitch": 1,
+    "hatchAxis": "Horizontal",
+    "strategy": "Profile",
+    "camLayer": "All",
+    "order": "Nearest eligible",
+    "direction": "As drawn",
+    "stepOver": 45,
+    "clearance": 3,
+    "plunge": 110,
+    "rapid": 2000,
+    "tabCount": 4,
+    "tabWidth": 6,
+    "tabHeight": 1.5,
+    "keepX": 0,
+    "keepY": 0,
+    "keepW": 0,
+    "keepH": 0,
+    "sheetIndex": 1,
+    "registration": false,
+    "maxFeed": 0,
+    "travelX": 260,
+    "travelY": 180,
+    "travelZ": 40,
+    "diameter": 3,
+    "side": "Outside",
+    "passDepth": 2,
+    "cutDepth": 6,
+    "tool": "3 mm end mill",
+    "delay": 500,
+    "timeout": 3000,
+    "repeat": 2,
+    "sensor": "On",
+    "grain": "Free",
+    "gripper": 0,
+    "foldType": "Accordion",
+    "shorten": 0,
+    "signature": 16,
+    "creep": 0,
+    "duplex": "Single sided",
+    "glue": 0,
+    "allowance": 0,
+    "mediaCost": 0,
+    "setupCost": 0,
+    "rate": 0,
+    "minutes": 0,
+    "waste": 0,
+    "markup": 0,
+    "currency": "INR",
+    "stockCount": 0,
+    "outline": [],
+    "roles": [],
+    "paths": [
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ]
+        ]
+      }
+    ],
+    "layout": "Grid",
+    "pins": "",
+    "thickness": 6,
+    "id": "CNC-002",
+    "name": "Window frames · inside first",
+    "model": "",
+    "material": "Plywood",
+    "W": 260,
+    "H": 180,
+    "w": 92,
+    "h": 62,
+    "m": 12,
+    "gap": 12,
+    "q": 4,
+    "rotate": false,
+    "shape": "Artwork",
+    "panels": 3,
+    "pages": 128,
+    "caliper": 0.1,
+    "depth": 50,
+    "tab": 15,
+    "bleed": 0,
+    "feed": 480,
+    "notes": "Fictional dimensions and rates for simulation only. Never send to equipment.",
+    "intent": "Existing machine",
+    "board": "Uno R3 · ATmega328P",
+    "axes": 3,
+    "sequence": [
+      "Load",
+      "Register",
+      "Route",
+      "Eject",
+      "Count"
+    ],
+    "points": [],
+    "controller": "LinuxCNC XYZ",
+    "revision": "",
+    "inputs": "",
+    "outputs": "",
+    "make": "",
+    "machineModel": "",
+    "manual": "",
+    "firmware": "",
+    "drives": "",
+    "limits": "",
+    "maintenance": ""
+  }
+}

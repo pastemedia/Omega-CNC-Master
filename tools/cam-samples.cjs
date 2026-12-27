@@ -1,0 +1,23 @@
+// Generate deterministic preview jobs. No external measurements or real fixture data.
+const fs=require('node:fs'),ClipperLib=require('clipper-lib')
+const src=['catalog','artwork','cam','process','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
+eval(src+`
+const rect=(x,y,w,h)=>({layer:'Cut',points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]})
+const detail=bundle([rect(0,0,92,62),rect(32,21,28,20)])
+const base={...defaults('CNC-002'),W:260,H:180,travelX:260,travelY:180,travelZ:40,m:12,gap:12,rotate:false,q:4,thickness:6,tool:'3 mm end mill',diameter:3,feed:480,plunge:110,rapid:2000,controller:'LinuxCNC XYZ',cutDepth:6,passDepth:2,notes:'Fictional dimensions and rates for simulation only. Never send to equipment.'}
+const examples={
+ '01-Profile-and-tabs':{...base,...detail,name:'Window frames · inside first',tabCount:4,tabHeight:1.5,tabWidth:6,side:'Outside',order:'Nearest eligible'},
+ '02-Pocket-and-island':{...base,...detail,name:'Recess with island',strategy:'Pocket',cutDepth:2.5,passDepth:1.5,stepOver:48,q:1},
+ '03-Drill-pattern':{...base,name:'Drill grid · partial last peck',strategy:'Drill',tool:'5 mm drill',w:5,h:5,shape:'Ellipse',diameter:5,q:24,passDepth:2.5,gap:32,controller:'GRBL 1.1 XYZ',order:'Nearest eligible'},
+ '04-Hatch-sign':{...base,...detail,name:'Hatch fill with a central opening',strategy:'Hatch',tool:'0.5 mm engraving tip',diameter:.5,hatchPitch:1.2,cutDepth:.3,q:2,controller:'GRBL 1.1 XYZ'},
+ '05-Vinyl-labels':{...defaults('SIG-001'),name:'Oval labels · plotter review',W:420,H:297,travelX:420,travelY:297,q:28,shape:'Ellipse',w:80,h:45,tool:'0.4 mm blade',diameter:.4,order:'Nearest eligible',controller:'HP-GL review'}
+}
+fs.mkdirSync('examples',{recursive:true})
+for(const [file,p] of Object.entries(examples)){
+ const content=JSON.stringify({version:3,project:p},null,2)+'\\n'
+ const loaded=validate(JSON.parse(content).project)
+ if(!dryRun(loaded))throw Error('Missing simulation')
+ console.log(file,motion(loaded).moves.length,'moves')
+ fs.writeFileSync('examples/'+file+'.ocnc',content)
+}
+`)

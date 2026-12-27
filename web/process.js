@@ -18,7 +18,7 @@ function recipe(id){
  return [...new Set(['Load','Register',...ops,'Eject','Count'])]
 }
 const programSteps=[...new Set([...Object.values(operations).join(' ').split(/[ +]/),'Load','Register','Eject','Stop','Wait for sensor','Delay','If sensor','End if','Repeat','End repeat'])]
-const extra={
+const extra={...camDefaults,
  registration:false,maxFeed:0,travelX:0,travelY:0,travelZ:0,diameter:0,side:'Centre',passDepth:1,cutDepth:1,
  tool:'Custom',delay:500,timeout:3000,repeat:2,sensor:'On',grain:'Free',gripper:0,
  foldType:'Accordion',shorten:0,signature:16,creep:0,duplex:'Single sided',glue:0,
@@ -28,11 +28,12 @@ const extra={
 function checkExtras(p){
  const choices={side:['Centre','Inside','Outside'],sensor:['On','Off'],grain:['Free','Fixed'],
  layout:['Grid','Mixed rows'],foldType:['Accordion','Roll'],duplex:['Single sided','Work and turn','Work and tumble'],
- controller:['Unspecified','GRBL 1.1'],currency:['INR','USD','EUR','GBP']}
+ controller:postNames,currency:['INR','USD','EUR','GBP']}
  for(const [key,list] of Object.entries(choices))if(!list.includes(p[key]))throw Error('Invalid '+key)
  for(const [key,def] of Object.entries(extra))if(typeof def==='number'&&(p[key]<0||p[key]>1e8))throw Error('Check '+key)
  if(!Array.isArray(p.outline)||p.outline.length>200||p.outline.join('').length>250000||p.outline.some(x=>typeof x!=='string'||x.length>50000))throw Error('Invalid vector data')
  checkArtwork(p)
+ validateCam(p)
  if(!Number.isInteger(p.repeat)||p.repeat<1||p.repeat>100||!Number.isInteger(p.delay)||p.delay>60000||!Number.isInteger(p.timeout)||p.timeout<1||p.timeout>60000)throw Error('Check repeat count and timer settings')
 }
 function envelope(p){
@@ -133,40 +134,6 @@ function slot(p,r,i){
  const x0=r.k==='print'&&p.duplex==='Work and turn'?(p.W-r.nx*(r.a+p.gap)+p.gap)/2:p.m
  const y0=r.k==='print'&&p.duplex==='Work and tumble'?(p.H-r.ny*(r.b+p.gap)+p.gap)/2:p.m
  return {x:x0+i%r.nx*(r.a+p.gap),y:y0+Math.floor(i/r.nx)*(r.b+p.gap),a:r.a,b:r.b,rot:r.rot}
-}
-function camPaths(p,r){
- const paths=contours(p,r)
- if(p.side==='Centre'||!p.diameter)return paths
- if(p.shape==='Artwork')throw Error('Grouped artwork requires centreline review. Offset each outline separately in CAD.')
- if(p.diameter>Math.min(p.w,p.h))throw Error('Tool is too large')
- const result=paths.map(pts=>{
-  if(pts[0].join()!==pts.at(-1).join())throw Error('Offset needs closed contours')
-  const co=new ClipperLib.ClipperOffset(2,10),out=[]
-  co.AddPath(pts.slice(0,-1).map(([x,y])=>({X:Math.round(x*1000),Y:Math.round(y*1000)})),ClipperLib.JoinType.jtRound,ClipperLib.EndType.etClosedPolygon)
-  co.Execute(out,(p.side==='Outside'?1:-1)*p.diameter*500)
-  if(out.length!==1||out[0].length<3)throw Error('Offset collapsed or split the contour')
-  return [...out[0],out[0][0]].map(({X,Y})=>[X/1000,Y/1000])
- })
- return result
-}
-function motion(p,r=plan(p)){
- const events=motionCycle(p),paths=camPaths(p,r)
- if(p.id==='CNC-002'&&(!p.thickness||p.cutDepth>p.thickness))throw Error('Depth exceeds stock thickness')
- const repeats=events.filter(e=>e.op===station(p.id).at(-1)).length
- const passes=p.id==='CNC-002'?Math.ceil(p.cutDepth/p.passDepth):1
- if(!Number.isFinite(passes)||passes<1||passes>100||p.id==='CNC-002'&&p.travelZ&&p.cutDepth>p.travelZ)throw Error('Check depth, pass count and Z travel')
- if(p.maxFeed&&p.feed>p.maxFeed)throw Error('Feed exceeds configured maximum')
- if(!(p.feed>=1&&p.feed<=10000))throw Error('Feed must be 1–10,000 mm/min')
- const count=paths.reduce((n,a)=>n+a.length,0)
- if(count*repeats*passes>150000)throw Error('Reduce copies, repeats or passes')
- const radius=p.diameter/2
- if(Math.min(p.q,r.n)>1&&p.gap+1e-6<(p.side==='Outside'?2:p.side==='Inside'?0:1)*p.diameter)throw Error('Increase gap for the selected tool')
- let length=0
- for(const pts of paths)pts.forEach(([x,y],i)=>{
-  if(!Number.isFinite(x+y)||x<radius||y<radius||x>p.W-radius||y>p.H-radius)throw Error('Tool exceeds stock. Increase margin.')
-  if(i)length+=Math.hypot(x-pts[i-1][0],y-pts[i-1][1])
- })
- return {events,paths,passes,repeats,minutes:length*passes*repeats/p.feed+events.at(-1).elapsed/60000}
 }
 function quote(p,r){
  const units=r.n?Math.ceil(p.q/r.n):p.q

@@ -15,7 +15,7 @@ function catalogCSV(){download('Omega-catalog.csv','\ufeffID,Machine,Industry,Pl
 function nav(id,title,n,symbol){return '<button class="nav '+(category===id?'active':'')+'" onclick="browse(\''+id+'\')">'+symbol+title+'<small>'+n+'</small></button>'}
 function browse(id=''){
  if(dirty&&!confirm('Discard unsaved edits?'))return
- disposeCad();if(dirty)clearDraft();dirty=false;clearInterval(ticker);job=null;category=id;filter='';cap='';limit=12
+ stopCAM();disposeCad();if(dirty)clearDraft();dirty=false;clearInterval(ticker);job=null;category=id;filter='';cap='';limit=12
  main.innerHTML='<aside><h4>Workspace</h4>'+nav('','All machines',200,icon('grid'))+nav('fav','Favourites',stars.length,icon('heart'))+nav('jobs','My projects',saved.length,icon('folder'))+'<hr><h4>Industries</h4>'+Object.entries(groups).map(([k,[title,list]])=>nav(k,title,list.split('|').length,dot(k))).join('')+'<hr><button onclick="catalogCSV()">'+icon('down')+' Export catalog</button></aside><section><div class="spread"><div><h1>'+(groups[id]?.[0]||({fav:'Favourites',jobs:'My projects'})[id]||'Machine library')+'</h1><p id="amount"></p></div><button class="primary" onclick="newProject()">'+icon('plus')+' New project</button></div><div class="row tools"><div class="search">'+icon('search')+'<input type="search" aria-label="Search machines" placeholder="Search machines, models or template IDs" oninput="filter=this.value;limit=12;results()"></div><select aria-label="Planner" onchange="cap=this.value;limit=12;results()"><option value="">All planners</option>'+Object.entries(types).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><div class="row switch">'+['grid','list'].map(v=>'<button aria-label="'+v+' view" id="'+v+'" onclick="mode=\''+v+'\';results()">'+icon(v)+'</button>').join('')+'</div></div><div id="cards"></div><button id="more" onclick="limit+=24;results()">Show more</button></section>'
  results();scrollTo(0,0)
 }
@@ -38,7 +38,7 @@ function pick(accept,cb){
  let i=document.createElement('input');i.type='file';i.accept=accept
  i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e6)throw Error('Use a file below 2 MB');cb(await f.text())}catch(e){toast('Cannot import. '+e.message)}};i.click()
 }
-function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(![1,2].includes(r.version))throw Error('Expected an Omega project');edit(r.project.id,'',validate(r.project));markDirty()})}
+function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(![1,2,3].includes(r.version))throw Error('Expected an Omega project');edit(r.project.id,'',validate(r.project));markDirty()})}
 function edit(id,key='',data){
  clearInterval(ticker);activeKey=key;job=validate(data||structuredClone(saved.find(x=>x.key===key)?.p||defaults(id)));dirty=false;tab=0;editor();scrollTo(0,0)
 }
@@ -50,7 +50,7 @@ function save(copy=false){
  catch(e){toast(e.message)}
 }
 function removeJob(){if(confirm('Remove this local project and its version history?')){let next=saved.filter(x=>x.key!==activeKey);if(store('jobs',next)){revision('remove');saved=next;clearDraft();dirty=false;browse('jobs')}}}
-function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:2,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
+function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:3,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
 function field(k,title,options=null,full=false){
  const v=job[k],attrs=' aria-label="'+title+'" id="f_'+k+'" '
  return '<label class="'+(full?'full':'')+'">'+title+(options?'<select '+attrs+' onchange="update(\''+k+'\',this.value,true)">'+options.map(x=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x||'Generic template')+'</option>').join('')+'</select>':'<input '+attrs+' type="'+(typeof v==='number'?'number" step="any':'text')+'" value="'+esc(v)+'" oninput="update(\''+k+'\',this.value)">')+'</label>'
@@ -58,9 +58,11 @@ function field(k,title,options=null,full=false){
 function update(k,v,rerender=false){
  dirty=true;job[k]=typeof job[k]==='number'?(v===''?NaN:Number(v)):v
  if(k==='model'){let r=refs.find(a=>a[1]===v);if(r?.[2]){job.W=Math.min(job.W,r[2]);job.H=Math.min(job.H,r[3])}job.controller='Unspecified'}
- if(k==='tool')job.diameter=({Custom:0,'3 mm end mill':3,'6 mm end mill':6,'0.2 mm kerf':.2,'0.4 mm blade':.4})[v]
+ if(k==='tool')job.diameter=toolBank[v].diameter
+ if(k==='strategy'&&v!=='Profile'){job.side='Centre';job.tabCount=0}
+ if(k==='diameter'&&toolBank[job.tool]?.diameter!==job.diameter){job.tool='Custom';if($('#f_tool'))$('#f_tool').value='Custom'}
  markDirty()
- if(rerender)editor();else if(tab===0)preview();else if(tab===4)showCost();else if(tab===1)clearTimeout(ticker)
+ if(rerender)editor();else if(tab===0)preview();else if(tab===8)refreshCAM();else if(tab===4)showCost();else if(tab===1)clearTimeout(ticker)
 }
 function setup(t){
  const k=kind(t),models=refs.filter(r=>r[0]===t.id),src=models.find(r=>r[1]===job.model),nest=['guillotine','sheet','box','path','print'].includes(k)
@@ -71,7 +73,7 @@ function setup(t){
  if(k==='print')fields+=field('bleed','Bleed per side')+'<label class="row full"><input type="checkbox" style="width:auto" '+(job.registration?'checked':'')+' onchange="update(\'registration\',this.checked)">2 mm trim marks inside bleed</label>'
  if(k==='book')fields+=field('pages','Pages')+field('caliper','Leaf caliper')
  if(k==='fold')fields+=field('panels','Panels')
- if(['CNC-002','LAS-001'].includes(t.id)&&!job.model)fields+=field('controller','Simulation',['Unspecified','GRBL 1.1'])+field('feed','Feed mm/min')
+ if(posts(job).length>1)fields+=field('controller','Simulation',posts(job))+field('feed','Feed mm/min')
  return '<div class="work"><div class="panel"><div class="spread"><h3>Job settings</h3><span class="badge">mm</span></div><div class="fields">'+fields+settings(job,k)+field('notes','Operator notes',null,true)+'</div>'+(src?'<p>Manufacturer reference · '+(src[2]?src[2]+' × '+src[3]+' mm':'Family only')+'</p><p>'+esc(src[4])+'</p>':'')+'</div><div id="preview"></div></div>'
 }
 function importPath(){pick('.csv,.txt,.svg,.dxf',s=>{
@@ -112,10 +114,9 @@ function preview(){
  const p=job,t=byID(p.id)
  try{
  const r=plan(p)
- $('#preview').innerHTML='<div class="panel"><div class="spread"><h2>'+types[r.k]+'</h2><span class="badge">'+t.id+' · Planning only</span></div><p>'+esc(p.name)+' · '+esc(p.material)+' · '+p.W+' × '+p.H+' mm · Qty '+p.q+'</p><div class="drawing">'+drawing(p,r)+'</div><div class="metrics">'+r.metrics.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div>'+r.notes.map(n=>'<p>'+n+'</p>').join('')+artworkLegend(p)+review(p,r)+'<p>'+esc(p.sequence.join(' → '))+'</p><p>'+esc(p.notes)+'</p><div class="note">'+({reference:'Reference template. Record specifications and review the workflow in Sequence.',box:'Concept net only. Orange lines show folds. Check flaps, tab and board allowances.',path:'First sheet only. Nominal paths exclude kerf, depth and tool compensation.',print:'Single-sided repeat layout. Verify bleed, gripper and registration.'}[r.k]||'Planning estimates only. Verify dimensions and machine clearances.')+'</div><div class="row"><button class="primary" onclick="window.print()">Print job ticket</button>'+(r.k==='path'?'<button onclick="playPath()">Play contour</button><button onclick="toolPreview()">Toolpath</button>':'') +jobExports(r)+(r.k==='book'?'<button onclick="download(\'pagination.csv\',signatureCSV(job))">Pagination CSV</button>':'')+(r.k==='reference'?'':'<button onclick="download(job.id+\'-review.svg\',drawing(job,plan(job)),\'image/svg+xml\')">Export SVG</button>')+(p.controller==='GRBL 1.1'&&!p.model&&['CNC-002','LAS-001'].includes(p.id)?'<button onclick="codePreview()">Review G-code</button>':'')+'</div></div>'
+ $('#preview').innerHTML='<div class="panel"><div class="spread"><h2>'+types[r.k]+'</h2><span class="badge">'+t.id+' · Planning only</span></div><p>'+esc(p.name)+' · '+esc(p.material)+' · '+p.W+' × '+p.H+' mm · Qty '+p.q+'</p><div class="drawing">'+drawing(p,r)+'</div><div class="metrics">'+r.metrics.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div>'+r.notes.map(n=>'<p>'+n+'</p>').join('')+artworkLegend(p)+review(p,r)+'<p>'+esc(p.sequence.join(' → '))+'</p><p>'+esc(p.notes)+'</p><div class="note">'+({reference:'Reference template. Record specifications and review the workflow in Sequence.',box:'Concept net only. Orange lines show folds. Check flaps, tab and board allowances.',path:'Nominal layout only. Open CAM for sheet selection, operations and compensated paths.',print:'Single-sided repeat layout. Verify bleed, gripper and registration.'}[r.k]||'Planning estimates only. Verify dimensions and machine clearances.')+'</div><div class="row"><button class="primary" onclick="window.print()">Print job ticket</button>'+(r.k==='path'?'<button onclick="tab=8;editor()">Open CAM</button><button onclick="toolPreview()">Toolpath</button>':'') +jobExports(r)+(r.k==='book'?'<button onclick="download(\'pagination.csv\',signatureCSV(job))">Pagination CSV</button>':'')+(r.k==='reference'?'':'<button onclick="download(job.id+\'-review.svg\',drawing(job,plan(job)),\'image/svg+xml\')">Export SVG</button>')+(p.controller!=='Unspecified'&&posts(p).includes(p.controller)?'<button onclick="codePreview()">Review '+(p.controller==='HP-GL review'?'HP-GL':'G-code')+'</button>':'')+'</div></div>'
  }catch(e){$('#preview').innerHTML='<div class="note bad">'+esc(e.message)+'</div>'}
 }
-function codePreview(){try{const code=dryRun(job);show('GRBL 1.1 · XY simulation','<p>Motion commands can move a real machine. Use only in an offline simulator. XY travel checked against project inputs. No Z clearance or tool activation.</p><pre>'+esc(code.slice(0,6000))+'</pre><button onclick="download(\'simulation-only.nc.txt\',dryRun(job))">Save simulation text</button>')}catch(e){toast(e.message)}}
 function sequence(){
  return '<div class="work"><div class="panel"><h2>Sequence blocks</h2><p>Select blocks to append them to the cycle.</p>'+controls()+'<div class="row">'+steps.map((s,i)=>'<button onclick="changeStep('+i+',2)">+ '+s+'</button>').join('')+'</div></div><div class="panel"><div class="spread"><h2>One cycle</h2><button class="primary" onclick="runSequence()">Play sequence</button></div><p id="playing">Order preview only · no machine connection</p>'+job.sequence.map((s,i)=>'<div class="spread block" id="step'+i+'"><b>'+(i+1)+' · '+s+'</b><div class="row" style="margin:0">'+[-1,1,0].map((v,j)=>'<button aria-label="'+['Move up','Move down','Remove'][j]+'" onclick="changeStep('+i+','+v+')">'+['↑','↓','×'][j]+'</button>').join('')+'</div></div>').join('')+'</div></div>'
 }
@@ -132,14 +133,16 @@ function hardware(){
 }
 function showProgrammer(){show('USBasp · blank chip only','<p>With power off, have a technician verify ISP connections, target supply and PB5 LED resistor. Use a dedicated blank ATmega328P on an isolated fixture. Requires AVRDUDE and USBasp. Do not use on installed boards.</p><p>From the folder containing the downloaded file, first check the chip identity.</p><pre>avrdude -c usbasp -p m328p -B 10 -n</pre><p>Only for signature 0x1E950F and a confirmed blank target, program and verify with</p><pre>avrdude -c usbasp -p m328p -B 10 -U flash:w:omega-led.hex:i -U flash:v:omega-led.hex:i</pre><p>Stop on any mismatch. Never override the signature check. Disconnect ISP before observing the LED.</p>')}
 function editor(){
+ stopCAM()
  disposeCad()
  clearInterval(ticker)
  const t=byID(job.id)
- main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics'].map((v,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'</div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():diagnostics())+'</section>'
+ main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM']:[])].map((v,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'</div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():diagnostics())+'</section>'
  if(!tab)preview()
  if(tab===4)showCost()
  if(tab===5)startCad()
  if(tab===6)start3d()
+ if(tab===8)refreshCAM()
  if(tab===7)$('#report').onclick=()=>download('diagnostics.txt',job.id+'\n'+$('main pre').textContent)
 }
 $('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')
@@ -148,20 +151,4 @@ browse();recover()
 function record(){
  return '<div class="panel"><h2>Equipment record</h2><p>Document the exact machine for this project. Travel and feed constrain the simulation. Zero means unset. Equipment notes do not certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Legacy X × Y mm')+field('travelX','X travel mm')+field('travelY','Y travel mm')+field('travelZ','Z travel mm')+field('maxFeed','Max feed mm/min')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div><div class="row"><button onclick="readController()">Inspect GRBL report</button><button onclick="calibration()">Drive calculator</button></div></div>'
 }
-function playPath(){
- try{const m=motion(job);if(m.passes>1||m.repeats>1||job.side!=='Centre')return toolPreview()}catch(e){toast(e.message);return}
- const svg=$('.drawing svg'),paths=[...svg.querySelectorAll('polyline')]
- if(!paths.length)return
- svg.querySelector('.marker')?.remove()
- const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
- dot.setAttribute('class','marker');dot.setAttribute('r',Math.min(job.W,job.H)/65);dot.setAttribute('fill','#ec692d');svg.append(dot)
- const t0=performance.now(),dur=Math.min(20000,paths.length*1300)
- function frame(t){
- if(!dot.isConnected)return
- const f=Math.max(0,Math.min(1,(t-t0)/dur))*paths.length,i=Math.min(paths.length-1,Math.floor(f)),path=paths[i]
- const point=path.getPointAtLength(path.getTotalLength()*(f-i))
- dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y)
- if(f<paths.length)requestAnimationFrame(frame);else dot.remove()
- }
- requestAnimationFrame(frame)
-}
+

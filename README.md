@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.3.0
+# Omega CNC Studio | Engineering preview 0.4.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -14,13 +14,41 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 2. Select Save project to store a local copy. Save copy duplicates it. The .ocnc button exports portable JSON. Use Open project to import it. Browser and desktop storage are separate. Export important work before clearing site data.
 3. Try PKG-001 for a conceptual carton net, BND-001 for equal folds, BND-013 for a book block, or PRT-003 for single-sided repeat imposition.
 4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
-5. Play contour shows the path at illustrative speed. Select generic GRBL 1.1 on CNC-002 or LAS-001 to review first-sheet XY simulation text. Never send it to machinery. Even without tool activation, commands can move axes. Configured XY limits are checked. Homing, Z clearance, actual tool states and collisions are outside this simulation.
-6. Use Sequence to reorder and preview steps. This plays labels only. The equipment record stores your notes. No connection to a working machine is required.
+5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
+6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
+
+## Advanced CAM walkthrough
+
+Use **Open project** to load [01-Profile-and-tabs.ocnc](examples/01-Profile-and-tabs.ocnc) from the examples folder. These sample files contain fictional travel and tool values. They are for offline evaluation only. Choose CAM, review the four nested parts and expand Path order. Inner cutouts precede outer profiles. Red marks show retained bridges. Choose Tool footprint and move the depth slider from surface to base to see material left by the tabs. Open 3D review to see the cutter height change. The shared time cursor includes vertical and rapid moves.
+
+| Example | What to inspect |
+| --- | --- |
+| [Window frames](examples/01-Profile-and-tabs.ocnc) | Outside compensation reverses for interior holes. Four tabs retain stock on each outer profile. |
+| [Pocket](examples/02-Pocket-and-island.ocnc) | Inward concentric rings preserve an island. Check remaining stock and tight corners with Tool footprint. |
+| [Drilling](examples/03-Drill-pattern.ocnc) | Circular centres, 24 holes, full retraction after each peck and a shorter final peck. |
+| [Hatching](examples/04-Hatch-sign.ocnc) | Alternating parallel lines split at the central opening. Change hatch pitch and axis. |
+| [Vinyl](examples/05-Vinyl-labels.ocnc) | Oval contour ordering, a partial last sheet and an HP-GL plot preview. |
+
+### Settings and boundaries
+
+- Use **Tool library** to store diameter, feed, plunge, stepdown and stepover on this device. Projects store applied numeric values. Built-in tool names supply example widths only. Confirm every setting independently. CAM uses millimetres and mm/min. No automatic spindle speed, power, material recommendation or physical tool change is generated.
+- **Profile** accepts centre paths and closed inside/outside offsets. Use non-intersecting simple contours. Nesting depth is inferred from bounding boxes and point containment. Overlapping or touching rings may be ambiguous. **Inside first** prioritizes marks, open paths and inner boundaries. **Nearest eligible** greedily chooses the nearest start within each rank. **Drawing order** preserves source order without enforcing hole priority. Winding applies to closed paths viewed from above. Inspect tabs for corners or neighbouring features.
+- **Pocket** and **Drill** are available on generic CNC-002, CNC-015 and CNC-016 planning templates. Pockets use repeated inward offsets at 5–70% of tool width. Drill requires circular outlines matching the drill diameter within 0.1 mm. **Engrave** follows centre lines. **Hatch** sweeps one layer of closed regions and skips openings using the even-odd rule. Generated hatch and pocket paths use their own order. Simulations use straight vertical entries and full clearance between paths and depth passes. They do not model ramps or helixes.
+- Select one layer to isolate it. The nominal planner shows the first sheet. CAM, motion CSV, review DXF, 3D tool review and simulation posts use the selected sheet, including partial final sheets. Exports are per sheet. Times assume constant rates, origin at the lower left and Z zero at the stock surface. Setup, acceleration, tool changes and physical feedback are excluded. The footprint is a raster approximation with a flat circular tool, not a clearance certificate.
+- Enter measured travel in CAM or Equipment record. Zero indicates an unset limit. A legacy X × Y limit can further restrict travel. Check a captured GRBL report in Equipment record. Exclusion zone coordinates are measured from the upper left. All links, including rapids, are checked against one rectangle expanded by tool radius. This does not model actual holders, other fixtures, homing, machine offsets or collisions. Stop and sensor timeout block motion. The engine limits path size, number of passes and repeats to keep previews bounded.
+
+### Simulation posts
+
+| Controller preview | Available on generic profiles | Scope |
+| --- | --- | --- |
+| GRBL 1.1 | CNC-002, CNC-015, CNC-016, LAS-001 | XY projection only, repeated passes with no Z clearance |
+| GRBL 1.1 XYZ, LinuxCNC XYZ | CNC-002, CNC-015, CNC-016 | Clearance, plunges, passes, tabs, retracts and dwell. Requires XYZ travel |
+| HP-GL review | SIG-001 | Plot coordinates at 40 units/mm, pen-up links, maximum coordinate 32767 |
+
+Posts require configured X/Y travel and a single operation layer. Non-cut layers require Engrave or Hatch. Use XYZ for milling pockets, drilling, tabs and mill hatching. Named manufacturer profiles have no simulation post. Output is simulation text only, with no spindle or laser activation. HP-GL contains pen movement instructions. Do not send these files to physical machinery.
 
 ## Planning and testing a job
 
-- Open a contour job and enter measured X/Y travel. Zero indicates an unset travel value. Legacy limits accept only positive X × Y millimetres. If both sets exist the stricter values apply. Review GRBL settings from a previously captured report in Equipment record. No live commands are sent.
-- Choose a tool, compensation side, gap and material thickness. Toolpath shows centre offsets. Only the generic CNC-002 and LAS-001 profiles export XY simulation text. Depth passes are repeated XY traces with no Z moves. One motion operation covers the first sheet. Conditions use the selected virtual sensor. Stop and sensor timeout block motion. Diagnostics reports reasons.
 - The CAD tab allows shape creation, selection, node movement, Boolean operations, transformations, undo, redo and size changes. Import plain SVG paths in mm or trace the largest dark silhouette from a raster image. Transfer visible selected paths into one contour job. PDF, AI, CDR, full DXF and multi-operation machine output are outside this preview.
 - Build a cycle with paired Repeat and End repeat, If sensor and End if, Delay, Count and Wait for sensor. The trace is bounded at 1,000 events. Arduino and IEC Structured Text downloads replay simulated states without actuator outputs. Timers on the PLC preview are recorded values. These exports do not implement machine firmware or real-time control. The LED wizard remains independent.
 - Print layouts support a gripper allowance, opposing duplex positions and trim marks. Pagination CSV uses nested four-page folding pairs inside each signature. Confirm binding direction, creep, paper grain and press allowances. The packaging view is a concept net and envelope. 3D views are illustrative and do not check fixtures or mechanical collisions.
@@ -32,7 +60,7 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 2. Draw a smaller ellipse inside the panel on Cut. Use Shift-click on the object list to select the cutout and the panel. Select Use selected artwork. Both paths retain their shared dimensions and positions when nested. Area uses the even-odd rule on closed cut boundaries. Union overlapping solids before transfer. Open cut paths do not have a fill area.
 3. Back in CAD, choose Score or Engrave before drawing, or move a selection to that layer. Choose another layer before hiding the active layer. Visibility resets on reopening CAD. Guides are excluded from job transfers. Drawing SVG includes visible guides. The planner stores a separate snapshot. Reapply after editing. The 3D path view shows centre lines.
 4. Import SVG path elements in millimetres without transforms. Import DXF LINE and straight LWPOLYLINE entities in millimetres. DXF coordinates are rebased to the upper left. Unknown layers become Cut. Text to curves uses a local TTF or OTF, saved as geometry. Check glyph shaping and dimensions before use. The original font is not stored.
-5. Use Grid copies for repeated objects. Offset mm creates an additional closed contour and leaves the source in place. Use a negative offset for an inset. Centreline review is required for grouped artwork. Mixed layers can export review SVG and DXF. GRBL simulation supports Cut paths only and follows selection order without hole ordering or tool switching.
+5. Use Grid copies for repeated objects. Offset mm creates an additional closed contour and leaves the source in place. Use a negative offset for an inset. Grouped artwork supports compensated cut profiles. Use SVG and DXF to review mixed layers, then filter by layer in CAM for single-operation simulation.
 
 ## Coverage
 
@@ -62,9 +90,10 @@ Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the reposit
     npm ci --ignore-scripts
     python build.py
     node test.cjs
+    node tools/cam-samples.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
-The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 2 and a project property. Version 1 projects still open. Earlier apps cannot open version 2 exports. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 3 and a project property. Versions 1 and 2 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
 
 
 ## Verification
