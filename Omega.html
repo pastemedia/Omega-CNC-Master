@@ -8502,7 +8502,8 @@ function startCad(){
  scope.setup($('#artboard'))
  const {Path,Point,Group,Rectangle,CompoundPath,view}=scope
  const bg=new Group(),group=new Group()
- const zoom=Math.min(1040/job.W,510/job.H)
+ const fitZoom=(w,h)=>Math.min(10000,view.viewSize.width*.92/Math.max(w,.1),view.viewSize.height*.92/Math.max(h,.1))
+ const zoom=fitZoom(job.W,job.H)
  view.zoom=zoom;view.center=new Point(job.W/2,job.H/2)
  const pt=(x,y)=>new Point(x,y)
  const sheet=new Path.Rectangle(new Rectangle(0,0,job.W,job.H))
@@ -8641,7 +8642,7 @@ function startCad(){
  action('Delete',()=>{selection.forEach(a=>a.remove());select([])})
  function resetFrame(bounds){
   const b=bounds||sheet.bounds
-  view.zoom=Math.min(1e4,1040/Math.max(b.width,.1),550/Math.max(b.height,.1))
+  view.zoom=fitZoom(b.width,b.height)
   view.center=b.center
  }
  $('#fit').onclick=()=>resetFrame()

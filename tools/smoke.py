@@ -27,7 +27,7 @@ with sync_playwright() as w:
  click('3D review');click('Play / pause')
  click('CAD');click('Rectangle')
  rc=p.locator('#artboard').bounding_box()
- p.mouse.move(rc['x']+165,rc['y']+100);p.mouse.down();p.mouse.move(rc['x']+299,rc['y']+235,steps=5);p.mouse.up()
+ p.mouse.move(rc['x']+260,rc['y']+100);p.mouse.down();p.mouse.move(rc['x']+394,rc['y']+235,steps=5);p.mouse.up()
  print('CAD',p.evaluate('job.outline'))
  assert p.evaluate('job.outline.length')==1
  click('Use selected contour')
@@ -58,7 +58,8 @@ with sync_playwright() as w:
  click('Text to curves')
  p.locator('#localfont').set_input_files('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
  click('Insert outlines')
- p.wait_for_function("job.outline.length===3")
+ p.locator('#objects button').nth(2).wait_for()
+ assert p.evaluate('job.outline.length===3')
  click('Fit sheet')
  p.evaluate('scrollTo(0,0)')
  p.wait_for_timeout(200)
@@ -76,7 +77,8 @@ with sync_playwright() as w:
  p.evaluate('dirty=false')
  with p.expect_file_chooser() as inp:click('Open project')
  inp.value.set_files(out.value.path())
- p.wait_for_function("job.make==='Sample'&&tab===0&&dirty")
+ p.locator('#f_name').wait_for()
+ assert p.evaluate("job.make==='Sample'&&tab===0&&dirty")
  p.evaluate('dirty=false;browse()')
  assert not p.evaluate("""library.map(t=>{edit(t.id);return document.querySelector('#preview .bad')?.textContent}).filter(Boolean)""")
  assert not errors
