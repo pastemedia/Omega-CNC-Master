@@ -1,0 +1,20 @@
+"""Compare the generated KiCad schematic netlists with unrouted PCB pads."""
+import re, subprocess, sys
+from pathlib import Path
+from xml.etree import ElementTree
+
+base = Path(sys.argv[1])
+for axes in range(2, 6):
+    stem = base / f'carrier{axes}'
+    xml = stem.with_suffix('.xml')
+    subprocess.run(['kicad-cli','sch','export','netlist','--format','kicadxml','-o',xml,stem.with_suffix('.kicad_sch')],check=True)
+    nets = ElementTree.parse(xml).findall('.//net')
+    schematic = {(node.get('ref'), node.get('pin')): net.get('name') for net in nets for node in net.findall('node')}
+    pcb = {}
+    for chunk in stem.with_suffix('.kicad_pcb').read_text().split('(footprint "')[1:]:
+        ref = re.search(r'fp_text reference "(J\d+)"',chunk)[1]
+        for number, name in re.findall(r'\(pad "(\d+)".*?\(net \d+ "([^"]+)"',chunk):
+            pcb[ref,number] = name
+    assert len(nets)==3*axes+2 and len(pcb)==8*axes+2 and schematic==pcb, (axes,schematic,pcb)
+    print(axes, 'axes, matching pins', len(pcb))
+    subprocess.run(['kicad-cli','pcb','drc','-o',stem.with_suffix('.rpt'),stem.with_suffix('.kicad_pcb')],check=True)

@@ -1,0 +1,187 @@
+{
+  "version": 6,
+  "project": {
+    "hatchPitch": 1,
+    "hatchAxis": "Horizontal",
+    "strategy": "Profile",
+    "camLayer": "All",
+    "order": "Inside first",
+    "direction": "As drawn",
+    "stepOver": 45,
+    "clearance": 3,
+    "plunge": 100,
+    "rapid": 1800,
+    "tabCount": 0,
+    "tabWidth": 5,
+    "tabHeight": 1,
+    "keepX": 0,
+    "keepY": 0,
+    "keepW": 0,
+    "keepH": 0,
+    "sheetIndex": 1,
+    "operations": [],
+    "batch": [],
+    "stockSizes": [],
+    "registration": false,
+    "maxFeed": 0,
+    "travelX": 0,
+    "travelY": 0,
+    "travelZ": 0,
+    "diameter": 0,
+    "side": "Centre",
+    "passDepth": 1,
+    "cutDepth": 1,
+    "tool": "Custom",
+    "delay": 500,
+    "timeout": 3000,
+    "repeat": 2,
+    "sensor": "On",
+    "grain": "Free",
+    "gripper": 0,
+    "foldType": "Accordion",
+    "shorten": 0,
+    "signature": 16,
+    "creep": 0,
+    "duplex": "Single sided",
+    "glue": 0,
+    "allowance": 0,
+    "mediaCost": 0,
+    "setupCost": 0,
+    "rate": 0,
+    "minutes": 0,
+    "waste": 0,
+    "markup": 0,
+    "currency": "INR",
+    "driverType": "STEP/DIR module",
+    "limitType": "Normally closed",
+    "partCosts": [
+      480,
+      320,
+      75,
+      95,
+      260
+    ],
+    "ports": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "ioMap": [
+      "GP0",
+      "GP1",
+      "GP2",
+      "GP3",
+      "GP4",
+      "GP5",
+      "GP6",
+      "GP7",
+      "GP8",
+      "GP9",
+      "GP10",
+      "GP11",
+      "GP12"
+    ],
+    "stockCount": 0,
+    "outline": [],
+    "roles": [],
+    "paths": [
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ]
+        ]
+      }
+    ],
+    "layout": "Grid",
+    "pins": "",
+    "thickness": 3,
+    "id": "CNC-003",
+    "name": "Four-axis Pico carrier · example prices",
+    "model": "",
+    "material": "Plywood",
+    "W": 900,
+    "H": 640,
+    "w": 92,
+    "h": 62,
+    "m": 5,
+    "gap": 4,
+    "q": 1,
+    "rotate": true,
+    "shape": "Artwork",
+    "panels": 3,
+    "pages": 128,
+    "caliper": 0.1,
+    "depth": 50,
+    "tab": 15,
+    "bleed": 0,
+    "feed": 300,
+    "notes": "",
+    "intent": "New machine",
+    "board": "RP2040",
+    "axes": 4,
+    "sequence": [
+      "Load",
+      "Register",
+      "Route",
+      "Eject",
+      "Count"
+    ],
+    "points": [],
+    "controller": "Unspecified",
+    "revision": "",
+    "inputs": "",
+    "outputs": "",
+    "make": "",
+    "machineModel": "",
+    "manual": "",
+    "firmware": "",
+    "drives": "",
+    "limits": "",
+    "maintenance": ""
+  }
+}

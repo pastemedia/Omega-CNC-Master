@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "project": {
     "hatchPitch": 1.2,
     "hatchAxis": "Horizontal",
@@ -52,6 +52,17 @@
     "waste": 0,
     "markup": 0,
     "currency": "INR",
+    "driverType": "STEP/DIR module",
+    "limitType": "Normally closed",
+    "partCosts": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ports": [],
+    "ioMap": [],
     "stockCount": 0,
     "outline": [],
     "roles": [],

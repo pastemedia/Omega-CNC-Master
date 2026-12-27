@@ -2,7 +2,7 @@ import gzip, base64
 from pathlib import Path
 root=Path(__file__).parent
 def read(p):return (root/p).read_text(encoding='utf8')
-modules=['catalog','artwork','cam','process','nest','engine','art','hardware','traces','studio','camview','cad','app']
+modules=['catalog','artwork','cam','process','nest','engine','art','hardware','controller','traces','studio','camview','cad','app']
 libs=['opentype.js/dist/opentype.min.js','clipper-lib/clipper.js','paper/dist/paper-core.min.js']
 code='\n;\n'.join([read('node_modules/'+p) for p in libs]+[read('web/'+p+'.js') for p in modules])
 for key,file in [('MODULE','pdf'),('WORKER','pdf.worker')]:

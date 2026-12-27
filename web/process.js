@@ -23,7 +23,7 @@ const extra={...camDefaults,operations:[],batch:[],stockSizes:[],
  tool:'Custom',delay:500,timeout:3000,repeat:2,sensor:'On',grain:'Free',gripper:0,
  foldType:'Accordion',shorten:0,signature:16,creep:0,duplex:'Single sided',glue:0,
  allowance:0,mediaCost:0,setupCost:0,rate:0,minutes:0,waste:0,markup:0,currency:'INR',
- stockCount:0,outline:[],roles:[],paths:[],layout:'Grid',pins:'',thickness:3
+ driverType:'STEP/DIR module',limitType:'Normally closed',partCosts:[0,0,0,0,0],ports:[],ioMap:[],stockCount:0,outline:[],roles:[],paths:[],layout:'Grid',pins:'',thickness:3
 }
 function checkExtras(p){
  const choices={side:['Centre','Inside','Outside'],sensor:['On','Off'],grain:['Free','Fixed'],
@@ -36,6 +36,7 @@ function checkExtras(p){
  validateCam(p)
  checkOperations(p)
  checkNest(p)
+ checkDesign(p)
  if(!Number.isInteger(p.repeat)||p.repeat<1||p.repeat>100||!Number.isInteger(p.delay)||p.delay>60000||!Number.isInteger(p.timeout)||p.timeout<1||p.timeout>60000)throw Error('Check repeat count and timer settings')
 }
 function envelope(p){

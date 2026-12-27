@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','nest','engine','art','hardware','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','nest','engine','art','hardware','controller','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -231,5 +231,27 @@ for(const [i,s] of packing.sheets.entries()){
  assert.deepEqual(contours(transferred,plan(transferred)),s.items.map(a=>realRing(a.pts.map(([X,Y])=>({X,Y})))))
  assert.equal(motion(transferred).paths.length,s.items.length)
 }
+for(const board of Object.keys(platforms))for(const axes of [2,3,4,5]){
+ const config=validate({...router,board,axes}),d=checkedDesign(config)
+ assert.equal(new Set(d.pins).size,axes*3+1)
+ assert.equal(d.headers.length,axes+1)
+ assert.equal(virtualCycle(config,Array(axes).fill(false),false).steps.length,axes)
+ assert.equal(virtualCycle(config,Array(axes).fill(true),false).steps.length,0)
+ assert.equal(virtualCycle(config,Array(axes).fill(false),true).state,'STOP')
+ assert.equal(virtualCycle({...config,limitType:'Normally open'},Array(axes).fill(true),false).state,'READY')
+ assert(!/digitalWrite|pinMode|analogWrite/.test(virtualSketch(config)))
+ const dup={...config,ioMap:d.pins.map((v,i)=>i? v:d.pins[1])}
+ for(const emit of [carrierSchematic,carrierPCB,virtualSketch,wiringSVG])assert.throws(()=>emit(dup),/assigned/)
+}
+const espJob={...router,board:'ESP32'}
+assert.throws(()=>checkedDesign({...espJob,ioMap:design(espJob).pins.map((v,i)=>i?v:'GPIO34')}),/input only/)
+assert.throws(()=>validate({...router,ports:[1,0,0]}))
+assert.throws(()=>validate({...router,partCosts:[0,-1,2,3,4]}))
+assert.throws(()=>validate({...router,ioMap:['D99']}))
+const carrierExample=validate(JSON.parse(fs.readFileSync('examples/09-Pico-controller.ocnc')).project)
+assert.equal(checkedDesign(carrierExample).total,2415)
+assert.equal(checkedDesign(carrierExample).headers[1].x,64)
+assert(carrierPCB(carrierExample).includes('/GP0_X_STEP'))
+assert(carrierSchematic(carrierExample).includes('GP0_X_STEP'))
 console.log('OK')
 `)

@@ -1,6 +1,6 @@
 // Generate deterministic preview jobs. No external measurements or real fixture data.
 const fs=require('node:fs'),ClipperLib=require('clipper-lib')
-const src=['catalog','artwork','cam','process','nest','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
+const src=['catalog','artwork','cam','process','nest','controller','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
 eval(src+`
 const rect=(x,y,w,h)=>({layer:'Cut',points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]})
 const detail=bundle([rect(0,0,92,62),rect(32,21,28,20)])
@@ -14,7 +14,10 @@ if(nestPlan(batch).sheets.length!==3)throw Error('Unexpected sheet count')
 const tray=trayNet(100,65,20,10)
 const drawing=[...tray.map(a=>({...a,points:a.points.map(([x,y])=>[x+20,y+20])})),...registrationGuides(180,145,10,6).map(points=>({points,layer:'Guide'}))]
 const packageJob={...defaults('LAS-001'),...bundle(tray),W:180,H:145,m:20,rotate:false,travelX:180,travelY:145,controller:'GRBL 1.1',q:1,name:'Open tray with registration guides',camLayer:'Cut',outline:drawing.map(a=>'M'+a.points.join('L')),roles:drawing.map(a=>a.layer)}
+const carrier={...defaults('CNC-003'),...detail,q:1,board:'RP2040',axes:4,ports:[1,0,3,2],partCosts:[480,320,75,95,260],name:'Four-axis Pico carrier · example prices',intent:'New machine'}
+carrier.ioMap=checkedDesign(carrier).pins
 const examples={
+ '09-Pico-controller':carrier,
  '08-Tray-and-guides':packageJob,
  '07-Mixed-sign-batch':batch,
  '06-Layered-sign':sign,
@@ -26,10 +29,11 @@ const examples={
 }
 fs.mkdirSync('examples',{recursive:true})
 for(const [file,p] of Object.entries(examples)){
- const content=JSON.stringify({version:5,project:p},null,2)+'\\n'
+ const content=JSON.stringify({version:6,project:p},null,2)+'\\n'
  const loaded=validate(JSON.parse(content).project)
  if(loaded.operations.length&&operationPlan(loaded,true).changes!==1)throw Error('Check sign operation plan')
- if(!dryRun(loaded))throw Error('Missing simulation')
+ if(file==='09-Pico-controller')checkedDesign(loaded)
+ else if(!dryRun(loaded))throw Error('Missing simulation')
  console.log(file,motion(loaded).moves.length,'moves')
  fs.writeFileSync('examples/'+file+'.ocnc',content)
 }

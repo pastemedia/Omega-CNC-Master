@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "project": {
     "hatchPitch": 1,
     "hatchAxis": "Horizontal",
@@ -52,6 +52,17 @@
     "waste": 0,
     "markup": 0,
     "currency": "INR",
+    "driverType": "STEP/DIR module",
+    "limitType": "Normally closed",
+    "partCosts": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ports": [],
+    "ioMap": [],
     "stockCount": 0,
     "outline": [
       "M40,20L140,20L140,30L156.5,30L160,40L160,105L156.5,115L140,115L140,125L40,125L40,115L23.5,115L20,105L20,40L23.5,30L40,30L40,20",

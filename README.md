@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.7.0
+# Omega CNC Studio | Engineering preview 0.8.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -16,6 +16,18 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
+
+## Controller designer in 0.8.0
+
+Open **09-Pico-controller.ocnc** and choose **Electronics & firmware → Open controller designer**. This example uses a four-axis router template and an RP2040 Pico signal plan. The sample prices are fictional and total INR 2,415.
+
+1. Choose a controller family, two to five axes, drive interface and normally open or closed limit contacts. The editor supports Uno R3, Mega 2560, ESP32-WROOM-32 DevKitC, STM32F103C8 Blue Pill, Pico, PIC16F887 and Teensy 4.1 profiles. PLC and OEM equipment are reference only. The axis count defines the signal plan. CAM still supports only its listed XY and XYZ profiles.
+2. **Auto assign** resets the map to a predefined pin pool. Override a pin or swap header slots. Duplicate pins and ESP32 input-only pins assigned to outputs block designer exports. Changing platform or axis count resets pins and slots. Verify every pin against the exact board revision. No checks for alternate functions, timer availability, voltage compatibility, current, pulse timing or boot configuration are provided.
+3. **Test cycle** displays virtual input levels with assumed pull-ups. Toggle a limit or Stop to block simulated pulses. This demonstration is independent of the Sequence tab. **Virtual sketch** creates OmegaVirtual.ino for serial simulation. Send an uppercase axis letter to toggle its virtual limit, or ! to toggle the stop flag. It has no GPIO functions. The sketch requires a compatible Arduino core and serial interface. The host test uses a mock serial port. No physical target has been verified.
+4. Enter unit prices and choose **Cost CSV**. Zero means unpriced. Recheck all prices when changing platforms, drive types or currency. Currency selection is shared with Costing and does not convert amounts.
+5. **Wiring SVG** shows J1 harness pins and axis header connections. **KiCad schematic** and **Carrier PCB** export embedded connector studies. The schematic uses passive pins. The PCB has 2.54 mm headers and no routing. KiCad 9 reports missing external Omega symbol and footprint libraries. The four-axis sample has 20 unrouted connections. Use the files only for planning. The named controller, drivers and switches are external to the carrier. Power, protection, level conversion, isolation, safety systems and driver electronics are omitted. Do not fabricate or wire these studies.
+
+The saved project includes pins, slots, sensor mode, interface and prices. The existing fixed AVR board and bench wizard do not use these custom settings.
 
 ## CAD and imports in 0.7.0
 
@@ -116,7 +128,7 @@ The two- and three-axis ATmega328P DIP drafts are placement and connectivity stu
 
 The Windows bench wizard is experimental. It requires a separately installed, trusted AVRDUDE executable with USBasp support and a dedicated isolated test fixture. Use a factory-new ATmega328P with a current-limited LED on PB5. No connected tools, motors, output modules or production boards. A technician must check wiring and supply. The wizard reads the chip signature, low and high fuses and flash, then requests a second confirmation for flash erase/write/verify. A wrong signature, clock or nonblank flash aborts the wizard. Never override checks. It does not change fuses. The optional manual instructions bypass the wizard's blank check. Use only on a known blank chip. A flash operation can erase data.
 
-The HEX file pulses the LED according to sequence length. It cannot run a machine. Other platforms are interface references only. Physical programming, OEM integrations, production firmware and safety validation remain untested or unavailable. Do not use for production.
+The HEX file pulses the LED according to sequence length. It cannot run a machine. Other controller profiles support planning and simulation only. Physical programming, OEM integrations, production firmware and safety validation remain untested or unavailable. Do not use for production.
 
 ## Build from source
 
@@ -128,7 +140,7 @@ Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the reposit
     node tools/cam-samples.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
-The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 5 and a project property. Versions 1 through 4 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 6 and a project property. Versions 1 through 5 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
 
 
 ## Verification
@@ -138,6 +150,9 @@ The Windows workflow launches the packaged application in an isolated profile an
     python tools/route.py
     mkdir -p dist
     node tools/board.cjs dist
+    python tools/check-carrier.py dist
+    g++ -Idist tools/virtual-test.cpp -o dist/test-controller
+    dist/test-controller
     kicad-cli pcb drc --exit-code-violations -o dist/check2.txt dist/avr2.kicad_pcb
     kicad-cli pcb drc --exit-code-violations -o dist/check3.txt dist/avr3.kicad_pcb
 

@@ -24,6 +24,12 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: python build.py
+      - name: Compile and exercise virtual controller sketch
+        run: |
+          mkdir -p dist
+          node tools/board.cjs dist
+          g++ -Idist tools/virtual-test.cpp -o dist/test-controller
+          dist/test-controller
       - run: python -m pip install playwright==1.55.0
       - name: Exercise CAD, transfers, storage and layer validation
         run: |
@@ -80,7 +86,7 @@ jobs:
 
   preview:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.7.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.8.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,6 +100,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v0.7.0 installer/* --target "$GITHUB_SHA" --prerelease \
-            --title "Omega CNC Studio 0.7.0 — Engineering preview" \
-            --notes "New in 0.7.0 — offline PDF and image tracing, DXF circles and arcs, curve handles, font shelf, tray dielines, registration guides and nested sheet CAM review. Eight example projects. Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."
+          gh release create v0.8.0 installer/* --target "$GITHUB_SHA" --prerelease \
+            --title "Omega CNC Studio 0.8.0 — Engineering preview" \
+            --notes "New in 0.8.0 — configurable carrier designer, pin checks, wiring SVG, virtual firmware sketch, KiCad schematic and unrouted PCB drafts, component estimates. Nine examples. Opens v1–v5 and writes v6. Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."
