@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','nest','engine','art','hardware','controller','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -253,5 +253,37 @@ assert.equal(checkedDesign(carrierExample).total,2415)
 assert.equal(checkedDesign(carrierExample).headers[1].x,64)
 assert(carrierPCB(carrierExample).includes('/GP0_X_STEP'))
 assert(carrierSchematic(carrierExample).includes('GP0_X_STEP'))
+const logicJob=validate(JSON.parse(fs.readFileSync('examples/10-Feeder-PLC.ocnc')).project)
+const benchPLC=newScan()
+const scans=(n=1)=>{for(let i=0;i<n;i++)scanPLC(logicJob,benchPLC)}
+const virtual=benchPLC.bits
+virtual.I0=true;scans(6);assert(!virtual.M0&&!virtual.Q0)
+virtual.I1=true;scans(4);assert.equal(benchPLC.values.T0,400);assert(!virtual.Q0)
+scans();assert(virtual.Q0&&virtual.T0)
+virtual.I2=true;scans(10);assert.equal(benchPLC.values.C0,1)
+for(let j=0;j<2;j++){virtual.I2=false;scans();virtual.I2=true;scans()}
+assert(virtual.C0&&!virtual.Q0&&virtual.Q1)
+virtual.I4=true;scans();virtual.I4=false;scans()
+assert.equal(benchPLC.values.C0,0)
+virtual.I5=true;scans();assert(virtual.Q1)
+virtual.I3=true;scanPLC(logicJob,benchPLC,true)
+assert(virtual.A0&&!virtual.Q0&&!virtual.Q1)
+virtual.I3=false;scans();assert(virtual.A0&&!virtual.Q1)
+scanPLC(logicJob,benchPLC,true);assert(!virtual.A0&&virtual.Q1)
+assert.deepEqual(benchPLC.history.map(e=>e[2]),['Raised','Condition cleared','Acknowledged'])
+scans(510);assert.equal(benchPLC.trace.length,500)
+assert.equal(plcCSV(benchPLC).split(String.fromCharCode(10)).length,501)
+assert.equal(plcWarnings(logicJob).length,0)
+assert(plcWarnings({...logicJob,rungs:logicJob.rungs.slice().reverse()}).length>0)
+assert.throws(()=>checkPLC({...logicJob,rungs:[...logicJob.rungs,logicJob.rungs[0]]}))
+for(const bad of [{preset:12},{branches:[['!BAD']]},{branches:[[]]},{reset:'I0'}]){
+ assert.throws(()=>checkPLC({...logicJob,rungs:[{...logicJob.rungs[2],...bad}]}))
+}
+assert.throws(()=>checkPLC({...logicJob,widgets:[{tag:'I0',label:'',wide:false}]}))
+assert(plcST(logicJob).includes('PrevC0'))
+assert(!plcST(logicJob).includes('%Q'))
+const oldPLC={...logicJob}
+delete oldPLC.rungs;delete oldPLC.widgets
+assert.deepEqual(validate(oldPLC).rungs,[])
 console.log('OK')
 `)

@@ -38,7 +38,7 @@ function pick(accept,cb){
  let i=document.createElement('input');i.type='file';i.accept=accept
  i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e6)throw Error('Use a file below 2 MB');cb(await f.text())}catch(e){toast('Cannot import. '+e.message)}};i.click()
 }
-function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(![1,2,3,4,5,6].includes(r.version))throw Error('Expected an Omega project');edit(r.project.id,'',validate(r.project));markDirty()})}
+function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(![1,2,3,4,5,6,7].includes(r.version))throw Error('Expected an Omega project');edit(r.project.id,'',validate(r.project));markDirty()})}
 function edit(id,key='',data){
  clearInterval(ticker);activeKey=key;job=validate(data||structuredClone(saved.find(x=>x.key===key)?.p||defaults(id)));dirty=false;tab=0;editor();scrollTo(0,0)
 }
@@ -50,7 +50,7 @@ function save(copy=false){
  catch(e){toast(e.message)}
 }
 function removeJob(){if(confirm('Remove this local project and its version history?')){let next=saved.filter(x=>x.key!==activeKey);if(store('jobs',next)){revision('remove');saved=next;clearDraft();dirty=false;browse('jobs')}}}
-function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:6,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
+function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:7,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
 function field(k,title,options=null,full=false){
  const v=job[k],attrs=' aria-label="'+title+'" id="f_'+k+'" '
  return '<label class="'+(full?'full':'')+'">'+title+(options?'<select '+attrs+' onchange="update(\''+k+'\',this.value,true)">'+options.map(x=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x||'Generic template')+'</option>').join('')+'</select>':'<input '+attrs+' type="'+(typeof v==='number'?'number" step="any':'text')+'" value="'+esc(v)+'" oninput="update(\''+k+'\',this.value)">')+'</label>'
@@ -138,12 +138,13 @@ function editor(){
  disposeCad()
  clearInterval(ticker)
  const t=byID(job.id)
- main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'</div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():diagnostics())+'</section>'
+ main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'<button class="'+(tab===12?'active':'')+'" onclick="tab=12;editor()">PLC &amp; HMI</button></div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():tab===12?plcView():diagnostics())+'</section>'
  if(!tab)preview()
  if(tab===4)showCost()
  if(tab===5)startCad()
  if(tab===6)start3d()
  if(tab===8)refreshCAM()
+ if(tab===12)startPLC()
  if(tab===7)$('#report').onclick=()=>download('diagnostics.txt',job.id+'\n'+$('main pre').textContent)
 }
 $('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')

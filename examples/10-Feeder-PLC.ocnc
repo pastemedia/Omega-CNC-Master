@@ -1,0 +1,301 @@
+{
+  "version": 7,
+  "project": {
+    "hatchPitch": 1,
+    "hatchAxis": "Horizontal",
+    "strategy": "Profile",
+    "camLayer": "All",
+    "order": "Inside first",
+    "direction": "As drawn",
+    "stepOver": 45,
+    "clearance": 3,
+    "plunge": 110,
+    "rapid": 2000,
+    "tabCount": 0,
+    "tabWidth": 5,
+    "tabHeight": 1,
+    "keepX": 0,
+    "keepY": 0,
+    "keepW": 0,
+    "keepH": 0,
+    "sheetIndex": 1,
+    "operations": [],
+    "rungs": [
+      {
+        "out": "A0",
+        "branches": [
+          [
+            "I3"
+          ]
+        ],
+        "preset": 1,
+        "reset": ""
+      },
+      {
+        "out": "M0",
+        "branches": [
+          [
+            "I0",
+            "I1",
+            "!I3",
+            "!A0"
+          ]
+        ],
+        "preset": 1,
+        "reset": ""
+      },
+      {
+        "out": "T0",
+        "branches": [
+          [
+            "M0"
+          ]
+        ],
+        "preset": 500,
+        "reset": ""
+      },
+      {
+        "out": "C0",
+        "branches": [
+          [
+            "T0",
+            "I2"
+          ]
+        ],
+        "preset": 3,
+        "reset": "I4"
+      },
+      {
+        "out": "Q0",
+        "branches": [
+          [
+            "T0",
+            "!C0"
+          ]
+        ],
+        "preset": 1,
+        "reset": ""
+      },
+      {
+        "out": "Q1",
+        "branches": [
+          [
+            "C0"
+          ],
+          [
+            "I5",
+            "!I3"
+          ]
+        ],
+        "preset": 1,
+        "reset": ""
+      }
+    ],
+    "widgets": [
+      {
+        "tag": "I0",
+        "label": "Start request",
+        "wide": false
+      },
+      {
+        "tag": "I1",
+        "label": "Guard closed",
+        "wide": false
+      },
+      {
+        "tag": "I2",
+        "label": "Sheet detected",
+        "wide": false
+      },
+      {
+        "tag": "I3",
+        "label": "Jam",
+        "wide": false
+      },
+      {
+        "tag": "I4",
+        "label": "Reset count",
+        "wide": false
+      },
+      {
+        "tag": "I5",
+        "label": "Lamp test",
+        "wide": false
+      },
+      {
+        "tag": "Q0",
+        "label": "Feeder",
+        "wide": false
+      },
+      {
+        "tag": "Q1",
+        "label": "Batch lamp",
+        "wide": false
+      },
+      {
+        "tag": "T0",
+        "label": "Start delay",
+        "wide": false
+      },
+      {
+        "tag": "C0",
+        "label": "Sheets",
+        "wide": false
+      },
+      {
+        "tag": "A0",
+        "label": "Feed jam",
+        "wide": false
+      },
+      {
+        "tag": "M0",
+        "label": "Permissive",
+        "wide": false
+      }
+    ],
+    "batch": [],
+    "stockSizes": [],
+    "registration": false,
+    "maxFeed": 0,
+    "travelX": 260,
+    "travelY": 180,
+    "travelZ": 40,
+    "diameter": 3,
+    "side": "Centre",
+    "passDepth": 2,
+    "cutDepth": 6,
+    "tool": "3 mm end mill",
+    "delay": 500,
+    "timeout": 3000,
+    "repeat": 2,
+    "sensor": "On",
+    "grain": "Free",
+    "gripper": 0,
+    "foldType": "Accordion",
+    "shorten": 0,
+    "signature": 16,
+    "creep": 0,
+    "duplex": "Single sided",
+    "glue": 0,
+    "allowance": 0,
+    "mediaCost": 0,
+    "setupCost": 0,
+    "rate": 0,
+    "minutes": 0,
+    "waste": 0,
+    "markup": 0,
+    "currency": "INR",
+    "driverType": "STEP/DIR module",
+    "limitType": "Normally closed",
+    "partCosts": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ports": [],
+    "ioMap": [],
+    "stockCount": 0,
+    "outline": [],
+    "roles": [],
+    "paths": [
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "layer": "Cut",
+        "points": [
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.3387096774193548
+          ],
+          [
+            0.6521739130434783,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.6612903225806451
+          ],
+          [
+            0.34782608695652173,
+            0.3387096774193548
+          ]
+        ]
+      }
+    ],
+    "layout": "Grid",
+    "pins": "",
+    "thickness": 6,
+    "id": "CNC-002",
+    "name": "Sheet feeder · PLC training",
+    "model": "",
+    "material": "Plywood",
+    "W": 260,
+    "H": 180,
+    "w": 92,
+    "h": 62,
+    "m": 12,
+    "gap": 12,
+    "q": 4,
+    "rotate": false,
+    "shape": "Artwork",
+    "panels": 3,
+    "pages": 128,
+    "caliper": 0.1,
+    "depth": 50,
+    "tab": 15,
+    "bleed": 0,
+    "feed": 480,
+    "notes": "Fictional dimensions and rates for simulation only. Never send to equipment.",
+    "intent": "Existing machine",
+    "board": "Uno R3 · ATmega328P",
+    "axes": 3,
+    "sequence": [
+      "Load",
+      "Register",
+      "Route",
+      "Eject",
+      "Count"
+    ],
+    "points": [],
+    "controller": "LinuxCNC XYZ",
+    "revision": "",
+    "inputs": "",
+    "outputs": "",
+    "make": "",
+    "machineModel": "",
+    "manual": "",
+    "firmware": "",
+    "drives": "",
+    "limits": "",
+    "maintenance": ""
+  }
+}

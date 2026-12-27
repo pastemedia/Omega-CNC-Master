@@ -1,4 +1,4 @@
-# Omega CNC Studio | Engineering preview 0.8.0
+# Omega CNC Studio | Engineering preview 0.9.0
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
@@ -16,6 +16,22 @@ Run Omega-Setup-x64.exe or extract Omega-Portable-x64.zip and launch OmegaCNC.ex
 4. For CNC-002 choose Rectangle or Ellipse or import a single contour. CSV accepts x,y rows without headers. SVG accepts one plain polygon or polyline. ASCII DXF accepts one straight LWPOLYLINE. Use millimetres per coordinate unit. Units, transforms, styling and curves are not converted. Check scale and orientation. The example tag.csv is closed.
 5. Open CAM on a contour project. Use Play, Pause or the timeline to inspect feed moves, vertical passes and rapid links. Simulations can contain axis commands. Never send them to equipment.
 6. Edit the Sequence tab to test loops, conditions and virtual sensor timeouts. No machine connection is required.
+
+## Virtual PLC and HMI in 0.9.0
+
+Open **10-Feeder-PLC.ocnc** and select **PLC & HMI**. This simulated sheet feeder is also available from **Load feeder example** in any template. Loading it replaces that project's networks and panel after confirmation. The PLC does not communicate with the Sequence tab, CAM, controller designer, hardware or a vendor runtime.
+
+1. Switch on **Start request** and **Guard closed**. Press **Step** five times. Each scan represents 100 ms. The start delay reaches 500 ms and the simulated feeder lamp turns on.
+2. Turn **Sheet detected** on, step, turn it off and step again. Repeat for three sheets. The counter advances only on a rising edge. At three, the feeder goes off and the batch lamp comes on. Toggle **Reset count** on for a scan, then off for a scan.
+3. Turn **Jam** on and step. The alarm latches and all Q lamps go off at the end of the scan. Turn Jam off and step. The alarm stays latched until **Acknowledge**. Acknowledgement pauses Run, advances one scan and clears only alarms whose condition is false. Virtual outputs can resume. This is a training example with automatic restart behavior, never a safety control.
+4. Use **Scan CSV** to download the last 500 scans and **Alarm CSV** for the last 100 events. The panel shows the most recent eight events. **Training ST** exports a Structured Text model using local variables, virtual inputs and a 100 ms logical step. SimAck is a one-scan acknowledgement flag. No vendor compiler or hardware compatibility has been verified. Do not load the model onto equipment.
+
+### Build your own simulation
+
+- **Add network** creates a rung. Choose an output and add contacts. Click a contact to invert it or drag it into another position. A branch uses AND, parallel branches use OR. Up to four branches are supported with up to six contacts in each. Use **Function blocks** for a second view of the same logic.
+- Drag a network or use its arrows to change scan order. Each output has one writer. A read before its writer uses the previous scan. Missing writers and forward reads are flagged. Unwritten outputs start false. The alarm override applies after all networks evaluate. Inputs are sampled on the next scan.
+- Available tags include eight input switches (I), eight output lamps (Q), four memory bits (M), four non-retentive on-delay timers (T), four rising-edge counters (C) and four latched alarms (A). Timers reset when disabled. Counters saturate at their preset and support an optional reset input. A reset takes priority over counting.
+- **Design HMI** adds labelled tiles for tags. Choose wide tiles or drag the tiles into a different order. **Run** advances the simulation using browser callbacks. This clock is illustrative. **Step** pauses and advances once. Save the project to keep panel and logic edits. Saving, editing, resetting or leaving the view discards runtime values and logs.
 
 ## Controller designer in 0.8.0
 
@@ -140,7 +156,7 @@ Use Python 3, Node.js 20+ for tests, and a current .NET 10 SDK. From the reposit
     node tools/cam-samples.cjs
     dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true
 
-The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 6 and a project property. Versions 1 through 5 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
+The browser view is embedded in a WPF host using WebView2. The .ocnc format is a JSON object with version 7 and a project property. Versions 1 through 6 still open. Keep a copy before saving for use with earlier apps. The offline library and planner use local storage. No update service or CNC transport runs in the background.
 
 
 ## Verification

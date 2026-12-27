@@ -1,6 +1,6 @@
 // Generate deterministic preview jobs. No external measurements or real fixture data.
 const fs=require('node:fs'),ClipperLib=require('clipper-lib')
-const src=['catalog','artwork','cam','process','nest','controller','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
+const src=['catalog','artwork','cam','process','plc','nest','controller','engine'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n')
 eval(src+`
 const rect=(x,y,w,h)=>({layer:'Cut',points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]})
 const detail=bundle([rect(0,0,92,62),rect(32,21,28,20)])
@@ -17,6 +17,7 @@ const packageJob={...defaults('LAS-001'),...bundle(tray),W:180,H:145,m:20,rotate
 const carrier={...defaults('CNC-003'),...detail,q:1,board:'RP2040',axes:4,ports:[1,0,3,2],partCosts:[480,320,75,95,260],name:'Four-axis Pico carrier · example prices',intent:'New machine'}
 carrier.ioMap=checkedDesign(carrier).pins
 const examples={
+ '10-Feeder-PLC':{...defaults('PAP-013'),...feedDemo(),name:'Sheet feeder · PLC training'},
  '09-Pico-controller':carrier,
  '08-Tray-and-guides':packageJob,
  '07-Mixed-sign-batch':batch,
@@ -29,9 +30,10 @@ const examples={
 }
 fs.mkdirSync('examples',{recursive:true})
 for(const [file,p] of Object.entries(examples)){
- const content=JSON.stringify({version:6,project:p},null,2)+'\\n'
+ const content=JSON.stringify({version:7,project:p},null,2)+'\\n'
  const loaded=validate(JSON.parse(content).project)
  if(loaded.operations.length&&operationPlan(loaded,true).changes!==1)throw Error('Check sign operation plan')
+ if(file==='10-Feeder-PLC'){scanPLC(loaded,newScan());console.log(file,'virtual scan');continue}
  if(file==='09-Pico-controller')checkedDesign(loaded)
  else if(!dryRun(loaded))throw Error('Missing simulation')
  console.log(file,motion(loaded).moves.length,'moves')

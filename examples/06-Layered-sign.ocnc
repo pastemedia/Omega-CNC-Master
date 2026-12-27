@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "project": {
     "hatchPitch": 1,
     "hatchAxis": "Horizontal",
@@ -84,6 +84,8 @@
         "tabHeight": 1
       }
     ],
+    "rungs": [],
+    "widgets": [],
     "batch": [],
     "stockSizes": [],
     "registration": false,

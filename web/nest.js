@@ -153,7 +153,7 @@ function addNestPart(p){
 function importNestPart(){
  pick('.ocnc',s=>{
   const file=JSON.parse(s)
-  if(![1,2,3,4,5,6].includes(file.version))throw Error('Choose an Omega project')
+  if(![1,2,3,4,5,6,7].includes(file.version))throw Error('Choose an Omega project')
   addNestPart(validate(file.project))
  })
 }
