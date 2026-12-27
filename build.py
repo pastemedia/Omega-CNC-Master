@@ -1,10 +1,12 @@
-import gzip, base64
+import gzip, base64, json
 from pathlib import Path
 root=Path(__file__).parent
 def read(p):return (root/p).read_text(encoding='utf8')
-modules=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','app']
+modules=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','app']
 libs=['opentype.js/dist/opentype.min.js','clipper-lib/clipper.js','paper/dist/paper-core.min.js']
 code='\n;\n'.join([read('node_modules/'+p) for p in libs]+[read('web/'+p+'.js') for p in modules])
+examples=[json.loads(read(f))['project'] for f in sorted((root/'examples').glob('*.ocnc'))]
+code=code.replace('/*EXAMPLES*/[]',json.dumps(examples,separators=(',',':')))
 for key,file in [('MODULE','pdf'),('WORKER','pdf.worker')]:
     data=read('node_modules/pdfjs-dist/build/'+file+'.min.mjs').encode()
     code=code.replace('__PDF_'+key+'__',base64.b64encode(gzip.compress(data,mtime=0)).decode())

@@ -71,13 +71,29 @@ jobs:
       - name: Build installer and portable archive
         shell: pwsh
         run: |
-          Copy-Item Omega.html,README.md,Machines.csv,tag.csv dist/
+          Copy-Item Omega.html,Upgrade.txt,README.md,Machines.csv,tag.csv dist/
           Copy-Item Notices dist/ -Recurse
           Copy-Item examples dist/ -Recurse
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" Omega.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
-          Compress-Archive -Path dist/OmegaCNC.exe,dist/Omega.html,dist/README.md,dist/Machines.csv,dist/tag.csv,dist/Notices,dist/examples -DestinationPath installer/Omega-Portable-x64.zip
+          Compress-Archive -Path dist/OmegaCNC.exe,dist/Omega.html,dist/Upgrade.txt,dist/README.md,dist/Machines.csv,dist/tag.csv,dist/Notices,dist/examples -DestinationPath installer/Omega-Portable-x64.zip
           Get-FileHash installer/* | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content installer/SHA256SUMS.txt
+      - name: Verify installation and in-place reinstall
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "OmegaRC"
+          $sample = Join-Path $target "user-project.ocnc"
+          foreach ($pass in 1,2) {
+            $setup = Start-Process installer/Omega-Setup-x64.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`"" -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { throw "Installation failed on pass $pass" }
+            $exe = Join-Path $target "OmegaCNC.exe"
+            if ((Get-FileHash $exe).Hash -ne (Get-FileHash dist/OmegaCNC.exe).Hash) { throw 'Unexpected installed executable' }
+            if ($pass -eq 1) { Copy-Item examples/01-Profile-and-tabs.ocnc $sample }
+            if ((Get-FileHash $sample).Hash -ne (Get-FileHash examples/01-Profile-and-tabs.ocnc).Hash) { throw 'User file changed' }
+          }
+          $proc = Start-Process $exe -ArgumentList "--smoke-test" -PassThru
+          if (!$proc.WaitForExit(90000)) { $proc.Kill(); throw 'Installed launch timed out' }
+          if ($proc.ExitCode -ne 0) { throw 'Installed launch failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: Omega-Windows-x64
@@ -86,7 +102,7 @@ jobs:
 
   preview:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 0.9.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[preview 1.0.0-rc.1]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -100,6 +116,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v0.9.0 installer/* --target "$GITHUB_SHA" --prerelease \
-            --title "Omega CNC Studio 0.9.0 — Engineering preview" \
-            --notes "New in 0.9.0 — virtual PLC ladder and function blocks, HMI designer, alarm history, scan CSV and Structured Text training export. Ten examples. Opens v1–v6 and writes v7. Unsigned Windows x64 installer and portable build. Requires Microsoft Edge WebView2 Runtime. Geometry, sequence and training exports are for offline review. No machine is commissioned. Do not run on production equipment or fabricate the experimental boards."
+          gh release create v1.0.0-rc.1 installer/* --target "$GITHUB_SHA" --prerelease \
+            --title "Omega CNC Studio 1.0.0 RC1 — Offline engineering tools" \
+            --notes "First release candidate for offline planning. Guided setup across 200 machine templates, ten built-in examples, linked project review, printable planning reports and copy-only project library restoration. Opens v1 through v7 and saves v7. Back up saved work before upgrading. Unsigned Windows x64. Requires Edge WebView2. No commissioned machine control or certified hardware. Do not run simulation files on equipment or fabricate board drafts."

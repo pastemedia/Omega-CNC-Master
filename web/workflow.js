@@ -1,0 +1,223 @@
+// Bundled examples are injected into the offline page at build time.
+const wizardExamples=/*EXAMPLES*/[]
+function wizardBase(key,examples=wizardExamples){
+ if(key.startsWith('sample-')){
+  const sample=examples[Number(key.slice(7))]
+  if(!sample)throw Error('Choose an example')
+  return validate(structuredClone(sample))
+ }
+ if(!byID(key))throw Error('Choose a machine')
+ const p=defaults(key)
+ if(/^CNC-00[1-4]$/.test(key))p.axes=Number(key.slice(-1))+1
+ return p
+}
+function wizardFields(p){
+ const k=kind(byID(p.id))
+ const fields=[['name','Project name'],['intent','Workflow',['Existing machine','Upgrade machine','New machine']],['material','Material'],['q','Quantity']]
+ if(k!=='reference')fields.push(['W',k==='book'?'Trim width':'Stock width'],['H',k==='book'?'Trim height':'Stock height'])
+ if(['guillotine','sheet','box','path','print'].includes(k)){
+  fields.push(['w','Piece width'],['h','Piece height'],['m','Margin'],['gap','Gap'])
+ }
+ if(k==='box')fields.push(['depth','Carton depth'],['tab','Glue tab'])
+ if(k==='print')fields.push(['bleed','Bleed'],['gripper','Gripper allowance'])
+ if(k==='fold')fields.push(['panels','Panels'],['foldType','Pattern',['Accordion','Roll']])
+ if(k==='book')fields.push(['pages','Pages'],['caliper','Leaf thickness'])
+ if(k==='path'){
+  fields.push(['travelX','X travel'],['travelY','Y travel'])
+  if(mill(p))fields.push(['travelZ','Z travel'],['thickness','Thickness'],['cutDepth','Cut depth'],['passDepth','Stepdown'])
+ }
+ fields.push(['board','Controller platform',Object.keys(boards)],['axes','Controller axes',[2,3,4,5]])
+ return fields
+}
+function wizardProject(base,values){
+ const p={...base}
+ for(const [key,label] of wizardFields(base)){
+  if(!Object.hasOwn(values,key))continue
+  const v=String(values[key]).trim()
+  if(!v)throw Error('Enter '+label.toLowerCase())
+  p[key]=typeof base[key]==='number'?Number(v):v
+ }
+ if(p.axes!==base.axes||p.board!==base.board){p.ioMap=[];p.ports=[]}
+ if(p.material!==base.material||p.thickness!==base.thickness){
+  if(p.batch.length)throw Error('Keep the example material and thickness or start with a blank machine template')
+ }
+ const next=validate(p)
+ plan(next)
+ return next
+}
+function reviewProject(p){
+ const rows=[],t=byID(p.id),k=kind(t)
+ const add=(name,tab,detail,status='Review')=>rows.push({name,tab,detail,status})
+ function test(name,tab,fn){
+  try{add(name,tab,fn(),'Checked')}catch(e){add(name,tab,e.message,'Fix')}
+ }
+ let r
+ test(types[k],0,()=>{
+  r=plan(p)
+  return r.metrics.map(([label,value])=>label+' '+value).join(' · ')
+ })
+ if(k==='reference')add('Equipment record',3,'Job ticket only. Add machine and controller documentation.')
+ if(k==='path'){
+  add('CAD',5,p.outline.length?p.outline.length+' objects · Reapply changes to update planner geometry.':'Planner uses '+p.shape+'. Draw or import artwork here.')
+  if(!p.travelX||!p.travelY||mill(p)&&!p.travelZ)add('Machine travel',3,'Enter measured travel. Zero means unset.')
+  test('CAM simulation',8,()=>{
+   const m=motion(p)
+   return 'Sheet '+p.sheetIndex+' · '+p.strategy+' · '+m.paths.length+' paths · '+fmt(m.minutes)+' min'
+  })
+  if(p.controller!=='Unspecified')test('Simulation post',8,()=>{dryRun(p);return p.controller+' · preview generated'})
+  if(p.operations.length)test('Operations',9,()=>{
+   const v=operationPlan(p);return v.rows.length+' operation'+(v.rows.length===1?'':'s')+' · '+v.changes+' tool change'+(v.changes===1?'':'s')+' · '+fmt(v.minutes)+' min'
+  })
+  else add('Operations',9,'Save multiple CAM steps for this drawing.','Optional')
+  if(p.batch.length||p.stockSizes.length)test('Nesting',10,()=>{
+   const n=nestPlan(p);return n.count+' pieces · '+n.sheets.length+' sheets · '+fmt(100*n.used/n.area)+'% used'
+  })
+  else add('Nesting',10,'Combine parts and stock sizes in a separate batch.','Optional')
+ }
+ test('Sequence',1,()=>{
+  const events=compileCycle(p)
+  if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
+  return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
+ })
+ if(p.rungs.length||p.widgets.length){
+  const warnings=plcWarnings(p)
+  const used=new Set(p.rungs.flatMap(r=>[r.reset,...r.branches.flat()]).map(k=>k.replace(/^!/,'')).filter(k=>k[0]==='I'))
+  for(const tag of used)if(!p.widgets.some(w=>w.tag===tag))warnings.push('Add an HMI switch for '+tag)
+  if(!p.rungs.length)warnings.push('No PLC logic networks')
+  add('PLC & HMI',12,p.rungs.length+' networks · '+p.widgets.length+' tiles'+(warnings.length?' · '+warnings.join(' · '):' · Test inputs and alarms in the simulator.'),warnings.length?'Review':'Configured')
+ }else add('PLC & HMI',12,'Build virtual logic and operator controls.','Optional')
+ if(platforms[p.board])test('Controller pin map',11,()=>{
+  const d=checkedDesign(p)
+  return d.name+' · '+p.axes+' axes · '+d.keys.length+' unique pins · electrical design unverified'
+ })
+ else add('Controller',2,'OEM interface reference only.')
+ if(r){
+  const q=quote(p,r)
+  const priced=p.mediaCost||p.setupCost||p.minutes*p.rate
+  add('Costing',4,priced?p.currency+' '+q.total.toFixed(2)+' estimated quote · '+q.short+' additional stock units':'Enter stock prices, setup and run costs.',priced?'Estimate':'Optional')
+ }
+ return {rows,notes:r?.notes||[]}
+}
+function summaryRows(review,links){
+ return review.rows.map(v=>'<div class="reviewRow"><span data-state="'+v.status+'" class="badge '+(v.status==='Fix'?'bad':'')+'">'+v.status+'</span><div><b>'+esc(v.name)+'</b><p>'+esc(v.detail)+'</p></div>'+(links?'<button aria-label="Open '+esc(v.name)+'" onclick="tab='+v.tab+';editor()">Open</button>':'')+'</div>').join('')
+}
+function projectReport(p){
+ p=validate(p)
+ const t=byID(p.id),r=reviewProject(p)
+ const section=(title,lines)=>lines.length?'<h2>'+esc(title)+'</h2><ul>'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''
+ const meta=[t.id+' · '+t.name+' · '+p.intent,p.material+' · quantity '+p.q]
+ if(kind(t)!=='reference')meta.push((kind(t)==='book'?'Trim ':'Stock ')+p.W+' × '+p.H+' mm')
+ if(kind(t)==='path')meta.push(p.shape+' · '+p.w+' × '+p.h+' mm · '+p.tool+' · feed '+p.feed+' mm/min')
+ return '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;\x3b style-src &apos;unsafe-inline&apos;"><title>'+esc(p.name)+'</title><style>body{font:15px/1.45 Arial;color:#183146;max-width:900px;margin:3em auto;padding:0 2em}h2{font-size:18px;color:#08695e}h1,h2{break-after:avoid}p{margin:3px 0}body{overflow-wrap:anywhere}.reviewRow{display:grid;grid-template-columns:100px 1fr;padding:8px 0;border-top:1px solid #ccd7dd;break-inside:avoid}.bad{color:#b73116}li{white-space:pre-wrap}@media print{body{font-size:10pt;margin:0}}</style><body><b>OMEGA CNC STUDIO · PLANNING REPORT · '+new Date().toISOString().slice(0,10)+'</b><h1>'+esc(p.name)+'</h1><p>Offline engineering review only. No machine is commissioned. Verify all settings independently.</p>'+
+ section('Job specifications',meta)+section('Planner notes',r.notes)+'<h2>Project checks</h2>'+summaryRows(r,false)+
+ section('CAM operations',p.operations.map((o,i)=>(i+1)+'. '+operationLabel(o)+' · '+o.feed+' mm/min'+(mill(p)?' · depth '+o.cutDepth+' mm':'')))+
+ section('Sequence',[p.sequence.join(' → ')])+section('PLC networks',p.rungs.map(a=>a.out+' ← '+a.branches.map(b=>b.join(' AND ')).join(' OR ')+('TC'.includes(a.out[0])?' · preset '+a.preset+(a.out[0]==='T'?' ms':''):'')+(a.reset?' · reset '+a.reset:'')))+
+ section('Equipment and operator notes',[p.make,p.machineModel,p.revision,p.notes].filter(Boolean))+'</body></html>'
+}
+function workflowView(){
+ const r=reviewProject(job),failures=r.rows.filter(a=>a.status==='Fix').length
+ return '<div class="panel"><div class="spread"><h2>'+esc(job.name)+'</h2><button class="primary" onclick="safe(()=>download(job.id+\'-report.html\',projectReport(job),\'text/html\'))">Download planning report</button></div><p>'+esc(job.material)+' · Qty '+job.q+' · '+failures+' failed · '+r.rows.filter(a=>a.status==='Review').length+' to review · Offline only</p><p>Open a section to make changes and return to Project review to check again. Checks cover the configured simulation. Physical machine compatibility and safety are unverified.</p>'+summaryRows(r,true)+'</div>'
+}
+
+function newProject(){
+ let family='',key=library[0].id,p
+ function choose(){
+  show('New project · 1 of 3','<p>Start with a machine or a worked example. Example settings are fictional.</p><label>Industry<select id="family"><option value="">All machines</option>'+Object.entries(groups).map(([id,[title]])=>'<option value="'+id+'">'+esc(title)+'</option>').join('')+'<option value="samples">Worked examples</option></select></label><br><label>Machine or example<select id="start"></select></label><div id="machineGuide" class="block"></div><button class="primary" id="wizNext">Set up project</button>')
+  const list=$('#start')
+  function describe(){
+   key=list.value
+   const base=wizardBase(key),t=byID(base.id)
+   $('#machineGuide').innerHTML='<b>'+esc(t.name)+'</b><p>'+t.id+' · '+esc(types[kind(t)])+' · '+(kind(t)==='path'?'CAD and CAM review':'Planning and virtual controls')+'</p>'
+  }
+  function populate(){
+   const options=family==='samples'?wizardExamples.map((e,i)=>['sample-'+i,e.name]):library.filter(t=>!family||t.g===family).map(t=>[t.id,t.id+' · '+t.name])
+   list.innerHTML=options.map(([id,text])=>'<option value="'+id+'">'+esc(text)+'</option>').join('')
+   if(options.some(([id])=>id===key))list.value=key
+   describe()
+  }
+  $('#family').value=family
+  $('#family').onchange=e=>{family=e.target.value;populate()}
+  list.onchange=describe;populate()
+  $('#wizNext').onclick=()=>{p=wizardBase(key);configure()}
+ }
+ function configure(){
+  const fields=wizardFields(p)
+  show('Job setup · 2 of 3','<p>'+esc(byID(p.id).name)+' · Dimensions in mm. Zero travel means unset. Controller axes affect the wiring plan.</p><div class="fields">'+fields.map(([k,title,options])=>{
+   const attr=' id="wiz_'+k+'"'
+   return '<label class="'+(['name','intent','board'].includes(k)?'full':'')+'">'+title+(options?'<select'+attr+'>'+options.map(v=>'<option '+(p[k]===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':'<input'+attr+' type="'+(typeof p[k]==='number'?'number':'text')+'" step="any" value="'+esc(p[k])+'">')+'</label>'
+  }).join('')+'</div><p id="wizError" class="bad" role="alert"></p><div class="spread"><button id="wizBack">Change template</button><button id="wizReview" class="primary">Review setup</button></div>')
+  $('#wizBack').onclick=choose
+  $('#wizReview').onclick=()=>{
+   try{
+    p=wizardProject(p,Object.fromEntries(fields.map(([k])=>[k,$('#wiz_'+k).value])))
+    review()
+   }catch(e){$('#wizError').textContent=e.message}
+  }
+ }
+ function review(){
+  const report=reviewProject(p)
+  show('Review setup · 3 of 3','<h3>'+esc(p.name)+'</h3><p>Flagged items can be corrected in the project. No machine is connected.</p>'+summaryRows(report,false)+'<div class="spread"><button id="wizEdit">Edit settings</button><button id="createJob" class="primary">Create project</button></div>')
+  $('#wizEdit').onclick=configure
+  $('#createJob').onclick=()=>{modal.close();edit(p.id,'',p);markDirty();tab=13;editor()}
+ }
+ choose()
+}
+
+// Restore as new project IDs. A single localStorage write commits the complete set.
+function projectArchive(entries){
+ if(!entries.length)throw Error('Save a project before making a backup')
+ const data=JSON.stringify({format:'Omega project library',version:1,created:new Date().toISOString(),projects:entries.map(e=>validate(e.p))})
+ if(new Blob([data]).size>16e6)throw Error('Library exceeds 16 MB. Export projects individually.')
+ return data
+}
+function archiveProjects(data){
+ const a=JSON.parse(data)
+ if(a?.format!=='Omega project library'||a.version!==1||!Array.isArray(a.projects)||!a.projects.length)throw Error('Expected an Omega project library backup')
+ return a.projects.map((item,i)=>{
+  try{return validate(item)}catch(e){throw Error('Project '+(i+1)+' — '+e.message)}
+ })
+}
+function restoreCopies(entries,projects){
+ const used=new Set(entries.map(e=>e.p.name))
+ const restored=projects.map(project=>{
+  const p=validate(project)
+  let n=1
+  while(used.has(p.name)){
+   const suffix=" (restored "+(n++)+")"
+   p.name=project.name.slice(0,100-suffix.length)+suffix
+  }
+  used.add(p.name)
+  return {p,key:crypto.randomUUID()}
+ })
+ return [...restored,...entries]
+}
+function backupLibrary(){
+ show('Project backups','<p>Back up the latest saved copy of each project on this device. Unsaved drafts, version history, favourites and tool presets are excluded.</p><div class="row"><button id="backupJobs">Download backup ('+saved.length+')</button><button id="loadJobs">Choose backup</button></div><p id="backupInfo" role="status"></p><div id="backupReview"></div>')
+ const info=$('#backupInfo'),review=$('#backupReview')
+ $('#backupJobs').disabled=!saved.length
+ $('#backupJobs').onclick=()=>{
+  try{download('Omega-projects-'+new Date().toISOString().slice(0,10)+'.omega-backup',projectArchive(saved),'application/json')}catch(e){info.textContent=e.message}
+ }
+ $('#loadJobs').onclick=()=>{
+  const input=document.createElement('input');input.type='file';input.accept='.omega-backup,.json'
+  input.onchange=async()=>{
+   const f=input.files[0]
+   if(!f)return
+   review.replaceChildren()
+   try{
+    if(f.size>16e6)throw Error('Backup exceeds 16 MB')
+    const projects=archiveProjects(await f.text())
+    info.textContent=projects.length+' projects verified. Restore creates new copies and keeps every existing project.'
+    review.innerHTML='<ul>'+projects.slice(0,15).map(p=>'<li>'+esc(p.name)+' · '+p.id+'</li>').join('')+'</ul>'+(projects.length>15?'<p>Plus '+(projects.length-15)+' more</p>':'')+'<button class="primary" id="restoreJobs">Restore copies</button>'
+    $('#restoreJobs').onclick=()=>{
+     try{
+      const next=restoreCopies(saved,projects)
+      if(!store('jobs',next))throw Error('Storage unavailable or full. No projects were restored.')
+      saved=next;modal.close();browse('jobs');toast('Restored '+projects.length+' copies')
+     }catch(e){info.textContent=e.message}
+    }
+   }catch(e){info.textContent=e.message}
+  }
+  input.click()
+ }
+}

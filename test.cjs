@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -285,5 +285,38 @@ assert(!plcST(logicJob).includes('%Q'))
 const oldPLC={...logicJob}
 delete oldPLC.rungs;delete oldPLC.widgets
 assert.deepEqual(validate(oldPLC).rungs,[])
+for(const t of library){
+ const seed=wizardBase(t.id)
+ const fields=Object.fromEntries(wizardFields(seed).map(([k])=>[k,String(seed[k])]))
+ const created=wizardProject(seed,fields)
+ assert.equal(created.id,t.id)
+ assert(reviewProject(created).rows.some(a=>a.tab===0&&a.status==='Checked'))
+ assert(projectReport(created).includes('PLANNING REPORT'))
+}
+const builtins=fs.readdirSync('examples').filter(v=>v.endsWith('.ocnc')).sort().map(v=>JSON.parse(fs.readFileSync('examples/'+v)).project)
+assert.equal(builtins.length,10)
+for(let i=0;i<builtins.length;i++){
+ const preset=wizardBase('sample-'+i,builtins)
+ const created=wizardProject(preset,{})
+ assert.deepEqual(created,builtins[i])
+ assert.equal(reviewProject(created).rows.filter(v=>v.status==='Fix').length,0,created.name)
+}
+assert.throws(()=>wizardProject(router,{q:0}))
+assert.throws(()=>wizardProject(router,{name:'  '}))
+assert.throws(()=>wizardProject(batchJob,{material:'Vinyl'}))
+assert.equal(wizardProject(carrierExample,{board:'ESP32'}).ioMap.length,0)
+assert(reviewProject({...router,travelX:1}).rows.some(v=>v.status==='Fix'))
+assert(!projectReport({...router,name:'<script>alert(1)</script>'}).includes('<script>'))
+const existing=builtins.map((p,i)=>({key:String(i),p}))
+const backup=projectArchive(existing)
+assert.deepEqual(archiveProjects(backup),builtins)
+assert.throws(()=>archiveProjects('{}'))
+assert.throws(()=>archiveProjects(JSON.stringify({...JSON.parse(backup),projects:[router,{id:'UNKNOWN'}]})))
+const copies=restoreCopies(existing,archiveProjects(backup))
+assert.equal(copies.length,20)
+assert.equal(new Set(copies.map(e=>e.key)).size,20)
+assert.equal(new Set(copies.map(e=>e.p.name)).size,20)
+assert.deepEqual(copies.slice(10),existing)
+assert.equal(projectArchive(existing).includes('restored'),false)
 console.log('OK')
 `)

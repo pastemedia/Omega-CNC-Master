@@ -1,10 +1,27 @@
-# Omega CNC Studio | Engineering preview 0.9.0
+# Omega CNC Studio | 1.0.0 Release Candidate 1
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
 Use the [engineering prereleases](https://github.com/pastemedia/Omega-CNC-Master/releases) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## First steps in RC1
+
+Select **New project** to choose from 200 templates grouped by industry. Choose **Worked examples** to open any of the ten bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
+
+The second screen asks for the settings relevant to the machine. Dimensions are in millimetres. Zero travel means unset. Changing controller or axis count resets custom pin and connector assignments. Review the setup, then choose **Create project**. A new project starts as an unsaved draft. Save it explicitly to include it in a library backup.
+
+**Project review** links to the applicable planner, CAD, CAM, operations, nesting, sequence, virtual PLC, controller and costing sections. Return to review after editing. Fix indicates a failed calculation or check. Review identifies details to inspect. Checked means the individual software check completed. The workflow does not commission hardware or connect the PLC simulator to motion. Review example values, routing and safety independently. Some machine types provide planning tickets only.
+
+**Download planning report** creates a standalone HTML file with job details, checks, planner notes, configured operations, sequence, PLC logic and operator notes as applicable. Open it in a browser and print or save to PDF. Reports can contain customer or equipment information. Review before sharing. This document is for planning, never machine instructions.
+
+## Backups and Windows upgrades
+
+- Before upgrading from an older version, export important jobs individually as .ocnc files. Store copies outside the application directory. See [Upgrade.txt](Upgrade.txt) for installation and runtime notes.
+- On the RC1 library screen use **Backups → Download backup**. The .omega-backup file contains the latest saved projects in readable JSON. Keep it private. Unsaved edits, version history, favourites and tool presets are excluded.
+- Choose **Backups → Choose backup** to validate a file of up to 16 MB and preview project names. **Restore copies** creates new project IDs and adds a suffix to duplicate names. Invalid archives or insufficient local storage leave the existing library unchanged. The application does not merge histories or overwrite originals.
+- The per-user installer retains the application ID and previous install path. It offers a desktop shortcut. The Windows executable uses the existing WebView2 profile. The browser has separate storage. The installer replaces its bundled examples. Back up edited copies before reinstalling.
 
 ## Open and try a job
 
@@ -161,7 +178,7 @@ The browser view is embedded in a WPF host using WebView2. The .ocnc format is a
 
 ## Verification
 
-The Windows workflow launches the packaged application in an isolated profile and checks the catalog and default job before building the user-level Inno Setup installer. The optional browser suite runs on Linux with Chromium and Python Playwright via `python tools/smoke.py`. Reproduce the board study with the commands below from the repository root. Keep generated files in a separate working directory.
+The Windows workflow launches the packaged application in an isolated profile and checks the catalog and default job before building the user-level Inno Setup installer. It then installs twice in a temporary directory, checks a user file for changes, compares executable hashes and smoke-tests the installed app. This is a same-version reinstall test. It does not test migration from every earlier release. The browser suite runs on Linux with Chromium and Python Playwright via `python tools/smoke.py`. Reproduce the board study with the commands below from the repository root. Keep generated files in a separate working directory.
 
     python tools/route.py
     mkdir -p dist

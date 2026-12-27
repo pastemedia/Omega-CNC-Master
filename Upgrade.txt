@@ -1,0 +1,22 @@
+Omega CNC Studio 1.0.0 RC1
+Windows 10/11 x64 - offline planning and simulation
+
+Before upgrading
+Save work and close all instances. In versions before RC1, export important
+projects individually with the .ocnc button. In RC1, use Backups in the library
+to export the latest saved projects together. Store exports outside the app
+folder. Backups exclude unsaved drafts, history, favourites and tool presets.
+
+The installer reuses the previous per-user install directory. Your Windows
+profile remains under %LOCALAPPDATA%\OmegaCNC. The portable executable uses
+the same profile. Avoid running two versions simultaneously. Files in the
+bundled examples directory are replaced on update.
+
+Install Microsoft Edge WebView2 Runtime if required by the desktop app.
+For browser use, open Omega.html in current Edge or Chrome. Browser storage
+is separate. Use Open project or Backups to transfer work.
+
+This unsigned release candidate supports offline engineering review. No
+machine is commissioned. Do not send simulations to physical machinery or
+fabricate experimental boards. The existing AVR LED wizard is only for
+qualified technicians with isolated test fixtures and blank chips.

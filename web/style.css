@@ -26,3 +26,11 @@ label.row{flex-direction:row;justify-content:flex-start}.drawing{grid-template-c
 #plcRows .block,#tileList .row{margin-block:10px}
 #plcRows select,#tileTag{width:auto;max-width:70%}
 @media(max-width:1030px){.plcGrid{grid-template-columns:1fr}}
+.reviewRow{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.reviewRow p{margin:4px 0 0}.reviewRow .badge{justify-self:start}
+dialog:has(#wizError),dialog:has(#createJob){width:min(680px,92%)}
+dialog:has(#wizError) .fields{gap:9px}dialog:has(#createJob) .reviewRow{padding:9px 0}
+.tabs{gap:5px}.tabs button{padding:9px 10px}
+.reviewRow .badge.bad{color:#9a301d;background:#ffe6de}
+.reviewRow .badge[data-state="Checked"]{color:#086654;background:#e5f7f0}
+.reviewRow .badge[data-state="Review"]{color:#86591e;background:#fff3d8}

@@ -15,7 +15,7 @@ public static class Program
         bool smoke=Array.IndexOf(args,"--smoke-test")>=0;
         SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
         var browser = new WebView2();
-        var window = new Window { Title="Omega CNC Studio", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
+        var window = new Window { Title="Omega CNC Studio 1.0 RC1", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
         window.Loaded += async (_,_) =>
         {
             try
@@ -35,7 +35,7 @@ public static class Program
                 if(smoke){
                     core.NavigationCompleted+=async (_,nav)=>{
                         if(!nav.IsSuccess){app.Shutdown(2);return;}
-                        var result=await core.ExecuteScriptAsync("library.length===200 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
+                        var result=await core.ExecuteScriptAsync("library.length===200 && wizardExamples.length===10 && reviewProject(wizardExamples[5]).rows.length>0 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
                         app.Shutdown(result=="true"?0:3);
                     };
                 }
