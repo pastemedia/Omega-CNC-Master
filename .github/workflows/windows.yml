@@ -1,0 +1,50 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble offline interface
+        run: python build.py
+      - name: Test catalog and planning calculations
+        run: node test.cjs
+      - name: Publish Windows x64
+        run: dotnet publish Omega.csproj -c Release -r win-x64 --self-contained true -o dist
+      - name: Package application and documentation
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/OmegaCNC.exe)) { throw 'Missing Windows executable' }
+          Copy-Item Omega.html,README.md,Machines.csv,tag.csv dist/
+          Copy-Item Notices dist/ -Recurse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omega-Windows-x64
+          path: |
+            dist/OmegaCNC.exe
+            dist/Omega.html
+            dist/README.md
+            dist/Machines.csv
+            dist/tag.csv
+            dist/Notices/
+          if-no-files-found: error

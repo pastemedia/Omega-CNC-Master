@@ -1,0 +1,391 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"><title>Omega CNC Studio</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#1a293d;font:14px 'Segoe UI',Arial,sans-serif;--teal:#087b70;--line:#dfe5eb}header,.row,button,.nav,.brand,.spread,.search,.tabs{display:flex;align-items:center;gap:10px}header{background:white;border-bottom:1px solid var(--line);height:72px;padding:0 30px;position:sticky;top:0;z-index:3}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750;gap:5px}.brand span{font-weight:400}.brand strong{font: bold 26px/38px Arial;background:var(--teal);color:white;text-align:center;width:38px;border-radius:11px;margin-right:6px}.spacer{flex:1}small,.muted,p{color:#607188;line-height:1.55}small{font-size:12px}.online{margin-right:16px;color:#357a72}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d8dfe6;border-radius:8px;background:white;padding:10px 13px;min-width:0}button{font-weight:600;justify-content:center;cursor:pointer;transition:background .15s}button:hover,.nav:hover{background:#eef5f6;border-color:#b2c9ce}button.primary{background:var(--teal);color:white;border-color:transparent}button.primary:hover{background:#066459}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #16a596}#help,.plain{border:0;padding:8px;background:transparent}#help svg{width:23px;height:23px}main{max-width:1660px;margin:auto;display:flex}aside{width:248px;flex:none;background:white;padding:27px 17px;border-right:1px solid var(--line);height:calc(100vh - 72px);position:sticky;top:72px;overflow:auto}aside button{font-weight:500;justify-content:flex-start;border:0;width:100%;padding:12px 11px;margin-bottom:3px;color:#435469}aside small{margin-left:auto}.active,.nav.active,.tabs .active{color:var(--teal);background:#e4f4f0;font-weight:650}.dot{width:9px;height:9px;border-radius:3px;background:var(--c);margin-left:4px;margin-right:5px}hr{border:0;border-top:1px solid var(--line);margin:22px 7px}h4{letter-spacing:1.3px;font-size:11px;color:#738197;text-transform:uppercase;margin:0 11px 14px}section{flex:1;min-width:0;padding:32px 3% 50px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.4px}h3{font-size:16px;line-height:1.35}p{margin-top:6px}.spread{justify-content:space-between}.row,.spread{flex-wrap:wrap}.tools{margin:25px 0 20px;gap:12px}.search{background:white;border:1px solid #d8dfe6;padding:0 13px;border-radius:9px;flex:1;color:#64748b;min-width:190px}.search input{border:0;flex:1;padding:12px 0;color:#233548}select{padding-right:26px}.switch{gap:0;border:1px solid var(--line);border-radius:8px;background:white;padding:3px}.switch button{padding:7px 10px;border:0;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}.card,.panel,dialog{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 2px 4px #26354b06;overflow:hidden}.card{position:relative;cursor:pointer;transition:.16s}.card:hover{border-color:#84bcb5;box-shadow:0 5px 16px #24374d12;transform:translateY(-2px)}.art{height:164px;background:radial-gradient(#cfdbe5 0.65px,transparent 1px) 0 0/14px 14px,linear-gradient(120deg,#f3f7fa,#eaf0f4);position:relative;text-align:center;border-bottom:1px solid #e4eaf0}.art>svg{height:100%;width:98%}.tag,.badge{font:600 11px Consolas,monospace;letter-spacing:.5px;color:#556578;background:#ffffffde;border-radius:5px;padding:5px 7px}.tag{position:absolute;top:13px;left:13px}.fav{position:absolute;right:12px;top:12px;border:1px solid #e0e7ed;background:#ffffffee;border-radius:50%;color:#728196;padding:7px}.fav.on svg{color:#07887e;fill:currentColor}.desc{padding:17px 18px}.desc h3{margin:6px 0 16px;font-size:17px}.desc small{font-size:12px}.desc .spread{color:var(--teal);font-size:13px;font-weight:600}.category{color:#64748b;font-size:12px;font-weight:500;display:flex;align-items:center}.category .dot{margin:0 7px 0 0}.list{grid-template-columns:1fr}.list .card{display:flex;align-items:center}.list .art{width:175px;height:108px}.list .desc{flex:1;margin-right:50px}.list .tag{display:none}.list h3{margin:4px 0}.panel,dialog{padding:22px}.panel{margin-bottom:16px}.badge{background:#edf3f6}.tabs{margin:24px 0 18px;flex-wrap:wrap}.tabs button{border:0;background:transparent}.work{display:grid;grid-template-columns:minmax(300px,35%) 1fr;gap:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.full{grid-column:1/-1}label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:550;color:#516176}input,select,textarea{font-weight:400;color:#1c3045;width:100%}.tools select{width:auto}.drawing{margin:18px 0;padding:24px;background:#eef3f7;border-radius:9px;display:grid;place-items:center;min-height:260px}.drawing svg{width:100%;height:300px}.metrics{display:flex;gap:18px;margin:14px 0;flex-wrap:wrap}.metrics div{flex:1;background:#f3f8f8;border-radius:8px;padding:12px}.metrics b{display:block;font-size:20px;margin-top:5px}.note{padding:13px 15px;background:#fff6e4;color:#855614;border-radius:8px;margin:14px 0;line-height:1.5}.bad{color:#a13636;background:#fff0f0}.panel p{overflow-wrap:anywhere}.panel .row{margin-top:14px}.panel button{font-size:13px}.block{padding:8px 12px;border-left:4px solid var(--teal);background:#f0f6f8;border-radius:6px;margin:8px 0}.block.current{background:#c1f2da}a{color:var(--teal)}dialog{width:min(490px,92%);color:inherit;max-height:90vh;overflow:auto}dialog::backdrop{background:#17253777}dialog p{margin:14px 0}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);color:white;background:#162f43;padding:14px 24px;border-radius:9px;display:none;z-index:8}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#eff4f7;padding:16px}#more{margin:24px auto}.empty{grid-column:1/-1;text-align:center;padding:60px 10px}.empty button{margin:15px auto}
+@media(min-width:1520px){.grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:1150px){aside{width:211px;padding:20px 9px}.grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.work{display:block}main{display:block}aside{position:static;width:auto;display:flex;overflow:auto;height:auto;padding:6px}aside button{white-space:nowrap}aside hr,aside h4,.online{display:none}header{padding:0 12px}.brand{font-size:17px}section{padding:22px 14px}}@media(max-width:580px){.grid:not(.list){grid-template-columns:1fr}.brand span{display:none}.search{min-width:100%}.tools select{max-width:100%}}@media print{header,aside,button,.tabs,.fields,.tools,.hideprint{display:none!important}main,.work{display:block}section{padding:0}.panel{box-shadow:none;overflow:visible}.drawing svg{height:180px}}
+label.row{flex-direction:row;justify-content:flex-start}.drawing{grid-template-columns:minmax(0,1fr)}.work>*{min-width:0}
+</style></head><body><header><div class="brand"><strong>Ω</strong> Omega <span>CNC Studio</span></div><div class="spacer"></div><small class="online">● &nbsp; Offline workspace</small><button onclick="loadFile()" id="open"></button><button onclick="guide()" aria-label="Help" id="help"></button></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>const groups={
+CNC:['Cutting & routing','2-axis CNC cutter|3-axis CNC router|4-axis CNC router|5-axis CNC router|Rotary CNC router|Multi-head CNC router|Automatic tool changer router|CNC wood carving machine|CNC acrylic cutting machine|CNC aluminium composite panel router|CNC foam cutting machine|CNC hot-wire cutter|CNC plasma cutter|CNC waterjet cutter|CNC milling machine|CNC drilling machine|CNC engraving machine|CNC V-grooving machine|CNC stone engraving machine|CNC multi-function cutting table'],
+LAS:['Laser systems','CO₂ laser cutter|CO₂ laser engraver|Fibre laser cutter|Fibre laser marking machine|Diode laser engraver|UV laser marking machine|Galvanometer laser marking machine|Rotary laser engraver|Camera registration laser cutter|Conveyor laser cutter|Dual-head laser cutter|Laser paper cutting machine|Laser die-board cutter|Laser label cutting machine|Laser perforation machine'],
+SIG:['Signage','Vinyl cutting plotter|Contour cutting plotter|Reflective vinyl cutter|Flatbed digital cutter|Oscillating knife cutter|Tangential knife cutter|Drag knife cutter|Channel letter bending machine|Aluminium profile bending machine|Acrylic bending machine|Acrylic edge polishing machine|LED signage drilling machine|Neon flex cutting machine|ACP grooving and cutting machine|Banner trimming machine|Automatic eyelet punching machine|Banner welding machine|Roll-to-roll laminator|Flatbed mounting laminator|Foam board cutter|Stencil cutting machine|Reflective road sign cutter|Textile and flag cutter|Automatic sheet-fed sticker cutter|Camera-guided print-and-cut system'],
+PRT:['Printing & prepress','Single-colour offset press|Two-colour offset press|Four-colour offset press|Multicolour offset press|Web offset press|Newspaper printing press|Computer-to-plate machine|Plate punching machine|Plate bending machine|Digital production press|Wide-format solvent printer|Eco-solvent printer|Latex printer|UV flatbed printer|UV roll-to-roll printer|Hybrid UV printer|Direct-to-film printer|UV DTF printer|Direct-to-garment printer|Sublimation printer|Flexographic printing machine|Rotogravure printing machine|Automatic screen printing machine|Pad printing machine|Digital label printing machine|Inkjet coding machine|Variable data printing machine|Automatic numbering machine|Hot foil stamping machine|Digital embellishment machine'],
+PAP:['Paper & post-press','Programmable paper guillotine|Hydraulic paper cutting machine|Automatic back-gauge controller|Three-knife trimmer|Two-knife trimmer|Business card cutter|Visiting card slitter|Automatic sheet slitter|Paper reel-to-sheet cutter|Paper roll slitter rewinder|Automatic paper jogger|Paper counting machine|Automatic paper feeder|Paper stacking machine|Paper drilling machine|Round corner cutting machine|Index cutting machine|Automatic perforating machine|Automatic creasing machine|Creasing and cutting machine|Paper scoring machine|Digital die cutter|Flatbed die punching machine|Rotary die cutter|Automatic waste stripping machine'],
+BND:['Folding & binding','Buckle paper folding machine|Knife folding machine|Combination folding machine|Pharmaceutical leaflet folder|Automatic crease-and-fold machine|Signature folding machine|Automatic collating machine|Signature gathering machine|Saddle stitching machine|Centre pinning machine|Side stitching machine|Automatic booklet maker|Perfect binding machine|PUR binding machine|EVA glue binding machine|Thread sewing machine|Spiral binding machine|Wire-O binding machine|Comb binding machine|Automatic punching machine|Hardcover case-making machine|Book casing-in machine|Spine rounding machine|Book pressing machine|Book edge trimming machine|Exercise notebook manufacturing machine|Notebook ruling machine|Calendar binding machine|Album making machine|Integrated book production line'],
+PKG:['Packaging','Digital packaging sample cutter|Corrugated board cutter|Folding carton cutter|Automatic box-making machine|Corrugated box slotting machine|Printer slotter die cutter|Automatic folder gluer|Carton stitching machine|Rigid box-making machine|Greyboard grooving machine|Cardboard V-grooving machine|Box corner pasting machine|Automatic box wrapping machine|Window patching machine|Paper bag-making machine|Paper handle-making machine|Envelope-making machine|Paper cup-making machine|Paper bowl-making machine|Paper tube-making machine|Honeycomb board cutter|Corrugation production line|Flute laminating machine|Automatic sheet pasting machine|Blister packaging machine|Vacuum forming machine|Thermoforming machine|Flexible pouch-making machine|Automatic sealing machine|Shrink wrapping machine|Automatic carton erector|Automatic carton sealer|Automatic strapping machine|Foam packaging insert cutter|On-demand box-sizing machine'],
+LBL:['Labels & finishing','Roll-to-roll label cutter|Sheet-fed label cutter|Kiss-cut sticker machine|Half-cut sticker machine|Rotary label die cutter|Label slitting machine|Label rewinding machine|Label inspection machine|Automatic label applicator|Barcode printing and applying machine|Hologram stamping machine|Thermal laminating machine|Cold laminating machine|Spot UV coating machine|Full UV coating machine|Digital foil printing machine|Embossing machine|Debossing machine|Automatic film cutting machine|Label waste matrix removal machine']}
+const library=Object.entries(groups).flatMap(([g,[category,list]])=>list.split('|').map((name,i)=>({id:g+'-'+String(i+1).padStart(3,'0'),name,g,category})))
+const featured=['PAP-001','CNC-002','SIG-001','PRT-003','PKG-001','LAS-001','BND-001','BND-013','LBL-003','SIG-008','PKG-007','PRT-014']
+library.sort((a,b)=>(featured.includes(a.id)?featured.indexOf(a.id):999)-(featured.includes(b.id)?featured.indexOf(b.id):999))
+
+const baseURL='https://www.summa.com/en-int/cutters/'
+const refs=[
+...['60','120','140','160'].map((n,i)=>['SIG-001','Summa S1D'+n,[590,1235,1385,1580][i],50000,baseURL+'vinyl-cutters/s1d-drag-cutters/s1d60']),
+...['1612','1625','1625 CF','1832','3220','3232'].flatMap((n,i)=>['SIG-004','PKG-001'].map(id=>[id,'Summa F'+n,[1600,1600,1600,1840,3270,3270][i],[1200,2500,2500,3200,2100,3200][i],baseURL+'flatbed-cutters/f-series/f1612'])),
+['CNC-002','Carbide 3D Shapeoko 5.1 Pro',0,0,'https://www.shapeoko.com'],
+['LAS-001','Epilog Fusion Maker 17000 series',0,0,'https://www.epiloglaser.com/laser-machines/fusion-maker/']]
+const byID=id=>library.find(t=>t.id===id)
+const types={guillotine:'Cut plan',fold:'Fold plan',book:'Book block',print:'Imposition',path:'Contour',box:'Carton net',sheet:'Sheet layout',reference:'Job ticket'}
+function kind({id,g,name}){
+ if(/^PAP-00[123]$/.test(id))return 'guillotine'
+ if(/^BND-00[1-6]$/.test(id))return 'fold'
+ if(/^BND-01[345]$/.test(id))return 'book'
+ if(/^PKG-00[134]$/.test(id))return 'box'
+ if(g==='PRT'&&!/plate|numbering|coding|stamping|embellishment/i.test(name))return 'print'
+ if(g==='CNC'||g==='LAS'||/plotter|cutter|print-and-cut/.test(name))return 'path'
+ if(/slitter|trimmer|sheet cutting/.test(name))return 'sheet'
+ return 'reference'
+}
+const boards={'Uno R3 · ATmega328P':'AVR ISP / USBasp or serial bootloader','Mega 2560':'AVR ISP','ESP32':'UART / esptool','STM32':'SWD / ST-LINK','RP2040':'USB UF2 / SWD','PIC':'ICSP / PICkit','Teensy':'Teensy Loader','PLC / OEM':'Manufacturer engineering software'}
+const steps=['Load','Register','Feed','Wait for sensor','Cut','Score','Fold','Print','Bind','Inspect','Eject','Count','Stop']
+function defaults(id){
+ const t=byID(id),k=kind(t)
+ const operation={book:'Bind',print:'Print',fold:'Fold',reference:'Inspect',box:'Score'}[k]||'Cut'
+ return {id,name:t.name,model:'',material:({SIG:'Vinyl',PAP:'Paper',PRT:'Coated stock',CNC:'Plywood',LAS:'Card',BND:'Paper',PKG:'Paperboard',LBL:'Label stock'})[t.g],W:900,H:640,w:210,h:297,m:5,gap:k==='guillotine'?0:4,q:100,rotate:true,shape:'Rectangle',panels:3,pages:128,caliper:0.1,depth:50,tab:15,bleed:0,feed:300,notes:'',intent:'Existing machine',board:Object.keys(boards)[0],axes:3,sequence:['Load','Register',operation,'Eject','Count'],points:[],controller:'Unspecified',revision:'',inputs:'',outputs:'',make:'',machineModel:'',manual:'',firmware:'',drives:'',limits:'',maintenance:''}
+}
+function validate(p){
+ if(!p||!byID(p.id))throw Error('Unknown machine type')
+ const r=defaults(p.id)
+ for(const [key,val] of Object.entries(r)){
+ let v=p[key]
+ if(typeof v!==typeof val||typeof v==='string'&&v.length>2000||typeof v==='number'&&!Number.isFinite(v))throw Error('Invalid '+key)
+ r[key]=v
+ }
+ if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
+ if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')
+ return r
+}
+function plan(p){
+ validate(p)
+ let {W,H,w,h,m,q,gap,panels,pages,caliper,depth,tab,bleed}=p,k=kind(byID(p.id))
+ const source=refs.find(([id,n])=>p.id===id&&p.model===n)
+ if(source?.[2]&&(W>source[2]||H>source[3]))throw Error('Stock exceeds the published working area')
+ if(!Number.isInteger(q)||q<1||q>1e7||![W,H].every(v=>v>=1&&v<=100000)||![2,3,4,5].includes(p.axes))throw Error('Check dimensions, axes and whole quantity')
+ if(k==='reference')return {k,metrics:[['Quantity',q],['Steps',p.sequence.length]],notes:[]}
+ if(k==='fold'){
+ if(!Number.isInteger(panels)||panels<2||panels>12)throw Error('Select 2–12 panels')
+ return {k,metrics:[['Panel width',fmt(W/panels)+' mm'],['Folds',panels-1]],notes:['Equal panels, measured from left edge (mm) — '+Array.from({length:panels-1},(_,i)=>fmt(W*(i+1)/panels)).join(', '),'Check stock thickness and fold compensation.']}
+ }
+ if(k==='book'){
+ if(!Number.isInteger(pages)||pages<2||pages>10000||pages%2||caliper<=0||caliper>5)throw Error('Enter an even page count and valid leaf caliper')
+ let spine=pages/2*caliper
+ return {k,metrics:[['Spine',fmt(spine)+' mm'],['Cover width',fmt(2*W+spine)+' mm']],notes:['Approximate flat cover, excluding adhesive, hinge allowance and bleed.'],spine}
+ }
+ if(![w,h].every(n=>n>=1&&n<=100000)||m<0||gap<0||m*2>=Math.min(W,H))throw Error('Check piece size, gap and margins')
+ if(k==='box'){
+ if(depth<1||tab<1||tab>=w)throw Error('Check carton depth and glue tab')
+ w=2*(w+depth)+tab; h+=2*depth
+ }
+ if(k==='print'){
+ if(bleed<0||bleed>Math.min(w,h)/2)throw Error('Check bleed')
+ w+=2*bleed;h+=2*bleed
+ }
+ if(k==='path'&&p.shape==='Polyline'&&p.points.length<2)throw Error('Import a polyline first')
+ const fit=(a,b)=>{const nx=Math.floor((W-2*m+gap)/(a+gap)),ny=Math.floor((H-2*m+gap)/(b+gap));return {nx,ny,a,b,n:nx*ny}}
+ let r=fit(w,h),alt=fit(h,w)
+ if(p.rotate&&alt.n>r.n)r={...alt,rot:true}
+ if(!r.n)throw Error('Piece does not fit inside the stock margins')
+ if(r.n>5000)throw Error('Use a smaller sheet for layouts above 5,000 pieces')
+ const notes=[r.rot?'Rotate pieces 90°':'Original orientation']
+ if(k==='guillotine'){
+ let lines=(n,d)=>Array.from({length:n},(_,i)=>[m+i*(d+gap),m+i*(d+gap)+d]).flat().filter((v,i,l)=>v!==l[i-1]).map(fmt).join(', ')
+ notes.push('1. Strip boundaries from top (mm) — '+lines(r.ny,r.b),'2. Rotate strips 90° and trim at boundaries measured from original left (mm) — '+lines(r.nx,r.a),'Reference edges only. Confirm clamp clearances and actual back-gauge settings.')
+ }
+ return {...r,k,notes,metrics:[['Per sheet',r.n],['Sheets',Math.ceil(q/r.n)],['Area used',fmt(100*r.n*w*h/(W*H))+'%']]}
+}
+function fmt(v){return Number(v.toFixed(3))}
+function contours(p,r){
+ let shape=p.shape==='Polyline'?p.points:p.shape==='Ellipse'?Array.from({length:65},(_,i)=>[(1+Math.cos(i*Math.PI/32))/2,(1+Math.sin(i*Math.PI/32))/2]):[[0,0],[1,0],[1,1],[0,1],[0,0]]
+ if(shape.length*Math.min(r.n,p.q)>120000)throw Error('Reduce the number of points or copies')
+ return Array.from({length:Math.min(p.q,r.n)},(_,i)=>shape.map(([x,y])=>[fmt(p.m+i%r.nx*(r.a+p.gap)+r.a*(r.rot?1-y:x)),fmt(p.m+Math.floor(i/r.nx)*(r.b+p.gap)+r.b*(r.rot?x:y))]))
+}
+function dryRun(p){
+ const r=plan(p)
+ if(!['CNC-002','LAS-001'].includes(p.id)||p.model||p.controller!=='GRBL 1.1'||!(p.feed>=1&&p.feed<=10000))throw Error('Select a generic GRBL profile and valid feed')
+ return ['(SIMULATION ONLY - XY motion - no tool - top view lower left origin)','G21 G90 G17 G94','M5 M9',...contours(p,r).flatMap(line=>line.map(([x,y],i)=>(i?'G1':'G0')+' X'+x+' Y'+fmt(p.H-y)+(i===1?' F'+fmt(p.feed):''))),'M5','M2'].join('\n')
+}
+function parseXY(s){
+ if(s.trimStart().startsWith('<')){
+ if(!/^\s*(?:<\?xml[^>]*>\s*)?<svg\b[^>]*>\s*<(polyline|polygon)\b[^>]*\/?>\s*(?:<\/\1>\s*)?<\/svg>\s*$/i.test(s)||/transform\s*=|style\s*=/i.test(s))throw Error('Use one untransformed SVG polygon or polyline')
+ const ns=s.match(/\bpoints\s*=\s*["']([^"']+)["']/i)?.[1].trim().split(/[\s,]+/).map(Number)
+ if(!ns||ns.length%2||ns.length>4998)throw Error('Invalid polygon')
+ const a=Array.from({length:ns.length/2},(_,i)=>ns.slice(i*2,i*2+2))
+ if(/<polygon\b/i.test(s))a.push(a[0])
+ return a
+ }
+ if(/LWPOLYLINE/i.test(s)){
+ const arr=s.trim().split(/\r?\n/).map(x=>x.trim()),pairs=[]
+ for(let i=0;i<arr.length;i+=2)pairs.push([arr[i],arr[i+1]])
+ const start=pairs.findIndex(([k,v])=>k==='0'&&v==='ENTITIES')
+ const sub=pairs.slice(pairs.findIndex(([k,v])=>k==='2'&&v==='ENTITIES')+1)
+ const end=sub.findIndex(([k,v])=>k==='0'&&v==='ENDSEC')
+ const rows=sub.slice(0,end)
+ if(start>=0||end<0||rows.filter(([k])=>k==='0').length!==1||rows[0][1]!=='LWPOLYLINE'||rows.some(([k,v])=>['42','38','210','220'].includes(k)&&+v!==0||k==='230'&&+v!==1))throw Error('Use one flat, straight-segment DXF LWPOLYLINE')
+ const x=rows.filter(([k])=>k==='10'),y=rows.filter(([k])=>k==='20')
+ if(x.length!==y.length||x.length<2)throw Error('Missing coordinates')
+ const pts=x.map(([,v],i)=>[Number(v),-Number(y[i][1])])
+ if(Number(rows.find(([k])=>k==='70')?.[1])&1)pts.push(pts[0])
+ return pts
+ }
+ return s.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim()?Number(x):NaN))
+}
+
+function machine(t){
+ const colors={CNC:'#eb8539',SIG:'#2878bb',PRT:'#218a96',LAS:'#cc564b',PAP:'#168f87',BND:'#5268af',PKG:'#db9536',LBL:'#398a70'}
+ const a=colors[t.g],b='#34465a',d='#192938',w='#f6f9fb',s='#afbfcd',m='#788fa3'
+ let out=''
+ const pt=(x,y,z)=>[135+x*.94-y*.68,91+x*.19+y*.33-z*.93]
+ const tint=(c,v)=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*v)).join(',')+')'
+ function poly(p,c){out+='<polygon points="'+p.join(' ')+'" fill="'+c+'" stroke="#193048" stroke-opacity=".21" stroke-width=".55" stroke-linejoin="round"/>'}
+ function box(x,y,z,l,h,r,c){
+ let A=pt(x,y,z+r),B=pt(x+l,y,z+r),C=pt(x+l,y+h,z+r),D=pt(x,y+h,z+r)
+ poly([B,C,pt(x+l,y+h,z),pt(x+l,y,z)],tint(c,.68))
+ poly([C,D,pt(x,y+h,z),pt(x+l,y+h,z)],tint(c,.88))
+ poly([A,B,C,D],c)
+ }
+ function panel(x,y,z){
+ box(x,y,z,22,4,15,b);box(x+2,y+4,z+3,13,1,10,'#75cfe6')
+ for(let i=0;i<3;i++)box(x+17,y+4,z+3*i+3,3,1,2,i===2?'#ff8267':w)
+ }
+ function vents(x,y,z,n){for(let i=0;i<n;i++)box(x+i*3,y,z,1,1,7,m)}
+ function feet(L,H){
+ for(let x of [-L,L-10])for(let y of [-H,H-9]){box(x,y,-16,10,9,23,b);box(x-1,y-1,-18,12,11,3,d)}
+ }
+ const g=t.g
+ if(g==='PAP'||kind(t)==='book'){
+ feet(55,22);box(-56,-24,-13,112,48,28,w);box(-18,23,-13,34,2,29,b)
+ box(-58,-27,15,116,52,4,b);box(-75,-29,19,150,78,4,s)
+ for(let i=-6;i<=6;i++)box(i*10,2,23,.6,44,.4,m)
+ box(-37,-12,23,74,45,5,w);box(-54,-26,23,108,21,34,d)
+ for(let x of [-56,42])box(x,-19,23,14,25,45,w)
+ box(-42,-6,37,84,7,7,s);box(-42,-5,43,84,8,4,a)
+ box(-56,-22,47,112,30,23,w);box(-56,8,47,112,1,4,a);panel(16,8,52);vents(-48,8,55,8)
+ for(let x of [-56,50])box(x,47,20,6,3,4,a)
+ }else if(g==='CNC'||g==='PKG'||t.id==='SIG-004'){
+ feet(71,45);box(-75,-48,-4,150,96,15,b);box(-76,-49,9,152,98,5,s)
+ for(let i=0;i<13;i++)box(-70+i*11,-47,14,10,94,2,m)
+ box(-46,-28,16,92,61,2,g==='CNC'?'#e2bd87':w)
+ for(let x of [-77,67]){box(x,-50,14,10,100,4,d);box(x,-11,17,10,19,35,a)}
+ box(-77,-11,43,154,16,14,w);box(-77,4,45,154,2,4,b)
+ box(-14,2,33,25,16,31,b);box(-10,17,30,17,7,29,a);box(-6,18,23,9,5,9,s);box(-3,19,18,3,3,5,d)
+ box(-76,48,0,152,2,10,a);panel(47,51,1)
+ }else if(g==='SIG'||g==='LBL'){
+ feet(60,13);box(-58,1,-13,116,3,5,b)
+ for(let x of [-59,51]){box(x,-22,-18,8,48,4,b);box(x,1,-16,8,6,52,b)}
+ box(-78,-17,29,156,34,11,d);box(-78,-17,42,156,28,16,w)
+ box(-77,10,47,154,3,4,a);box(-52,4,39,104,25,1,w)
+ poly([pt(-52,29,40),pt(52,29,40),pt(52,43,5),pt(-52,43,5)],'#ecf1f6')
+ for(let i=0;i<5;i++)poly([-45+i*19,-30+i*19].flatMap((x,j)=>[pt(x,j?38:31,j?16:35),pt(x,j?31:38,j?35:16)]),[a,b,'#efac3f','#e27766',a][i])
+ for(let x of [-79,57])box(x,-17,29,22,38,30,b)
+ box(-17,10,41,16,9,15,a);panel(56,21,40)
+ }else if(g==='LAS'){
+ feet(65,31);box(-68,-35,-13,136,70,44,w);box(-68,34,-10,136,2,7,b);vents(-58,35,2,14)
+ box(-70,-36,29,140,73,24,b);box(-69,-35,53,138,72,5,a);box(-61,-30,58,100,60,2,d)
+ box(-58,-27,60,94,54,1,'#48697a');box(-22,29,60,26,4,2,s);panel(42,36,35)
+ }else{
+ feet(79,31);box(-82,-30,-14,164,65,10,d)
+ let count=g==='PRT'?4:2
+ for(let i=0;i<count;i++){
+ let x=-78+i*32
+ box(x,-30,-4,31,61,49,w);box(x,-27,45,30,53,14,b);box(x,30,30,31,2,6,a)
+ box(x+4,31,4,23,1,21,s);vents(x+4,32,10,7)
+ box(x+2,-27,59,26,9,3,['#38a4c8','#cf567b','#ebc650',b][i])
+ }
+ let x=-78+count*32;box(x,-25,-4,79-x,54,30,m);box(x,-22,26,77-x,48,5,w);panel(53,29,12)
+ }
+ return '<svg viewBox="0 0 270 158" aria-hidden="true"><ellipse cx="135" cy="117" rx="90" ry="15" fill="#243c54" opacity=".14" style="filter:blur(6px)"/>'+out+'</svg>'
+}
+const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',heart:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',folder:'M2 5h8l2 3h10v12H2z',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',plus:'M5 12h14M12 5v14',back:'M21 12H3l7-7M3 12l7 7',list:'M4 5h16M4 12h16M4 19h16',down:'M12 3v12l5-5m-5 5-5-5M4 16v5h16v-5',arrow:'M3 12h18l-7-7m7 7-7 7',upload:'M12 16V3l5 5m-5-5-5 5M4 16v5h16v-5',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01'}
+function icon(k){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'}
+
+// ATmega328P bench test. No stack, interrupts or peripherals. Only PB5 is driven.
+// Delay loop uses r18:r17:r16, with a 24-bit decrement and branch.
+function blink(count){
+ if(!Number.isInteger(count)||count<1||count>60)throw Error('Invalid pulse count')
+ const ldi=(r,n)=>0xe000|((n&240)<<4)|((r-16)<<4)|(n&15)
+ const wait=n=>[ldi(16,0),ldi(17,0),ldi(18,n),0x5001,0x4010,0x4020,0xf7e1]
+ const words=[0x9a25,ldi(19,count),0x9a2d,...wait(2),0x982d,...wait(2),0x953a,0xf771,...wait(10),0xc000|((-27)&4095)]
+ let bytes=words.flatMap(x=>[x&255,x>>8]),records=[]
+ for(let i=0;i<bytes.length;i+=16){
+ let chunk=bytes.slice(i,i+16),line=[chunk.length,0,i,0,...chunk]
+ line.push((-line.reduce((x,y)=>x+y))&255)
+ records.push(':'+line.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase())
+ }
+ return records.join('\n')+'\n:00000001FF\n'
+}
+function boardParts(p){
+ let nets=['RESET','RX','TX','X_STEP','Y_STEP','Z_STEP','VCC','GND','XTAL1','XTAL2','X_DIR','Y_DIR','Z_DIR','ENABLE','X_LIMIT','Y_LIMIT','PWM','PB4','PB5','AVCC','AREF','GND','A0','A1','A2','A3','A4','A5']
+ nets[19]='VCC'
+ if(p.axes===2){nets[5]='PD4';nets[12]='PD7';nets[16]='PB3'}
+ nets[17]='Z_LIMIT'
+ const part=(ref,value,x,y,pins,cols=1)=>({ref,value,x,y,pins,cols})
+ return [part('U1','ATmega328P-PU',117,83,nets,2),part('J1','X',91,85,['X_STEP','X_DIR','ENABLE','GND']),part('J2','Y',91,99,['Y_STEP','Y_DIR','ENABLE','GND']),...(p.axes===3?[part('J3','Z',91,113,['Z_STEP','Z_DIR','ENABLE','GND'])]:[]),part('J4','ISP breakout',151,83,['RESET',nets[16],nets[17],'PB5','VCC','GND']),part('J5','Regulated 5V',151,105,['VCC','GND']),part('R1','10k',104,80,['RESET','VCC']),part('C1','100nF',111,97,['VCC','GND']),part('C2','100nF',131,99,['VCC','GND']),part('R2','1k',137,110,['PB5','LED']),part('D1','Test LED K A',143,110,['GND','LED']),part('Y1','16 MHz option',109,106,['XTAL1','XTAL2']),part('C3','Crystal load TBD',104,104,['XTAL1','GND']),part('C4','Crystal load TBD',104,112,['XTAL2','GND'])]
+}
+function pcb(p){
+ if(p.axes>3||p.board!==Object.keys(boards)[0])throw Error('Select the 2 or 3 axis AVR draft')
+ const parts=boardParts(p),nets=[...new Set(parts.flatMap(c=>c.pins))]
+ const net=n=>'(net '+(nets.indexOf(n)+1)+' "'+n+'")'
+ return ['(kicad_pcb (version 20240108) (generator "Omega")','(general (thickness 1.6)) (paper "A4")','(layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user))','(setup (pad_to_mask_clearance 0))',...nets.map(net),
+ ...parts.map(c=>'(footprint "Omega:'+c.ref+'" (layer "F.Cu") (at '+c.x+' '+c.y+') (attr through_hole) (fp_text reference "'+c.ref+'" (at 0 -2) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15)))) (fp_text value "'+c.value+'" (at 0 -4) (layer "F.SilkS") hide (effects (font (size 1 1) (thickness 0.15)))) '+c.pins.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(c.cols===2&&i>=14?'7.62 '+fmt((27-i)*2.54):'0 '+fmt(i*2.54))+') (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ '(gr_rect (start 85 74) (end 160 126) (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
+}
+
+const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('omega1'+key))??fallback}catch{return fallback}}
+function store(key,data){try{localStorage.setItem('omega1'+key,JSON.stringify(data));return true}catch{toast('Storage unavailable. Export a project file.');return false}}
+let category='',filter='',mode='grid',cap='',limit=12,stars=read('likes',[]),saved=read('jobs',[]),job,tab=0,timer,ticker,activeKey='',dirty=false
+const colors=['#dc8838','#ce5851','#3884ca','#169688','#7084d6','#8162be','#c29236','#449369']
+const dot=g=>'<i class="dot" style="--c:'+colors[Object.keys(groups).indexOf(g)]+'"></i>'
+function toast(x){$('#toast').textContent=x;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3700)}
+function show(title,body){modal.innerHTML='<div class="spread"><h2>'+esc(title)+'</h2><button onclick="modal.close()">Close</button></div>'+body;if(!modal.open)modal.showModal()}
+function guide(){show('About Omega CNC Studio','<p>Choose a machine, enter measurements in millimetres and review the plan. Save locally or download an .ocnc project for transfer. Open projects with the header button.</p><p>All 200 machine types are generic. Model references supply catalog details only. No machine is commissioned. The sequence player illustrates ordering only.</p><p>Designs and G-code are for review. Never send a simulation to equipment. Hardware safety systems require independent engineering and testing.</p><button onclick="catalogCSV()">Download machine catalog (CSV)</button>')}
+function download(file,data,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function catalogCSV(){download('Omega-catalog.csv','\ufeffID,Machine,Industry,Planner,Model references,Commissioned\r\n'+library.map(t=>[t.id,t.name,t.category,types[kind(t)],refs.filter(r=>r[0]===t.id).map(r=>r[1]).join(' / '),'No'].map(x=>'"'+x+'"').join(',')).join('\r\n'),'text/csv')}
+function nav(id,title,n,symbol){return '<button class="nav '+(category===id?'active':'')+'" onclick="browse(\''+id+'\')">'+symbol+title+'<small>'+n+'</small></button>'}
+function browse(id=''){
+ if(dirty&&!confirm('Discard unsaved edits?'))return
+ dirty=false;clearInterval(ticker);job=null;category=id;filter='';cap='';limit=12
+ main.innerHTML='<aside><h4>Workspace</h4>'+nav('','All machines',200,icon('grid'))+nav('fav','Favourites',stars.length,icon('heart'))+nav('jobs','My projects',saved.length,icon('folder'))+'<hr><h4>Industries</h4>'+Object.entries(groups).map(([k,[title,list]])=>nav(k,title,list.split('|').length,dot(k))).join('')+'<hr><button onclick="catalogCSV()">'+icon('down')+' Export catalog</button></aside><section><div class="spread"><div><h1>'+(groups[id]?.[0]||({fav:'Favourites',jobs:'My projects'})[id]||'Machine library')+'</h1><p id="amount"></p></div><button class="primary" onclick="newProject()">'+icon('plus')+' New project</button></div><div class="row tools"><div class="search">'+icon('search')+'<input type="search" aria-label="Search machines" placeholder="Search machines, models or template IDs" oninput="filter=this.value;limit=12;results()"></div><select aria-label="Planner" onchange="cap=this.value;limit=12;results()"><option value="">All planners</option>'+Object.entries(types).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><div class="row switch">'+['grid','list'].map(v=>'<button aria-label="'+v+' view" id="'+v+'" onclick="mode=\''+v+'\';results()">'+icon(v)+'</button>').join('')+'</div></div><div id="cards"></div><button id="more" onclick="limit+=24;results()">Show more</button></section>'
+ results();scrollTo(0,0)
+}
+function results(){
+ let data=category==='jobs'?saved.map(({p,key})=>({...byID(p.id),name:p.name,key})):library.filter(t=>!category||t.g===category||category==='fav'&&stars.includes(t.id))
+ const norm=x=>x.toLowerCase().replaceAll('₂','2').replace(/[^a-z0-9]+/g,' ')
+ data=data.filter(t=>(!cap||kind(byID(t.id))===cap)&&norm(filter).trim().split(' ').every(q=>norm([t.id,t.name,t.category,types[kind(byID(t.id))],...refs.filter(r=>r[0]===t.id).map(r=>r[1])].join(' ')).includes(q)))
+ $('#amount').textContent=data.length+(category==='jobs'?' saved projects':' machine templates')+(!category&&!filter&&!cap?' across 8 industries':'')
+ $('#cards').className='grid '+mode
+ for(let k of ['grid','list'])$('#'+k).className=k===mode?'active':''
+ $('#cards').innerHTML=data.slice(0,limit).map(t=>{
+ let key=t.key||'',go="edit('"+t.id+"','"+key+"')"
+ return '<article class="card" tabindex="0" role="button" onclick="'+go+'" onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()"><div class="art">'+machine(byID(t.id))+'<span class="tag">'+t.id+'</span></div><button class="fav '+(stars.includes(t.id)?'on':'')+'" aria-label="Favourite '+esc(t.name)+'" onclick="event.stopPropagation();toggleStar(\''+t.id+'\')">'+icon('heart')+'</button><div class="desc"><div class="category">'+dot(t.g)+t.category+'</div><h3>'+esc(t.name)+'</h3><div class="spread"><small>'+types[kind(byID(t.id))]+'</small>'+icon('arrow')+'</div></div></article>'
+ }).join('')||'<div class="empty"><h2>No matches here</h2><button onclick="browse()">View all machines</button></div>'
+ $('#more').style.display=data.length>limit?'flex':'none'
+}
+function toggleStar(id){stars=stars.includes(id)?stars.filter(i=>i!==id):[...stars,id];store('likes',stars);$('aside button:nth-of-type(2) small').textContent=stars.length;results()}
+function newProject(){show('New project','<p>Choose a starting template. You can change the project name and settings.</p><select id="start">'+library.map(t=>'<option value="'+t.id+'">'+t.id+' · '+t.name+'</option>').join('')+'</select><p></p><button class="primary" onclick="modal.close();edit($(\'#start\').value)">Create project</button>')}
+function pick(accept,cb){
+ let i=document.createElement('input');i.type='file';i.accept=accept
+ i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e6)throw Error('Use a file below 2 MB');cb(await f.text())}catch(e){toast('Cannot import. '+e.message)}};i.click()
+}
+function loadFile(){if(!dirty||confirm('Discard unsaved edits?'))pick('.ocnc,.json',s=>{let r=JSON.parse(s);if(r.version!==1)throw Error('Expected an Omega v1 project');edit(r.project.id,'',validate(r.project));dirty=true})}
+function edit(id,key='',data){
+ clearInterval(ticker);activeKey=key;job=data||structuredClone(saved.find(x=>x.key===key)?.p||defaults(id));dirty=false;tab=0;editor();scrollTo(0,0)
+}
+function save(copy=false){
+ try{validate(job);let key=copy||!activeKey?crypto.randomUUID():activeKey,p=structuredClone(job)
+ if(copy)p.name=p.name.slice(0,92)+' (copy)'
+ const next=[{key,p},...saved.filter(x=>x.key!==key)]
+ if(store('jobs',next)){activeKey=key;saved=next;job=p;dirty=false;editor();toast('Saved in My projects')}}
+ catch(e){toast(e.message)}
+}
+function removeJob(){if(confirm('Remove this local project?')){let next=saved.filter(x=>x.key!==activeKey);if(store('jobs',next)){saved=next;dirty=false;browse('jobs')}}}
+function exportJob(){try{download(job.id+'.ocnc',JSON.stringify({version:1,project:validate(job)},null,2),'application/json')}catch(e){toast(e.message)}}
+function field(k,title,options=null,full=false){
+ const v=job[k],attrs=' aria-label="'+title+'" id="f_'+k+'" '
+ return '<label class="'+(full?'full':'')+'">'+title+(options?'<select '+attrs+' onchange="update(\''+k+'\',this.value,true)">'+options.map(x=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x||'Generic template')+'</option>').join('')+'</select>':'<input '+attrs+' type="'+(typeof v==='number'?'number" step="any':'text')+'" value="'+esc(v)+'" oninput="update(\''+k+'\',this.value)">')+'</label>'
+}
+function update(k,v,rerender=false){
+ dirty=true;job[k]=typeof job[k]==='number'?(v===''?NaN:Number(v)):v
+ if(k==='model'){let r=refs.find(a=>a[1]===v);if(r?.[2]){job.W=Math.min(job.W,r[2]);job.H=Math.min(job.H,r[3])}job.controller='Unspecified'}
+ if(rerender)editor();else if(tab===0)preview()
+}
+function setup(t){
+ const k=kind(t),models=refs.filter(r=>r[0]===t.id),src=models.find(r=>r[1]===job.model),nest=['guillotine','sheet','box','path','print'].includes(k)
+ let fields=field('name','Project name',null,true)+field('intent','Workflow',['Existing machine','Upgrade machine','New machine'],true)+(models.length?field('model','Model reference',['',...models.map(r=>r[1])],true):'')+field('material','Material')+field('q','Quantity')+field('W',k==='book'?'Trim width':'Stock width')+field('H',k==='book'?'Trim height':'Stock height')
+ if(nest)fields+=field('w','Piece width')+field('h','Piece height')+field('m','Margin')+field('gap','Gap')+'<label class="row full"><input style="width:auto" type="checkbox" '+(job.rotate?'checked':'')+' onchange="update(\'rotate\',this.checked)">Allow 90° rotation</label>'
+ if(k==='path')fields+=field('shape','Geometry',['Rectangle','Ellipse','Polyline'],true)+'<button class="full" onclick="importPath()">Import CSV, SVG or DXF contour</button>'
+ if(k==='box')fields+=field('depth','Depth')+field('tab','Glue tab')
+ if(k==='print')fields+=field('bleed','Bleed per side')
+ if(k==='book')fields+=field('pages','Pages')+field('caliper','Leaf caliper')
+ if(k==='fold')fields+=field('panels','Panels')
+ if(['CNC-002','LAS-001'].includes(t.id)&&!job.model)fields+=field('controller','Simulation',['Unspecified','GRBL 1.1'])+field('feed','Feed mm/min')
+ return '<div class="work"><div class="panel"><div class="spread"><h3>Job settings</h3><span class="badge">mm</span></div><div class="fields">'+fields+field('notes','Operator notes',null,true)+'</div>'+(src?'<p>Manufacturer reference · '+(src[2]?src[2]+' × '+src[3]+' mm':'Family only')+'</p><p>'+esc(src[4])+'</p>':'')+'</div><div id="preview"></div></div>'
+}
+function importPath(){pick('.csv,.txt,.svg,.dxf',s=>{
+ let pts=parseXY(s)
+ if(pts.length<2||pts.length>2500||pts.some(x=>x.length!==2||!x.every(Number.isFinite)))throw Error('Use 2–2500 numeric x,y rows, no header')
+ const axis=i=>pts.map(pt=>pt[i]),lo=[0,1].map(i=>Math.min(...axis(i))),size=lo.map((x,i)=>Math.max(...axis(i))-x)
+ if(Math.min(...size)<1)throw Error('Both dimensions must be at least 1 mm')
+ if(!confirm('Imported contour bounds '+fmt(size[0])+' × '+fmt(size[1])+' mm. Each coordinate unit is treated as 1 mm. Confirm scale before use.'))return;job.points=pts.map(pt=>pt.map((n,i)=>(n-lo[i])/size[i]));[job.w,job.h]=size;update('shape','Polyline',true)
+})}
+function drawing(p,r){
+ let {W,H,m,gap,depth:d,tab:g,w,h}=p,items=''
+ const line=(x,y,X,Y)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="#d67928" stroke-dasharray="4 2"/>'
+ const rect=(x,y,a,b)=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+b+'" fill="#d9f1ea"/>'
+ if(r.k==='reference')return machine(byID(p.id))
+ if(r.k==='book'){items=rect(0,0,W,H)+rect(W+r.spine,0,W,H)+line(W,0,W,H)+line(W+r.spine,0,W+r.spine,H);W=W*2+r.spine}
+ else if(r.k==='fold'){for(let i=1;i<p.panels;i++)items+=line(W*i/p.panels,0,W*i/p.panels,H)}
+ else if(r.k==='path')items=contours(p,r).map(pts=>'<polyline fill="none" points="'+pts.join(' ')+'"/>').join('')
+ else for(let i=0;i<r.n;i++){
+ const x=m+i%r.nx*(r.a+gap),y=m+Math.floor(i/r.nx)*(r.b+gap)
+ if(r.k==='box'){
+ let net=rect(0,d,g,h),X=g
+ for(let width of [w,d,w,d]){net+=rect(X,0,width,h+2*d)+line(X,d,X,d+h)+line(X,d,X+width,d)+line(X,d+h,X+width,d+h);X+=width}
+ items+='<g transform="translate('+x+' '+y+') '+(r.rot?'translate('+r.a+' 0) rotate(90)':'')+'">'+net+'</g>'
+ }else{
+ items+=rect(x,y,r.a,r.b)
+ if(r.k==='print'&&p.bleed)items+='<rect fill="white" x="'+(x+p.bleed)+'" y="'+(y+p.bleed)+'" width="'+(r.a-2*p.bleed)+'" height="'+(r.b-2*p.bleed)+'"/>'
+ }
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="white"/><g stroke="#16887c" stroke-width="'+Math.max(.01,Math.min(W,H)/430)+'" fill="none">'+items+'</g></svg>'
+}
+function preview(){
+ const p=job,t=byID(p.id)
+ try{
+ const r=plan(p)
+ $('#preview').innerHTML='<div class="panel"><div class="spread"><h2>'+types[r.k]+'</h2><span class="badge">'+t.id+' · Planning only</span></div><p>'+esc(p.name)+' · '+esc(p.material)+' · '+p.W+' × '+p.H+' mm · Qty '+p.q+'</p><div class="drawing">'+drawing(p,r)+'</div><div class="metrics">'+r.metrics.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div>'+r.notes.map(n=>'<p>'+n+'</p>').join('')+'<p>'+esc(p.sequence.join(' → '))+'</p><p>'+esc(p.notes)+'</p><div class="note">'+({reference:'Reference template. Record specifications and review the workflow in Sequence.',box:'Concept net only. Orange lines show folds. Check flaps, tab and board allowances.',path:'First sheet only. Nominal paths exclude kerf, depth and tool compensation.',print:'Single-sided repeat layout. Verify bleed, gripper and registration.'}[r.k]||'Planning estimates only. Verify dimensions and machine clearances.')+'</div><div class="row"><button class="primary" onclick="window.print()">Print job ticket</button>'+(r.k==='path'?'<button onclick="playPath()">Play contour</button>':'')+(r.k==='reference'?'':'<button onclick="download(job.id+\'-review.svg\',drawing(job,plan(job)),\'image/svg+xml\')">Export SVG</button>')+(p.controller==='GRBL 1.1'&&!p.model&&['CNC-002','LAS-001'].includes(p.id)?'<button onclick="codePreview()">Review G-code</button>':'')+'</div></div>'
+ }catch(e){$('#preview').innerHTML='<div class="note bad">'+esc(e.message)+'</div>'}
+}
+function codePreview(){try{const code=dryRun(job);show('GRBL 1.1 · XY simulation','<p>Motion commands can move a real machine. Use only in an offline simulator. No Z clearance, machine limits or tool activation.</p><pre>'+esc(code.slice(0,6000))+'</pre><button onclick="download(\'simulation-only.nc.txt\',dryRun(job))">Save simulation text</button>')}catch(e){toast(e.message)}}
+function sequence(){
+ return '<div class="work"><div class="panel"><h2>Sequence blocks</h2><p>Select blocks to append them to the cycle.</p><div class="row">'+steps.map((s,i)=>'<button onclick="changeStep('+i+',2)">+ '+s+'</button>').join('')+'</div></div><div class="panel"><div class="spread"><h2>One cycle</h2><button class="primary" onclick="runSequence()">Play sequence</button></div><p id="playing">Order preview only · no machine connection</p>'+job.sequence.map((s,i)=>'<div class="spread block" id="step'+i+'"><b>'+(i+1)+' · '+s+'</b><div class="row" style="margin:0">'+[-1,1,0].map((v,j)=>'<button aria-label="'+['Move up','Move down','Remove'][j]+'" onclick="changeStep('+i+','+v+')">'+['↑','↓','×'][j]+'</button>').join('')+'</div></div>').join('')+'</div></div>'
+}
+function changeStep(i,d){
+ const s=job.sequence
+ if(d===2){if(s.length>=60)return toast('Maximum 60 blocks');s.push(steps[i])}
+ else if(!d){if(s.length===1)return toast('Keep at least one block');s.splice(i,1)}
+ else if(s[i+d])[s[i],s[i+d]]=[s[i+d],s[i]]
+ dirty=true;editor()
+}
+function runSequence(){
+ clearInterval(ticker);let i=0
+ const advance=()=>{
+ document.querySelectorAll('.current').forEach(x=>x.classList.remove('current'))
+ if(i>=job.sequence.length){clearInterval(ticker);$('#playing').textContent='Cycle complete';return}
+ $('#step'+i).classList.add('current');$('#playing').textContent=job.sequence[i]
+ if(job.sequence[i++]==='Stop')clearInterval(ticker)
+ };advance();if(job.sequence[0]!=='Stop')ticker=setInterval(advance,750)
+}
+function hardware(){
+ let avr=job.board===Object.keys(boards)[0],ok=avr&&[2,3].includes(job.axes)
+ return '<div class="work"><div class="panel"><h2>Controller design</h2><div class="fields">'+field('board','Platform',Object.keys(boards),true)+field('axes','Axes',[2,3,4,5])+field('revision','Board revision')+field('inputs','Sensors and inputs',null,true)+field('outputs','Drives and outputs',null,true)+'</div><p>Programming interface · '+boards[job.board]+'</p><p>Component notes are stored in this project. They do not modify the circuit.</p></div><div><div class="panel"><h2>Motherboard draft</h2>'+(ok?'<p>ATmega328P DIP-28 · '+job.axes+' axis STEP/DIR breakout · GRBL variable-spindle pin map</p><pre>'+boardParts(job).map(c=>c.ref+'  '+c.value+'\n'+c.pins.join(' · ')).join('\n\n')+'</pre><div class="note">Unrouted prototype. Check connectors, footprints, oscillator and isolation. No driver stages or safety circuits. Do not fabricate.</div><div class="row"><button onclick="download(\'Omega-draft.kicad_pcb\',pcb(job))">KiCad PCB draft</button><button onclick="download(\'parts.csv\',\'Reference,Part,Pins\\n\'+boardParts(job).map(c=>[c.ref,c.value,c.pins.join(\' / \')].join(\',\')).join(\'\\n\'))">Parts CSV</button></div>':'<p>Reference only. No board layout for this combination.</p>')+'</div><div class="panel"><h2>Fresh chip bench test</h2>'+(avr?'<p>Blank ATmega328P with factory clock settings. LED on PB5 pulses once for each sequence block ('+job.sequence.length+'), then repeats. This test does not implement the machine sequence.</p><div class="note">Isolated test fixture only. Disconnect motors, lasers and all other loads. Programming erases existing flash, including a bootloader. No fuse changes.</div><div class="row"><button onclick="download(\'omega-led.hex\',blink(job.sequence.length))">Export LED test HEX</button><button onclick="showProgrammer()">ISP instructions</button>'+(window.chrome?.webview?'<button onclick="window.chrome.webview.postMessage(\'bench:\'+job.sequence.length)">USBasp bench wizard</button>':'')+'</div>':'<p>Programming unavailable for this platform.</p>')+'</div></div></div>'
+}
+function showProgrammer(){show('USBasp · blank chip only','<p>With power off, have a technician verify ISP connections, target supply and PB5 LED resistor. Use a dedicated blank ATmega328P on an isolated fixture. Requires AVRDUDE and USBasp. Do not use on installed boards.</p><p>From the folder containing the downloaded file, first check the chip identity.</p><pre>avrdude -c usbasp -p m328p -B 10 -n</pre><p>Only for signature 0x1E950F and a confirmed blank target, program and verify with</p><pre>avrdude -c usbasp -p m328p -B 10 -U flash:w:omega-led.hex:i -U flash:v:omega-led.hex:i</pre><p>Stop on any mismatch. Never override the signature check. Disconnect ISP before observing the LED.</p>')}
+function editor(){
+ clearInterval(ticker)
+ const t=byID(job.id)
+ main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><br><h1>'+t.name+'</h1><p>'+t.category+' · '+t.id+' · '+esc(job.intent)+' · Uncommissioned</p><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record'].map((v,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'</div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():record())+'</section>'
+ if(!tab)preview()
+}
+$('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+browse()
+function record(){
+ return '<div class="panel"><h2>Equipment record</h2><p>Document the exact machine for this project. Operator entries do not unlock controls or certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Travel and clearances')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div></div>'
+}
+function playPath(){
+ const svg=$('.drawing svg'),paths=[...svg.querySelectorAll('polyline')]
+ if(!paths.length)return
+ svg.querySelector('.marker')?.remove()
+ const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+ dot.setAttribute('class','marker');dot.setAttribute('r',Math.min(job.W,job.H)/65);dot.setAttribute('fill','#ec692d');svg.append(dot)
+ const t0=performance.now(),dur=Math.min(20000,paths.length*1300)
+ function frame(t){
+ if(!dot.isConnected)return
+ const f=Math.max(0,Math.min(1,(t-t0)/dur))*paths.length,i=Math.min(paths.length-1,Math.floor(f)),path=paths[i]
+ const point=path.getPointAtLength(path.getTotalLength()*(f-i))
+ dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y)
+ if(f<paths.length)requestAnimationFrame(frame);else dot.remove()
+ }
+ requestAnimationFrame(frame)
+}
+</script></body></html>
