@@ -59,7 +59,7 @@ function field(k,title,options=null,full=false){
 function update(k,v,rerender=false){
  dirty=true;job[k]=typeof job[k]==='number'?(v===''?NaN:Number(v)):v
  if(k==='board'||k==='axes'){job.ioMap=[];job.ports=[]}
- if(k==='model'){let r=refs.find(a=>a[1]===v);if(r?.[2]){job.W=Math.min(job.W,r[2]);job.H=Math.min(job.H,r[3])}job.controller='Unspecified'}
+ if(k==='model'){let r=refs.find(a=>a[0]===job.id&&a[1]===v);if(r?.[2]){job.W=Math.min(job.W,r[2]);job.H=Math.min(job.H,r[3])}job.controller='Unspecified'}
  if(k==='tool')job.diameter=toolBank[v].diameter
  if(k==='strategy'&&v!=='Profile'){job.side='Centre';job.tabCount=0}
  if(k==='diameter'&&toolBank[job.tool]?.diameter!==job.diameter){job.tool='Custom';if($('#f_tool'))$('#f_tool').value='Custom'}
@@ -76,7 +76,7 @@ function setup(t){
  if(k==='book')fields+=field('pages','Pages')+field('caliper','Leaf caliper')
  if(k==='fold')fields+=field('panels','Panels')
  if(posts(job).length>1)fields+=field('controller','Simulation',posts(job))+field('feed','Feed mm/min')
- return '<div class="work"><div class="panel"><div class="spread"><h3>Job settings · mm</h3><button onclick="setupAssistant()">Setup assistant</button></div><div class="fields">'+fields+settings(job,k)+field('notes','Operator notes',null,true)+'</div>'+(src?'<p>Manufacturer reference · '+(src[2]?src[2]+' × '+src[3]+' mm':'Family only')+'</p><p>'+esc(src[4])+'</p>':'')+'</div><div id="preview"></div></div>'
+ return '<div class="work"><div class="panel"><div class="spread"><h3>Job settings · mm</h3><button onclick="setupAssistant()">Setup assistant</button></div><div class="fields">'+fields+settings(job,k)+field('notes','Operator notes',null,true)+'</div>'+(src?'<p>Model reference · verify exact variant and usable area · '+(src[2]?src[2]+' × '+src[3]+' mm':'Family only')+'</p><p>'+esc(src[4])+'</p>':'')+'</div><div id="preview"></div></div>'
 }
 function importPath(){pick('.csv,.tsv,.txt,.svg,.dxf',s=>{
  let pts=parseXY(s)
@@ -153,6 +153,6 @@ $('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('h
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 browse();recover()
 function record(){
- return '<div class="panel"><div class="spread"><h2>Equipment record</h2><button onclick="equipmentShelf()">Equipment presets</button></div><p>Document the exact machine for this project. Travel and feed constrain the simulation. Zero means unset. Equipment notes do not certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Legacy X × Y mm')+field('travelX','X travel mm')+field('travelY','Y travel mm')+field('travelZ','Z travel mm')+field('maxFeed','Max feed mm/min')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div><div class="row"><button onclick="readController()">Inspect GRBL report</button><button onclick="calibration()">Drive calculator</button></div></div>'
+ return '<div class="panel"><div class="spread"><h2>Equipment record</h2><button onclick="inspectStatus()">GRBL status</button><button onclick="equipmentShelf()">Equipment presets</button></div><p>Document the exact machine for this project. Travel and feed constrain the simulation. Zero means unset. Equipment notes do not certify compatibility.</p><div class="fields">'+field('make','Manufacturer')+field('machineModel','Machine model')+field('revision','Board revision')+field('firmware','Firmware version')+field('drives','Motors and drives')+field('limits','Legacy X × Y mm')+field('travelX','X travel mm')+field('travelY','Y travel mm')+field('travelZ','Z travel mm')+field('maxFeed','Max feed mm/min')+field('manual','Manual reference and revision',null,true)+field('maintenance','Maintenance and calibration notes',null,true)+'</div><div class="row"><button onclick="readController()">Inspect GRBL report</button><button onclick="calibration()">Drive calculator</button></div></div>'
 }
 

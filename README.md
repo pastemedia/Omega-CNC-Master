@@ -1,10 +1,20 @@
-# Omega CNC Studio | 1.0.0 · Offline planning
+# Omega CNC Studio | 1.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.1.0
+
+- **Job settings → Model reference** adds Heidelberg Speedmaster SX 52-4 and CX 104, Komori Lithrone G40, POLAR N 115, Heidelberg Stahlfolder TH 82, Graphtec CE8000-60 and Epilog Fusion Maker 12. These are planning references. Check the exact variant, minimum sheet, image or cutting area, orientation, gripper and margins. Enter the measured travel in Equipment record. The POLAR and folder entries identify families without imposing a size.
+- **CAD → Flap carton** creates four panels, a tapered glue tab, relieved flaps and twelve scores. **Box sleeve** omits the flaps. Enter nominal score-to-score sizes in mm. Review cut and score layers separately. Caliper compensation, closure strength, glue allowance and grain require a physical proof.
+- **Nesting → Optimize batch** excludes stock beyond the recorded model or travel limits. Select **All sheets backup**, then **Backups → Choose backup → Restore copies** to open the individual sheets. Each sheet is a separate full-size project with the simulation controller unset. Review the origin, tool width, clearances and cut order before simulation.
+- **Controller designer → Logic profile** saves the pin map, board, axis count, drive and switch types and connector positions. Loading a profile clears prices. **Pin labels .h** exports string labels for firmware planning. **Connector CSV** identifies J1 harness pins and axis pads. The KiCad exports add schematic signal names and four 3.2 mm carrier mounting holes. These unrouted studies are unsuitable for manufacture.
+- **Equipment record → GRBL status** reviews pasted GRBL 1.1 XYZ status frames, including machine or work coordinates. It reports controller units without converting them. Windows can also receive existing output on a selected COM port for up to five seconds or 32 KiB at 115200 8N1. No status request or motion command is transmitted. A quiet controller may produce no frames. Opening a port may reset the device. Use only a disconnected, isolated test fixture with no tools or motors attached. Close other serial software first. No physical device was tested.
+
+Back up saved projects before upgrading. The project file version remains 7. Use version 1.1.0 to open projects with the new model references.
 
 ## New in 1.0.0
 
@@ -18,7 +28,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search ten offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search twelve offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 
@@ -166,10 +176,14 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 
 The 200 catalog entries cover eight industries. 101 use shared geometric planners and 99 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
 
-Manufacturer references are for identification and preliminary sizing. The first two pages supply the metric envelopes used in the app. Verify the installed model and manual before relying on any dimension.
+Manufacturer references are for identification and preliminary sizing. Model dimensions are preliminary nominal limits. Manufacturer links are starting points for checking the exact machine. Verify the installed model and manual before relying on any dimension.
 
 - https://www.summa.com/en-int/cutters/vinyl-cutters/s1d-drag-cutters/s1d60
 - https://www.summa.com/en-int/cutters/flatbed-cutters/f-series/f1612
+- https://www.heidelberg.com/
+- https://www.komori.com/
+- https://www.polar-mohr.com/
+- https://www.graphteccorp.com/
 - https://www.shapeoko.com
 - https://www.epiloglaser.com/laser-machines/fusion-maker/
 - https://github.com/gnea/grbl/blob/master/grbl/cpu_map.h

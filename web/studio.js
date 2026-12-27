@@ -76,7 +76,7 @@ function boardView(p){
  return '<svg viewBox="134 116 118 83" style="width:100%;background:#17594f;border-radius:6px;margin-top:12px">'+lines+pads+'</svg>'
 }
 function diagnostics(){
- const checks=['Omega CNC Studio 1.0.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
+ const checks=['Omega CNC Studio 1.1.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
  if(draftProblem)checks.push(draftProblem)
  return '<div class="panel"><h2>Diagnostics</h2><pre>'+esc(checks.join('\n'))+'</pre><p>No live machine connected. Checks are limited to the configured model.</p><button id="report">Save report</button></div>'
 }
@@ -130,7 +130,10 @@ function controllerReport(input){
  const fields=new Map(),axes=[]
  for(const line of input.trim().split(/\r?\n/)){
   const match=line.trim().match(/^\$(\d+)=(\d+(?:\.\d+)?)(?:\s+.*)?$/)
-  if(match)fields.set(+match[1],Number(match[2]))
+  if(match){
+   if(fields.has(+match[1]))throw Error('Duplicate GRBL setting. Use one report.')
+   fields.set(+match[1],Number(match[2]))
+  }
  }
  for(let i=0;i<3;i++){
   const travel=fields.get(130+i),steps=fields.get(100+i),feed=fields.get(110+i)
@@ -148,7 +151,7 @@ function readController(){
    $('#accept').disabled=false
    $('#accept').onclick=()=>{
     ;[job.travelX,job.travelY,job.travelZ]=a.map(v=>v.travel)
-    job.maxFeed=Math.min(a[0].feed||0,a[1].feed||0)
+    if(a[0].feed&&a[1].feed)job.maxFeed=Math.min(a[0].feed,a[1].feed)
     modal.close();markDirty();editor()
    }
   }catch(e){$('#review').textContent=e.message;$('#accept').disabled=true}
@@ -210,4 +213,49 @@ function jobExports(r){
  if(['guillotine','fold'].includes(r.k))buttons+='<button onclick="contactSheet()">Reference edges CSV</button>'
  if(r.k==='path')buttons+='<button onclick="dxf()">Review DXF</button>'
  return buttons
+}
+
+function statusReport(text){
+ const frames=[...text.matchAll(/<([^<>\r\n]{1,512})>/g)]
+ if(!frames.length)throw Error('No complete GRBL 1.1 status frame. Paste a captured status log.')
+ const states=[],seen=new Set()
+ for(const [,body] of frames){
+  const [state,...fields]=body.split('|')
+  if(!/^(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(:[0-9]+)?$/.test(state))throw Error('Unrecognized controller state')
+  const coords=fields.filter(v=>/^[MW]Pos:/.test(v))
+  if(coords.length!==1||!/^([MW]Pos):[-+]?\d+(?:\.\d+)?(?:,[-+]?\d+(?:\.\d+)?){2}$/.test(coords[0]))throw Error('Expected one XYZ position per status frame')
+  seen.add(state)
+  states.push([state,coords[0]])
+ }
+ const [state,position]=states.at(-1)
+ return ['Frames · '+states.length,'States observed · '+[...seen].join(', '),'Last sample · '+state,
+  (position.startsWith('M')?'Machine':'Work')+' XYZ · '+position.slice(5)+' (controller units)',
+  /ALARM:|error:/i.test(text)||states.some(([s])=>s!=='Idle')?'Review non-idle states or errors before continuing.':'Idle samples only. This does not establish safe operation.'].join('\n')
+}
+function inspectStatus(){
+ const desktop=window.chrome?.webview
+ show('GRBL status review','<p>Paste a GRBL 1.1 log or capture existing output from an isolated test fixture. No commands are sent. Most GRBL devices need an external status request and may remain silent.</p>'+
+ (desktop?'<p>Opening a port can reset a board. Disconnect all motors, tools and machine wiring first.</p><div class="row"><select aria-label="Bench port" id="port"></select><button id="listen" disabled>Listen 5 s · 115200</button></div>':'')+
+ '<textarea id="statusLog" maxlength="32768" rows="6" placeholder="&lt;Idle|MPos:0,0,0|FS:0,0&gt;"></textarea><button id="parseLog">Review log</button><pre id="statusResult"></pre><p>Verify model and firmware, report units, work offsets, axis direction and limits against the machine manual. Never infer clearance from a status frame.</p>')
+ const log=$('#statusLog'),result=$('#statusResult')
+ const parse=()=>{try{result.textContent=statusReport(log.value)}catch(e){result.textContent=e.message}}
+ $('#parseLog').onclick=parse
+ log.oninput=()=>result.textContent=''
+ if(!desktop)return
+ const listen=$('#listen'),port=$('#port')
+ function receive({data}){
+  if(data.serialPorts){
+   for(const name of data.serialPorts)port.add(new Option(name,name))
+   listen.disabled=!port.length
+   if(!port.length)result.textContent='No serial ports found.'
+  }else if(data.serialError||typeof data.serialText==='string'){
+   listen.disabled=!port.length
+   if(data.serialError)result.textContent=data.serialError
+   else{log.value=data.serialText;parse()}
+  }
+ }
+ desktop.addEventListener('message',receive)
+ modal.addEventListener('close',()=>desktop.removeEventListener('message',receive),{once:true})
+ listen.onclick=()=>{listen.disabled=true;result.textContent='Waiting for samples…';desktop.postMessage('listen:'+port.value)}
+ desktop.postMessage('listen:')
 }

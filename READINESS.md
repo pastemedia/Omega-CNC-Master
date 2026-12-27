@@ -1,4 +1,4 @@
-# Omega CNC Studio 1.0.0 engineering assessment
+# Omega CNC Studio 1.1.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -9,9 +9,15 @@
 | Planning | Node regression suite covers all 200 templates, 20 worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
 | Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
-| Persistence | The browser upgrade test loads RC2 and 1.0.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 1.0.0 and 1.1.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## 1.1.0 checks and limits
+
+The regression suite checks carton dimensions and layers, inventory exclusions, multi-sheet archive validation, pin profile import, connector mapping and GRBL log parsing. KiCad schematic netlists are compared to the two- through five-axis connector pads. The carrier designs remain unrouted, with unconnected pad and custom footprint library warnings. Mounting holes do not imply mechanical fit.
+
+Windows serial capture is experimental. The automated checks exercise pasted status logs without any serial hardware. No manufacturer profiles have been commissioned. Never open a port connected to operating machinery.
 
 ## 1.0.0 recovery checks
 
@@ -33,4 +39,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the RC2 Omega.html from commit d9d5f0d2ed74d0d6d814e50efc4b46fe0a1643bb to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 1.0.0 Omega.html from commit d867dfa05dec7466a082ab051a02e03979fb6061 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

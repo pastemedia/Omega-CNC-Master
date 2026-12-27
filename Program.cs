@@ -15,7 +15,7 @@ public static class Program
         bool smoke=Array.IndexOf(args,"--smoke-test")>=0;
         SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
         var browser = new WebView2();
-        var window = new Window { Title="Omega CNC Studio 1.0.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
+        var window = new Window { Title="Omega CNC Studio 1.1.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
         window.Loaded += async (_,_) =>
         {
             try
@@ -30,16 +30,18 @@ public static class Program
                 await browser.EnsureCoreWebView2Async(env);
                 var core = browser.CoreWebView2;
                 var bench=new Bench(window);
-                core.WebMessageReceived+=bench.Handle;
+                var capture=new SerialCapture(window,core);
+                core.WebMessageReceived+=(s,e)=>{if(!capture.Busy)bench.Handle(s,e);};
+                core.WebMessageReceived+=(s,e)=>{if(!bench.IsBusy)capture.Handle(s,e);};
                 core.WebMessageReceived+=new Revisions(home).Handle;
                 if(smoke){
                     core.NavigationCompleted+=async (_,nav)=>{
                         if(!nav.IsSuccess){app.Shutdown(2);return;}
-                        var result=await core.ExecuteScriptAsync("library.length===200 && wizardExamples.length===20 && reviewProject(wizardExamples[5]).rows.length>0 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
+                        var result=await core.ExecuteScriptAsync("cartonBlank(70,110,40,12,20,2).lines.length===13 && library.length===200 && wizardExamples.length===20 && reviewProject(wizardExamples[5]).rows.length>0 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
                         app.Shutdown(result=="true"?0:3);
                     };
                 }
-                window.Closing+=(_,e)=>e.Cancel=bench.IsBusy;
+                window.Closing+=(_,e)=>e.Cancel=bench.IsBusy || capture.Busy;
                 const string url = "https://omega.invalid/index.html";
                 core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
                 core.WebResourceRequested += (_,e) =>

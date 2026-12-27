@@ -1,4 +1,4 @@
-Omega CNC Studio 1.0.0
+Omega CNC Studio 1.1.0
 Windows 10/11 x64 - offline planning and simulation
 
 Before upgrading
@@ -15,6 +15,9 @@ bundled examples directory are replaced on update.
 Install Microsoft Edge WebView2 Runtime if required by the desktop app.
 For browser use, open Omega.html in current Edge or Chrome. Browser storage
 is separate. Use Open project or Backups to transfer work.
+
+Model references added in 1.1 require the new version. The optional Windows
+GRBL listener can reset a board on port open. Use an isolated fixture only.
 
 This unsigned release supports offline engineering review. No
 machine is commissioned. Do not send simulations to physical machinery or

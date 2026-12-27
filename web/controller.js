@@ -84,6 +84,7 @@ function carrierPCB(p){
  return ['(kicad_pcb (version 20240108) (generator "Omega")',
  '(general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user)) (setup (pad_to_mask_clearance 0))',
  ...nets.map(net),
+ ...carrierHoles.map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
  ...d.headers.map(h=>'(footprint "Omega:Header_'+h.nets.length+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at 0 '+fmt(i*2.54)+') (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
  '(gr_rect (start 5 5) (end 125 65) (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
 }
@@ -97,7 +98,7 @@ function carrierSchematic(p){
  }
  const lib=d.headers.map(h=>'(symbol "Omega:'+h.ref+'" (in_bom yes) (on_board yes) '+props(h,0,0)+
   ' (symbol "'+h.ref+'_0_1" (rectangle (start -6.35 2.54) (end 6.35 '+fmt(-h.nets.length*2.54)+') (stroke (width 0.254) (type default)) (fill (type background))))'+
-  ' (symbol "'+h.ref+'_1_1" '+h.nets.map((_,i)=>'(pin passive line (at 12.7 '+fmt(-2.54*i)+' 180) (length 6.35) (name "~" '+font+') (number "'+(i+1)+'" '+font+'))').join('\n')+'))')
+  ' (symbol "'+h.ref+'_1_1" '+h.nets.map((_,i)=>'(pin passive line (at 12.7 '+fmt(-2.54*i)+' 180) (length 6.35) (name "'+h.nets[i]+'" '+font+') (number "'+(i+1)+'" '+font+'))').join('\n')+'))')
  const body=d.headers.map(h=>{
   const x=h.ref==='J1'?25.4:101.6+Math.floor(d.ports[d.headers.indexOf(h)-1]/3)*76.2
   const y=h.ref==='J1'?30.48:30.48+(d.ports[d.headers.indexOf(h)-1]%3)*40.64
@@ -125,6 +126,7 @@ function wiringSVG(p){
 }
 function controllerBoard(d){
  return '<svg viewBox="0 0 130 70" style="width:100%" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="120" height="60" rx="3" fill="#12534b"/>'+
+  carrierHoles.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="white"/>').join('')+
   d.headers.map(h=>'<g transform="translate('+h.x+' '+h.y+')"><text fill="white" font-size="3" y="-3">'+h.ref+'</text>'+h.nets.map((n,i)=>'<circle cy="'+i*2.54+'" r=".94" fill="#ffd694"><title>'+h.ref+'.'+(i+1)+' · '+n+'</title></circle>').join('')+'<text x="3" y="2" font-size="2.8" fill="#d4f8e8">'+h.value+'</text></g>').join('')+
   '<text x="48" y="53" font-size="4" fill="white">OMEGA   /   LOGIC CARRIER</text><text x="48" y="59" font-size="3" fill="#d4f8e8">120 × 60 mm · UNROUTED</text></svg>'
 }
@@ -148,6 +150,9 @@ function carrierDownload(id){
    ['OmegaCarrier.kicad_pcb',()=>carrierPCB(job)],
    ['OmegaWiring.svg',()=>wiringSVG(job)],
    ['OmegaVirtual.ino',()=>virtualSketch(job)],
+   ['OmegaLogic.json',()=>JSON.stringify(firmwareProfile(job),null,2)],
+   ['OmegaPins.h',()=>firmwareHeader(job)],
+   ['OmegaConnectors.csv',()=>connectorTable(job)],
    ['OmegaParts.csv',()=>['Component,Quantity,Unit '+job.currency+',Amount '+job.currency,...d.bom.map(b=>[b.part,b.qty,b.unit,b.amount].join(',')),'Subtotal,,,'+d.total].join('\r\n')]
   ]
   const [name,make]=files[id];download(name,make())
@@ -155,7 +160,7 @@ function carrierDownload(id){
 }
 function controllerView(){
  const fields='<div class="fields">'+field('board','Platform',Object.keys(boards),true)+field('axes','Axes',[2,3,4,5])+field('driverType','Drive interface',driveTypes)+field('limitType','Limit contacts',switchTypes)+field('currency','Currency',['INR','USD','EUR','GBP'])+'</div>'
- const top='<div class="spread"><h2>Controller designer</h2><button onclick="tab=2;editor()">Electronics &amp; firmware</button></div>'+fields+'<p>Changing platform or axis count resets pins and positions. Recheck prices after changes. The fixed AVR study and LED test are separate.</p>'
+ const top='<div class="spread"><h2>Controller designer</h2><button onclick="loadLogic()">Load logic profile</button><button onclick="tab=2;editor()">Electronics &amp; firmware</button></div>'+fields+'<p>Changing platform or axis count resets pins and positions. Recheck prices after changes. The fixed AVR study and LED test are separate.</p>'
  if(!platforms[job.board])return '<div class="panel">'+top+'<p>PLC / OEM is reference only. Select a microcontroller to design a carrier.</p></div>'
  const d=design(job)
  const select=(label,options,value,action)=>'<label>'+label+'<select aria-label="'+label+'" onchange="'+action+'">'+options.map(v=>'<option '+(value===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
@@ -163,7 +168,7 @@ function controllerView(){
  const pins='<div class="panel"><div class="spread"><h2>Pin assignment</h2><button onclick="designChange({ioMap:[]})">Auto assign</button></div>'+warnings+
   '<div class="fields">'+d.keys.map((k,i)=>select(k,d.pool,d.pins[i],'assignPin('+i+',this.value)')).join('')+'</div><p>Check board revision, voltage, pin functions and reserved peripherals independently.</p></div>'
  const layout='<div class="panel"><div class="spread"><h2>'+d.name+'</h2><span class="badge">'+d.volts+' V logic</span></div>'+controllerBoard(d)+'<p>Choose a slot to swap two axis headers. J1 connects to the external controller harness. Hover over pads for signals.</p><div class="fields">'+d.axes.map((a,i)=>select(a+' slot',d.axes.map((_,j)=>j+1),d.ports[i]+1,'movePort('+i+',Number(this.value)-1)')).join('')+'</div>'+
- '<div class="note">Unrouted connector study. No power, driver stages, isolation or safety circuits. Do not fabricate or connect.</div><div class="row">'+['KiCad schematic','Carrier PCB','Wiring SVG','Virtual sketch','Cost CSV'].map((v,i)=>'<button '+(d.issues.length?'disabled':'')+' onclick="carrierDownload('+i+')">'+v+'</button>').join('')+'</div></div>'
+ '<div class="note">Unrouted connector study with four 3.2 mm mounting holes. Pin labels are for firmware planning only. No power, driver stages, isolation or safety circuits. Do not fabricate or connect.</div><div class="row">'+['KiCad schematic','Carrier PCB','Wiring SVG','Virtual sketch','Logic profile','Pin labels .h','Connector CSV','Cost CSV'].map((v,i)=>'<button '+(d.issues.length?'disabled':'')+' onclick="carrierDownload('+i+')">'+v+'</button>').join('')+'</div></div>'
  const bench=d.issues.length?'':'<div class="panel"><h2>Virtual inputs</h2><p>Assumed pull-ups. Toggle a limit or stop to block the simulated cycle. No hardware outputs.</p><div class="row">'+d.axes.map(a=>'<label><input type="checkbox" style="width:auto" id="limit'+a+'" onchange="testController()"> '+a+' limit</label>').join('')+'<label><input type="checkbox" style="width:auto" id="virtualStop" onchange="testController()"> Stop</label><button onclick="testController()">Test cycle</button></div><pre id="virtualResult">Waiting for test</pre><details><summary>Signal wiring</summary>'+wiringSVG(job)+'</details></div>'
  const cost='<div class="panel"><h2>Component estimate · '+job.currency+'</h2><p>Enter a unit price for each item. Zero is unpriced. Assembly, protection, shipping and taxes excluded.</p><div class="fields">'+d.bom.map((b,i)=>'<label>'+b.part+' × '+b.qty+'<input type="number" min="0" step="any" id="price'+i+'" value="'+b.unit+'" oninput="priceController()"></label>').join('')+'</div><b id="componentTotal">'+priceText(d)+'</b></div>'
  return '<div class="work"><div><div class="panel">'+top+'</div>'+pins+'</div><div>'+layout+bench+cost+'</div></div>'
@@ -183,4 +188,43 @@ function testController(){
  const levels=d.axes.map(a=>$('#limit'+a).checked===(job.limitType==='Normally closed'))
  const result=virtualCycle(job,levels,$('#virtualStop').checked)
  $('#virtualResult').textContent=[result.state,...d.axes.map((a,i)=>a+' · '+d.map[a+'_LIMIT']+' · '+(levels[i]?'HIGH':'LOW')),...result.steps].join('\n')
+}
+
+const carrierHoles=[[9,9],[121,9],[9,61],[121,61]]
+function connectorTable(p){
+ const d=checkedDesign(p),trunk=d.headers[0].nets
+ const rows=['Axis connector,Pin,Net,MCU header,MCU pin,X mm,Y mm']
+ for(const h of d.headers.slice(1))h.nets.forEach((net,i)=>{
+  const pin=trunk.indexOf(net)+1
+  if(!pin)throw Error('Missing MCU net '+net)
+  rows.push([h.ref,i+1,net,'J1',pin,h.x,fmt(h.y+i*2.54)].join(','))
+ })
+ return rows.join('\r\n')
+}
+function firmwareProfile(p){
+ const d=checkedDesign(p)
+ return {format:'Omega logic profile',version:1,board:p.board,axes:p.axes,driverType:p.driverType,limitType:p.limitType,pins:d.map,ports:d.ports}
+}
+function applyLogic(p,data){
+ if(data?.format!=='Omega logic profile'||data.version!==1||!Object.hasOwn(platforms,data.board)||
+  ![2,3,4,5].includes(data.axes)||!Array.isArray(data.ports)||data.ports.length!==data.axes||
+  !data.pins||Object.keys(data.pins).length!==signals(data).length)throw Error('Invalid Omega logic profile')
+ const {board,axes,driverType,limitType,ports}=data
+ const next=validate({...p,board,axes,driverType,limitType,ports,ioMap:signals(data).map(k=>data.pins[k]),partCosts:[0,0,0,0,0]})
+ checkedDesign(next)
+ return next
+}
+function loadLogic(){
+ pick('.json',s=>{
+  const next=applyLogic(job,JSON.parse(s))
+  if(!confirm('Use '+next.board+' with '+next.axes+' axes? This replaces the pin map, connectors, drive and limit types and clears component prices.'))return
+  designChange(next)
+ })
+}
+function firmwareHeader(p){
+ const d=checkedDesign(p)
+ return ['#pragma once','// Planning labels only. Verify board revision and electrical interfaces.',
+  '#define OMEGA_AXIS_COUNT '+p.axes,'#define OMEGA_LIMIT_NC '+Number(p.limitType==='Normally closed'),
+  '#define OMEGA_PLATFORM "'+d.name+'"','#define OMEGA_DRIVER "'+p.driverType+'"',
+  ...d.keys.map(k=>'#define OMEGA_'+k+'_LABEL "'+d.map[k]+'"'),''].join('\n')
 }

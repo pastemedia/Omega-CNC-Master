@@ -1,5 +1,12 @@
 const baseURL='https://www.summa.com/en-int/cutters/'
 const refs=[
+['PRT-003','Heidelberg Speedmaster SX 52-4',520,370,'https://www.heidelberg.com/'],
+['PRT-004','Heidelberg Speedmaster CX 104',1040,720,'https://www.heidelberg.com/'],
+['PRT-003','Komori Lithrone G40',1030,720,'https://www.komori.com/'],
+['PAP-001','POLAR N 115',0,0,'https://www.polar-mohr.com/'],
+['BND-001','Heidelberg Stahlfolder TH 82',0,0,'https://www.heidelberg.com/'],
+['SIG-001','Graphtec CE8000-60',603,50000,'https://www.graphteccorp.com/'],
+['LAS-001','Epilog Fusion Maker 12',610,305,'https://www.epiloglaser.com/laser-machines/fusion-maker/'],
 ...['60','120','140','160'].map((n,i)=>['SIG-001','Summa S1D'+n,[590,1235,1385,1580][i],50000,baseURL+'vinyl-cutters/s1d-drag-cutters/s1d60']),
 ...['1612','1625','1625 CF','1832','3220','3232'].flatMap((n,i)=>['SIG-004','PKG-001'].map(id=>[id,'Summa F'+n,[1600,1600,1600,1840,3270,3270][i],[1200,2500,2500,3200,2100,3200][i],baseURL+'flatbed-cutters/f-series/f1612'])),
 ['CNC-002','Carbide 3D Shapeoko 5.1 Pro',0,0,'https://www.shapeoko.com'],
@@ -37,9 +44,12 @@ function validate(p){
  if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')
  return r
 }
+function checkStock(p){
+ envelope(p)
+}
 function plan(p){
  p=validate(p)
- envelope(p)
+ checkStock(p)
  let {W,H,w,h,m,q,gap,panels,pages,caliper,depth,tab,bleed}=p,k=kind(byID(p.id))
  const source=refs.find(([id,n])=>p.id===id&&p.model===n)
  if(source?.[2]&&(W>source[2]||H>source[3]))throw Error('Stock exceeds the published working area')

@@ -160,3 +160,32 @@ function cadDXF(lines){
  }
  return [...data,0,'ENDSEC',0,'EOF'].join('\r\n')
 }
+
+// Flat four-panel blanks. Dimensions are between score lines, before allowances.
+function cartonBlank(w,h,d,tab,flap=0,relief=0){
+ if(![w,h,d,tab].every(v=>Number.isFinite(v)&&v>=1&&v<=10000)||tab>=Math.min(w,d)||tab>=h/2)
+  throw Error('Use a glue tab narrower than both panels and half the height.')
+ if(!Number.isFinite(flap)||flap<0||flap>10000||!Number.isFinite(relief)||relief<0||
+    (flap?flap<1||relief<.1||relief*2>=Math.min(w,d):relief!==0))
+  throw Error('Use positive flap depth and corner relief less than half the narrowest panel.')
+ const xs=[tab,tab+w,tab+w+d,tab+2*w+d,tab+2*(w+d)]
+ const bottom=h+flap,cut=[[0,flap+tab/2],[tab,flap]],scores=[]
+ function edge(points){scores.push({layer:'Score',points})}
+ for(const [i,x] of xs.slice(0,-1).entries()){
+  const right=xs[i+1]
+  if(flap){
+   cut.push([x+relief,0],[right-relief,0])
+   edge([[x,flap],[right,flap]])
+   edge([[x,bottom],[right,bottom]])
+  }
+  cut.push([right,flap])
+  edge([[x,flap],[x,bottom]])
+ }
+ cut.push([xs[4],bottom])
+ for(let i=4;i>0;i--){
+  if(flap)cut.push([xs[i]-relief,bottom+flap],[xs[i-1]+relief,bottom+flap])
+  cut.push([xs[i-1],bottom])
+ }
+ cut.push([0,bottom-tab/2],cut[0])
+ return {width:xs[4],height:bottom+flap,lines:[{layer:'Cut',points:cut},...scores]}
+}

@@ -105,7 +105,10 @@ function nestPlan(p){
  if(count>500)throw Error('Split batches above 500 pieces')
  const m=Math.ceil(p.m*1000),g=Math.ceil(p.gap*1000),budget={left:5000000}
  const parts=p.batch.map((b,id)=>({id,area:nestArea(b.points),variants:nestVariants(b,p.grain==='Fixed'),q:b.q}))
- const stock=p.stockSizes.map((s,id)=>({...s,id,area:s.w*s.h}))
+ const stock=p.stockSizes.filter(s=>{
+  try{checkStock({...p,W:s.w,H:s.h});return true}catch{return false}
+ }).map((s,id)=>({...s,id,area:s.w*s.h}))
+ if(!stock.length)throw Error('No stock within machine limits. Check model, travel and equipment record.')
  const priced=stock.every(s=>s.cost>0)
  const runs=[]
  for(const mode of ['Small sheets','Large sheets','Best rate']){
@@ -132,7 +135,7 @@ function nestPlan(p){
   }
   if(!failed){
    const sum=k=>sheets.reduce((n,s)=>n+s[k],0)
-   runs.push({mode,sheets,count,priced,cost:sum('cost'),used:sum('used'),area:sum('area')})
+   runs.push({mode,excluded:p.stockSizes.length-stock.length,sheets,count,priced,cost:sum('cost'),used:sum('used'),area:sum('area')})
   }
  }
  if(!runs.length)throw Error('No layout found. Check sheet counts, part size, grain, gap and margins.')
@@ -189,7 +192,7 @@ function runNest(){
  let r
  try{r=nestPlan(validate(job))}catch(e){result.textContent=e.message;throw e}
  const metrics=[['Pieces',r.count],['Sheets',r.sheets.length],['Utilization',fmt(r.used/r.area*100)+'%'],['Unused',fmt((r.area-r.used)/1e6)+' m²'],['Material',r.priced?job.currency+' '+fmt(r.cost):'Unpriced']]
- result.innerHTML='<div class="spread"><h2>Batch report</h2><button id="nestReport">Batch CSV</button></div><div class="metrics">'+metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+r.mode+' · Estimated material only. No labor, tax or setup.</p><div class="spread"><select aria-label="Preview sheet" id="nestPage">'+r.sheets.map((s,i)=>'<option value="'+i+'">Sheet '+(i+1)+' · '+s.w+' × '+s.h+' mm</option>').join('')+'</select><button id="nestCAM">Save batch and open sheet in CAM</button><button id="nestExport">Sheet SVG</button></div><div id="nestPreview"></div>'
+ result.innerHTML='<div class="spread"><h2>Batch report</h2><button id="allSheets">All sheets backup</button><button id="nestReport">Batch CSV</button></div><div class="metrics">'+metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+r.mode+' · '+r.excluded+' stock sizes excluded by machine limits · Estimated material only. No labor, tax or setup.</p><div class="spread"><select aria-label="Preview sheet" id="nestPage">'+r.sheets.map((s,i)=>'<option value="'+i+'">Sheet '+(i+1)+' · '+s.w+' × '+s.h+' mm</option>').join('')+'</select><button id="nestCAM">Save batch and open sheet in CAM</button><button id="nestExport">Sheet SVG</button></div><div id="nestPreview"></div>'
  const page=$('#nestPage')
  function draw(){
   const s=r.sheets[page.value]
@@ -206,6 +209,7 @@ function runNest(){
   $('#nestExport').onclick=()=>download('nest-sheet-'+(+page.value+1)+'.svg',nestSVG(s),'image/svg+xml')
  }
  page.onchange=draw;draw()
+ $('#allSheets').onclick=()=>safe(()=>download('Batch-sheets.omega-backup',batchArchive(job,r),'application/json'))
  $('#nestReport').onclick=()=>download('batch.csv',nestCSV(job,r),'text/csv')
 }
 
@@ -216,4 +220,11 @@ function sheetCAM(p,s,index){
  const next=validate({...p,name:p.name.slice(0,80)+' · Sheet '+index,W,H,w:W,h:H,m:0,q:1,sheetIndex:1,shape:'Artwork',paths,points:[],rotate:false,layout:'Grid',outline:[],roles:[],operations:[],batch:[],stockSizes:[],camLayer:'Cut',strategy:'Profile',side:'Centre',tabCount:0,controller:'Unspecified'})
  plan(next)
  return next
+}
+
+function batchArchive(p,r){
+ const entries=r.sheets.map((s,i)=>{
+  try{return {p:sheetCAM(p,s,i+1)}}catch(e){throw Error('Sheet '+(i+1)+' — '+e.message)}
+ })
+ return projectArchive(entries)
 }

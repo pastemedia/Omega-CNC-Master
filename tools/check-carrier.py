@@ -12,6 +12,7 @@ for axes in range(2, 6):
     schematic = {(node.get('ref'), node.get('pin')): net.get('name') for net in nets for node in net.findall('node')}
     pcb = {}
     for chunk in stem.with_suffix('.kicad_pcb').read_text().split('(footprint "')[1:]:
+        if chunk.startswith("Omega:Mount_3.2mm"): continue
         ref = re.search(r'fp_text reference "(J\d+)"',chunk)[1]
         for number, name in re.findall(r'\(pad "(\d+)".*?\(net \d+ "([^"]+)"',chunk):
             pcb[ref,number] = name

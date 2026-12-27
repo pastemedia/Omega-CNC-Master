@@ -343,6 +343,17 @@ function startCad(){
    catch(e){if($('#cadError'))$('#cadError').textContent=e.message}
   }
  }
+ for(const flaps of [true,false]){
+  const label=flaps?'Flap carton':'Box sleeve'
+  toolbar('#pens',label,()=>wizard(label+' · nominal scores · proof before production',
+   [['Face width',70],['Body height',110],['Side depth',40],['Glue tab',12],...(flaps?[['Flap depth',20],['Corner relief',2]]:[])],
+   (...args)=>{
+    if(flaps&&args[4]<1)throw Error('Enter flap depth of at least 1 mm')
+    const blank=cartonBlank(...args),x=(job.W-blank.width)/2,y=(job.H-blank.height)/2
+    if(x<job.m||y<job.m)throw Error('Allow at least '+fmt(blank.width+2*job.m)+' × '+fmt(blank.height+2*job.m)+' mm including margins.')
+    drawLines(blank.lines,x,y)
+   }))
+ }
  toolbar('#pens','Tray dieline',()=>wizard('Open tray · Cut and Score',[['Base width',100],['Base height',65],['Wall',20],['Glue ear',10]],(w,h,d,t)=>{
   const lines=trayNet(w,h,d,t),x=(job.W-w-2*d)/2,y=(job.H-h-2*d)/2
   if(x<0||y<0)throw Error('Increase sheet dimensions or reduce the tray')
