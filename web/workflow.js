@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.boardStudio&&Object.hasOwn(platforms,p.board)){
+  try{
+   const audit=mbInspect(p)
+   add('Board studio',32,audit.errors.length?audit.errors.join(' · '):audit.warnings.length+' engineering notes · signal carrier only',audit.errors.length?'Fix':'Review')
+  }catch(e){add('Board studio',32,e.message,'Fix')}
+ }
  if(p.motionLab&&Object.hasOwn(platforms,p.board))test('Controller program',31,()=>{
   const model=mlPlan(p,p.motionLab),check=mlRun(model)
   if(!check.complete)throw Error(check.reason+' · stage '+(check.frames.at(-1).stage+1))
@@ -361,6 +367,8 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Design a controller board','Open Board studio and choose a controller. Each profile starts a separate draft. Select a drive or sensor block and drag to arrange the functional schematic. Enter driver, limit and enable ratings from your datasheets.','In Pins reserve lines used elsewhere and lock assignments to retain. Allocate pins assigns remaining functions within profile limits. Verify multiplexing, boot straps and debugger pins independently.'],
+ ['Check supply and PCB layout','In Board studio open Power. Record both external rails, total loads, available currents and margin. Compare guaranteed high output with the highest driver input requirement. In PCB choose a header, pitch and pad 1 location or use Auto-place headers.','Resolve geometric and assignment conflicts. Engineering ZIP includes diagrams, BOM, pinout, placement, electrical notes and an unrouted KiCad signal carrier. External components and power stages require separate engineering. Apply design and save before leaving.'],
  ['Build a controller program','Open Controller program and choose a stage. Set a unique output. A motor or actuator runs for its entered duration. Coordinated moves use absolute targets. Positions start at zero. Confirm travel, rate and acceleration for every axis.','Click a sensor contact in the ladder to cycle between Ignore, ON and OFF. Choose AND or OR and set the stock and mark signals for each stage. Reorder with Earlier and Later. Apply program and save.'],
  ['Test controller interlocks','Step or play the sequence. Change Test scenario and Fault stage to interrupt the selected stage halfway through. Scrub the scan slider to review positions. Guard, stop and conflicting requests block all outputs. A lost sensor only blocks when the configured condition fails.','Run fault tests checks the base run, each gate against four input combinations and three interlocks per stage. Test ZIP includes the current scenario trace and separate automatic test results.'],
  ['Check the virtual harness','Compare controller pin capacity and view the automatic diagram. Only the current board uses project pins. The other profiles are examples. Review spare functions, power, isolation and independent safety circuits separately.','Copy gates to PLC transfers an independent snapshot of the permissives, output coils and alarms. Turn on I6 and one of I0 through I3, supply I4 and I5 as needed and leave I7 off. The external stage scheduler and motion timing stay in Controller program.'],
@@ -455,13 +463,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 3.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 3.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

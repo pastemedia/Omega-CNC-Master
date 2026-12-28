@@ -1,5 +1,9 @@
-Omega CNC Studio 3.8.0
+Omega CNC Studio 3.9.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.9 or later to preserve Board studio positions, pin locks and
+reservations. Switching board profiles replaces the pin map and
+resets GRBL and homing settings. Save a project copy first.
 
 Use 3.8 or later to preserve Controller program stages. Apply the
 program and save. A change in axis count requires rebuilding the

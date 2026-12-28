@@ -1,12 +1,23 @@
-# Omega CNC Studio | 3.8.0 · Offline planning
+# Omega CNC Studio | 3.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.8.0 · Controller program
+## New in 3.9.0 · Board studio
+
+Choose **Board studio** on a supported controller project. Each controller profile has its own temporary draft based on the applied project. **Apply design** and save to retain a draft. Changing the project controller replaces the pin map and clears the GRBL worksheet and virtual homing exercise. Review earlier setup evidence again.
+
+- **Modules** lets you drag functional blocks and select each axis driver, limit sensor and input interface. Signal lines represent groups. Crossings have no electrical junction. The drawing is a system diagram.
+- **Pins** reserves lines used by other functions and keeps locked assignments during allocation. The allocator checks the standard AVR GRBL map and ESP32 input-only restrictions. Five-axis ESP32 studies need at least one appropriately conditioned external input. Check the actual device, boot states and pin multiplexing separately.
+- **Power** compares nominal rail voltage, entered loads with margin, shared enable current, sensor return voltage and high-level thresholds. Missing or inconsistent ratings generate review notes. These checks cannot establish electrical safety.
+- **PCB** places the controller harness and axis connectors. Adjust pitch, orientation and coordinates or try automatic columns and rows. The first pad is the placement origin. Resolve edge, mounting and overlap conflicts before exporting.
+
+**Engineering ZIP** includes an editable KiCad connector schematic and unrouted board, SVG views, a grouped system BOM, connector BOM, pinout, placement CSV and review notes. The MCU module, drivers, sensors, isolation and power distribution are external to this signal carrier. No fabrication package or verified production circuit is provided.
+
+## 3.8.0 · Controller program
 
 Open **Controller program** in a supported controller project. The editor starts with a four-stage example. Apply the program and save to retain it. Use **Load example** after changing axis count.
 

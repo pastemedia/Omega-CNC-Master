@@ -371,3 +371,21 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #mlBoards :is(td,th){padding:9px;border-bottom:1px solid #d9e6ee}
 #mlChecks details{max-height:340px;overflow:auto}
 #mlInfo~details summary,#mlChecks summary{cursor:pointer;color:#135e62;padding:10px 0;font-weight:600}
+
+.mbGrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.mbGrid .panel+.panel{margin-top:12px}
+.mbGrid label{margin:9px 0}
+.mbGrid .row{gap:5px;margin:6px 0;flex-wrap:wrap}
+.mbGrid :is(button,input,select){padding:7px;min-width:0}
+.mbGrid .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mbCanvas{touch-action:none;user-select:none}
+#mbCanvas svg{width:100%;max-height:530px}
+#mbCanvas g[data-symbol],#mbCanvas g[data-header]{cursor:grab}
+#mbStatus{line-height:1.55;max-height:320px;overflow:auto}
+#mbStatus summary{color:#15596b;cursor:pointer;font-weight:600;margin-top:8px}
+#mbStatus .mbError{color:#9b321e;font-weight:600}
+#mbPool{display:flex;flex-wrap:wrap;gap:5px}
+#mbMap>div{display:grid;grid-template-columns:1fr 90px 60px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+#mbPool label,#mbMap label{display:flex;flex-direction:row;gap:3px;align-items:center;font-size:12px;margin:1px;background:#eef4f6;padding:4px;border-radius:5px}
+#mbPool input,#mbMap input{width:14px;height:14px;margin:0;accent-color:#087b70}
+@media(max-width:980px){.mbGrid{grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1212,6 +1212,66 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const project=defaults(t.id),seq=mlDefaults(project)
   assert(mlRun(mlPlan(project,seq)).complete)
  }
+}
+{
+ const base=defaults('CNC-002')
+ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++){
+  const p=mbDraft({...base,board,axes})
+  if(board==='ESP32'&&axes===5){assert.throws(()=>mbAllocate(p));p.components.rows[4].input='Isolated input'}
+  p.ioMap=mbAllocate(p)
+  assert.equal(p.ioMap.length,new Set(p.ioMap).size)
+  p.carrier=mbArrange(p)
+  const project=validate(JSON.parse(JSON.stringify(p)))
+  assert.deepEqual(mbInspect(project).errors,[])
+  assert.deepEqual(project.boardStudio,p.boardStudio)
+  assert.deepEqual(mbClean(p.boardStudio),p.boardStudio)
+  const files=mbFiles(project)
+  assert(files['Carrier.kicad_sch'].includes('kicad_sch'))
+  assert(files['Carrier.kicad_pcb'].includes('kicad_pcb'))
+  assert(files['Architecture.svg'].includes('data-symbol'))
+  assert.equal(checkedDesign(project).headers.length,axes+1)
+ }
+ const q=mbDraft(base)
+ q.boardStudio.reserved=['D2']
+ q.boardStudio.locks=[{signal:'X_DIR',pin:'D3'}]
+ assert(mbInspect(q).errors.length)
+ q.ioMap=mbAllocate(q)
+ assert(!q.ioMap.includes('D2'))
+ assert.equal(q.ioMap[1],'D3')
+ q.boardStudio.locks.push({signal:'Z_STEP',pin:'D3'})
+ assert.throws(()=>mbAllocate(q))
+ q.boardStudio.locks=[]
+ q.boardStudio.positions[0]={...q.boardStudio.positions[1]}
+ assert.throws(()=>mbFiles(q),/Overlapping/)
+ q.boardStudio=mbDefaults(q)
+ q.boardStudio.high=3
+ q.boardStudio.threshold=3.1
+ Object.assign(q.carrier,{logic:1,logicLimit:1,motor:2,motorLimit:3})
+ q.components.supply=48
+ const issues=mbInspect(q).warnings.join(' ')
+ assert(issues.includes('output high margin'))
+ assert(issues.includes('Over budget'))
+ assert(issues.includes('Supply outside'))
+ const g=mbDraft(configured13)
+ assert.deepEqual(mbAllocate(g),signals(g).map(k=>grblMap[k]))
+ g.boardStudio.reserved=['D2']
+ assert.throws(()=>mbAllocate(g))
+ const esp=mbDraft(base,'ESP32')
+ esp.boardStudio.locks=[{signal:'X_LIMIT',pin:'GPIO34'}]
+ assert.throws(()=>mbAllocate(esp))
+ esp.components.rows[0].input='Isolated input'
+ esp.ioMap=mbAllocate(esp)
+ assert.equal(design(esp).map.X_LIMIT,'GPIO34')
+ assert(!esp.ioMap.slice(0,7).some(k=>mbInputOnly('ESP32',k)))
+ const fit=mbDraft({...base,axes:5})
+ fit.carrier.width=40;fit.carrier.height=30
+ assert.throws(()=>mbArrange(fit))
+ fit.carrier.width=140;fit.carrier.height=95
+ fit.ports=[4,3,2,1,0]
+ fit.carrier.parts[0].pattern=2
+ fit.carrier=mbArrange(fit)
+ assert.deepEqual(design(fit).issues,[])
+ assert.throws(()=>mbClean({...fit.boardStudio,reserved:['not-a-pin']}))
 }
 console.log('OK')
 `)
