@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,38,37,15,16,28,39,34,35,17,31,36,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,38,37,15,16,40,28,39,34,35,17,31,36,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -120,6 +120,12 @@ function buildReview(p){
   add(2,'OEM controller','Review the OEM interface or select a supported board study.',()=>['External','Use manufacturer documentation for wiring, programming and commissioning.'])
   add(12,'PLC & HMI','Test virtual inputs and check output logic.',()=>['External','Validate interlocks and timing with the equipment manufacturer.'])
  }
+ if(p.controllerLink||p.controller.startsWith('GRBL'))add(40,'Controller link','Review a receive-only GRBL log and compare the reported settings.',()=>{
+  if(!p.controllerLink)return
+  const r=linkReview(p,p.controllerLink)
+  if(r.stale)return ['Outdated','Equipment changed. Compare the captured log with the new profile.']
+  return r.issues.length?inspect(r.issues):['Recorded',r.frames.length+' status frames · '+r.settings.length+' settings']
+ })
  add(26,'Station sequence','Build a station sequence and apply the simulation.',()=>{
   if(!p.cell)return
   const r=cellRun(p.cell)
@@ -160,6 +166,7 @@ function buildFiles(project){
  if(p.cabinet)include('Cabinet',()=>cabFiles(p,p.cabinet))
  if(p.digitalTwin)include('Twin',()=>dtFiles(p,p.digitalTwin))
  if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
+ if(p.controllerLink)include('Link',()=>linkFiles(p,p.controllerLink))
  if(p.blockStudio)include('Blocks',()=>{if(fbStale(p))throw Error('Reapply the block program before export.');return fbFiles(p,p.blockStudio)})
  if(p.sequenceCore)include('Controller',()=>scFiles(p,p.sequenceCore))
  if(p.motionLab)include('Motion',()=>mlFiles(p,p.motionLab))
@@ -180,7 +187,7 @@ function buildFiles(project){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 5.1.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 5.2.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

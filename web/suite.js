@@ -76,6 +76,7 @@ function suiteFindings(p,rows){
  function add(tab,message){
   if(!findings.some(a=>a.tab===tab&&a.message===message))findings.push({tab,message})
  }
+ if(p.controllerLink)inspect(40,()=>linkReview(p,p.controllerLink).issues)
  for(const row of rows.filter(r=>r.state==='Outdated'))add(row.tab,row.detail)
  function inspect(tab,fn){
   try{for(const msg of fn())add(tab,msg)}catch(e){add(tab,e.message)}

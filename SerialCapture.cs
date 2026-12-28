@@ -1,26 +1,63 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO.Ports;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using System.Diagnostics;
-using System.Windows;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Windows;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 
 namespace Omega;
 
-// Explicitly initiated capture from an isolated, already-streaming test fixture.
+// Only explicitly initiated receive sessions on a disconnected test fixture.
 internal sealed class SerialCapture(Window window, CoreWebView2 core)
 {
     public bool Busy { get; private set; }
+    static readonly int[] Rates = [9600, 19200, 38400, 57600, 115200, 230400];
     static string[] Ports() => SerialPort.GetPortNames()
-        .Where(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^COM[1-9][0-9]{0,3}$"))
-        .OrderBy(p => p).ToArray();
+        .Where(p => Regex.IsMatch(p, @"^COM[1-9][0-9]{0,3}$"))
+        .Distinct().OrderBy(p => p.Length).ThenBy(p => p).ToArray();
 
-    private static string Listen(string name)
+    // Registry records can outlive a device. Return hints only for enumerated ports.
+    // Do not send registry paths or USB instance serial numbers to the editor.
+    static Dictionary<string,string> AdapterHints(string[] ports)
     {
-        using var port = new SerialPort(name, 115200, Parity.None, 8, StopBits.One)
+        var hints = new Dictionary<string,string>();
+        if (ports.Length == 0) return hints;
+        foreach (string bus in new[] {"USB", "FTDIBUS"})
+        {
+            try
+            {
+                using var root = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\" + bus);
+                if (root == null) continue;
+                foreach (string key in root.GetSubKeyNames())
+                {
+                    var ids = Regex.Match(key, @"^VID_([0-9A-F]{4})[&+]PID_([0-9A-F]{4})", RegexOptions.IgnoreCase);
+                    if (!ids.Success) continue;
+                    using var model = root.OpenSubKey(key);
+                    if (model == null) continue;
+                    foreach (string instance in model.GetSubKeyNames())
+                    {
+                        using var props = model.OpenSubKey(instance + @"\Device Parameters");
+                        if (props?.GetValue("PortName") is not string port || !ports.Contains(port)) continue;
+                        string hint = $"VID {ids.Groups[1].Value} · PID {ids.Groups[2].Value}";
+                        if (hints.TryGetValue(port,out string prior) && hint!=prior) hint="Multiple USB records";
+                        hints[port]=hint;
+                    }
+                }
+            }
+            catch (Exception) { /* Port capture remains available without metadata. */ }
+        }
+        return hints;
+    }
+
+    static string Listen(string name, int baud, int seconds)
+    {
+        using var port = new SerialPort(name, baud, Parity.None, 8, StopBits.One)
         {
             DtrEnable=false, RtsEnable=false, Handshake=Handshake.None, ReadTimeout=200
         };
@@ -28,7 +65,7 @@ internal sealed class SerialCapture(Window window, CoreWebView2 core)
         var buffer = new byte[512];
         var data = new StringBuilder();
         var timer = Stopwatch.StartNew();
-        while (timer.ElapsedMilliseconds < 5000 && data.Length < 32768)
+        while (timer.ElapsedMilliseconds < seconds*1000 && data.Length < 32768)
         {
             try
             {
@@ -42,28 +79,43 @@ internal sealed class SerialCapture(Window window, CoreWebView2 core)
 
     public async void Handle(object sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (Busy || e.Source!="https://omega.invalid/index.html") return;
+        if (e.Source!="https://omega.invalid/index.html") return;
         string request=e.TryGetWebMessageAsString();
         if (!request.StartsWith("listen:")) return;
+        var args=request[7..].Split(':');
+        string token=args.Length==4 && Regex.IsMatch(args[3],@"^[a-z0-9-]{1,50}$") ? args[3] : null;
+        void Reply(object result) => core.PostWebMessageAsJson(JsonSerializer.Serialize(result));
+        void Error(string message) => Reply(new {serialError=message,token});
+        if (Busy) { Error("Another capture is in progress."); return; }
         Busy=true;
         try
         {
-            string name=request[7..];
+            int baud=115200, seconds=5;
+            if (args.Length!=1 && (token==null || !int.TryParse(args[1],out baud) || !Rates.Contains(baud)
+                || !int.TryParse(args[2],out seconds) || seconds is not (2 or 5 or 10)))
+            {
+                Error("Unsupported capture settings.");
+                return;
+            }
+            string name=args[0];
             var ports=Ports();
             if (name=="")
-                core.PostWebMessageAsJson(JsonSerializer.Serialize(new { serialPorts=ports }));
-            else if (ports.Contains(name) && MessageBox.Show(window,
-                $"Listen to {name} for up to five seconds? Opening a port can reset the controller. Use an isolated bench fixture with motors, tools and machine wiring disconnected.",
-                "Receive only · 115200 baud",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)
             {
-                string data=await Task.Run(()=>Listen(name));
-                core.PostWebMessageAsJson(JsonSerializer.Serialize(new { serialText=data }));
+                var hints=await Task.Run(()=>AdapterHints(ports));
+                Reply(new {serialPorts=ports, hints, token});
             }
-            else core.PostWebMessageAsJson("{\"serialError\":\"Capture cancelled or port unavailable.\"}");
+            else if (ports.Contains(name) && MessageBox.Show(window,
+                $"Listen to {name} for up to {seconds} seconds? Opening a port can reset the controller. Use an isolated bench fixture with motors, tools and machine wiring disconnected.",
+                $"Receive only · {baud} baud",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)
+            {
+                string data=await Task.Run(()=>Listen(name,baud,seconds));
+                Reply(new {serialText=data, token, port=name, baud, seconds});
+            }
+            else Error("Capture cancelled or port unavailable.");
         }
         catch (Exception)
         {
-            core.PostWebMessageAsJson("{\"serialError\":\"Cannot read port. Check permissions, device and other applications.\"}");
+            Error("Cannot read port. Check permissions, device and other applications.");
         }
         finally { Busy=false; }
     }

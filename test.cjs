@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1667,6 +1667,31 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   draft.functions[0].blocks[0].out=7
   assert.equal(fbCompile(p,draft).sequence.steps[4].out,7)
  }
+}
+{
+ const p=next15,v={key:linkKey(p),source:'Example',text:linkSample,baseline:null}
+ const log=linkReview(p,v)
+ assert.equal(log.frames.length,5)
+ assert.equal(log.frames[3].pins,'XH')
+ assert.equal(log.settings.find(row=>row[0]==='$100')[6],'Changed')
+ const baseline=linkSnapshot(p,log)
+ const changed={...v,baseline,text:linkSample.replace('$100=250','$100=200')}
+ const saved=validate(JSON.parse(JSON.stringify({...p,controllerLink:changed})))
+ const report=linkReview(saved,saved.controllerLink)
+ assert.equal(report.stale,false)
+ assert.deepEqual(report.settings.find(row=>row[0]==='$100').slice(4),['Changed',200,'Match'])
+ assert.equal(linkReview({...p,travelX:9999},v).stale,true)
+ const repeated=linkParse(linkSample+String.fromCharCode(10)+'$100=250')
+ assert(!repeated.registers.has('$100'))
+ assert.throws(()=>linkSnapshot(p,repeated))
+ assert.throws(()=>linkBaseline({...baseline,values:{'$0':-5}}))
+ assert.throws(()=>linkParse('a'.repeat(32769)))
+ assert.throws(()=>linkClean({...v,source:'Serial'}))
+ assert.equal(linkParse('<Idle|WPos:-1,2,3><Idle|MPos:0,0,0>').frames.length,2)
+ for(const invalid of ['<Run|MPos:0,0,0','<Run|MPos:0,0,0|FS:1,NaN>','<Idle|MPos:0,0,0|WPos:1,2,3>','$101=NaN']){
+  assert.equal(linkParse(invalid).malformed,1)
+ }
+ assert.deepEqual(JSON.parse(linkFiles(p,changed)['Session.json']),linkClean(changed))
 }
 console.log('OK')
 `)

@@ -257,7 +257,7 @@ function wiringLab(project=job,creating=false,guided=false){
 }
 
 // Inspect line-oriented GRBL 1.1 logs without serial access or control commands.
-function faultLog(text){
+function faultMeaning(type,n){
  const alarms=['','Hard limit triggered. Inspect switch state, travel and electrical noise. Position may be lost.',
  'Soft limit exceeded. Compare programmed bounds, homing and travel settings.',
  'Reset during motion. Position may be lost. Review power and reset events.',
@@ -268,12 +268,15 @@ function faultLog(text){
  'Homing pull-off did not clear a switch. Check switch release and mechanical travel.',
  'Homing switch not found. Check the switch, search direction and travel.']
  const errors={9:'Commands locked during alarm or jog.',15:'Jog target outside travel.',20:'Unsupported command.',21:'Conflicting modal commands.',22:'Feed rate is missing.',33:'Invalid motion target.'}
+ return (type==='ALARM'?alarms:errors)[n]||'Check the exact firmware manual for this code.'
+}
+function faultLog(text){
  const entries=[]
  for(const [i,line] of text.split(/\r?\n/).entries()){
   const m=line.trim().match(/^(ALARM|error):\s*(\d+)$/i)
   if(!m)continue
   const type=m[1].toUpperCase(),n=Number(m[2])
-  entries.push('Line '+(i+1)+' · '+type+' '+n+' · '+((type==='ALARM'?alarms:errors)[n]||'Check the exact firmware manual for this code.'))
+  entries.push('Line '+(i+1)+' · '+type+' '+n+' · '+faultMeaning(type,n))
  }
  if(!entries.length)throw Error('No GRBL ALARM or error code lines were found')
  return ['GRBL 1.1 · '+entries.length+' events · review stored logs only',...entries,'Verify the exact controller build. No reset or unlock commands were sent.'].join('\n')

@@ -60,6 +60,7 @@ function validate(p){
  if(p.cabinet!==undefined)r.cabinet=cabClean(p.cabinet)
  if(p.digitalTwin!==undefined)r.digitalTwin=dtClean(p.digitalTwin)
  if(p.embedded!==undefined)r.embedded=ebClean(p.embedded)
+ if(p.controllerLink!==undefined)r.controllerLink=linkClean(p.controllerLink)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
  if(p.buildPlan!==undefined)r.buildPlan=cleanBuild(p.buildPlan)

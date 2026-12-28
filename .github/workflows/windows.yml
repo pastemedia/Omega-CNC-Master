@@ -62,6 +62,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/blocks.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/comms.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
@@ -152,7 +153,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 5.1.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 5.2.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -166,9 +167,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v5.1.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 5.1.0 — Offline planning" \
-            --notes "Reusable firmware blocks, virtual motion, scan breakpoints, target diagnostics and C replay projects. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Use 5.1 or later to preserve reusable block programs. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v5.1.0 --dir check
+          gh release create v5.2.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 5.2.0 — Offline planning" \
+            --notes "Receive-only Windows serial capture, USB adapter hints, GRBL status replay and settings comparisons. Back up projects before upgrading. Use 5.2 or later to retain controller reviews. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v5.2.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

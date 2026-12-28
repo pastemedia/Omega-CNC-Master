@@ -514,3 +514,22 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #fbSource{max-height:300px;overflow:auto}
 @media(max-width:1060px){#fbGrid{grid-template-columns:minmax(0,1fr)}}
 #fbGraph svg{width:100%;display:block;margin-top:10px}
+#lkStudio{margin-top:12px;padding:20px}
+.lkGrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:24px}
+#lkStudio .row{margin:8px 0;flex-wrap:wrap}
+#lkStudio select{width:auto}
+#lkStudio textarea{display:block;width:100%;font:13px/1.45 monospace;margin:6px 0}
+#lkStudio p,#lkInfo,#lkNotes,#lkBase,#lkState{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#lkScreen{background:#10253a;color:#c4dbea;padding:18px;border-radius:12px;font:13px/1.7 monospace}
+#lkScreen strong,.lkAxes b{color:#70f1d2;font-size:20px}
+.lkAxes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.lkAxes div{flex:1;padding:8px 12px;background:#203c56;border-radius:7px;overflow-wrap:anywhere}
+.lkAxes b{display:block}
+.lkOn,.lkOff{border:1px solid #536e88;border-radius:5px;padding:2px 6px}
+.lkOn{background:#ffd688;color:#152335}
+#lkSeek{flex:1;min-width:80px;width:100px}
+#lkNotes,.lkTable{max-height:260px;overflow:auto;margin:10px 0}
+.lkTable table{width:100%;text-align:left}
+.lkTable th{position:sticky;top:0;background:#e4eef6;color:#1a3448}
+.lkTable td,.lkTable th{padding:6px 10px;border-bottom:1px solid #dae4ed}
+@media(max-width:960px){.lkGrid{grid-template-columns:1fr}}

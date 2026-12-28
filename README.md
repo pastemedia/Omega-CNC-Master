@@ -1,12 +1,19 @@
-# Omega CNC Studio | 5.1.0 · Offline planning
+# Omega CNC Studio | 5.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.1.0 · Firmware blocks
+## New in 5.2.0 · Controller link
+
+1. Open a machine project and select **Controller link → Load example**. Play the five frames or drag the slider. The final sample shows an asserted X limit and a recorded hard-limit alarm. Replay advances one frame per second regardless of original timing.
+2. Choose **Use as baseline**, change the pasted $100 value from 250 to 275 and inspect the highlighted difference. Load a single GRBL 1.1 settings report to compare your own values. A compatible Uno XYZ worksheet adds planned values alongside the baseline. A missing setting means the log did not include it. Verify controller identity and units independently.
+3. **Export review ZIP** includes the raw log, events, XYZ frames, settings comparison and a session JSON for reopening. For an unambiguous report, import its Snapshot.json as a future baseline. This partial record cannot restore a controller. **Apply review** and save the project to retain the session. Draft changes are lost on leaving the tab. Redact sensitive log data before sharing projects or archives.
+4. In Windows, refresh COM ports and choose 9600–230400 baud from the list, 8N1 and 2, 5 or 10 seconds. USB vendor and product IDs can be stale or identify only the adapter. **Listen** requires confirmation. Opening a port can reset a board. Disconnect all machinery, tools and motors and use an isolated test fixture only. Omega sends no polling requests. A quiet controller can return nothing. You can paste or import logs offline on any supported browser.
+
+## 5.1.0 · Firmware blocks
 
 Open **Firmware blocks** from a controller project or Guided build. Start with the example or use **Copy sequence** to convert the applied sequence into one routine of timed relay blocks. Save existing work before loading another draft.
 
