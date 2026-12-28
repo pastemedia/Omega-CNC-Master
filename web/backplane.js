@@ -87,7 +87,7 @@ function rackKey(p,raw){
  const a=cleanLayout(p.layoutPlan||initialLayout(p))
  const {prices,...devices}=a
  return JSON.stringify([p.board,p.axes,p.controller,p.firmware,p.revision,p.machineModel,p.driverType,p.limitType,p.ioMap,p.ports,
- p.travelX,p.travelY,p.travelZ,p.maxFeed,p.limits,p.grblSetup,devices,cleanRack(raw)])
+ p.travelX,p.travelY,p.travelZ,p.maxFeed,p.limits,p.linuxSetup||p.grblSetup,devices,cleanRack(raw)])
 }
 function checkedNotes(v){
  if(typeof v?.key!=='string'||v.key.length>16000||typeof v.by!=='string'||v.by.length>80||
@@ -203,7 +203,7 @@ function axisStudy(){
  const p=job,axes=[...'XYZAB'.slice(0,p.axes)],keys=['from','to','travel','rate','ramp']
  const settings=axes.map((a,i)=>{
   const limit=[p.travelX,p.travelY,p.travelZ][i]||100
-  const row=p.grblSetup?.rows[i]
+  const row=(p.linuxSetup||p.grblSetup)?.rows[i]
   return [0,fmt(limit/2),limit,i<3?Math.min(row?.rate||600,p.maxFeed||600):90,row?.accel||50]
  })
  show('Axis simulation','<section id="axisStudy"><p>Single synchronized move from rest to rest. XYZ use mm and AB use degrees. Rates are per minute and acceleration is per second squared. Unset values use illustrative defaults. This independent study does not evaluate fixtures, gantry squaring or kinematics.</p><table><thead><tr><th>Axis</th><th>Start</th><th>Target</th><th>Travel</th><th>Rate</th><th>Accel.</th></tr></thead><tbody>'+

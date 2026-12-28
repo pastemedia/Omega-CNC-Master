@@ -58,7 +58,7 @@ function field(k,title,options=null,full=false){
 }
 function update(k,v,rerender=false){
  dirty=true;job[k]=typeof job[k]==='number'?(v===''?NaN:Number(v)):v
- if(k==='board'||k==='axes'){job.ioMap=[];job.ports=[];delete job.grblSetup}
+ if(k==='board'||k==='axes'){job.ioMap=[];job.ports=[];delete job.grblSetup;delete job.linuxSetup}
  if(k==='model'){let r=refs.find(a=>a[0]===job.id&&a[1]===v);if(r?.[2]){job.W=Math.min(job.W,r[2]);job.H=Math.min(job.H,r[3])}job.controller='Unspecified'}
  if(k==='tool')job.diameter=toolBank[v].diameter
  if(k==='strategy'&&v!=='Profile'){job.side='Centre';job.tabCount=0}
@@ -139,7 +139,7 @@ function editor(){
  disposeCad()
  clearInterval(ticker)
  const t=byID(job.id)
- main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><div class="projectTitle"><div><h1>'+esc(t.name)+'</h1><p>'+t.id+' · '+t.category+' · '+esc(job.intent)+' · Uncommissioned</p></div><span id="saveState"></span></div><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'<button class="'+(tab===16?'active':'')+'" onclick="tab=16;editor()">Chip setup</button><button class="'+(tab===15?'active':'')+'" onclick="tab=15;editor()">Motherboard</button><button class="'+(tab===14?'active':'')+'" onclick="tab=14;editor()">Machine layout</button><button class="'+(tab===12?'active':'')+'" onclick="tab=12;editor()">PLC &amp; HMI</button><button class="'+(tab===13?'active':'')+'" onclick="tab=13;editor()">Project review</button></div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():tab===12?plcView():tab===13?workflowView():tab===14?layoutView():tab===15?rackView():tab===16?prepView():diagnostics())+'</section>'
+ main.innerHTML='<section><div class="spread"><button onclick="browse(\''+category+'\')">'+icon('back')+' Library</button><div class="row">'+(activeKey?'<button onclick="revision(\'list\')">History</button><button onclick="removeJob()">Delete</button>':'')+'<button onclick="save(true)">Save copy</button><button onclick="exportJob()">'+icon('down')+' .ocnc</button><button class="primary" onclick="save()">Save project</button></div></div><div class="projectTitle"><div><h1>'+esc(t.name)+'</h1><p>'+t.id+' · '+t.category+' · '+esc(job.intent)+' · Uncommissioned</p></div><span id="saveState"></span></div><div class="tabs">'+['Job planner','Sequence','Electronics & firmware','Equipment record','Costing','CAD','3D review','Diagnostics',...(kind(t)==='path'?['CAM','Operations','Nesting']:[])].map((v,i)=>'<button class="'+(i===tab||tab===11&&i===2?'active':'')+'" onclick="tab='+i+';editor()">'+v+'</button>').join('')+'<button class="'+(tab===17?'active':'')+'" onclick="tab=17;editor()">Axis setup</button><button class="'+(tab===16?'active':'')+'" onclick="tab=16;editor()">Chip setup</button><button class="'+(tab===15?'active':'')+'" onclick="tab=15;editor()">Motherboard</button><button class="'+(tab===14?'active':'')+'" onclick="tab=14;editor()">Machine layout</button><button class="'+(tab===12?'active':'')+'" onclick="tab=12;editor()">PLC &amp; HMI</button><button class="'+(tab===13?'active':'')+'" onclick="tab=13;editor()">Project review</button></div>'+(tab===0?setup(t):tab===1?sequence():tab===2?hardware():tab===3?record():tab===4?costing():tab===5?cadView():tab===6?view3d():tab===8?camView():tab===9?operationsView():tab===10?nestView():tab===11?controllerView():tab===12?plcView():tab===13?workflowView():tab===14?layoutView():tab===15?rackView():tab===16?prepView():tab===17?axisView():diagnostics())+'</section>'
  saveStatus()
  if(!tab)preview()
  if(tab===4)showCost()
@@ -150,6 +150,7 @@ function editor(){
  if(tab===14)startLayout()
  if(tab===15)startRack()
  if(tab===16)startPrep()
+ if(tab===17)startAxes()
  if(tab===7)$('#report').onclick=()=>download('diagnostics.txt',job.id+'\n'+$('main pre').textContent)
 }
 $('#open').innerHTML=icon('folder')+' Open project';$('#help').innerHTML=icon('help')+' Manual'

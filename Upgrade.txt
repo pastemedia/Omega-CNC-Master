@@ -1,5 +1,9 @@
-Omega CNC Studio 1.8.0
+Omega CNC Studio 1.9.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 1.9 or later for LinuxCNC XYZ worksheets and format 4 Machine JSON.
+Axis review JSON is a separate planning report. Import machine definitions
+through Build machine. Back up projects before applying new travel limits.
 
 Use 1.8 or later to retain chip setup observations and review progress.
 Keep projects and reports private. File inspections appear in the current

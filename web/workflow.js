@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.linuxSetup||p.grblSetup){
+  try{
+   const a=axisExport(p)
+   add('Axis setup',17,a.findings.join(' ')||'Confirm controller timing and directions before use.')
+  }catch(e){add('Axis setup',17,e.message,'Fix')}
+ }
  if(p.preparation){
   if(Object.hasOwn(chipProfiles,p.board)){
    const a=prepAudit(p,p.preparation)
@@ -291,6 +297,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Assign base axes','Open Axis setup. Selecting another motor swaps STEP and DIR as a pair. Selecting another limit swaps sensor assignments separately. The standard AVR GRBL assignments are fixed. Expansion channels remain in Motherboard.'],
+ ['Review motion parameters','Choose a generic XYZ router with Uno GRBL or LinuxCNC XYZ. Enter the mechanical values for each axis. Review steps per millimetre, pulse frequency and travel before applying. Axis review JSON is a planning document. LinuxCNC joint rates use mm/s and GRBL rates use mm/min.'],
+ ['Trace a virtual fault','Compare configured contacts with simulated contacts in Axis setup. Select an open lead, short, crossed limits or motor fault. Check rest, actuation and release separately. The motor scenario is independent of the limit test. Faults are temporary and have no hardware connection.'],
  ['Prepare a fresh chip','Enter revision and firmware in Equipment record. In Chip setup, compare the documented build target with the observed part or AVR signature. A signature identifies a device family only. It cannot establish blank memory, clock options or board compatibility.'],
  ['Check interface levels','Use datasheet ratings at the actual pins. Compare guaranteed output high with the drive threshold and maximum return level with the input rating. The screen uses nominal logic voltage as a conservative ceiling. Check low levels, timing, isolation and transients separately.'],
  ['Record a setup review','Optionally inspect a local image on a supported platform. Download Setup report to retain its SHA-256 fingerprint and inspection result. Record manual reviews in order. Apply setup, then Save project. Recheck the file after switching tabs. No chip is written.'],
@@ -332,13 +341,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

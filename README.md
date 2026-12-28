@@ -1,10 +1,17 @@
-# Omega CNC Studio | 1.8.0 · Offline planning
+# Omega CNC Studio | 1.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.9.0 · Axis setup
+
+- Open **Axis setup** on a controller project. Choose a motor pin pair or limit input to swap it with another axis. Standard AVR GRBL assignments stay fixed. Additional gantry motors remain in **Motherboard**.
+- Use a generic XYZ router with Uno GRBL 1.1 XYZ or LinuxCNC XYZ for the motion worksheet. Enter mechanics, travel, rates and directions. Review the calculated steps/mm and pulse rate. **Apply axes** changes project limits and may reduce rapid speed. Save the project to retain the worksheet.
+- **Axis review JSON** exports a planning record. GRBL uses numbered parameter values in mm/min for feed. LinuxCNC uses linear XYZ joints with velocity in mm/s and separate direction flags. Other controller profiles export the signal map only. The document cannot be installed or sent to a controller.
+- **Virtual fault test** compares expected limit response with simulated contacts. Try crossed inputs and watch an X actuation register on Y. The separate motor scenario illustrates missing pulses or reversed travel. These temporary scenarios cannot diagnose real wiring.
 
 ## New in 1.8.0 · Chip setup
 
@@ -98,7 +105,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 34 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 37 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

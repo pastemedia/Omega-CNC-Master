@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -576,5 +576,30 @@ assert(!JSON.stringify(machineFile(proj18)).includes('Private observation'))
 assert.deepEqual(archiveProjects(projectArchive([{p:proj18}]))[0].preparation,prep18)
 assert(prepText(base18,prep18,'').includes('No image attached'))
 assert(prepAudit(project17,prep18).issues.some(v=>v.includes('independent')))
+const gr19=axisExport(next15)
+assert.equal(gr19.grbl['$100'],200)
+assert.equal(gr19.grbl['$3'],2)
+assert.equal(gr19.grbl['$23'],4)
+assert.throws(()=>swapSignals(next15,0,1,true))
+const lin19=axisDraft({...next15,controller:'LinuxCNC XYZ'},setup13)
+assert.equal(axisExport(lin19).joints[0].maxVelocity,800/60)
+assert(!lin19.grblSetup)
+const file19=machineFile(lin19)
+assert.equal(file19.version,4)
+assert.deepEqual(machineFile(newMachine(file19)),file19)
+assert.throws(()=>newMachine({...file19,linuxSetup:null}))
+assert.throws(()=>axisExport({...lin19,travelX:900}))
+const swap19=swapSignals(lin19,0,1,true)
+assert.equal(design(swap19).map.X_STEP,'D3')
+assert.equal(design(swap19).map.X_DIR,'D6')
+assert.equal(design(swap19).map.X_LIMIT,'D9')
+assert.equal(design(swapSignals(swap19,0,1,false)).map.X_LIMIT,'D10')
+for(const contact of switchTypes){
+ const q={...lin19,limitType:contact}
+ for(const fault of axisFaults)assert.equal(axisTrace(q,0,fault,contact).mismatch,fault!=='Normal')
+ assert(axisTrace(q,1,'Normal',switchTypes.find(v=>v!==contact)).mismatch)
+ assert.equal(axisTrace(q,2,'Crossed limit inputs',contact).rows[1].observed,'LIMIT X')
+}
+assert.notEqual(rackKey(lin19,emptyRack()),rackKey(swap19,emptyRack()))
 console.log('OK')
 `)
