@@ -533,3 +533,36 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 .lkTable th{position:sticky;top:0;background:#e4eef6;color:#1a3448}
 .lkTable td,.lkTable th{padding:6px 10px;border-bottom:1px solid #dae4ed}
 @media(max-width:960px){.lkGrid{grid-template-columns:1fr}}
+#asStudio{margin:14px 0;color:#17334b;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.asBanner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#102a40;color:white;border-radius:14px;padding:22px 24px}
+.asBanner small{color:#6ce7c5;font-weight:700;letter-spacing:1px}
+.asBanner h2{color:white;margin:6px 0}
+.asGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+#asStudio .panel{padding:16px;margin:14px 0}
+#asStudio .row,#asPath{display:flex;gap:7px;flex-wrap:wrap}
+#asStudio .row label{flex:1;min-width:125px}
+#asStudio label{display:block;margin-bottom:8px}
+#asStudio input,#asStudio select,#asStudio textarea{display:block;width:100%;margin-top:4px}
+#asStudio h3{margin:0 0 12px}
+#asStudio p{margin:8px 0}
+#asFilters [aria-pressed=true]{background:#13576a;color:white}
+#asActions,.asScroll{overflow:auto;max-height:530px}
+.asItem{border-top:1px solid #dae5eb;padding:12px 6px;margin-top:8px}
+.asItem .spread{flex-wrap:wrap}
+.asItem p{color:#516477}
+.asItem span{border-radius:5px;font-size:12px;padding:4px 7px;margin-right:8px}
+.asReview,.asWarn{background:#fff0ce;color:#804500}
+.asHold{background:#ffded6;color:#892817}
+.asMissing{background:#e6eef8;color:#305284}
+#asAdvice,.asWarn{padding:10px;border-radius:7px}
+#asAdvice{background:#e6f6f1}
+.asScroll table{width:100%;text-align:left;font-size:13px}
+.asScroll th,.asScroll td{padding:6px;border-bottom:1px solid #e1e8ee}
+.asScroll th{background:#edf4f8;color:#18374d}
+#asStudio summary{cursor:pointer;font-weight:bold}
+@media(max-width:1020px){.asGrid{grid-template-columns:1fr}}
+.asBanner button{color:#12334c;background:#fff}
+.asBanner button:hover{color:#102a40;background:#c9f7eb}
+#asEvidence .asScroll :is(th,td):not(:last-child){white-space:nowrap}
+#asEvidence .asScroll td:last-child{min-width:190px}
+#asEvidence .asScroll td{vertical-align:top}

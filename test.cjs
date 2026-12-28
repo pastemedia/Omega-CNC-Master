@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1692,6 +1692,37 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.equal(linkParse(invalid).malformed,1)
  }
  assert.deepEqual(JSON.parse(linkFiles(p,changed)['Session.json']),linkClean(changed))
+}
+{
+ for(const t of library)assert(assistReport(validate(defaults(t.id))).steps.includes(30))
+ const p=structuredClone(configured13)
+ const init=JSON.stringify(p)
+ const r=assistReport(p)
+ assert(r.pins.length>=10)
+ assert.equal(JSON.stringify(p),init)
+ assert(assistReport(p22).steps.includes(18))
+ assert(!assistReport(p22).steps.includes(17))
+ const bad={...p,ioMap:design(p).pins.map(()=>design(p).pins[0])}
+ assert(assistReport(bad).actions.some(a=>a.title==='Pin conflict'))
+ const fault={kind:'Fault',by:'Bench',date:'2026-01-01',symptom:4,answer:'No',note:'<img onerror=bad()>'}
+ p.maintenanceBook=[fault]
+ p.acceptance=acBlank(p)
+ Object.assign(p.acceptance.rows[0],{idle:'High',trip:'High',released:'High'})
+ const q=assistReport(p)
+ assert.equal(q.actions[0].level,'Hold')
+ assert(q.actions.some(a=>a.title==='X limit'&&a.advice.includes('polarity')))
+ assert(!assistFiles(p)['Setup.html'].includes('<img'))
+ assert(buildFiles(p)['Setup/Actions.csv'])
+ assert(assistFiles(p)['Acceptance.html'])
+ p.maintenanceBook.push({kind:'Resolve',id:1,date:'2026-01-02',by:'Bench',note:'Independent inspection recorded'})
+ assert(!assistReport(p).actions.some(a=>a.level==='Hold'))
+ p.controllerLink={key:linkKey(p),source:'Example',text:linkSample,baseline:null}
+ assert(assistReport(p).actions.some(a=>a.detail.includes('Hard limit triggered')))
+ p.revision+='x'
+ assert(assistReport(p).actions.some(a=>a.title==='Outdated inspection'))
+ assert.equal(assistReport(p).axes.length,0)
+ p.acceptance.checks[1]="Issue"
+ assert.equal(assistReport(p).actions[0].level,"Hold")
 }
 console.log('OK')
 `)

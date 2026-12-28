@@ -1,12 +1,23 @@
-# Omega CNC Studio | 5.2.0 · Offline planning
+# Omega CNC Studio | 5.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.2.0 · Controller link
+## New in 5.3.0 · Machine setup and troubleshooting
+
+Open **Setup assistant** from any project or the Guided build dashboard. The assistant uses rules and applied project records. Save changes in each tool before returning to the assistant.
+
+1. Start with **Equipment** and record the machine name, board revision, controller and working limits. Follow the numbered path for the selected equipment. **Pin assignments** compares standard AVR GRBL signals on matching targets. A pin match covers the logical map only. Consult OEM documentation for external controllers.
+2. Filter the follow-up list. **Hold** flags recorded guard or emergency-stop issues. **Review** identifies conflicts, outdated evidence and service concerns. **Missing** shows incomplete records. Open the named tool beside a finding to review it. Keep equipment isolated until a qualified technician independently verifies safety.
+3. On supported board studies, choose an axis and a simulated condition. Compare rest, actuation and release levels, then try a missing STEP signal or reversed motor. These virtual tests leave the machine record unchanged.
+4. Apply actual readings in **Commissioning**. Review direction, limits, return offsets, backlash and distance consistency before considering scale changes. Outdated inspections stay in the report for reference. The current matrix excludes their measurements.
+5. For a documented fault, select a symptom, answer the evidence question and add the observation to **Maintenance**. Save the project. Use **Manage service & resolutions** to record the outcome. Resolved entries stay in history.
+6. **Export setup ZIP** creates a printable Setup.html, action list, applicable pin map, service history and any applied inspection. Review technician names, identifiers and notes before sharing. Guided build archives include the summary under Setup.
+
+## 5.2.0 · Controller link
 
 1. Open a machine project and select **Controller link → Load example**. Play the five frames or drag the slider. The final sample shows an asserted X limit and a recorded hard-limit alarm. Replay advances one frame per second regardless of original timing.
 2. Choose **Use as baseline**, change the pasted $100 value from 250 to 275 and inspect the highlighted difference. Load a single GRBL 1.1 settings report to compare your own values. A compatible Uno XYZ worksheet adds planned values alongside the baseline. A missing setting means the log did not include it. Verify controller identity and units independently.

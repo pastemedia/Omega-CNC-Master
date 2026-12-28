@@ -375,6 +375,7 @@ const lessons=[
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
  ['Design a controller board','Open Board studio and choose a controller. Each profile starts a separate draft. Select a drive or sensor block and drag to arrange the functional schematic. Enter driver, limit and enable ratings from your datasheets.','In Pins reserve lines used elsewhere and lock assignments to retain. Allocate pins assigns remaining functions within profile limits. Verify multiplexing, boot straps and debugger pins independently.'],
+ ['Setup assistant','Follow the equipment path, filter Hold, Review or Missing and open the named tool. Apply changes before returning. Simulated axis faults do not change the journal. Record observed faults with technician and date, then save the project. Use Maintenance to document resolution. The ZIP contains inspection and service records. Independent safety verification is required.'],
  ['Controller link','Load the example and play recorded XYZ frames. Use as baseline, then paste one GRBL settings report. Compare changed and missing values. Import Snapshot.json from a review ZIP for later comparison. Apply the review before leaving and save the project. Logs are included in exports. Windows Listen is receive-only. Opening a port can reset a board. Use a disconnected, isolated fixture. Verify USB hints, units and firmware independently.'],
  ['Firmware blocks','Create a routine, add sensor-gated outputs and insert calls. Editing a routine updates all calls. For a coordinated move enter absolute targets. Return to zero before repeating the program.','Break on activation pauses the viewer on the first active scan. Use a fault scenario to inspect logical shutdown. Apply blocks updates Sequence firmware. The generated C models virtual outputs only. Review memory in Firmware build. Never flash these files.'],
  ['Development dashboard','Choose Guided machine build in the library or Guided build in a project. Connected setup previews new draft records before you create them. Enter supply and STEP values from your equipment. Existing profiles are retained. Save after reviewing.','Select Diagnostics to open issues in their tools. Test an axis replays virtual events using cabinet links first. The finishing PLC review uses saved finishing logic. Extract Download build ZIP and open Handoff.html to find diagnostics, unavailable reports and an index.'],
@@ -475,13 +476,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 5.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 5.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 5.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 5.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
