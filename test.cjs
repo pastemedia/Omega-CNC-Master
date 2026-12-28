@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1061,6 +1061,52 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    fs.writeFileSync(prefix+'.cpp',files[dir+'main.cpp'])
    fs.writeFileSync(prefix+'.csv',files[dir+'Expected.csv'])
   }
+ }
+}
+{
+ const p=configured13,v=acBlank(p)
+ assert.equal(acReview(p,v).status,'Incomplete')
+ assert.equal(v.rows[1].planned,'Inverted')
+ v.rows.forEach((r,i)=>Object.assign(r,{reported:r.planned,motion:'Correct',actual:r.travel,readback:r.scale,
+  target:'10',tol:'0.05',trials:'10.01 9.99 10',losses:'0.01 0.02 0.01',gap:'0.03',returns:'0.01 -0.01 0',home:'0.02',idle:'Low',trip:'High',released:'Low'}))
+ Object.assign(v,{asset:'DEMO 36',date:'2026-01-16',inspector:'Training',notes:'<img onerror=bad()>',frame:{width:'30',height:'40',first:'50',second:'50',left:'-0.02',right:'-0.01',square:'0.1',skew:'0.02'},checks:acChecks.map(()=>acStates[1])})
+ v.registers=Object.entries(axisExport(p).grbl).map(([k,val])=>k+'='+val).join(String.fromCharCode(10))
+ const report=()=>acReview(p,v)
+ assert.equal(report().status,'Recorded criteria met')
+ assert(!acFiles(report())['Acceptance.html'].includes('<img'))
+ const saved=validate({...p,acceptance:v})
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(saved))).acceptance,v)
+ assert.equal(acReview(validate(JSON.parse(JSON.stringify(saved))),v).stale,false)
+ assert(engineeringFiles(saved)['Acceptance.html'].includes('DEMO 36'))
+ const x=v.rows[0]
+ x.trials='9.8 9.81 9.79'
+ assert.equal(report().runs[0].distance.suggested,204.082)
+ x.losses='0.04 0.05 0.06'
+ assert.equal(report().runs[0].backlash.reviewAllowance,0.05)
+ assert.equal(report().runs[0].distance.suggested,null)
+ x.losses='0.01 0.21 0.11'
+ assert.equal(report().runs[0].backlash.reviewAllowance,undefined)
+ x.losses='0 0 0'
+ for(const [field,value] of [['trip','Low'],['released','High'],['motion','Reversed'],['readback','100'],['actual','201'],['returns','0 0 0.03'],['trials','9.6 9.9 10']]){
+  const old=x[field];x[field]=value
+  assert.equal(report().runs[0].distance.suggested,null)
+  x[field]=old
+ }
+ assert.equal(acReview({...p,revision:'other'},v).revision,p.revision)
+ assert.equal(acReview({...p,revision:'other'},v).runs[0].distance.suggested,null)
+ assert.equal(acReview({...p,axes:2},v).status,'Outdated')
+ assert.equal(acReview(p,{...v,registers:v.registers.replace('$100=200','$100=300')}).runs[0].distance.suggested,null)
+ assert.equal(acReview(p,{...v,registers:''}).runs[0].distance.suggested,null)
+ v.frame.first='90'
+ assert(report().results.some(r=>r.detail.includes('Impossible')))
+ v.registers+='$3=0'
+ assert(report().results.some(r=>r.name==='GRBL settings'&&r.status==='Review'))
+ assert.throws(()=>acClean({...v,checks:['Recorded']}))
+ for(const t of library){
+  const project=defaults(t.id)
+  const worksheet=acBlank(project)
+  assert.equal(acReview(project,worksheet).status,'Incomplete')
+  assert.deepEqual(validate({...project,acceptance:worksheet}).acceptance,worksheet)
  }
 }
 console.log('OK')

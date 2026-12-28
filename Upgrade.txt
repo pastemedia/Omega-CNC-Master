@@ -1,5 +1,9 @@
-Omega CNC Studio 3.5.0
+Omega CNC Studio 3.6.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.6 or later to retain commissioning worksheets. Reports use
+one applied inspection per project. Export older records before
+starting a new inspection. No machine parameters are changed.
 
 Use 3.5 or later for saved diagnostic scripts and versions. Apply
 script and save before leaving. External image files are separate.

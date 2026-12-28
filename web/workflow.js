@@ -83,6 +83,10 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.acceptance&&Object.hasOwn(platforms,p.board)){
+  const r=acReview(p,p.acceptance)
+  add('Commissioning',29,r.status+' · '+r.issues+' to review · '+r.pending+' pending',r.issues?'Fix':'Review')
+ }
  if(p.fwScript&&Object.hasOwn(platforms,p.board))test('Firmware studio',28,()=>{
   fwFiles(p,p.fwScript)
   return p.fwScript.blocks.length+' diagnostic blocks · '+p.fwScript.targets.length+' simulation profiles'
@@ -347,6 +351,8 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Check linear axes','Open Commissioning. Choose each linear axis. Compare planned direction, travel and steps/mm with controller records. Enter three to twenty existing measurements per series separated by spaces. Use one direction for distance, nonnegative reversal gaps and signed home offsets. The green band shows tolerance.','Review switch levels at rest, actuated and released. A failed check can withhold a correction. The scale calculation uses current steps/mm times requested distance divided by mean travel. Investigate lost motion mechanically before considering compensation.'],
+ ['Review gantry and acceptance','Use Gantry to compare rectangular reference diagonals with the nominal length and with each other. Check left and right offsets against a common datum. Use Acceptance to record identity, checklist and notes. A configured GRBL XYZ worksheet also requires a saved settings report.','Apply record, then save. Report ZIP includes printable HTML, CSV and JSON. Export before starting a new inspection. Repeat measurements independently after adjustments. No automatic machine approval.'],
  ['Program a diagnostic sequence','In Firmware studio drag the numbered blocks or use the arrows. Trip a limit, request a pulse, clear the limit and request again. Reset the latch before requesting the next pulse. Step or Run all to inspect the state. Wait uses milliseconds.','Choose controller profiles. Capture names a version of the blocks and targets. Apply script and save to retain versions. Simulation ZIP contains Script.json for import and portable C++ console projects. Only the active board uses your pin map.'],
  ['Preserve a firmware image','Select an original HEX or UF2 file in Firmware studio. Verify the assumed boot area against the exact device documentation. Archive original ZIP preserves the supplied bytes even if the boot area overlaps.','Select an independent read-back to compare payloads. Stop on a mismatch. No image is flashed or read from hardware. Keep the archive separate from the project.'],
  ['Review controller pins and homing','Select a supported board in Electronics & firmware. Open Controller wizard. Choose a drive, contact type and axis, then check its highlighted STEP, DIR and LIMIT pins. Selecting a used pin swaps assignments. Standard AVR GRBL uses a fixed map.','Set the assumed switch distance and search budget. Try each fault and inspect the last phase. These traces assume instantaneous switches and constant speed. Apply and save, then review Driver ratings, Motherboard and Chip setup.'],
@@ -433,13 +439,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 3.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 3.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

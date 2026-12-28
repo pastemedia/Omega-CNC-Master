@@ -1,12 +1,24 @@
-# Omega CNC Studio | 3.5.0 · Offline planning
+# Omega CNC Studio | 3.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.5.0 · Firmware studio
+## New in 3.6.0 · CNC commissioning and calibration
+
+Open **Commissioning** on a supported controller project. Start with an equipment record and the applicable axis worksheet. Matching Setup guide measurements prefill the new inspection. The worksheet uses linear XYZ only. Auxiliary axes require separate review.
+
+1. Compare planned and reported direction inversion, travel and steps/mm. Record the observed direction of movement. Enter the measured logic levels at rest, on actuation and after release. For the supported GRBL XYZ worksheet paste one settings report on **Acceptance**. The comparison covers mapped parameters only.
+2. Enter 3–20 readings per series in millimetres, separated by spaces. Use the machine specification for tolerances. Distance readings must be from the same direction. The chart shows signed errors against the tolerance band. The scale estimate equals current steps/mm multiplied by requested distance divided by mean measured distance. A spread greater than the distance tolerance suppresses the estimate.
+3. Use signed home offsets from one reference and nonnegative reversal gaps. Check the maximum absolute offset and peak gap. A stable excessive gap shows mean lost motion for mechanical review. Resolve play before considering compensation. No corrections are applied.
+4. On **Gantry**, use a rectangular reference. Compare each diagonal with the nominal length and check their difference against the diagonal tolerance. Compare both sides from a common datum. This screening check cannot isolate the cause of geometric error.
+5. Record the machine ID, inspector, date, instrument and checklist. **Apply record** and save. **Report ZIP** contains printable HTML, CSV and JSON. The project holds one inspection. Export before replacing it. Changes to the underlying setup can mark an inspection outdated. Preserve the old report and collect fresh evidence.
+
+This is an offline review of supplied evidence. A complete worksheet does not authorize operation or replace independent safety and accuracy testing.
+
+## 3.5.0 · Firmware studio
 
 Select **Firmware studio** on a supported controller project. Reorder up to 64 diagnostic blocks. Step through the starter example to see a limit inhibit a pulse. Clear the input and reset the latch to resume. Only Wait advances logical time. This is a discrete event model without electrical or mechanical timing.
 
