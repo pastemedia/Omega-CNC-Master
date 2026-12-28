@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1151,6 +1151,67 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.deepEqual(validate(JSON.parse(JSON.stringify(project))),project)
  assert(engineeringFiles(project)['Service.html'].includes('Drive belt'))
  for(const t of library)assert.equal(mtReport(validate({...defaults(t.id),maintenanceBook:stock})).low.length,1)
+}
+{
+ const p=defaults('CNC-002'),program=mlDefaults(p),plan=mlPlan(p,program)
+ const pass=mlRun(plan),checks=mlChecks(plan)
+ assert.equal(checks.length,29)
+ assert(checks.every(r=>r.pass))
+ assert(pass.complete)
+ assert.deepEqual(pass.frames.at(-1).positions,[0,0,0])
+ assert(pass.frames.every(f=>f.outputs.length<=1))
+ assert.equal(pass.frames.length,plan.total)
+ for(const [fault,reason] of [[1,'Guard open'],[2,'Stop requested'],[3,'Sensor condition false'],[4,'Sensor condition false'],[5,'Multiple requests']]){
+  const test=mlRun(plan,fault,2)
+  assert.equal(test.reason,reason)
+  assert.deepEqual(test.frames.at(-1).outputs,[])
+  assert.deepEqual(test.frames.at(-1).positions,test.frames.at(-2).positions)
+  assert(test.frames.at(-1).positions[0]>0)
+ }
+ assert(mlRun(plan,4,0).complete)
+ const sensors=mlClean(program)
+ sensors.steps[0].contacts=[2,1]
+ assert(!mlRun(mlPlan(p,sensors)).complete)
+ sensors.steps[0].join='OR'
+ sensors.steps[0].inputs=[true,true]
+ assert(mlRun(mlPlan(p,sensors)).complete)
+ sensors.steps[0].inputs=[false,false]
+ assert(mlChecks(mlPlan(p,sensors)).every(c=>c.pass))
+ const bad=mlClean(program)
+ bad.steps[2].target[0]=101
+ assert.throws(()=>mlPlan(p,bad),/positions/)
+ bad.steps[2].target[0]=20
+ bad.steps[0].out='Q1'
+ assert.throws(()=>mlClean(bad),/separate/)
+ assert.throws(()=>mlPlan({...p,axes:4},program))
+ assert.throws(()=>mlPlan({...p,maxFeed:10},program))
+ assert.throws(()=>mlClean({...program,steps:[]}))
+ assert.throws(()=>mlPlan(p,{...program,axes:program.axes.map(a=>({...a,rate:.001}))}),/3000/)
+ const files=mlFiles(p,program)
+ assert.equal(JSON.parse(files['Compatibility.json']).profiles.length,9)
+ assert(JSON.parse(files['Checks.json']).every(t=>t.pass))
+ assert(files['Wiring.svg'].includes('J1.1'))
+ const special=mlDefaults(p)
+ special.steps[0].name='<x>&'
+ assert(mlLadder(special).includes('&lt;x&gt;&amp;'))
+ assert(mlWiring(p,special).includes('&lt;x&gt;&amp;'))
+ const saved=validate({...p,motionLab:program,...plan.logic})
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(saved))).motionLab,program)
+ assert.equal(JSON.parse(engineeringFiles(saved)['Controller-checks.json']).length,29)
+ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++){
+  const q=validate({...p,board,axes}),seq=mlDefaults(q)
+  seq.steps[2].target=seq.axes.map((_,i)=>2*(i+1))
+  const model=mlPlan(q,seq),run=mlRun(model)
+  const moving=run.frames.filter(f=>f.stage===2&&f.phase!=='Release')
+  assert.deepEqual(moving.at(-1).positions,seq.steps[2].target)
+  assert(moving.every(f=>f.positions.every((v,i)=>Math.abs(v-f.positions[0]*(i+1))<1e-8)))
+  assert(mlChecks(model).every(c=>c.pass))
+  assert.equal(mlCompatibility(q,seq).profiles.length,9)
+ }
+ for(const t of library){
+  const project=defaults(t.id),seq=mlDefaults(project)
+  assert(mlRun(mlPlan(project,seq)).complete)
+ }
 }
 console.log('OK')
 `)

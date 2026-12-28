@@ -343,3 +343,31 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 @media(max-width:920px){.mtGrid{grid-template-columns:1fr}#mtStats b{font-size:20px}}
 #mtTab[data-alerts]:not([data-alerts=""])::after{content:attr(data-alerts);background:#fff1d6;color:#873d13;border-radius:12px;padding:2px 6px;margin-left:5px}
 .mtComplete{margin:-2px 0 10px;padding:6px 10px;font-size:12px}
+
+.mlGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:15px;margin:14px 0}
+.mlGrid .panel+.panel{margin-top:14px}
+.mlGrid .row{flex-wrap:wrap;gap:5px;margin:6px 0}
+.mlGrid :is(select,input,button){padding:7px;min-width:0}
+.mlGrid .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.mlGrid .row select,#mlJoin{width:auto}
+.mlGrid h3{margin:9px 0}
+.mlContact{display:grid;grid-template-columns:minmax(0,1fr) 96px 116px;gap:10px;align-items:center;margin:7px 0;background:#f1f6f8;border-radius:7px;padding:6px 9px}
+.mlContact input[type=checkbox]{width:16px;height:16px;accent-color:#087b70}
+#mlAxes table{width:100%;text-align:left;table-layout:fixed}
+#mlAxes :is(th,td){padding:4px}
+#mlAxes th:first-child{width:43px}
+#mlAxes input,#mlTime,#mlDiagram svg{width:100%}
+#mlDiagram [data-contact],#mlWire summary{cursor:pointer}
+#mlDiagram [data-contact]:hover rect{stroke:#ffca63;stroke-width:3}
+#mlState{padding:12px;border-radius:7px;background:#dff6ef;color:#164b43;font-weight:600}
+#mlState.mlBad{background:#ffe5d9;color:#892e14}
+#mlBars div{display:grid;grid-template-columns:20px 1fr 105px;gap:12px;align-items:center;margin-top:10px;text-align:right;font-variant-numeric:tabular-nums}
+#mlBars progress{width:100%;accent-color:#087b70}
+#mlInfo{line-height:1.65;margin:12px 0}
+#mlChecks .spread{border-bottom:1px solid #dde8ef;padding:8px 0}
+#mlWire svg{width:100%;max-height:750px}
+@media(max-width:1040px){.mlGrid{grid-template-columns:1fr}}
+#mlBoards table{width:100%;text-align:left;border-collapse:collapse}
+#mlBoards :is(td,th){padding:9px;border-bottom:1px solid #d9e6ee}
+#mlChecks details{max-height:340px;overflow:auto}
+#mlInfo~details summary,#mlChecks summary{cursor:pointer;color:#135e62;padding:10px 0;font-weight:600}

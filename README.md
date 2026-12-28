@@ -1,12 +1,24 @@
-# Omega CNC Studio | 3.7.0 · Offline planning
+# Omega CNC Studio | 3.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.7.0 · Maintenance and machine health
+## New in 3.8.0 · Controller program
+
+Open **Controller program** in a supported controller project. The editor starts with a four-stage example. Apply the program and save to retain it. Use **Load example** after changing axis count.
+
+1. Build up to four stages with distinct virtual outputs. Choose a timed motor or actuator, or set absolute coordinated destinations. The simulator starts at zero and releases all outputs for one scan between stages. Axis trajectories share a ramp and finish together. Durations round up to 100 ms scans. XYZ use millimetres and AB use degrees. The controller worksheet and equipment limits constrain entered values when present.
+2. Click ladder contacts to cycle through Ignore, ON and OFF. Set the simulated I4 stock and I5 mark signals for each stage. AND requires all enabled contacts. OR accepts either enabled contact. Ignoring both removes the sensor condition. M0–M3 require a single stage request, I6 guard closed and I7 stop clear. A0 and A1 latch faults. Rewinding replays the stored simulation.
+3. Select a fault and stage, then play or scrub the trace. The fault starts at the midpoint scan. A failed condition immediately freezes the virtual axes and drops the outputs. Sensor loss can leave a permissive true under OR or an inverted contact. The automatic test suite runs a separate normal cycle, four sensor combinations and three interlock interruptions per stage.
+4. Compare base pin capacity across nine profiles and review the generated diagram. Only the project board uses its saved assignments. PLC tags have no physical connection. **Test ZIP** contains SVG diagrams, the generated networks, results, compatibility notes and a CSV trace for the selected scenario.
+5. **Copy gates to PLC** applies the sequence and replaces the PLC editor’s networks and HMI tiles after confirmation if populated. The copy is independent. Supply one stage request manually in PLC & HMI. Automatic sequencing, timing and synchronized axis simulation remain in Controller program.
+
+This offline exercise does not write firmware, actuate hardware or certify a safety circuit.
+
+## 3.7.0 · Maintenance and machine health
 
 Open **Maintenance** in any project. Use one project per physical machine. Save the project to retain up to 500 journal events. Project copies have independent histories and inventory.
 

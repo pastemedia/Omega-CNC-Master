@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.motionLab&&Object.hasOwn(platforms,p.board))test('Controller program',31,()=>{
+  const model=mlPlan(p,p.motionLab),check=mlRun(model)
+  if(!check.complete)throw Error(check.reason+' · stage '+(check.frames.at(-1).stage+1))
+  const info=mlCompatibility(p,p.motionLab)
+  return model.program.steps.length+' virtual stages · '+model.total+' scans · '+info.warnings.length+' hardware advisories'
+ })
  if(p.maintenanceBook){
   const r=mtReport(p)
   add('Maintenance',30,r.alerts+' reminders · '+r.faults.length+' open faults · '+r.low.length+' parts to reorder',r.faults.length?'Fix':'Review')
@@ -355,6 +361,9 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Build a controller program','Open Controller program and choose a stage. Set a unique output. A motor or actuator runs for its entered duration. Coordinated moves use absolute targets. Positions start at zero. Confirm travel, rate and acceleration for every axis.','Click a sensor contact in the ladder to cycle between Ignore, ON and OFF. Choose AND or OR and set the stock and mark signals for each stage. Reorder with Earlier and Later. Apply program and save.'],
+ ['Test controller interlocks','Step or play the sequence. Change Test scenario and Fault stage to interrupt the selected stage halfway through. Scrub the scan slider to review positions. Guard, stop and conflicting requests block all outputs. A lost sensor only blocks when the configured condition fails.','Run fault tests checks the base run, each gate against four input combinations and three interlocks per stage. Test ZIP includes the current scenario trace and separate automatic test results.'],
+ ['Check the virtual harness','Compare controller pin capacity and view the automatic diagram. Only the current board uses project pins. The other profiles are examples. Review spare functions, power, isolation and independent safety circuits separately.','Copy gates to PLC transfers an independent snapshot of the permissives, output coils and alarms. Turn on I6 and one of I0 through I3, supply I4 and I5 as needed and leave I7 off. The external stage scheduler and motion timing stay in Controller program.'],
  ['Schedule preventive maintenance','In Maintenance choose Schedule. Enter the task, the last service date and a day or meter interval from the equipment manual. An hour interval requires the starting reading. Record cumulative hours under Operating hours. The first threshold reached makes the task due.','Record service against the matching task to restart its intervals. Retire a schedule to stop future reminders. The badge counts due and upcoming work, reorder reminders and open faults. Save the project.'],
  ['Track spare parts and faults','Enter a part, opening quantity and reorder level in Spare parts. Receive stock to increase the balance. Record a replacement and its location to deduct stock. Open Fault guide, select the symptom and answer the evidence question. Record findings and close the fault only after independent review.','Journal shows transactions. Undo last entry reverses the most recent journal event. Service ZIP provides HTML, CSV and JSON reports. Previous service records stay separate from recurring schedules.'],
  ['Compare inspection trends','Apply a dated Commissioning inspection with machine ID and inspector, then capture it in Maintenance under Calibration. Capture before starting another inspection. Keep the same machine ID, axis and distance for the same series.','Peak error is the maximum absolute difference from target. The amber line is the recorded tolerance. Intervals on the chart represent successive inspections. These are manual observations.'],
@@ -446,13 +455,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 3.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 3.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
