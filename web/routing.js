@@ -14,7 +14,7 @@ function carrierBOM(d){
 }
 // Two independent half-millimetre grids. A branch stays on one layer.
 // Through holes connect layers. Join shared nets at existing path vertices.
-function studyRoutes(p,priority=null){
+function studyRoutes(p,priority=null,order="Short first"){
  const d=checkedDesign(p),c=d.carrier
  if(!c)throw Error('Place the carrier first')
  const w=Math.floor(2*c.width)+1,h=Math.floor(2*c.height)+1,size=w*h
@@ -58,7 +58,9 @@ function studyRoutes(p,priority=null){
  }
  // Short branches first. Choose the shortest free face for each branch.
  const length=t=>Math.abs(t.a[0]-t.b[0])+Math.abs(t.a[1]-t.b[1])
- tasks.sort((a,b)=>Number(!!priority?.has(b.pin))-Number(!!priority?.has(a.pin))||length(a)-length(b))
+ tasks.sort((a,b)=>Number(!!priority?.has(b.pin))-Number(!!priority?.has(a.pin))||
+  (order==='STEP first'?Number(b.net.endsWith('_STEP'))-Number(a.net.endsWith('_STEP')):0)||
+  (order==='Long first'?-1:1)*(length(a)-length(b)))
  for(const task of tasks){
   const {id,net,a,b,pin}=task
   const front=search(0,task),back=search(1,task)
@@ -80,7 +82,7 @@ function studyRoutes(p,priority=null){
   paths.push({pin,net,id,layer:layer?'B.Cu':'F.Cu',xy})
  }
  if(open.length&&!priority){
-  const retry=studyRoutes(p,new Set(open.map(t=>t.pin)))
+  const retry=studyRoutes(p,new Set(open.map(t=>t.pin)),order)
   if(retry.open.length<open.length)return retry
  }
  const issues=carrierBudget(p,c).filter(r=>r.status!=='Within entered budget').map(r=>r.rail+' supply · '+r.status)

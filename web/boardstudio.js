@@ -1,6 +1,6 @@
 // Editable functional schematic and a separate, unrouted connector carrier.
 function mbDefaults(p){
- return {board:p.board,axes:p.axes,reserved:[],locks:[],logic:null,high:null,threshold:null,
+ return {rules:pcbRules(),board:p.board,axes:p.axes,reserved:[],locks:[],logic:null,high:null,threshold:null,
   positions:Array.from({length:2*p.axes},(_,i)=>({x:i%2?672:347,y:63+Math.floor(i/2)*132}))}
 }
 function mbClean(s){
@@ -15,7 +15,7 @@ function mbClean(s){
   return {x:t.x,y:t.y}
  })
  for(const n of [s.logic,s.high,s.threshold])if(n!==null&&(!Number.isFinite(n)||n<=0||n>60))throw Error('Enter positive logic ratings up to 60 V')
- return {board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
+ return {rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
 }
 function mbDraft(p,board=p.board){
  const changed=p.board!==board
@@ -192,12 +192,13 @@ function mbFiles(p){
  const r=mbInspect(p)
  if(r.errors.length)throw Error(r.errors[0])
  const d=checkedDesign(p)
- return {'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
+ return {...pcbPackage(p,r),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
   'Placement.csv':csvTable([['Ref','Pad 1 X mm','Pad 1 Y mm','Direction','Pitch mm','Pad count'],...d.headers.map(h=>[h.ref,fmt(h.x-5),fmt(h.y-5),h.across?'Right':'Down',carrierPattern(h).pitch,h.nets.length])]),
   'Connector-BOM.csv':carrierBOM(d),'Pinout.csv':connectorTable(p),
   'Carrier.kicad_pcb':carrierPCB(p),'Carrier.kicad_sch':carrierSchematic(p),
   'Review.json':JSON.stringify({...r,design:p.boardStudio,components:p.components,carrier:p.carrier},null,2),
-  'Review.txt':['Omega · signal carrier study · '+p.board,'Placement uses pad 1 from the top-left board corner. Coordinates are not component centroids.','UNROUTED. Do not fabricate or connect. External modules are shown only in the architecture and system BOM.',
+  'Review.txt':['Omega · signal carrier study · '+p.board,'Placement uses pad 1 from the top-left board corner. Coordinates are not component centroids.','Carrier.kicad_pcb is unrouted. Study.kicad_pcb is a separate routing trial. Check Study.json for open branches and spacing findings. Do not fabricate or connect. External modules are shown only in the architecture and system BOM.',
+   'Extract the entire archive. Open Carrier.kicad_pro for the connector schematic and blank layout. Study.kicad_pro contains the separate routed trial. Keep the local libraries with both projects. Run KiCad ERC and DRC independently.',
    'Confirm package, pad geometry, pin functions, logic thresholds, current, clearance, decoupling, returns, protection and isolation independently.',
    'Complete routing, electrical rules and design rule checks with a qualified engineer before a manufacturing review.',carrierSummary(p),...r.warnings].join('\r\n\r\n')}
 }
@@ -206,28 +207,33 @@ function mbView(){
  <div class="mbGrid"><div class="panel"><label>Controller module<select id="mbBoard"></select></label><small>Each profile has a separate draft. Apply before leaving.</small><div class="row" id="mbTabs"></div><div id="mbEdit"></div></div>
  <div><div class="panel"><div class="spread"><h3 id="mbTitle"></h3><button id="mbReset">Arrange blocks</button></div>
  <div id="mbCanvas"></div><p id="mbHint"></p></div><div class="panel" id="mbStatus" role="status"></div></div></div>
- <p>Apply the design and save the project. KiCad files cover the unrouted connector carrier. Controller, drivers and sensors are external. Review power distribution, returns, isolation, decoupling and independent stop circuits separately. Do not fabricate or connect these drafts.</p>`
+ <p>Apply the design and save the project. The ZIP includes the unrouted carrier and a separate KiCad routing study. Controller, drivers and sensors are external. Review power distribution, returns, isolation, decoupling and independent stop circuits separately. Do not fabricate or connect these drafts.</p>`
 }
 function startBoardStudio(){
  const el=k=>$('#mb'+k),base=job,canvas=el('Canvas')
- let draft=mbDraft(base),page=0,axis=0,selected=0,drag=null
+ let draft=mbDraft(base),page=0,axis=0,selected=0,drag=null,undoShift=null
  const variants=new Map()
- const panels=['Modules','Pins','Power','PCB']
+ const panels=['Modules','Pins','Power','PCB','Routing']
  const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
  el('Board').innerHTML=options(Object.keys(platforms),draft.board)
  function review(){
   let valid=false
+  if(page===4){el('Results').textContent='';el('Shift').disabled=true}
   try{
    const p=validate(draft),r=mbInspect(p)
    valid=!r.errors.length
    el('Status').innerHTML='<h3>'+esc(r.part)+' · '+Object.keys(r.map).length+' signals</h3>'+
-    r.power.map(a=>'<div class="spread"><strong>'+a.rail+' rail</strong><span>'+(a.required==null?'—':fmt(a.required))+' A required · '+esc(a.status)+'</span></div>').join('')+
+    r.power.map(a=>'<div class="spread"><strong>'+a.rail+' rail</strong><span>'+(a.required==null?'—':fmt(a.required))+' A required · '+esc(a.status)+(a.status==='Missing rating'?'':' · '+fmt(a.limit-a.required)+' A spare · '+fmt(a.watts)+' W required')+'</span></div>').join('')+
     r.errors.map(x=>'<p class="mbError">'+esc(x)+'</p>').join('')+
     '<details><summary>'+r.warnings.length+' engineering notes</summary><ul>'+r.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>'+
     (r.warnings.length?'<p>'+esc(r.warnings[0])+'</p>':'')
-   if(page===3)canvas.innerHTML=carrierDrawing(design(p),selected)
+   if(page===4){
+    if(valid){pcbPanel(pcbCompare(p),canvas);el('Shift').disabled=false}
+    else canvas.textContent='Resolve pin and placement findings before routing.'
+   }else if(page===3)canvas.innerHTML=carrierDrawing(design(p),selected)
    else canvas.innerHTML=mbSchematic(p,selected)
   }catch(e){
+   valid=false
    el('Status').innerHTML='<p class="mbError">'+esc(e.message)+'</p>'
    canvas.innerHTML=''
   }
@@ -243,11 +249,17 @@ function startBoardStudio(){
   }
   const tabs=el('Tabs')
   tabs.innerHTML=panels.map((v,i)=>'<button class="'+(i===page?'primary':'')+'">'+v+'</button>').join('')
-  Array.from(tabs.children).forEach((b,i)=>b.onclick=()=>{page=i;selected=i===3?0:axis*2;render()})
+  Array.from(tabs.children).forEach((b,i)=>b.onclick=()=>{undoShift=null;page=i;selected=i===3?0:axis*2;render()})
   let html=''
   el('Title').textContent=page===3?'Connector placement':'Functional schematic'
   el('Reset').textContent=page===3?'Auto-place headers':'Arrange blocks'
   el('Hint').textContent=page===3?'Drag a header or edit its pad 1 coordinates. Keepouts and edge margins are checked.':'Drag the drive and sensor blocks to arrange the schematic. Select a block to edit its axis.'
+  el('Reset').hidden=page===4
+  if(page===4){
+   el('Title').textContent='Two-layer signal study'
+   el('Hint').textContent='Gold · front copper. Blue · back copper. Pink · open. Screening covers different-net pads and tracks only. Verify all rules in KiCad before further review.'
+   html=field(s.rules,'order','Routing order',pcbOrders)+field(s.rules,'gap','Minimum copper gap · mm')+'<button id="mbShift">'+(undoShift?'Undo header shift':'Try header shifts')+'</button><p id="mbMove"></p><div id="mbResults"></div>'
+  }
   if(page===0){
    const r=c.rows[axis]
    html='<div id="mbAxes" class="row">'+[...'XYZAB'.slice(0,p.axes)].map((a,i)=>'<button class="'+(i===axis?'primary':'')+'">'+a+'</button>').join('')+'</div>'+
@@ -278,6 +290,15 @@ function startBoardStudio(){
     '<label>Orientation<select id="mbDir">'+options(['Down','Right'],part.across?'Right':'Down')+'</select></label><p>Coordinates are measured from the top-left board corner. Auto-placement tries columns, then rows.</p>'
   }
   el('Edit').innerHTML=html
+  if(page===4)el('Shift').onclick=()=>safe(()=>{
+   if(undoShift){draft.carrier=undoShift;undoShift=null;render();return}
+   const move=pcbShift(validate(draft))
+   if(!move){el('Move').textContent='No improvement at ±6 or ±12 mm.';return}
+   undoShift=draft.carrier
+   draft.carrier=move.carrier
+   render()
+   el('Move').textContent='Axis headers shifted '+move.dy+' mm in Y. Review before switching tabs or applying.'
+  })
   inputs.forEach(([id,obj,k,values,rebuild])=>{
    const input=$('#'+id)
    input.oninput=()=>{
@@ -306,7 +327,7 @@ function startBoardStudio(){
   if(page===3){
    el('Header').onchange=e=>{selected=e.target.selectedIndex;render()}
    el('Pitch').onchange=e=>{carrier.parts[selected].pattern=e.target.selectedIndex;review()}
-   el('Dir').onchange=e=>{carrier.parts[slot].across=e.target.selectedIndex===1;review()}
+   el('Dir').onchange=e=>{const slot=selected&&p.ports.length?p.ports[selected-1]+1:selected;carrier.parts[slot].across=e.target.selectedIndex===1;review()}
   }
  }
  function render(){editorPanel();review()}
@@ -316,6 +337,7 @@ function startBoardStudio(){
   render()
  })
  el('Board').onchange=e=>{
+  undoShift=null
   variants.set(draft.board,draft)
   draft=variants.get(e.target.value)||mbDraft(base,e.target.value)
   render()
@@ -323,7 +345,7 @@ function startBoardStudio(){
  const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.querySelector('svg').getScreenCTM().inverse())
  canvas.onpointerdown=e=>{
   const g=e.target.closest('[data-symbol],[data-header]')
-  if(!g||e.button!==0)return
+  if(page===4||!g||e.button!==0)return
   const q=point(e),board=page===3
   selected=Number(board?g.dataset.header:g.dataset.symbol)
   if(!board){axis=Math.floor(selected/2);page=0}

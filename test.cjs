@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1214,7 +1214,32 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  }
 }
 {
+ assert.equal(pcbSeparation([0,0],[2,2],[0,2],[2,0]),0)
+ assert.equal(pcbSeparation([0,0],[1,0],[0,2],[1,2]),2)
+ assert.throws(()=>pcbRules({gap:0}))
+ assert.throws(()=>pcbRules({order:'invalid'}))
  const base=defaults('CNC-002')
+ const draft47=mbDraft(base)
+ draft47.carrier=mbArrange(draft47)
+ const five47=mbDraft({...base,axes:5,board:'Mega 2560',controller:'Unspecified'})
+ five47.ioMap=mbAllocate(five47)
+ five47.carrier=mbArrange(five47)
+ const before47=JSON.stringify(five47)
+ const moved47=pcbShift(five47)
+ assert.equal(JSON.stringify(five47),before47)
+ assert.equal(pcbCompare({...five47,carrier:moved47.carrier}).pick.route.open.length,0)
+ const legacy47=structuredClone(draft47.boardStudio)
+ delete legacy47.rules
+ assert.deepEqual(mbClean(legacy47).rules,pcbRules())
+ const auto47=pcbCompare(draft47)
+ assert.equal(auto47.pick.route.open.length,0)
+ assert.equal(auto47.pick.conflicts.length,0)
+ assert.equal(auto47.pick.route.paths.length,15)
+ draft47.boardStudio.rules={order:'Long first',gap:1}
+ const long47=pcbCompare(draft47)
+ assert.equal(long47.pick.order,'Long first')
+ assert(long47.pick.conflicts.length>0)
+ assert.equal(pcbBranches(long47).length,15)
  for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++){
   const p=mbDraft({...base,board,axes})
   if(board==='ESP32'&&axes===5){assert.throws(()=>mbAllocate(p));p.components.rows[4].input='Isolated input'}

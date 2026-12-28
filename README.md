@@ -1,12 +1,21 @@
-# Omega CNC Studio | 4.6.0 · Offline planning
+# Omega CNC Studio | 4.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.6.0 · Signal harness routing
+## New in 4.7.0 · Board studio routing review
+
+1. Open **Board studio**. Select the controller and drive modules, assign pins and enter rail ratings. Power shows current remaining after reserve and the required watts.
+2. In **PCB**, place headers or use auto-placement. **Routing** compares short, long and STEP-first orders. Automatic favours fewer spacing findings, then fewer open connections, then shorter added track length. A retry gives blocked branches priority.
+3. Select a net and copper face. Shared branches end at the first junction. A dashed line indicates an open connection. The minimum gap setting screens proposals without changing the routing grid. **Try header shifts** compares vertical moves of ±6 and ±12 mm for all axis headers. Undo on the same tab or review the new coordinates before applying. Save to retain the design.
+4. Extract the entire **Engineering ZIP** to a fresh folder. Open Carrier.kicad_pro for the passive connector schematic and unrouted board. Study.kicad_pro contains the separate trial layout. Keep the Omega libraries and project tables beside the files. Compare Strategies.csv, Branches.csv, Spacing.csv, Rails.csv and Study.json. Run KiCad ERC and DRC independently with your actual design rules.
+
+The external controller, drive and sensor blocks are functional diagrams. The KiCad files model signal connectors only. Do not fabricate, wire or energize these studies.
+
+## 4.6.0 · Signal harness routing
 
 In **Electrical cabinet**, select **Harness**. Existing cabinet projects start with a right trunk and one horizontal duct per rail. The centre offset is measured from the selected side and the top of each rail band.
 

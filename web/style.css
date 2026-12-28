@@ -449,3 +449,8 @@ button.ubStep{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-
 .cabTable th{position:sticky;top:0;background:#eaf2f6;text-align:left}
 .cabTable td,.cabTable th{padding:9px;border-bottom:1px solid #d4e2ea}
 @media(max-width:940px){.cabGrid{grid-template-columns:1fr}}
+#mbReset[hidden]{display:none}
+#mbResults .cabTable :is(th,td){padding:6px 3px;font-size:12px;overflow-wrap:anywhere}
+#mbResults .cabTable{max-height:260px}
+#mbResults .cabTable:first-of-type table{table-layout:fixed}
+#mbResults .cabTable:first-of-type :is(th,td):first-child{width:19%}

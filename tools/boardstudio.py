@@ -47,16 +47,47 @@ with sync_playwright() as w:
  assert p.locator('#mbZip').is_disabled()
  p.locator('#mbReset').click()
  assert p.locator('#mbZip').is_enabled()
+ p.locator('#mbHeader').select_option(index=1)
+ p.locator('#mbDir').select_option(label='Right')
+ assert p.evaluate("document.querySelector('#mbDir').selectedIndex===1")
+ p.locator('#mbDir').select_option(label='Down')
+ click('Routing')
+ assert p.locator('#mbResults tbody tr').count()>=3
+ assert not p.locator('#mbReset').is_visible()
+ original=p.inner_text('#mbResults')
+ p.locator('#mbShift').click()
+ if p.inner_text('#mbShift')=='Undo header shift':
+  p.locator('#mbShift').click()
+  assert p.inner_text('#mbResults')==original
+ else:assert 'No improvement' in p.inner_text('#mbMove')
+ p.locator('#mbNet').select_option(index=1)
+ assert p.locator('#mbBranches tbody tr').count()==1
+ p.locator('#mbFace').select_option('F.Cu')
+ fill('gap',0)
+ assert p.locator('#mbZip').is_disabled()
+ fill('gap',1)
+ assert 'Closest pairs' in p.inner_text('#mbResults')
+ fill('gap',0.25)
+ p.locator('[data-key=order]').select_option(label='STEP first')
+ if os.environ.get('PCB_SCREEN'):
+  p.set_viewport_size({'width':1500,'height':1800})
+  p.evaluate('scrollTo(0,0)')
+  p.locator('.mbGrid').screenshot(path=os.environ['PCB_SCREEN'])
  with p.expect_download() as archive:p.locator('#mbZip').click()
  import xml.etree.ElementTree as ET
  with zipfile.ZipFile(archive.value.path()) as f:
   assert not f.testzip()
+  assert json.loads(f.read('Study.json'))['selected']=='STEP first'
+  assert b'(segment ' in f.read('Study.kicad_pcb')
+  assert b'(segment ' not in f.read('Carrier.kicad_pcb')
+  assert 'Omega.pretty/Header_5.kicad_mod' in f.namelist()
+  ET.fromstring(f.read('Study.svg'))
   assert 'Carrier.kicad_pcb' in f.namelist()
   assert b'DRV8825' in f.read('System-BOM.csv')
   assert not json.loads(f.read('Review.json'))['errors']
   for name in ['Architecture.svg','Carrier.svg']:ET.fromstring(f.read(name))
  p.locator('#mbApply').click()
- assert p.evaluate("job.boardStudio.positions[0].x>347 && job.boardStudio.reserved[0]==='D2' && job.components.rows[0].part==='DRV8825'")
+ assert p.evaluate("job.boardStudio.rules.gap===0.25 && job.boardStudio.positions[0].x>347 && job.boardStudio.reserved[0]==='D2' && job.components.rows[0].part==='DRV8825'")
  click('Controller program')
  click('Board studio')
  assert p.locator('[data-key=part]').input_value()=='DRV8825'

@@ -81,17 +81,31 @@ function virtualSketch(p){
   ...d.axes.map(a=>'    Serial.println("'+a+' virtual pulse on '+d.map[a+'_STEP']+'");'),
   '  }','}',''].join('\n')
 }
-function carrierPCB(p){
+function carrierPCB(p,library=false){
  const d=checkedDesign(p),nets=d.headers[0].nets
  const net=n=>'(net '+(nets.indexOf(n)+1)+' "/'+n+'")'
+ const footprints=[
+ ...(d.carrier?.holes||carrierHoles).map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
+ ...d.headers.map(h=>'(footprint "'+carrierFootprint(h)+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*carrierPattern(h).pitch)+' 0':'0 '+fmt(i*carrierPattern(h).pitch))+') (size 1.8 1.8) (drill '+carrierPattern(h).drill+') (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ ]
+ if(library){
+  const files={}
+  for(const part of footprints){
+   const name=part.split('"')[1].slice(6)
+   // Strip instance coordinates, identifiers and net bindings from our own generated patterns.
+   files['Omega.pretty/'+name+'.kicad_mod']=part.replace('"Omega:'+name+'"','"'+name+'" (version 20240108) (generator "Omega")')
+    .replace(/ \(at [^)]*\)/,'').replace(/ \(net [^)]*\)/g,'')
+    .replace(/reference "[^"]*"/,'reference "REF**"').replace(/value "[^"]*"/,'value "'+name+'"')
+  }
+  return files
+ }
  return ['(kicad_pcb (version 20240108) (generator "Omega")',
  '(general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user)) (setup (pad_to_mask_clearance 0))',
  ...nets.map(net),
- ...(d.carrier?.holes||carrierHoles).map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
- ...d.headers.map(h=>'(footprint "'+carrierFootprint(h)+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*carrierPattern(h).pitch)+' 0':'0 '+fmt(i*carrierPattern(h).pitch))+') (size 1.8 1.8) (drill '+carrierPattern(h).drill+') (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ ...footprints,
  '(gr_rect (start 5 5) (end '+fmt((d.carrier?.width||120)+5)+' '+fmt((d.carrier?.height||60)+5)+') (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
 }
-function carrierSchematic(p){
+function carrierSchematic(p,library=false){
  const d=checkedDesign(p),font='(effects (font (size 1.27 1.27)))'
  let counter=0
  const uuid=()=>'00000000-0000-4000-8000-'+String(++counter).padStart(12,'0')
@@ -102,6 +116,7 @@ function carrierSchematic(p){
  const lib=d.headers.map(h=>'(symbol "Omega:'+h.ref+'" (in_bom yes) (on_board yes) '+props(h,0,0)+
   ' (symbol "'+h.ref+'_0_1" (rectangle (start -6.35 2.54) (end 6.35 '+fmt(-h.nets.length*2.54)+') (stroke (width 0.254) (type default)) (fill (type background))))'+
   ' (symbol "'+h.ref+'_1_1" '+h.nets.map((_,i)=>'(pin passive line (at 12.7 '+fmt(-2.54*i)+' 180) (length 6.35) (name "'+h.nets[i]+'" '+font+') (number "'+(i+1)+'" '+font+'))').join('\n')+'))')
+ if(library)return ['(kicad_symbol_lib (version 20231120) (generator "Omega")',...lib.map(x=>x.replace('"Omega:', '"')),')'].join('\n')
  const body=d.headers.map(h=>{
   const x=h.ref==='J1'?25.4:101.6+Math.floor(d.ports[d.headers.indexOf(h)-1]/3)*76.2
   const y=h.ref==='J1'?30.48:30.48+(d.ports[d.headers.indexOf(h)-1]%3)*40.64
