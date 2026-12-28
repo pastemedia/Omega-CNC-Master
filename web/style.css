@@ -278,3 +278,30 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #hwTrace :is(th,td){text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 #hwTrace :is(th,td):first-child{text-align:left}
 #hwTrace tr:last-child td{background:#f1f6fa}
+
+.fwGrid{display:grid;grid-template-columns:minmax(420px,1.08fr) minmax(0,1fr);gap:18px;align-items:start;margin:14px 0}
+.fwGrid .panel+.panel{margin-top:14px}
+.fwGrid .row{gap:6px;margin:6px 0}
+.fwGrid :is(input,select,button){min-width:0;padding:7px}
+.fwGrid .row :is(input:not([type=checkbox]),select){flex:1}
+.fwLine{display:grid;grid-template-columns:25px 1fr 74px repeat(3,32px);align-items:center;gap:5px;padding:6px;border-radius:7px;background:#f0f5f9;margin:5px 0;border-left:4px solid #6893ad}
+.fwLine b{text-align:center;cursor:grab;color:#2a5574}
+.fwLine.current{background:#d5f3ee;border-color:#008478}
+#fwBlocks{max-height:440px;overflow:auto}
+#fwTargets{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+#fwTargets label{font-size:13px;margin:3px 0}
+#fwState{padding:12px;background:#15364c;border-radius:6px;color:#b1f4dc;font-weight:600}
+#fwState.blocked{background:#652b26;color:#fff2dc}
+#fwTrace{max-height:215px;overflow:auto}
+#fwTrace table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#fwTrace :is(td,th){padding:6px;border-bottom:1px solid var(--line)}
+#fwTrace th{background:#fff;position:sticky;top:0}
+#fwReview.hwWarn{color:#a2390c}
+#fwFile[hidden]{display:none}
+#fwImages input{width:100%;min-width:0}
+@media(max-width:1060px){.fwGrid{grid-template-columns:1fr}}
+#fwTargets label{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:7px;padding:6px;background:#f3f6f9;border-radius:6px}
+#fwTargets input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:#087b70}
+#fwTargets label:has(:checked){background:#dcf5ee;color:#125c58}
+#fwPreview{margin-bottom:8px}
+#fwTrace table{font-size:12px}

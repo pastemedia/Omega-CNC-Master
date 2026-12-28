@@ -70,7 +70,7 @@ function engineeringZip(files){
  const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)]
  let offset=0
  for(const [key,text] of Object.entries(files)){
-  const name=encode(key),data=encode(text)
+  const name=encode(key),data=text instanceof Uint8Array?text:encode(text)
   let crc=-1
   for(const byte of data)crc=(crc>>>8)^zipCRC[(crc^byte)&255]
   const info=[...u16(20),...u16(2048),0,0,0,0,33,0,...u32(~crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0]
@@ -93,6 +93,7 @@ function engineeringFiles(project,levels={},fault=null){
   catch(e){omitted.push(name+' · '+e.message)}
  }
  files['Project.ocnc']=json({version:7,project:p})
+ if(p.fwScript)include('Firmware/Script.json',()=>fwFiles(p,p.fwScript)['Script.json'])
  if(p.homing&&Object.hasOwn(platforms,p.board))include('Homing.json',()=>homeFiles(p)['Homing.json'])
  if(p.cell)include('Station-trace.json',()=>cellReport(p))
  include('Motion-review.json',()=>rigReport(rigPlan(p,p.rig,levels,fault)))
@@ -121,7 +122,7 @@ function engineeringFiles(project,levels={},fault=null){
    include('Connectors.csv',()=>carrierBOM(checkedDesign(p)))
   }
  }else omitted.push('Controller and harness files · choose a supported microcontroller.')
- files['README.txt']=['Omega CNC Studio 3.4.0 · '+p.id+' · '+p.name,
+ files['README.txt']=['Omega CNC Studio 3.5.0 · '+p.id+' · '+p.name,
  'Open Project.ocnc to resume. Includes saved project records and notes. Keep private.',
  'Training only. No machine control, firmware installation or fabrication authorization.',
  'Station.svg is a virtual diagram. Cycle.json includes temporary panel inputs and any stop scenario.',

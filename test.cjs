@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1027,6 +1027,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>limitBuild(p),/budget/)
  p.homing[1].latch=400
  assert.throws(()=>validate(p),/slower/)
+}
+{
+ const p=defaults('CNC-002'),script=fwExample(p)
+ script.targets=Object.keys(platforms)
+ script.blocks=[fwBlock(0),fwBlock(1,1),fwBlock(5),fwBlock(0),fwBlock(2,1),fwBlock(0),fwBlock(5),fwBlock(3),fwBlock(5),fwBlock(4),fwBlock(0),fwBlock(5),fwBlock(6),fwBlock(0,2)]
+ const t=fwRun(3,script.blocks)
+ assert.deepEqual(t.map(r=>r.pulse),[1,0,0,0,0,0,0,0,0,0,0,0,0,4])
+ assert.equal(t.at(-1).ms,250)
+ assert.equal(t[5].result,'LATCHED')
+ assert.equal(t[8].result,'STOP')
+ assert.throws(()=>fwRun(2,script.blocks))
+ script.history=[{name:'Initial',blocks:script.blocks.slice(0,4),targets:[p.board]}]
+ const files=fwFiles(p,script)
+ assert.deepEqual(fwRestore(p,JSON.parse(files['Script.json'])),script)
+ assert.deepEqual(validate({...p,fwScript:script}).fwScript,script)
+ assert.throws(()=>fwClean({...script,history:script.history.concat(script.history)}))
+ assert.throws(()=>fwClean({...script,targets:['__proto__']}))
+ assert.throws(()=>fwClean({...script,blocks:[{op:6,value:0}]}))
+ assert.throws(()=>fwRestore({...p,axes:2},JSON.parse(files['Script.json'])))
+ assert.throws(()=>fwFiles({...p,ioMap:signals(p).map(()=>'D2')},script),/assigned/)
+ const image=Buffer.from(switchTestHex())
+ assert(!fwImage(unoTarget,image,512).overlap)
+ assert(fwImage(unoTarget,image,32760).overlap)
+ assert.throws(()=>fwImage(unoTarget,image,-1))
+ assert.deepEqual(fwBackup({...p,board:'RP2040'},uf14,0)['Original.uf2'],uf14)
+ assert.throws(()=>fwImage('Pico W',uf14,1))
+ for(let i=1;i<=9;i++){
+  const dir='Target-'+i+'/'
+  assert.equal(JSON.parse(files[dir+'Profile.json']).board,script.targets[i-1])
+  if(process.env.OMEGA_AVR){
+   const prefix=process.env.OMEGA_AVR+'/sim'+i
+   fs.writeFileSync(prefix+'.cpp',files[dir+'main.cpp'])
+   fs.writeFileSync(prefix+'.csv',files[dir+'Expected.csv'])
+  }
+ }
 }
 console.log('OK')
 `)

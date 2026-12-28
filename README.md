@@ -1,12 +1,22 @@
-# Omega CNC Studio | 3.4.0 · Offline planning
+# Omega CNC Studio | 3.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.4.0 · Controller wizard
+## New in 3.5.0 · Firmware studio
+
+Select **Firmware studio** on a supported controller project. Reorder up to 64 diagnostic blocks. Step through the starter example to see a limit inhibit a pulse. Clear the input and reset the latch to resume. Only Wait advances logical time. This is a discrete event model without electrical or mechanical timing.
+
+Select one or more of nine controller profiles. The machine board inherits its base pin map. Additional targets receive example assignments. Resolve pin conflicts before export. **Simulation ZIP** contains one host C++11 console program, pin manifest and expected trace per profile. These projects simulate logic on a computer without GPIO or machine motion.
+
+Capture up to 12 named versions of the script and selected targets. **Apply script** and save the machine project. Import Script.json from a simulation ZIP to replace blocks and version history for a matching axis count. Versions use the current machine settings. Back up the full project separately to retain prior wiring decisions.
+
+**Firmware backup** accepts supplied Intel HEX for Uno R3, Nano Classic and Mega 2560 or RP2040-family UF2 for Pico W and RP2040. Check the exact bootloader reservation independently. The ZIP preserves the original bytes and inspection report, even for an overlapping image. Select a separate read-back file to compare addressed payload bytes. Images stay outside the saved project. There is no automatic device read, restore or flashing.
+
+## 3.4.0 · Controller wizard
 
 Choose a controller board in **Electronics & firmware**, then open **Controller wizard**. The nine supported profiles share the existing J1 harness, drive and switch settings. Choose a pin to swap connections on editable profiles. For the standard AVR GRBL map use Restore profile pins. Change drive and contact in Axis setup when a motion worksheet is applied.
 

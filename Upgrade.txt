@@ -1,5 +1,8 @@
-Omega CNC Studio 3.4.0
+Omega CNC Studio 3.5.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.5 or later for saved diagnostic scripts and versions. Apply
+script and save before leaving. External image files are separate.
 
 Use 3.4 or later to preserve virtual homing settings. Board or axis
 count changes reset the homing exercise. Save a copy before edits.

@@ -56,6 +56,7 @@ function validate(p){
  if(p.layoutPlan!==undefined)r.layoutPlan=cleanLayout(p.layoutPlan)
  if(p.serviceLog!==undefined)r.serviceLog=cleanLog(p.serviceLog)
  if(p.cycleLab!==undefined)r.cycleLab=labProgram(p.id,p.cycleLab).blocks
+ if(p.fwScript!==undefined)r.fwScript=fwClean(p.fwScript)
  if(p.homing!==undefined)r.homing=cleanHome(r,p.homing)
  if(p.cell!==undefined)r.cell=cleanCell(p.cell)
  if(p.rig!==undefined)r.rig=rigSettings(p.rig)

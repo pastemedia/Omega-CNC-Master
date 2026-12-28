@@ -83,6 +83,10 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.fwScript&&Object.hasOwn(platforms,p.board))test('Firmware studio',28,()=>{
+  fwFiles(p,p.fwScript)
+  return p.fwScript.blocks.length+' diagnostic blocks · '+p.fwScript.targets.length+' simulation profiles'
+ })
  if(p.homing&&Object.hasOwn(platforms,p.board))test('Controller wizard',27,()=>{
   const a=homeReview(p)
   if(a.issues.length)throw Error(a.issues.join(' · '))
@@ -343,6 +347,8 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Program a diagnostic sequence','In Firmware studio drag the numbered blocks or use the arrows. Trip a limit, request a pulse, clear the limit and request again. Reset the latch before requesting the next pulse. Step or Run all to inspect the state. Wait uses milliseconds.','Choose controller profiles. Capture names a version of the blocks and targets. Apply script and save to retain versions. Simulation ZIP contains Script.json for import and portable C++ console projects. Only the active board uses your pin map.'],
+ ['Preserve a firmware image','Select an original HEX or UF2 file in Firmware studio. Verify the assumed boot area against the exact device documentation. Archive original ZIP preserves the supplied bytes even if the boot area overlaps.','Select an independent read-back to compare payloads. Stop on a mismatch. No image is flashed or read from hardware. Keep the archive separate from the project.'],
  ['Review controller pins and homing','Select a supported board in Electronics & firmware. Open Controller wizard. Choose a drive, contact type and axis, then check its highlighted STEP, DIR and LIMIT pins. Selecting a used pin swaps assignments. Standard AVR GRBL uses a fixed map.','Set the assumed switch distance and search budget. Try each fault and inspect the last phase. These traces assume instantaneous switches and constant speed. Apply and save, then review Driver ratings, Motherboard and Chip setup.'],
  ['Test an isolated indicator','Uno and Nano Classic profiles can compile an ATmega328P test indicator for a dedicated blank fixture with external input bias and a PB5 LED. Keep the machine disconnected. The application never flashes a chip.','Review the assembly listing and input labels. Compare an external HEX read-back with the current image. On mismatch stop and check device identity, target, power and the vendor recovery procedure. Exact matching covers only supplied image bytes.'],
  ['Build a transfer sequence','In Machine builder select a station, drag the sensor, actuator and motor or enter diagram coordinates. Set unique virtual tags and use Earlier or Later to change routing. Work and transfer use 100 ms increments. Each release adds one idle scan.','Play a normal cycle, then select missing stock and step to the alarm. Rewind resets the virtual controller. Export Trace JSON for this scenario. Apply builder and save before opening Motherboard or Chip setup.'],
@@ -427,13 +433,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 3.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 3.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
