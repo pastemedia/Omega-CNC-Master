@@ -1,4 +1,4 @@
-# Omega CNC Studio 1.6.0 engineering assessment
+# Omega CNC Studio 1.7.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -9,9 +9,13 @@
 | Planning | Node regression suite covers all 200 templates, 20 worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
 | Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
-| Persistence | The browser upgrade test loads 1.5.0 and 1.6.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 1.6.0 and 1.7.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## 1.7.0 verification boundaries
+
+Tests cover resource types, duplicate and stale assignments, machine round trips, checklist changes, feed and travel bounds, triangular and trapezoidal moves and browser exports. The simulator uses independent joint limits with a common time profile. It omits kinematics, collisions, electrical loads, actual firmware behaviour and sensor feedback. Review records are editable notes. No physical controller, expansion board or commissioning procedure was verified.
 
 ## 1.6.0 verification boundaries
 
@@ -59,4 +63,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 1.5.0 Omega.html from commit b6ed371bb5ace4667ba02faa6ab3b335c4a31968 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 1.6.0 Omega.html from commit b9b254207ef8b8fabacc29896972970364a6a9d7 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

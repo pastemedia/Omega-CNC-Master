@@ -101,3 +101,18 @@ dialog:has(#builder){width:min(720px,94%)}
 #archRouting table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 #archRouting th,#archRouting td{padding:7px;border-bottom:1px solid #e2e8ed}
 #archRouting td.bad{color:#aa3c15}
+#rackGrid{display:grid;grid-template-columns:minmax(290px,31%) 1fr;gap:18px;align-items:start}
+#rackGrid label,#rackGrid h3,#moduleList .spread{margin-bottom:10px}
+#moduleType{width:auto}
+#moduleList{margin:12px 0}
+#wireScroll,#rackAlerts{overflow:auto;max-height:360px;margin:14px 0}
+#wireScroll svg{width:100%;min-width:520px}
+#wireScroll g{cursor:pointer}
+#wireScroll g:hover rect{stroke:#08776b}
+#rackAlerts{max-height:180px}
+#rackAlerts .note{margin:6px 0;padding:9px}
+dialog:has(#axisStudy){width:min(820px,95%)}
+#axisStudy table{width:100%;margin:14px 0}
+#jointPlot>div{display:grid;grid-template-columns:140px 1fr 115px;gap:14px;align-items:center;padding:9px}
+#jointPlot progress{width:100%;accent-color:#08776b}
+@media(max-width:800px){#rackGrid{grid-template-columns:1fr}}

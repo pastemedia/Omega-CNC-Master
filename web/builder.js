@@ -28,10 +28,16 @@ function machineFile(project){
   data.devices=layoutPlan(p,p.layoutPlan).a
   data.currency=p.currency
  }
+ if(p.expansion){
+  const a=auditRack(p,p.expansion)
+  if(a.issues.length)throw Error('Resolve motherboard assignments before machine export. '+a.issues[0])
+  data.version=3
+  data.expansion=a.rack
+ }
  return data
 }
 function newMachine(data){
- if(data?.format!=='Omega machine'||![1,2].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
+ if(data?.format!=='Omega machine'||![1,2,3].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
  if(machineValues.some(k=>!Object.hasOwn(data.equipment,k)))throw Error('Incomplete machine record')
  const eq=Object.fromEntries(machineValues.map(k=>[k,data.equipment[k]]))
  const logic=applyLogic(defaults(data.id),data.hardware)
@@ -46,11 +52,12 @@ function newMachine(data){
   if(p.board!==unoTarget||p.axes!==3)throw Error('Worksheet requires a three-axis Uno')
   next.grblSetup=cleanSetup(data.worksheet)
  }
- if(data.version===2){
+ if(data.version===2||(data.version===3&&data.devices!==undefined)){
   if(typeof data.currency!=='string')throw Error('Missing BOM currency')
   next.layoutPlan=layoutPlan(p,data.devices).a
   next.currency=data.currency
  }
+ if(data.version===3)next.expansion=cleanRack(data.expansion)
  const project=validate(next)
  machineFile(project)
  plan(project)
@@ -136,6 +143,7 @@ function machineBuilder(previous=null){
    checkMachine(p)
    if(previous&&previous.board===p.board&&previous.id===p.id&&previous.controller===p.controller){
     p.ioMap=previous.ioMap;p.ports=previous.ports
+    if(previous.expansion)p.expansion=previous.expansion
     if(previous.grblSetup)p.grblSetup=previous.grblSetup
     if(previous.layoutPlan){p.layoutPlan=previous.layoutPlan;p.currency=previous.currency}
     for(const k of ['manual','drives','limits'])p[k]=previous[k]
@@ -171,7 +179,7 @@ function wiringLab(project=job,creating=false){
   if(draft.layoutPlan){
    const note=document.createElement('p')
    note.className='note'
-   note.textContent='Base controller channels only. See Machine layout for paired motors, unassigned inputs and auxiliaries.'
+   note.textContent='Base controller channels only. See Machine layout for device requirements and Motherboard for virtual assignments.'
    $('#wireMap').append(note)
   }
   const paths=$('#wireMap').querySelectorAll('path')

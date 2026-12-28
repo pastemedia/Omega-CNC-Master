@@ -1,10 +1,19 @@
-# Omega CNC Studio | 1.6.0 · Offline planning
+# Omega CNC Studio | 1.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.7.0 · Motherboard planning and axis simulation
+
+1. Open a controller project and apply **Machine layout**. In **Motherboard**, add virtual modules. For an independent Y pair, both end sensors, a spindle and two cylinders on XYZ, try Dual motion, 8 digital inputs and 4 in + 4 out.
+2. Choose **Auto-assign channels** to replace the proposed map. Click a diagram row to change a terminal. Missing channels can stay in a draft project. Conflicting or stale assignments must be fixed before applying. Machine JSON v3 requires complete assignments and omits review notes.
+3. Record commissioning findings, export **Review report** and **Diagram SVG**, then **Apply plan** and **Save project**. Layout, controller or channel changes can make the review stale. Keep projects and reports private.
+4. Open **Axis simulation** for a single synchronized move across 2–5 axes. Scrub time or export 101 samples to CSV. Inputs are temporary. XYZ use millimetres and A/B use degrees.
+
+A virtual channel has no physical connector, driver or bus implementation. Base controller wiring and PCB exports remain separate. Standard AVR GRBL cannot independently command the extra Y motor. Review firmware, wiring and machine safety with a qualified integrator.
 
 ## New in 1.6.0 · Machine layouts and service records
 
@@ -80,7 +89,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 28 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 31 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

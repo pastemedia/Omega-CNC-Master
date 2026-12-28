@@ -83,6 +83,14 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.expansion){
+  try{
+   const a=auditRack(p,p.expansion)
+   const states=p.boardReview?.key===rackKey(p,a.rack)?p.boardReview.states:[]
+   const review=states.includes('Issue')?'Checklist issue recorded':states.length&&!states.includes('Pending')?'Checklist reviewed':'Review pending'
+   add('Motherboard',15,[review,...a.issues,...a.advice].join(' · '),a.issues.length||states.includes('Issue')?'Fix':'Review')
+  }catch(e){add('Motherboard',15,e.message,'Fix')}
+ }
  if(p.layoutPlan){
   try{
    const parts=layoutPlan(p,p.layoutPlan)
@@ -277,6 +285,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Plan expansion','Apply a Machine layout first. Open Motherboard and add virtual motion or digital modules. Auto-assign channels replaces manual choices. Click a signal and select a compatible terminal to change it. Each independent motor needs one STEP/DIR pair. Physical pin assignments remain in Base controller.'],
+ ['Review a motherboard','Check allocation issues and firmware warnings separately. Enter a reviewer, record checklist findings and download Review report. Apply plan and save the project. A changed configuration requires a fresh review. Machine JSON carries a complete channel map without review notes.'],
+ ['Simulate a move','Open Motherboard, then Axis simulation. Set start and target positions within each travel range. Enter rates per minute and acceleration per second squared. Simulate move and drag the time slider or download Sample CSV. This study assumes independent joints and excludes collisions, gantry dynamics and controller timing.'],
  ['Plan a gantry','Open Machine layout. Choose single or paired motors for X and Y. Independent motors require extra motion channels and homing logic. Review the layout warnings and have the electrical design checked independently. Apply layout, then save the project.'],
  ['Estimate components','Choose the head, sensing arrangement and cylinder count. Each station assumes a cylinder, a single-solenoid valve and two position sensors. Enter unit prices and download BOM CSV. The subtotal covers priced lines only. Confirm all prices after changing components or currency.'],
  ['Simulate a timed cycle','Choose preparation, processing and return times in Machine layout. Load virtual cycle replaces project PLC logic after confirmation. In PLC & HMI toggle Test request, then Step or Run. Clear the request to reset. Lamps have no physical outputs.'],
@@ -312,13 +323,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

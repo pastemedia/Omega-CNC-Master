@@ -68,7 +68,7 @@ function layoutPlan(p,raw){
  return {a,rows,routing,motors,channels,inputs,outputs,issues,total:Math.round(rows.reduce((v,r)=>v+r.total,0)*100)/100,unknown:rows.filter(r=>!r.unit).length}
 }
 function csvTable(rows){
- return '\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ return '\ufeff'+rows.map(row=>row.map(v=>typeof v==='number'&&v<0?'"'+v+'"':'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
 }
 function layoutCSV(p,r){
  return csvTable([['Planning BOM','Quantity','Unit '+p.currency,'Amount '+p.currency],...r.rows.map(b=>[b.name,b.qty,b.unit||'',b.unit?b.total:'']),['Priced subtotal','','',r.total],['Unpriced lines',r.unknown],[],['Motor','STEP','DIR','Limit','Arrangement'],...r.routing,[],['Review items'],...r.issues.map(v=>[v])])

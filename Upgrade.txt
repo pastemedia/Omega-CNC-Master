@@ -1,5 +1,10 @@
-Omega CNC Studio 1.6.0
+Omega CNC Studio 1.7.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 1.7 or later for virtual modules, review notes and format 3 Machine JSON.
+Back up before opening projects in an older version. Older versions may discard
+new fields. Projects and reports may contain private reviewer information.
+Expansion plans and simulations do not program hardware.
 
 Use 1.6 or later for layouts, service entries and format 2 Machine JSON.
 Machine files with layouts include component prices. Project backups and

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -522,5 +522,41 @@ state16.bits.I6=true
 scanPLC(cycle16,state16)
 assert(state16.bits.A1&&!plcCoils.some(k=>state16.bits[k]))
 assert.throws(()=>layoutPLC(next15,{...arch16,delays:[20000,30000,40000]}))
+const filled17=fillRack(study16,{slots:['motion','input','mixed'],nets:{}})
+const audit17=auditRack(study16,filled17)
+assert.equal(audit17.required.length,14)
+assert.deepEqual(audit17.issues,[])
+assert(audit17.advice.some(s=>s.includes('GRBL')))
+assert.equal(filled17.nets.Y2_STEP_DIR,'S1.1')
+assert(!rackNeeds({...study16,layoutPlan:{...arch16,gantry:[gantryModes[0],gantryModes[1]]}}).some(v=>v.id.startsWith('Y2')))
+for(const change of [{X_END:filled17.nets.Y1_END},{X_END:'S1.2'},{STALE:'S2.1'},{X_END:'S9.1'}]){
+ const broken={...filled17,nets:{...filled17.nets,...change}}
+ assert(auditRack(study16,broken).issues.length)
+ assert.throws(()=>machineFile({...study16,expansion:broken}))
+}
+assert.throws(()=>cleanRack({slots:['constructor'],nets:{}}))
+assert.throws(()=>machineFile({...study16,expansion:emptyRack()}))
+const note17={key:rackKey(study16,filled17),by:'Private operator',states:boardChecks.map(()=>'Reviewed'),note:'Draft'}
+const project17=validate({...study16,expansion:filled17,boardReview:note17})
+const file17=machineFile(project17)
+assert.equal(file17.version,3)
+assert(!JSON.stringify(file17).includes('Private operator'))
+assert.deepEqual(machineFile(newMachine(file17)),file17)
+assert.deepEqual(archiveProjects(projectArchive([{p:project17}]))[0].boardReview,note17)
+assert(rackReport(project17,audit17,note17).includes('Private operator'))
+assert(rackReport({...project17,firmware:'Changed'},audit17,note17).includes('No current review'))
+const x17={from:0,to:100,travel:200,rate:300,ramp:10}
+const rows17=[x17,{...x17,travel:150,from:50,to:0},{...x17,travel:25,to:0}]
+const move17=jointMove(next15,rows17)
+assert.equal(move17.duration,20.5)
+assert.deepEqual(move17.at(.5).map(v=>v.position),[50,25,0])
+assert.deepEqual(move17.at(1).map(v=>v.position),[100,0,0])
+assert(move17.at(0).every(v=>v.velocity===0))
+assert.throws(()=>move17.at(-1))
+for(const change of [{to:201},{rate:401},{travel:0},{ramp:NaN}])assert.throws(()=>jointMove(next15,[{...x17,...change},...rows17.slice(1)]))
+assert.throws(()=>jointMove(next15,rows17.map(v=>({...v,to:v.from}))))
+const rot17=jointMove({...next15,axes:5},[...rows17,x17,{...x17,ramp:.1}])
+assert.equal(rot17.at(.5)[4].unit,'°')
+assert(Math.abs(rot17.duration-2*rot17.rise)<1e-10)
 console.log('OK')
 `)
