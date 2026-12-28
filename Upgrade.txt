@@ -1,9 +1,13 @@
-Omega CNC Studio 1.9.0
+Omega CNC Studio 2.0.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.0 or later for guide measurements and virtual commissioning records.
+Back up projects before upgrading. Open Setup guide in a supported project
+to continue. Printable reports include private notes and service history.
 
 Use 1.9 or later for LinuxCNC XYZ worksheets and format 4 Machine JSON.
 Axis review JSON is a separate planning report. Import machine definitions
-through Build machine. Back up projects before applying new travel limits.
+through New CNC machine. Back up projects before applying new travel limits.
 
 Use 1.8 or later to retain chip setup observations and review progress.
 Keep projects and reports private. File inspections appear in the current
@@ -18,7 +22,7 @@ Use 1.6 or later for layouts, service entries and format 2 Machine JSON.
 Machine files with layouts include component prices. Project backups and
 individual projects include service entries. Keep them private.
 
-Original Machine JSON files require version 1.5 or later. Import them through Build machine.
+Original Machine JSON files require version 1.5 or later. Import them through New CNC machine.
 Use 1.4 or later to retain visual program blocks and new board profiles.
 Keep a backup before opening projects in earlier versions.
 

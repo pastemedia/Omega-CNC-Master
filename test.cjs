@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -601,5 +601,25 @@ for(const contact of switchTypes){
  assert.equal(axisTrace(q,2,'Crossed limit inputs',contact).rows[1].observed,'LIMIT X')
 }
 assert.notEqual(rackKey(lin19,emptyRack()),rackKey(swap19,emptyRack()))
+const m20={target:20,tolerance:.05,readings:[20,20.01,19.99]}
+const g20=addSample(project17,'X',m20)
+const p20=validate({...project17,guide:{...g20,test:guideKey(project17)}})
+assert.equal(calibrationRows(p20)[0].status,'Within tolerance')
+assert.equal(calibrationRows(p20)[0].row.scale,200)
+assert.equal(guideSteps(p20)[7].state,'Simulated')
+assert.equal(guideSteps({...p20,revision:'changed'})[7].state,'Outdated')
+assert.equal(calibrationRows({...p20,travelX:400})[0].status,'Outdated')
+assert.throws(()=>addSample(p20,'Z',{...m20,target:30}))
+assert.throws(()=>addSample(p20,'A',m20))
+assert.throws(()=>cleanGuide({...g20,samples:g20.samples.concat(g20.samples)}))
+assert.throws(()=>addSample(p20,'X',{...m20,readings:[1,2]}))
+const unstable20=addSample(p20,'X',{...m20,readings:[19,20,21]})
+assert.equal(unstable20.samples.length,1)
+assert.equal(calibrationRows({...p20,guide:unstable20})[0].status,'Repeat readings')
+assert(!JSON.stringify(machineFile(p20)).includes('readings'))
+assert.deepEqual(archiveProjects(projectArchive([{p:p20}]))[0].guide,p20.guide)
+const html20=guideReport({...p20,notes:'<script>bad()</script>'})
+assert(!html20.includes('<script>'))
+for(const s of ['UNDETECTED','Base wiring','Expansion study','Within tolerance','Private operator','Private record','<svg'])assert(html20.includes(s),s)
 console.log('OK')
 `)

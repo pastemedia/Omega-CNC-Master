@@ -123,7 +123,7 @@ function machineBuilder(previous=null){
  const select=(id,label,values)=>'<label>'+label+'<select id="mb_'+id+'">'+values.map(([v,title])=>'<option value="'+esc(v)+'">'+esc(title)+'</option>').join('')+'</select></label>'
  const options=list=>list.map(v=>[v,v])
  const field=(key,label,type='text')=>'<label>'+label+'<input id="mb_'+key+'" type="'+type+'" maxlength="80" step="any"></label>'
- show('Build machine','<div id="builder"><p>Start a separate setup project. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
+ show('New CNC Machine Wizard','<div id="builder"><p>Start a separate setup project. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
  '<div class="row"><button id="mb_load">Import machine file</button></div><h3>1 · Equipment</h3><div class="fields">'+
  field('machineModel','Machine name')+field('make','Manufacturer')+select('id','Machine type',Object.entries(cncFamilies).map(([v,[title]])=>[v,title]))+select('controller','Simulation format',[])+
  select('board','Controller study',options(Object.keys(platforms)))+field('revision','Board revision')+field('firmware','Firmware version')+select('drive','Drive interface',options(driveTypes))+select('limit','Limit contacts',options(switchTypes))+'</div>'+
@@ -230,7 +230,7 @@ function wiringLab(project=job,creating=false){
   checkedDesign(draft)
   if(creating){
    const p=newMachine(machineFile(draft))
-   modal.close();edit(p.id,'',p);tab=11
+   modal.close();edit(p.id,'',p);tab=18
   }else{
    if((draft.grblSetup||draft.controller.startsWith('GRBL')&&[unoTarget,'Nano Classic · ATmega328P'].includes(draft.board))&&design(draft).keys.some(k=>design(draft).map[k]!==grblMap[k]))throw Error('Restore standard pins before applying to a GRBL project')
    modal.close();job=draft

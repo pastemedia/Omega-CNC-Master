@@ -297,6 +297,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Follow the setup guide','Choose New CNC machine, select a router, laser or vinyl plotter, and enter measured limits. Review wiring and create a setup project. Choose each section in Setup guide and apply changes before returning. Save project to resume later.'],
+ ['Record calibration measurements','Open Axis calibration in Setup guide. Enter a target and tolerance in mm and three to twenty measurements separated by spaces. Record each linear axis separately. A scale suggestion is for review only. Changed machine settings can invalidate readings.'],
+ ['Document a virtual review','Choose Virtual commissioning to exercise the built-in training PLC. Inspect undetected faults. Download Printable setup report and print to PDF if needed. It includes private notes and service history. Save the .ocnc file separately for editing.'],
  ['Assign base axes','Open Axis setup. Selecting another motor swaps STEP and DIR as a pair. Selecting another limit swaps sensor assignments separately. The standard AVR GRBL assignments are fixed. Expansion channels remain in Motherboard.'],
  ['Review motion parameters','Choose a generic XYZ router with Uno GRBL or LinuxCNC XYZ. Enter the mechanical values for each axis. Review steps per millimetre, pulse frequency and travel before applying. Axis review JSON is a planning document. LinuxCNC joint rates use mm/s and GRBL rates use mm/min.'],
  ['Trace a virtual fault','Compare configured contacts with simulated contacts in Axis setup. Select an open lead, short, crossed limits or motor fault. Check rest, actuation and release separately. The motor scenario is independent of the limit test. Faults are temporary and have no hardware connection.'],
@@ -311,7 +314,7 @@ const lessons=[
  ['Simulate a timed cycle','Choose preparation, processing and return times in Machine layout. Load virtual cycle replaces project PLC logic after confirmation. In PLC & HMI toggle Test request, then Step or Run. Clear the request to reset. Lamps have no physical outputs.'],
  ['Keep service records','Open Service records in Machine layout or Equipment record. Add the activity, date, technician, findings and optional due date. Export Service CSV and save the project. Records stay with the project and its backup. They are excluded from Machine JSON.'],
 
- ['Build a machine','Choose Build machine in the library. Enter your equipment, measured travel and feed ceiling. Review the wiring and virtual fault tests. Create setup project and save it. Replace the sample geometry and enter real tool data before any CAM review.','Machine JSON saves equipment and wiring separately. Import creates a new project with a fresh training PLC. Custom networks and jobs remain in the original project.'],
+ ['Build a machine','Choose New CNC machine in the library. Enter your equipment, measured travel and feed ceiling. Review the wiring and virtual fault tests. Create setup project and save it. Replace the sample geometry and enter real tool data before any CAM review.','Machine JSON saves equipment and wiring separately. Import creates a new project with a fresh training PLC. Custom networks and jobs remain in the original project.'],
  ['Trace wiring and faults','In Controller designer choose Wiring and tests. Select a coloured connection and a controller pin. Occupied pins swap assignments. Standard AVR GRBL profiles require the fixed map. Reset edits before applying to undo changes.','Fault tests assume pull-ups. Open circuits read high. Shorts to ground read low. Undetected means a fault mimics the resting contact. This software cannot check physical safety systems.'],
  ['Test virtual CNC logic','The CNC training PLC treats axis inputs as active faults. Toggle Test request and advance three 100 ms scans for the virtual indicator. Activate a limit or guard fault and step once. Clear the fault and request before acknowledging. The test in the wiring view always uses the original training networks.'],
  ['Review GRBL faults','In Equipment record, choose GRBL fault review and paste a saved log. Verify each interpretation against your controller build. This tool does not issue unlock, reset or motion commands.'],
@@ -341,13 +344,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
