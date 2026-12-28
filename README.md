@@ -1,12 +1,22 @@
-# Omega CNC Studio | 3.2.0 · Offline planning
+# Omega CNC Studio | 3.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.2.0 · Machine-specific assemblies
+## New in 3.3.0 · Machine builder
+
+Open **Machine builder** in any project. Start with the template operations, then add, remove or reorder stations. Each of two to four stations has a sensor, an actuator, a transfer motor and a selection input. Drag the components on the 2D diagram or enter their coordinates. The numbered tabs set processing order independently of placement. Resolve overlaps and duplicate tags before applying.
+
+1. Set work and transfer durations from 100 to 5000 ms. Step through a cycle. Each station adds a 100 ms release scan.
+2. Select missing stock at a station and play. Its alarm latches and all virtual outputs drop. Export **Trace JSON** to record the scenario. Rewind resets the simulation.
+3. Choose **Apply builder**, then save. The Machine studio ZIP includes a normal run for an applied builder. Its timeline is separate from Cycle lab and the 3D assembly.
+4. **Copy to PLC & HMI** applies the builder and copies station networks and tiles. Save a copy first to keep prior PLC edits. In the PLC panel supply the sensor and select inputs together. A timer changes the actuator to the transfer motor after the work interval. Clear both inputs to end transfer. The builder supplies this schedule automatically only in its own simulation. Subsequent PLC and builder edits are independent.
+5. Use the board review to find outstanding motherboard and chip setup checks. These virtual tags have no physical pin mapping. Setup records do not verify wiring, flash a chip or authorize motion.
+
+## 3.2.0 · Machine-specific assemblies
 
 Open **3D assembly** to see the training mechanism assigned to the selected template. Seven profiles cover 39 templates. The other 162 use the shared gantry rig. The motion follows applied Cycle lab blocks or the machine example. Timings and dimensions are illustrative.
 

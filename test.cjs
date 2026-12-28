@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -943,5 +943,32 @@ assert.throws(()=>rigSettings({...rigSettings(),mount:-46}))
 const p32=validate({...defaults('PRT-003'),rig:press32.settings})
 assert.deepEqual(archiveProjects(projectArchive([{p:p32}]))[0].rig,p32.rig)
 assert.equal(JSON.parse(engineeringFiles(p32)['Motion-review.json']).profile,'Offset press')
+// Virtual cell regression coverage
+for(const t of library){
+ const cell=cellDefault(t.id),project=validate({...defaults(t.id),cell})
+ assert.deepEqual(project.cell,cell)
+ const run=cellRun(cell)
+ assert.equal(run.frames.length,cell.length*9)
+ for(const frame of run.frames){
+  const outputs=frame.active.filter(k=>plcCoils.includes(k))
+  assert.deepEqual(outputs,frame.phase==='Released'?[]:[cell[frame.i].parts[frame.phase==='Work'?1:2].tag])
+ }
+ cellBoard(project)
+}
+const c33=cellDefault('CNC-001')
+for(let i=0;i<c33.length;i++){
+ const stopped=cellRun(c33,i)
+ assert(stopped.fault)
+ assert(stopped.frames.at(-1).active.includes('A'+i))
+ assert(!stopped.frames.at(-1).active.some(k=>plcCoils.includes(k)))
+}
+assert.throws(()=>cellRun([...c33,c33[0]]),/assigned twice/)
+assert.throws(()=>cellRun([{...c33[0],work:101},c33[1]]))
+assert.throws(()=>cleanCell([null,null]))
+assert.deepEqual(JSON.parse(engineeringFiles({...defaults('CNC-001'),cell:c33})['Station-trace.json']).stages,c33)
+const scan33=newScan()
+Object.assign(scan33.bits,{I0:true,I1:true,I4:true,I5:true})
+scanPLC(cellLogic(c33),scan33)
+assert(plcCoils.every(k=>!scan33.bits[k]))
 console.log('OK')
 `)

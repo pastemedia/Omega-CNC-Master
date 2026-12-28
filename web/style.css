@@ -250,3 +250,15 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #rg_grid .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 #rg_defaults{margin-bottom:18px}
 @media(max-width:950px){#rg_grid{grid-template-columns:1fr}}
+
+.cellGrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-bottom:16px}
+.cellGrid .row{gap:6px;flex-wrap:wrap;margin:8px 0}
+.cellGrid :is(input,select,button){padding:7px;min-width:0}
+.cellGrid label{flex:1;min-width:0}
+#ceEdit td{padding:5px 2px}
+#ceEdit input,#ceTime{width:100%}
+#ceFault{width:auto}
+#ceMap{width:100%;background:#11293f;border-radius:10px;touch-action:none;user-select:none;font:15px Segoe UI, sans-serif}
+#ceMap g{cursor:grab}
+#ceStatus{display:block;margin:12px 0;color:#125c58}
+@media(max-width:1050px){.cellGrid{grid-template-columns:1fr}}

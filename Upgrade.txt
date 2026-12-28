@@ -1,5 +1,9 @@
-Omega CNC Studio 3.2.0
+Omega CNC Studio 3.3.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.3 or later to retain Machine builder stations. Older projects
+start with an unsaved example. Save a copy before copying networks
+to PLC & HMI. Builder and PLC edits remain independent.
 
 Use 3.2 or later for saved station and stock offsets. Older projects
 start at zero offset. Recheck dimensions after migration. For finishing
