@@ -105,6 +105,10 @@ function finishReport(p){
  const lines=[finishProfiles[p.id][0],...[...finishCommon,...finishFields(p.id)].map(([k,title])=>title+' · '+v[k]),...r.metrics.map(row=>row.join(' · ')),...r.notes,
  'Virtual PLC checks · current project networks','Case | Q0 ready lamp | A0 alarm | Comparison',...finishChecks(p).map(row=>row.join(' | ')),
  'Only Q0 and A0 are compared. No physical machine, guard or emergency stop was tested.']
+ if(p.line){
+  const schedule=linePlan(p.line)
+  lines.push('','Production line · applied snapshot',lineSummary(schedule),...lineTable(schedule).map(row=>row.join(' | ')))
+ }
  return projectReport(p).replace('</body>',()=>'<h2>Finishing setup</h2><pre style="white-space:pre-wrap">'+esc(lines.join('\n'))+'</pre></body>')
 }
 function openFinish(p){

@@ -42,6 +42,10 @@ function validate(p){
  if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline','Artwork'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
  checkExtras(r)
  if(p.linuxSetup!==undefined&&axisMode(r)==='linuxSetup')r.linuxSetup=cleanSetup(p.linuxSetup)
+ if(p.line!==undefined){
+  if(!p.finish)throw Error('A production line requires a finishing project')
+  r.line=cleanLine(p.line)
+ }
  if(p.finish!==undefined)r.finish=cleanFinish(p.id,p.finish)
  if(p.guide!==undefined)r.guide=cleanGuide(p.guide)
  if(p.preparation!==undefined)r.preparation=cleanPrep(p.preparation)

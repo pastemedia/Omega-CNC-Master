@@ -1,10 +1,21 @@
-# Omega CNC Studio | 2.1.0 · Offline planning
+# Omega CNC Studio | 2.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.2.0 · Production line designer
+
+1. Open a finishing project created through **New CNC machine**, then choose **Production line**. The current setup provides the initial station. Import another finishing setup with **Add setup JSON**, or choose a station type and replace the illustrative 600 cycles/hour with your planning rate. The line stores a snapshot. Later edits to a machine do not update it.
+2. Arrange up to 12 stations using the arrow controls. Set the finished quantity and setup times in minutes. A single cutter can produce multiple pieces per sheet. A final binder can consume multiple incoming units per book. All other stations pass one unit per cycle.
+3. Use **Play** or drag the timeline. Each station waits for its own setup and enough input, then processes a single cycle. The table shows queued inputs, completed cycles and output. Amber highlights the lowest capacity measured in finished units per hour. First output, total elapsed time and spare pieces reflect whole cycles.
+4. Download **Schedule CSV**. Choose **Apply line**, then **Save project** to retain the line. The setup guide report includes the applied schedule. Send the .ocnc file for editing. Single-machine setup JSON excludes the line.
+
+For example, a 1,200 sheets/hour feeder and conveyor supply a 600 sheets/hour cutter producing four pieces per sheet. A 600 pieces/hour folder supplies a 600 books/hour binder requiring three folded pieces per book. With two minutes of binder setup and zero elsewhere, 100 books require 75 sheets and 30.3 ideal minutes. The folder limits sustained output to 200 books/hour.
+
+The simulation assumes parallel setup, unlimited queues and instantaneous handoff. Check material compatibility, buffer limits, production losses and safety separately. No machine commands are generated.
 
 ## New in 2.1.0 · Printing and packaging finishing
 
@@ -132,7 +143,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 43 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 46 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

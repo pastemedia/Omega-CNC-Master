@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -638,5 +638,27 @@ for(const id of Object.keys(finishProfiles)){
 for(const [id,v] of [['PAP-026',{belt:500}],['PAP-019',{marks:[12,12]}],['PAP-019',{marks:[600]}],['PAP-013',{speed:0}],['BND-013',{pages:23}],['BND-001',{panels:1}],['PAP-001',{w:900}]]){
  assert.throws(()=>finishProject(id,{...fields21,...v}))
 }
+const stage22=(id,rate,factor=1,setup=0)=>({id,rate,factor,setup})
+const feed22=stage22('PAP-013',3600),cut22=stage22('PAP-001',1800,4),bind22=stage22('BND-013',1200,3)
+const run22=linePlan({target:3,stages:[feed22,cut22,bind22]})
+assert.equal(run22.need,3)
+assert.equal(run22.capacity,1200)
+assert.equal(run22.duration,12)
+assert.equal(run22.rows[1].extra,3)
+assert.deepEqual(lineAt(run22,3).map(v=>v.queue),[0,1,1])
+assert.deepEqual(lineAt(run22,12).map(v=>v.output),[3,12,3])
+assert.throws(()=>lineAt(run22,13))
+const delay22=linePlan({target:2,stages:[feed22,{...feed22,setup:1}]})
+assert.equal(delay22.duration,62)
+assert(delay22.rows.every(r=>r.slowest))
+assert.equal(lineAt(delay22,15)[1].queue,2)
+assert.equal(lineAt(delay22,15)[1].state,'Setup')
+for(const stages of [[],[{...feed22,id:['PAP-013']}],[bind22,cut22],[cut22,cut22],[{...feed22,rate:0}],[{...feed22,setup:-1}],[{...feed22,factor:3}],Array(13).fill(feed22)])assert.throws(()=>linePlan({target:1,stages}))
+assert.throws(()=>linePlan({target:100000,stages:[feed22,{...bind22,factor:5000}]}))
+const p22=validate({...finishProject('PAP-013',fields21),line:run22.line})
+assert.deepEqual(archiveProjects(projectArchive([{p:p22}]))[0].line,p22.line)
+assert(finishReport(p22).includes('Production line · applied snapshot'))
+assert(!finishFile(p22).values.line)
+assert.equal(lineStage('PAP-001',finishProject('PAP-001',fields21)).factor,12)
 console.log('OK')
 `)

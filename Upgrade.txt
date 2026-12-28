@@ -1,5 +1,9 @@
-Omega CNC Studio 2.1.0
+Omega CNC Studio 2.2.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.2 or later to retain production lines. Apply line before saving
+the project. Setup JSON contains one machine only. Back up .ocnc files
+before opening projects in older versions.
 
 Use 2.1 or later to retain finishing fields and the PAP-026 conveyor.
 Import finishing setup JSON through New CNC machine. Save full .ocnc files

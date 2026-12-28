@@ -83,6 +83,7 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.line)test('Production line',19,()=>lineSummary(linePlan(p.line)))
  if(p.finish){
   test('Finishing setup',18,()=>{
    const r=finishPlan(p),failed=finishChecks(p).filter(row=>row[3]==='Mismatch')
@@ -304,6 +305,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Connect finishing stations','Create a finishing project, then open Production line. The first station uses the current setup. Add station inserts an illustrative rate. Add setup JSON copies the rate and cutter yield from a saved finishing setup. Use arrows to rearrange the line. Check dimensions and handoff compatibility separately.'],
+ ['Estimate output','Enter the finished quantity and the hourly rate of each station. Set cutter pieces per sheet and incoming units per book at the binder. The slowest equivalent output rate is highlighted in amber. Setup delays and partly used sheets also affect total time.'],
+ ['Play a production line','Drag the timeline or choose Play. Input waiting counts unprocessed material. Each station starts when setup and required inputs are complete. Apply line and save the project to retain the sequence. Download Schedule CSV to compare timings.'],
  ['Set up finishing equipment','Choose New CNC machine. Select a paper cutter, folder, perfect binder, creaser, sheet conveyor or automatic feeder. Enter verified job dimensions. Setup guide shows run estimates and simulated faults.'],
  ['Plan sheet transport','Enter sheet width across the belt and length along it. The interval uses sheet length plus the gap at the entered speed. Rate estimates assume steady motion and exclude downtime, separation delays and downstream equipment.'],
  ['Review finishing logic','Use PLC & HMI to inspect the virtual networks. Setup guide compares ready lamp Q0 and latched alarm A0 under eleven scenarios. A match cannot verify physical safeguards. Save .ocnc for all settings. Setup JSON recreates a separate project with the original training logic.'],
@@ -354,13 +358,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
