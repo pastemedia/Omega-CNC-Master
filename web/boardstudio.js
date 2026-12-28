@@ -5,6 +5,7 @@ function mbDefaults(p){
 }
 function mbClean(s){
  if(!s||!Object.hasOwn(platforms,s.board)||typeof s.board!=='string'||!Number.isInteger(s.axes)||s.axes<2||s.axes>5)throw Error('Invalid board design')
+ if(s.integrated!==undefined&&!ibSupported(s))throw Error('Integrated studies require a supported DIP target.')
  const pool=platforms[s.board][2],keys=signals(s)
  if(!Array.isArray(s.reserved)||s.reserved.some(v=>!pool.includes(v))||new Set(s.reserved).size!==s.reserved.length||
   !Array.isArray(s.locks)||s.locks.length>keys.length||s.locks.some(t=>!t||!keys.includes(t.signal)||!pool.includes(t.pin))||
@@ -15,7 +16,7 @@ function mbClean(s){
   return {x:t.x,y:t.y}
  })
  for(const n of [s.logic,s.high,s.threshold])if(n!==null&&(!Number.isFinite(n)||n<=0||n>60))throw Error('Enter positive logic ratings up to 60 V')
- return {...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
+ return {...(s.integrated===undefined?{}:{integrated:ibClean(s.integrated)}),...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
 }
 function mbDraft(p,board=p.board){
  const changed=p.board!==board
@@ -109,6 +110,10 @@ function mbInspect(p){
  if(s.logic!==d.volts)warnings.push('Verify the logic rail against '+d.volts+' V.')
  if(!s.high||!s.threshold)warnings.push('Enter guaranteed output high and drive input threshold.')
  else if(s.high>d.volts||s.high<=s.threshold)warnings.push('No valid output high margin. Check level translation.')
+ if(s.integrated){
+  const study=ibReview(p,s.integrated)
+  warnings.push(...[...study.errors,...study.notes].map(x=>'Integrated · '+x))
+ }
  warnings.push(...cbWarnings(p))
  const power=carrierBudget(p,p.carrier)
  for(const r of power)if(r.status!=='Within entered budget')warnings.push(r.rail+' · '+r.status)
@@ -193,7 +198,7 @@ function mbFiles(p){
  const r=mbInspect(p)
  if(r.errors.length)throw Error(r.errors[0])
  const d=checkedDesign(p)
- return {...pcbPackage(p,r),...cbSheet(p),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
+ return {...ibBundle(p),...pcbPackage(p,r),...cbSheet(p),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
   'Placement.csv':csvTable([['Ref','Pad 1 X mm','Pad 1 Y mm','Direction','Pitch mm','Pad count'],...d.headers.map(h=>[h.ref,fmt(h.x-5),fmt(h.y-5),h.across?'Right':'Down',carrierPattern(h).pitch,h.nets.length])]),
   'Connector-BOM.csv':carrierBOM(d),'Pinout.csv':connectorTable(p),
   'Carrier.kicad_pcb':carrierPCB(p),'Carrier.kicad_sch':carrierSchematic(p),
@@ -204,7 +209,7 @@ function mbFiles(p){
    'Complete routing, electrical rules and design rule checks with a qualified engineer before a manufacturing review.',carrierSummary(p),...r.warnings].join('\r\n\r\n')}
 }
 function mbView(){
- return `<div id="cbWizard" hidden></div><div id="mbWorkbench"><div class="spread"><h2>Board studio</h2><div class="row"><button id="mbCustom">Custom controller wizard</button><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
+ return `<div id="ibStudio" hidden></div><div id="cbWizard" hidden></div><div id="mbWorkbench"><div class="spread"><h2>Board studio</h2><div class="row"><button id="mbIntegrated">Integrated motherboard</button><button id="mbCustom">Custom controller wizard</button><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
  <div class="mbGrid"><div class="panel"><label>Controller module<select id="mbBoard"></select></label><small>Each profile has a separate draft. Apply before leaving.</small><div class="row" id="mbTabs"></div><div id="mbEdit"></div></div>
  <div><div class="panel"><div class="spread"><h3 id="mbTitle"></h3><button id="mbReset">Arrange blocks</button></div>
  <div id="mbCanvas"></div><p id="mbHint"></p></div><div class="panel" id="mbStatus" role="status"></div></div></div>
@@ -216,6 +221,14 @@ function startBoardStudio(){
  const variants=new Map()
  const panels=['Modules','Pins','Power','PCB','Routing']
  const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+ el('Integrated').onclick=()=>safe(()=>{
+  if(!ibSupported(draft))throw Error('Choose Uno, Nano Classic or PIC under Controller module for the DIP motherboard study.')
+  ibStudio(validate(draft),next=>{
+   draft=next
+   undoShift=null;render()
+   toast('Motherboard draft updated. Choose Apply design and save the project.')
+  })
+ })
  el('Custom').onclick=()=>safe(()=>cbWizard(draft,next=>{
   if(next.board!==draft.board)variants.set(draft.board,draft)
   draft=next

@@ -1,6 +1,7 @@
-Omega CNC Studio 5.4.0
+Omega CNC Studio 5.5.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 5.5 or later to retain integrated motherboard studies. Save a backup before upgrading.
 Use 5.4 or later to retain controller quotes and per-axis supply estimates. Back up projects before upgrading.
 Open Machine assistant for guided checks and maintenance follow-up. Save your project after logging a fault.
 Use 5.2 or later to retain saved controller reviews.

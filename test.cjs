@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1760,6 +1760,50 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  p.components.rows[0].part='DRV8825'
  assert.equal(cbCost(p).rows.find(t=>t.name==='DRV8825').price,null)
  for(const invalid of [{lot:0},{spares:101},{loads:[]},{quotes:v.quotes.concat(v.quotes)},{base:-1},{quotes:[{...v.quotes[0],price:NaN}]}])assert.throws(()=>cbClean({...v,...invalid},3))
+}
+{
+ for(const board of [unoTarget,'Nano Classic · ATmega328P','PIC']){
+  for(let axes=2;axes<=5;axes++){
+   const p=mbDraft({...defaults('CNC-002'),axes,board,controller:'Unspecified'})
+   p.ioMap=mbAllocate(p)
+   const v=ibDefault(p)
+   v.input='Optocoupler'
+   v.serial='None'
+   const r=ibReview(p,v)
+   assert.deepEqual(r.errors,[])
+   assert.equal(r.parts.find(t=>t.ref==='U1').pads.length,board==='PIC'?40:28)
+   assert.equal(r.nets.get('ENABLE').filter(t=>!t.ref.startsWith('J1.')).length,axes+2)
+   assert.equal(r.parts.filter(t=>t.value==='Phototransistor DIP4').length,axes)
+   assert(!r.nets.get('GND').some(t=>t.name.endsWith('RETURN')))
+   assert(r.power.heat>.1)
+   const files=ibFiles(p,v)
+   for(const name of ['Integrated.kicad_pcb','Integrated.kicad_sch']){
+    const s=files[name]
+    assert.equal(s.split('(').length,s.split(')').length)
+   }
+   p.boardStudio.integrated=v
+   assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).boardStudio.integrated,v)
+   assert.throws(()=>ibClean({...v,placements:[{ref:'BAD!',x:1,y:1}]}))
+   v.placements=[{ref:'J1',x:5,y:5}]
+   assert(ibReview(p,v).errors.some(x=>x.includes('body gap')))
+   assert(!ibFiles(p,v)['Integrated.kicad_pcb'])
+  }
+ }
+ const p=mbDraft(defaults('CNC-002')),v=ibDefault(p)
+ v.network='CAN + Ethernet'
+ assert(ibReview(p,v).errors.some(x=>x.includes('MOSI')))
+ p.ioMap=ibAllocate(p,v)
+ assert.deepEqual(ibReview(p,v).errors,[])
+ v.regulator='Linear regulator'
+ assert.equal(ibPower(p,v).loss,5.7)
+ v.input='Optocoupler';v.ctr=1
+ assert(ibPower(p,v).issues.some(x=>x.includes('CTR')))
+ p.boardStudio.integrated=v
+ assert(!mbFiles(p)['Integrated/Integrated.kicad_pcb'])
+ v.ctr=50;v.regulator='Buck module'
+ assert(mbFiles(p)['Integrated/Integrated.kicad_pcb'])
+ assert.throws(()=>ibClean({...v,efficiency:0}))
+ assert.throws(()=>ibReview({...p,board:'ESP32'},v))
 }
 console.log('OK')
 `)

@@ -1,12 +1,25 @@
-# Omega CNC Studio | 5.4.0 · Offline planning
+# Omega CNC Studio | 5.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.4.0 · Advanced motherboard and custom controller designer
+## New in 5.5.0 · Integrated CNC Motherboard Engineering Studio
+
+Open **Board studio → Integrated motherboard**. Choose Uno R3 or Nano Classic for a bare ATmega328P DIP-28 study, or PIC for PIC16F887 DIP-40. The controller profile supplies logical pin names. Verify the actual package and firmware separately. Other targets retain the module workflow.
+
+1. In Board studio, select each axis driver under **Modules** and enter aggregate DC motor draw, rail voltage and STEP timing under **Power**. A4988 and DRV8825 use assumed 16-pin plug-in socket patterns. External pulse drives use signal headers.
+2. Select the crystal, UART header or USB-to-UART adapter and optional SPI CAN or Ethernet adapters. Use **Reassign motion pins** to avoid bus conflicts where the selected firmware map permits. The design uses external bridges, controllers and transceivers. It includes no network firmware.
+3. Review the example 5 V regulator assumptions. Enter total logic draw including accessories and compare headroom, current with reserve, estimated dissipation and combined DC demand. The motor load comes from the aggregate carrier budget. Current estimates exclude startup and fault transients.
+4. Choose dry contacts or four-pin optocouplers. Enter the field voltage, LED drop, series resistance, power rating, LED limit, minimum current transfer ratio and pull-up. Verify the circuit over temperature, tolerances and isolation requirements independently.
+5. Set the outline, field connector pitch and minimum body gap. Drag a footprint or edit its upper-left coordinates. Highlight a net to inspect its logical connections. **Reset placement** removes manual positions.
+6. **Study ZIP** exports a KiCad project with local symbols and footprints, a placement drawing, net and component tables, power estimates and findings. Extract the full ZIP before opening Integrated.kicad_pro. With conflicts, **Findings ZIP** excludes CAD. **Use motherboard draft** returns to Board studio. Apply design and save the project to retain changes. Engineering ZIP includes the study under Integrated.
+
+The integrated board is a separate unrouted concept. The carrier routing trial does not route it. All numerical defaults are examples. Generic footprints, connector order and passive schematic symbols need independent replacement or validation. Complete power, protection, thermal, mechanical, safety and routing design before any fabrication review.
+
+## 5.4.0 · Advanced motherboard and custom controller designer
 
 Open **Board studio → Custom controller wizard** from a machine project. The wizard works on a copy. **Cancel wizard** discards the copy. **Use this draft** returns the selected variant to Board studio. Review it, choose **Apply design**, then save the project. Back up existing work before switching controller profiles.
 
