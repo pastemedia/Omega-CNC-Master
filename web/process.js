@@ -4,7 +4,7 @@ const operations={
  LAS:'Cut Engrave Cut Mark Engrave Mark Mark Engrave Cut Cut Cut Cut Cut Cut Perforate',
  SIG:'Plot Plot Plot Cut Cut Cut Cut Bend Bend Bend Polish Drill Cut Groove Trim Punch Weld Laminate Laminate Cut Cut Cut Cut Cut Print+Cut',
  PRT:'Print Print Print Print Print Print Expose Punch Bend Print Print Print Print Print Print Print Print Print Print Print Print Print Print Print Print Code Print Number Foil Embellish',
- PAP:'Cut Cut Position Trim Trim Cut Slit Slit Cut Slit+Rewind Jog Count Feed Stack Drill Round Cut Perforate Score Score+Cut Score Cut Punch Cut Strip',
+ PAP:'Cut Cut Position Trim Trim Cut Slit Slit Cut Slit+Rewind Jog Count Feed Stack Drill Round Cut Perforate Score Score+Cut Score Cut Punch Cut Strip Convey',
  BND:'Fold Fold Fold Fold Score+Fold Fold Collate Gather Stitch Stitch Stitch Fold+Stitch+Trim Bind Bind Bind Sew Bind Bind Bind Punch Assemble Encase Round Press Trim Rule+Fold+Stitch Rule Bind Assemble Gather+Bind+Trim',
  PKG:'Score+Cut Cut Score+Cut Score+Cut+Fold Slot Print+Slot+Cut Fold+Glue Stitch Assemble Groove Groove Glue Wrap Patch Fold+Glue Form Fold+Glue Form Form Form Cut Corrugate Laminate Glue Pack Form Form Form Seal Wrap Erect Seal Strap Cut Score+Cut',
  LBL:'Cut Cut Kiss-cut Kiss-cut Cut Slit Rewind Inspect Apply Print+Apply Stamp Laminate Laminate Coat Coat Foil Emboss Deboss Cut Strip'

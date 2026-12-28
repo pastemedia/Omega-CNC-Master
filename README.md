@@ -1,10 +1,29 @@
-# Omega CNC Studio | 2.0.0 · Offline planning
+# Omega CNC Studio | 2.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.1.0 · Printing and packaging finishing
+
+Choose **New CNC machine** in the library and select a finishing machine under **Machine type**. Enter measured job dimensions and a planning rate. **Create finishing project** opens the setup guide with an editable job and virtual PLC example.
+
+| Profile | Planning result |
+| --- | --- |
+| Paper cutter · PAP-001 | Pieces per sheet, source sheet count and cut boundaries |
+| Paper folder · BND-001 | Panel widths and fold positions |
+| Perfect binder · BND-013 | Book spine and cover width estimates |
+| Creasing machine · PAP-019 | Panel widths between increasing crease positions measured from the left |
+| Sheet conveyor · PAP-026 | Width check, side clearance, pitch and theoretical throughput |
+| Automatic feeder · PAP-013 | Sheet pitch, interval and theoretical throughput |
+
+For transport, enter sheet length along the travel direction. Pitch equals length plus gap. The hourly estimate divides distance travelled in one hour by pitch. Rates exclude setup, interruptions, waste, multiple passes and downstream constraints.
+
+**Setup guide** compares the current PLC networks against eleven expected ready lamp and alarm states. Use **PLC & HMI** to inspect or edit the networks. Changes affect the comparison. The test covers only the simulated Q0 lamp and A0 alarm. It cannot validate physical wiring, guarding or a production controller.
+
+Download **Printable setup report** for the results. **Setup JSON** saves the form fields. Import it through **New CNC machine → Import machine file** to start a fresh project with default training logic. Save **.ocnc** to retain custom networks, planner options and notes.
 
 ## New in 2.0.0 · New CNC Machine Wizard
 
@@ -113,7 +132,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 40 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 43 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 
@@ -123,7 +142,7 @@ For CAD SVG import use plain paths, lines, rectangles, polygons, polylines, circ
 
 ## First steps
 
-Select **New project** to choose from 200 templates grouped by industry. Choose **Worked examples** to open any of the 20 bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
+Select **New project** to choose from 201 templates grouped by industry. Choose **Worked examples** to open any of the 20 bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
 
 The second screen asks for the settings relevant to the machine. Dimensions are in millimetres. Zero travel means unset. Changing controller or axis count resets custom pin and connector assignments. Review the setup, then choose **Create project**. A new project starts as an unsaved draft. Save it explicitly to include it in a library backup.
 
@@ -259,7 +278,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 
 ## Coverage
 
-The 200 catalog entries cover eight industries. 101 use shared geometric planners and 99 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
+The 201 catalog entries cover eight industries. 101 use shared geometric planners and 100 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
 
 Manufacturer references are for identification and preliminary sizing. Model dimensions are preliminary nominal limits. Manufacturer links are starting points for checking the exact machine. Verify the installed model and manual before relying on any dimension.
 

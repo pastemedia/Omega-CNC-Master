@@ -300,7 +300,7 @@ with sync_playwright() as w:
  assert p.evaluate("job.rungs.length===7 && job.widgets[0].tag==='I1'")
  p.evaluate("dirty=false;browse()")
  click('New project')
- assert p.locator('#start option').count()==200
+ assert p.locator('#start option').count()==201
  p.locator('#family').select_option('PAP')
  p.locator('#start').select_option('PAP-001')
  click('Set up project')
@@ -624,5 +624,42 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.guide.samples.length===3 && guideSteps(saved[0].p)[7].state==='Simulated'")
+ values21=dict(machineModel='Finishing station',make='Example',revision='A',firmware='Study',W=600,H=400,q=120,w=200,h=100,m=0,panels=3,pages=128,caliper=0.1,glue=1,allowance=2,marks='100 310',belt=650,speed=9,spacing=50,capacity=600)
+ for ident in ['PAP-001','BND-001','BND-013','PAP-019','PAP-013','PAP-026']:
+  click('New CNC machine')
+  p.locator('#mb_id').select_option(ident)
+  for el in p.locator('dialog input[id^="fin_"]').all():
+   el.fill(str(values21[el.get_attribute('id')[4:]]))
+  if ident=='PAP-026':
+   p.locator('#fin_belt').fill('500')
+   click('Create finishing project')
+   assert 'exceeds' in p.locator('#finError').inner_text()
+   p.locator('#fin_belt').fill('650')
+  click('Create finishing project')
+  assert p.locator('#finTable tr').count()==12
+  assert not p.locator('#finTable .bad').count()
+  with p.expect_download() as report21:click('Printable setup report')
+  assert 'Virtual PLC checks' in report21.value.path().read_text()
+  with p.expect_download() as file21:click('Setup JSON')
+  if os.environ.get('FINISH_EXAMPLES'):
+   root=os.environ['FINISH_EXAMPLES']+'/'+ident
+   file21.value.save_as(root+'.json')
+   report21.value.save_as(root+'.html')
+   with p.expect_download() as oc21:p.evaluate('exportJob()')
+   oc21.value.save_as(root+'.ocnc')
+   if ident=='PAP-026':
+    p.evaluate("scrollTo(0,0);document.querySelector('#toast').style.display='none'")
+    p.screenshot(path='../Omega-Conveyor-2.1.png',full_page=True)
+  print(ident,'checked')
+  p.once('dialog',lambda d:d.accept())
+  click('Library')
+ click('New CNC machine')
+ with p.expect_file_chooser() as imp21:click('Import machine file')
+ imp21.value.set_files(file21.value.path())
+ p.locator('#finTable').wait_for()
+ assert '1200 sheets/hour' in p.locator('.finMetrics').inner_text()
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.finish.belt===650")
  assert not errors
  print('Browser tests passed')

@@ -1,5 +1,9 @@
-Omega CNC Studio 2.0.0
+Omega CNC Studio 2.1.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.1 or later to retain finishing fields and the PAP-026 conveyor.
+Import finishing setup JSON through New CNC machine. Save full .ocnc files
+before upgrades to retain custom project logic and notes.
 
 Use 2.0 or later for guide measurements and virtual commissioning records.
 Back up projects before upgrading. Open Setup guide in a supported project

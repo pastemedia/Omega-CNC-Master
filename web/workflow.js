@@ -83,6 +83,13 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.finish){
+  test('Finishing setup',18,()=>{
+   const r=finishPlan(p),failed=finishChecks(p).filter(row=>row[3]==='Mismatch')
+   if(failed.length)throw Error(failed.length+' virtual PLC mismatches')
+   return r.units+' '+finishProfiles[p.id][3]+' · virtual lamp and alarm checks matched'
+  })
+ }
  if(p.linuxSetup||p.grblSetup){
   try{
    const a=axisExport(p)
@@ -297,6 +304,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Set up finishing equipment','Choose New CNC machine. Select a paper cutter, folder, perfect binder, creaser, sheet conveyor or automatic feeder. Enter verified job dimensions. Setup guide shows run estimates and simulated faults.'],
+ ['Plan sheet transport','Enter sheet width across the belt and length along it. The interval uses sheet length plus the gap at the entered speed. Rate estimates assume steady motion and exclude downtime, separation delays and downstream equipment.'],
+ ['Review finishing logic','Use PLC & HMI to inspect the virtual networks. Setup guide compares ready lamp Q0 and latched alarm A0 under eleven scenarios. A match cannot verify physical safeguards. Save .ocnc for all settings. Setup JSON recreates a separate project with the original training logic.'],
  ['Follow the setup guide','Choose New CNC machine, select a router, laser or vinyl plotter, and enter measured limits. Review wiring and create a setup project. Choose each section in Setup guide and apply changes before returning. Save project to resume later.'],
  ['Record calibration measurements','Open Axis calibration in Setup guide. Enter a target and tolerance in mm and three to twenty measurements separated by spaces. Record each linear axis separately. A scale suggestion is for review only. Changed machine settings can invalidate readings.'],
  ['Document a virtual review','Choose Virtual commissioning to exercise the built-in training PLC. Inspect undetected faults. Download Printable setup report and print to PDF if needed. It includes private notes and service history. Save the .ocnc file separately for editing.'],
@@ -344,13 +354,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

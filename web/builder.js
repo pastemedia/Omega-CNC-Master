@@ -123,14 +123,15 @@ function machineBuilder(previous=null){
  const select=(id,label,values)=>'<label>'+label+'<select id="mb_'+id+'">'+values.map(([v,title])=>'<option value="'+esc(v)+'">'+esc(title)+'</option>').join('')+'</select></label>'
  const options=list=>list.map(v=>[v,v])
  const field=(key,label,type='text')=>'<label>'+label+'<input id="mb_'+key+'" type="'+type+'" maxlength="80" step="any"></label>'
- show('New CNC Machine Wizard','<div id="builder"><p>Start a separate setup project. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
+ show('New CNC Machine Wizard','<div id="builder"><p>Choose a machine type first. Finishing machines open a separate job form. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
  '<div class="row"><button id="mb_load">Import machine file</button></div><h3>1 · Equipment</h3><div class="fields">'+
- field('machineModel','Machine name')+field('make','Manufacturer')+select('id','Machine type',Object.entries(cncFamilies).map(([v,[title]])=>[v,title]))+select('controller','Simulation format',[])+
+ field('machineModel','Machine name')+field('make','Manufacturer')+select('id','Machine type',Object.entries({...cncFamilies,...finishProfiles}).map(([v,[title]])=>[v,title]))+select('controller','Simulation format',[])+
  select('board','Controller study',options(Object.keys(platforms)))+field('revision','Board revision')+field('firmware','Firmware version')+select('drive','Drive interface',options(driveTypes))+select('limit','Limit contacts',options(switchTypes))+'</div>'+
  '<h3>2 · Motion limits</h3><div class="fields">'+['X','Y','Z'].map(a=>field('travel'+a,a+' travel · mm','number')).join('')+field('maxFeed','Feed ceiling · mm/min','number')+'</div><p id="mb_error" class="bad" role="alert"></p><button class="primary" id="mb_build">Review wiring</button></div>')
  const el=k=>$('#mb_'+k)
  function typeChanged(){
   const id=el('id').value
+  if(Object.hasOwn(finishProfiles,id)){finishForm(id);return}
   el('controller').replaceChildren(...cncFamilies[id][1].map(v=>new Option(v,v)))
   el('travelZ').parentNode.hidden=id!=='CNC-002'
   el('board').value=unoTarget
@@ -141,7 +142,7 @@ function machineBuilder(previous=null){
   for(const k of [...machineValues,'board'])if(el(k))el(k).value=previous[k]
   el('drive').value=previous.driverType;el('limit').value=previous.limitType
  }
- el('load').onclick=()=>pick('.json',s=>wiringLab(newMachine(JSON.parse(s)),true))
+ el('load').onclick=()=>pick('.json',s=>{const data=JSON.parse(s);if(data?.format==='Omega finishing setup')openFinish(readFinishFile(data));else wiringLab(newMachine(data),true)})
  el('build').onclick=()=>{
   try{
    const id=el('id').value,axes=id==='CNC-002'?3:2

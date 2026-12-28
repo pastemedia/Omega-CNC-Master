@@ -142,3 +142,8 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #guideFlow strong{font-size:12px;color:#126d66;background:#e1f5ef;padding:6px 10px;border-radius:8px}
 #guideFlow .attention{color:#874a0a;background:#fff1df}
 #guideFlow button:hover{background:#f1f8fa;border-color:#126d66}
+.finMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:12px 0}
+.finMetrics div{background:#edf5f8;padding:14px;border-radius:8px;color:#496275}
+.finMetrics b{display:block;margin-top:5px;font-size:17px;color:#08695e}
+#finTable{width:100%;border-collapse:collapse;text-align:left}
+#finTable td,#finTable th{padding:9px;border-bottom:1px solid #e3eaf0}

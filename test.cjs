@@ -1,10 +1,10 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
-assert.equal(library.length,200)
-assert.equal(new Set(library.map(t=>t.id)).size,200)
+assert.equal(library.length,201)
+assert.equal(new Set(library.map(t=>t.id)).size,201)
 const stats={}
 for(let t of library){
  const p=defaults(t.id),r=plan(p)
@@ -621,5 +621,22 @@ assert.deepEqual(archiveProjects(projectArchive([{p:p20}]))[0].guide,p20.guide)
 const html20=guideReport({...p20,notes:'<script>bad()</script>'})
 assert(!html20.includes('<script>'))
 for(const s of ['UNDETECTED','Base wiring','Expansion study','Within tolerance','Private operator','Private record','<svg'])assert(html20.includes(s),s)
+const fields21={machineModel:'Press room',make:'Example',revision:'A',firmware:'study',W:600,H:400,w:200,h:100,q:120,m:0,panels:3,pages:128,caliper:.1,glue:1,allowance:2,marks:[100,310],belt:650,speed:9,spacing:50,capacity:600}
+for(const id of Object.keys(finishProfiles)){
+ const p=finishProject(id,fields21)
+ assert.deepEqual(readFinishFile(JSON.parse(JSON.stringify(finishFile(p)))),p)
+ assert.deepEqual(archiveProjects(projectArchive([{p}]))[0],p)
+ assert.equal(finishChecks(p).length,11)
+ assert(finishChecks(p).every(v=>v[3]==='Match'))
+ assert(finishChecks({...p,rungs:[]}).some(v=>v[3]==='Mismatch'))
+ assert(finishReport(p).includes('Virtual PLC checks'))
+ assert(!finishReport({...p,machineModel:'<script>bad()</script>'}).includes('<script>'))
+ if(id==='PAP-001')assert.equal(finishPlan(p).units,10)
+ if(id==='PAP-026')assert.equal(finishPlan(p).rate,1200)
+ if(id==='PAP-019')assert(finishReport(p).includes('100 / 210 / 290'))
+}
+for(const [id,v] of [['PAP-026',{belt:500}],['PAP-019',{marks:[12,12]}],['PAP-019',{marks:[600]}],['PAP-013',{speed:0}],['BND-013',{pages:23}],['BND-001',{panels:1}],['PAP-001',{w:900}]]){
+ assert.throws(()=>finishProject(id,{...fields21,...v}))
+}
 console.log('OK')
 `)
