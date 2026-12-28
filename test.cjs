@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -805,5 +805,28 @@ uf14.writeUInt32LE(0xe48bff56,28)
 const other27=Buffer.from(uf14)
 other27[42]=255
 assert.equal(compareImages('RP2040',uf14,other27).first,10)
+const diag28=configDiagnostics(project27,{X_LIMIT:['Low','High'],Y_LIMIT:['High','Low'],Z_LIMIT:['High','High']})
+assert.deepEqual(diag28.inputs.map(a=>a.state),['Match','Inverted','No transition'])
+assert(configParameters(diag28).includes('$100,X steps/mm,200,200,Match'))
+assert(configParameters(configDiagnostics(lin19)).includes('LinuxCNC joint'))
+assert.throws(()=>configPinDraft(project27,'X_STEP','D4'))
+const swap28=configPinDraft(lin19,'X_STEP',checkedDesign(lin19).map.Y_STEP)
+assert.equal(checkedDesign(swap28).map.Y_STEP,checkedDesign(lin19).map.X_STEP)
+assert.notEqual(guideKey(swap28),guideKey(lin19))
+assert.equal(configPins(p25).find(v=>v.signal==='X_LIMIT').destinations,'J2.1')
+assert(configPins(project17).some(v=>v.terminal==='Expansion'))
+const backup28=machineFile(project27),changed28=structuredClone(project27)
+changed28.grblSetup.rows[0].accel=45
+const review28=restoreReview(changed28,backup28)
+assert.deepEqual(review28.changes,[{path:'worksheet.rows.0.accel',label:'X · Acceleration · mm/s²',current:45,backup:30}])
+assert.deepEqual(review28.blocks,[])
+assert(restoreReview(project27,machineFile(base18)).blocks.includes('Missing backup section · components'))
+assert(restoreReview(project27,{...backup28,version:1}).blocks.includes('Inconsistent backup section · components'))
+assert.deepEqual(machineFile(review28.copy),backup28)
+assert.equal(review28.copy.preparation,undefined)
+assert.equal(changed28.grblSetup.rows[0].accel,45)
+assert(restoreReview({...project27,revision:'R4'},backup28).blocks.includes('Different revision'))
+assert(restoreReview({...project27,firmware:''},backup28).blocks.includes('Missing firmware'))
+assert.throws(()=>restoreReview(project27,{...backup28,hardware:{}}))
 console.log('OK')
 `)

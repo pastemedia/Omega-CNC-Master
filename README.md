@@ -1,10 +1,18 @@
-# Omega CNC Studio | 2.7.0 · Offline planning
+# Omega CNC Studio | 2.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.8.0 · Firmware builder and parameter backups
+
+1. Complete **Axis setup** for an Uno GRBL or LinuxCNC XYZ router. Open **Firmware builder** to edit feed, acceleration, motor sign and home direction. Check pulse rates, then export a GRBL register comparison or LinuxCNC joint CSV. The GRBL comparison uses the saved Chip setup report where available. CSV files are review worksheets only.
+2. Map controller pins. Occupied pins swap and AVR GRBL assignments stay locked. Select matching expansion ports after adding modules in **Motherboard**. Inspect the terminal destinations and export **I/O map CSV**. Other controller profiles support signal planning only.
+3. Enter recorded idle and triggered logic levels and export **Diagnostic JSON**. Inverted readings and missing transitions indicate possible issues. Readings are temporary. Apply configuration before leaving, then save the project. Existing calibration, simulation and chip records may need review.
+4. Use **Back up parameters** to export an Omega machine definition for a supported generic machine. **Compare backup** lists differences against the draft. Identity conflicts, missing revisions or missing configuration sections block a restored copy. Keep a full .ocnc project for your artwork, PLC, notes and measurements. A machine definition covers modeled parameters only.
+5. Use **Download restored copy** to get a new setup project with sample geometry. Verify its settings independently before reusing any values. No firmware build, hardware read, parameter write or physical test occurs.
 
 ## New in 2.7.0 · Fresh-chip wizard
 
@@ -191,7 +199,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 61 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 64 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

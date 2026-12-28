@@ -1,5 +1,9 @@
-Omega CNC Studio 2.7.0
+Omega CNC Studio 2.8.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.8 for the firmware builder and machine backup comparison.
+Download temporary input diagnostics before leaving the tab. Keep your
+full project separately. Restored copies use new sample geometry.
 
 Use 2.7 or later to retain programming plans and saved GRBL comparisons.
 Back up projects first. Apply setup before saving. Export session-only file

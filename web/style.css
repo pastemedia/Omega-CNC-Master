@@ -186,3 +186,15 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #bp_summary summary{cursor:pointer;color:#08796e;font-weight:600;padding:12px 0}
 #bp_checks .spread{border-bottom:1px solid #dbe4ed;padding:9px 0}
 #bp_checks b{color:#186a67}
+
+.cf_scroll{overflow:auto;max-height:420px;margin:12px 0}
+.cf_scroll table{width:100%;border-collapse:collapse;text-align:left}
+.cf_scroll th,.cf_scroll td{padding:8px;border-bottom:1px solid #dbe4ed;overflow-wrap:anywhere}
+.cf_scroll th{background:#edf4f7;color:#294661}
+.cf_scroll select,.cf_scroll input{min-width:100px;max-width:160px;margin:0}
+#cf_status{font-weight:600;margin:14px 0;color:#126761}
+#cf_diff td{max-width:320px}
+
+#cf_status.bad{color:#a32620}
+#cf_map{max-height:650px}
+#cf_diff small{color:#556678}

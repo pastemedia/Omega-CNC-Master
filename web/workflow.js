@@ -315,6 +315,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Build controller settings','In Firmware builder adjust the axis rates, acceleration and direction after completing Axis setup. Review pulse rates and download the parameter CSV. Apply configuration and save the project. No firmware is installed.'],
+ ['Compare a parameter backup','Use Back up parameters to capture a machine definition. Compare backup lists differences against your draft. Review the identity fields and download a restored setup copy separately. Job geometry, calibration and PLC logic stay outside the backup.'],
+ ['Diagnose recorded limits','Check the I/O map and record the idle and triggered logic levels for each limit from prior observations. Compare the state with the expected active level. Export Diagnostic JSON before leaving or editing the map.'],
  ['Plan a fresh chip','In Chip setup choose Start plan and select the physical target and programmer interface. Confirm board logic levels and clock reference against the build manifest. Record the supply and reset circuit. Apply setup and save.'],
  ['Compare firmware files','In Chip setup choose a local HEX or UF2 build on a supported target. Select an independent readback in the same format. The review compares every addressed byte and counts missing, different and extra bytes. File equality cannot verify authenticity or which device was read.'],
  ['Review GRBL readback','Use the Uno GRBL XYZ worksheet and Driver & sensor setup. In Chip setup paste a single saved GRBL settings report. Expand the comparison and resolve differences against your records. Export Programming review JSON before leaving. No controller commands are issued.'],
@@ -383,13 +386,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
