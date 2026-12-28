@@ -1,10 +1,14 @@
-# Omega CNC Studio 4.8.0 engineering assessment
+# Omega CNC Studio 4.9.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
+## Motherboard routing
+
+The two-face router grows each net on a 0.5 mm grid with 0.25 mm tracks and 0.8 mm vias drilled at 0.4 mm. These are illustrative geometry assumptions. A second pass reconstructs touching copper on each face, including through-hole links, and checks a 0.2 mm different-net gap. Each bypass distance is a straight line between the MCU supply pad and capacitor supply pad. The 6 mm screen cannot assess bypass loop impedance. J2 uses a custom sequence. Link checks do not establish compatibility with a programmer cable. Rail continuity does not establish current capacity. No thermal, impedance, insulation or physical verification is included. All manufacturing remains blocked.
+
 ## Fresh-chip studies
 
-Nine controller profiles share a programming plan and manual observation checks. The ATmega328P DIP-28 and PIC16F887 DIP-40 studies use generic through-hole geometry and passive schematic symbols. Unassigned pins are marked unused for the study. Analog references, actual package, decoupling, oscillator stability, supply sequencing, programmer isolation, protection and boot configuration need independent review. The PCB has open nets by design. KiCad schematic checks cover connectivity only. The DIP packages are standalone design alternatives and may differ from the fitted controller package. No physical tests, device writes or compliance assessment are performed.
+Nine controller profiles share a programming plan and manual observation checks. The ATmega328P DIP-28 and PIC16F887 DIP-40 studies use generic through-hole geometry and passive schematic symbols. Unassigned pins are marked unused for the study. Analog references, actual package, decoupling, oscillator stability, supply sequencing, programmer isolation, protection and boot configuration need independent review. The source PCB has open nets by design. The separate Trial PCB may contain unresolved connections. KiCad schematic checks cover connectivity only. The DIP packages are standalone design alternatives and may differ from the fitted controller package. No physical tests, device writes or compliance assessment are performed.
 
 ## Signal carrier routing
 
@@ -83,7 +87,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 3.8.0 and 4.8.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 3.8.0 and 4.9.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

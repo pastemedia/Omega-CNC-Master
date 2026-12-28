@@ -1,12 +1,22 @@
-# Omega CNC Studio | 4.8.0 · Offline planning
+# Omega CNC Studio | 4.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.8.0 · Fresh chip
+## New in 4.9.0 · Motherboard routing review
+
+Open **Fresh chip** on an eligible ATmega328P DIP-28 or PIC16F887 DIP-40 study and select **Route motherboard**. Choose a net and face to inspect the proposed copper. Every change to study inputs clears the preview. The ZIP regenerates the trial from current values.
+
+- Review separate VCC and GND pad groups, bypass distances and the custom J2 programming order. The connectivity check reconstructs links on both faces regardless of which face is displayed.
+- Extract **Chip ZIP** into a new folder. Keep the local Omega libraries with both projects. Motherboard.kicad_pro contains the schematic and blank layout. Trial.kicad_pro contains the routing proposal. Open Readiness.txt, Connectivity.csv, Bypass.csv and Programming.csv before reviewing the copper in KiCad.
+- STM32F103C8 studies include an LQFP-48 pin map, SWD labels and a top view. Motherboard routing remains limited to the two DIP designs.
+
+The trials are blocked for manufacture. Verify the programmer pinout and shared signals, actual packages, current paths, clearances, crystal and bypass layout, protection and return paths independently. Run KiCad checks using the intended design rules. Do not fabricate or energize these studies.
+
+## 4.8.0 · Fresh chip
 
 Open **Board studio** to select and apply a controller. Open **Fresh chip** directly or through Guided build. Reload after changing the project. Fresh chip imports a saved Chip setup plan when available.
 
@@ -16,7 +26,7 @@ Open **Board studio** to select and apply a controller. Open **Fresh chip** dire
 4. **Bench** compares independently recorded clock and rail readings against a user tolerance. Changes to relevant inputs clear readings. **Apply study** preserves the separate Chip setup plan. **Apply and open chip setup** copies the plan and restarts review stages. Save the project.
 5. **Chip ZIP** includes findings, pin assignments and measurement tables. DIP-28 ATmega328P (Uno or Nano mapping) and DIP-40 PIC16F887 can include a package diagram and an unrouted KiCad motherboard study. Select fresh chip, external regulated supply, external reset network and crystal with the profile voltage, clock and component values. Extract the entire archive before opening Motherboard.kicad_pro. J1 follows the Board studio carrier and J2 lists programming signals in a custom order.
 
-The other six profiles provide logical worksheets. ESP32 and Teensy profiles require modules or assemblies. No physical programming, routing of motherboard tracks, production footprints or electrical qualification is included. Do not fabricate or connect these drafts.
+The other six profiles provide worksheets. ESP32 and Teensy profiles require modules or assemblies. Physical programming, production footprints and electrical qualification remain outside this release. Do not fabricate or connect these drafts.
 
 ## 4.7.0 · Board studio routing review
 

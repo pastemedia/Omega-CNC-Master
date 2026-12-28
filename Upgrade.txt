@@ -1,6 +1,7 @@
-Omega CNC Studio 4.8.0
+Omega CNC Studio 4.9.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 4.9 or later for routed motherboard studies.
 Use 4.8 or later to preserve fresh-chip design studies.
 Use 4.7 or later to preserve Board studio routing preferences.
 Use 4.6 or later to preserve harness duct and termination settings.

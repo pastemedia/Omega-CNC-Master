@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','fresh','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1556,8 +1556,26 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    assert.equal(r.pins[board==='PIC'?18:3].pin,board==='PIC'?'RD0':'D2')
    assert(files['Motherboard.kicad_sch'].includes('28 pF'))
    assert(!files['Motherboard.kicad_pcb'].includes('(segment '))
+   assert(files['Trial.kicad_pcb'].includes('(segment '))
+   const m=freshCad(p,r,true)
+   assert.equal(m.audit.status,'Manufacturing blocked')
+   assert.equal(m.audit.open.length,0)
+   assert(m.audit.power.every(row=>row[2]===1))
+   assert(m.audit.minGap>=.2)
+   assert(m.audit.bypass.every(row=>row[2]<=6))
+   const broken={...m.route,paths:m.route.paths.filter(a=>a.net!=='GND')}
+   assert(motherAudit(m.pads,m.nets,broken,r).open.includes('GND'))
+   const wrong=m.pads.map(a=>a.ref==='J2.1'?{...a,net:'GND'}:a)
+   assert.equal(motherAudit(wrong,m.nets,m.route,r).probe[0][4],'Check')
+   assert(files['Readiness.txt'].includes('Manufacturing blocked'))
    assert(buildFiles({...p,fresh:v})['Fresh/Package.svg'])
   }else assert(!files['Motherboard.kicad_pcb'])
+  if(board==='STM32'){
+   assert.equal(r.pins.length,48)
+   assert.equal(r.pins[33].probe,'SWDIO')
+   assert.equal(r.pins[36].probe,'SWCLK')
+   assert(files['Package.svg'].includes('LQFP-48'))
+  }
   v.plan.rail='Onboard regulator'
   Object.assign(v,{input:12,drop:1,thermal:0.2,railRead:2,freqRead:1})
   const a=freshReview(p,v)

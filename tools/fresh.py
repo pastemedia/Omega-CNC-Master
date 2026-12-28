@@ -37,16 +37,28 @@ with sync_playwright() as w:
  assert 'Outside tolerance' in p.inner_text('#fcAlert')
  fill('freqRead',16)
  assert 'Outside tolerance' not in p.inner_text('#fcAlert')
+ p.locator('#fcRun').click()
+ assert '0 open nets' in p.inner_text('#fcTrial')
+ assert 'Manufacturing blocked' in p.inner_text('#fcTrial')
+ p.locator('#mrNet').select_option('VCC')
+ assert p.locator('#mrMap polyline').count()>0
+ p.locator('#mrFace').select_option('B.Cu')
+ assert 'F.Cu' not in p.locator('#mrMap').inner_text()
+ p.locator('#mrNet').select_option('All')
+ p.locator('#mrFace').select_option('Both')
  if os.environ.get('FRESH_SCREEN'):
-  p.set_viewport_size({'width':1500,'height':1650})
+  p.set_viewport_size({'width':1500,'height':3000})
   p.evaluate('scrollTo(0,0)')
-  p.locator('.mbGrid').screenshot(path=os.environ['FRESH_SCREEN'])
+  p.locator('#fcRouting').screenshot(path=os.environ['FRESH_SCREEN'])
  with p.expect_download() as z:p.locator('#fcZip').click()
  with zipfile.ZipFile(z.value.path()) as f:
   import xml.etree.ElementTree as ET
   ET.fromstring(f.read('Package.svg'))
   assert len(f.read('Pins.csv').splitlines())==29
   assert b'28 pF' in f.read('Motherboard.kicad_sch')
+  ET.fromstring(f.read('Trial.svg'))
+  assert json.loads(f.read('Readiness.json'))['open']==[]
+  assert b'(segment ' in f.read('Trial.kicad_pcb')
   assert 'Omega.pretty/U1.kicad_mod' in f.namelist()
   assert not f.testzip()
  p.locator('#fcTransfer').click()
