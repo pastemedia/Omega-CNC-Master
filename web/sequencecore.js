@@ -195,7 +195,7 @@ function scFiles(p,raw){
 }
 function scView(){
  return `<div class="spread"><h2>Sequence firmware</h2><div class="row">
- <button id="scCell">Copy station timings</button><button id="scLoad">Import sequence</button><button id="scZip">C project ZIP</button><button class="primary" id="scApply">Apply sequence</button></div></div>
+ <button id="scCell">Copy station timings</button><button id="scLoad">Import sequence</button><button id="scZip">C project ZIP</button><button class="primary" id="scApply">Apply sequence</button>${ebTargets[job.board]?'<button id="scBuild">Apply and build</button>':''}</div></div>
  <p>Virtual tags only · No device writes. Apply and save before leaving. A stage needs a sustained input before and throughout its output hold. Copying station timings creates work and transfer stages, without the station enable logic.</p>
  <div class="scGrid"><div><div class="panel"><div class="spread"><h3 id="scPart"></h3><button id="scTarget">Reset target timing</button></div>
  <div class="scFields" id="scTiming"></div><p id="scSummary"></p></div>
@@ -232,6 +232,7 @@ function startSequenceCore(){
   el('Step').disabled=el('Next').disabled=el('Last').disabled=cursor===frames.length-1
  }
  function check(){
+  if(el('Build'))el('Build').disabled=true
   el('Zip').disabled=el('Apply').disabled=true
   el('Debug').hidden=true
   el('Summary').textContent=el('Report').textContent=el('Code').textContent=el('Error').textContent=''
@@ -247,6 +248,7 @@ function startSequenceCore(){
    el('Code').textContent=scSource(v)
    el('Debug').hidden=false
    showFrame()
+   if(el('Build'))el('Build').disabled=false
    el('Zip').disabled=el('Apply').disabled=false
   }catch(e){el('Error').textContent=e.message}
  }
@@ -310,11 +312,16 @@ function startSequenceCore(){
  }
  el('Cell').onclick=()=>safe(()=>replace(scFromCell(p)))
  el('Load').onclick=()=>pick('.json',text=>replace(JSON.parse(text)))
- el('Apply').onclick=()=>safe(()=>{
+ function applySequence(){
   scTarget(p,draft)
   job=validate({...p,sequenceCore:scClean(draft)})
   markDirty()
-  toast('Sequence applied. Save the project.')
+ }
+ el('Apply').onclick=()=>safe(()=>{applySequence();toast('Sequence applied. Save the project.')})
+ if(el('Build'))el('Build').onclick=()=>safe(()=>{
+  applySequence()
+  if(guidedMode)buildGo(35)
+  else{tab=35;editor();scrollTo(0,0)}
  })
  el('Zip').onclick=()=>safe(()=>download('Omega-controller.zip',engineeringZip(scFiles(p,draft)),'application/zip'))
  render()

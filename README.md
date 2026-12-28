@@ -1,12 +1,23 @@
-# Omega CNC Studio | 4.1.0 · Offline planning
+# Omega CNC Studio | 4.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.1.0 · Sequence firmware
+## New in 4.2.0 · Embedded firmware build
+
+**Firmware build** links a memory-only controller test program for Uno R3 or Nano Classic (ATmega328P) and Mega 2560 (ATmega2560). Other targets retain portable C export and virtual diagnostics.
+
+1. In **Sequence firmware**, apply a sequence. Open **Firmware build** directly or from Guided build. Review the chip, bootloader and stack reserves. Set optimization and map logical signals to independent input and output memory banks. Selecting an occupied bit swaps assignments. Low inverts that channel. Guard and stop are independent sample fields.
+2. On Windows, install a trusted AVR-GCC toolchain with avr-libc and binutils separately. Choose **Compile with AVR-GCC** and select its local avr-gcc.exe. The desktop app uses a temporary directory and does not invoke a shell. In the offline browser, use **Build ZIP**, extract the archive and follow Instructions.txt. Load build.elf to inspect the result.
+3. Check flash and static RAM usage against the assumed reserves. Compare an Intel HEX made from the same build against all ELF load bytes. The CRC and build ID assist comparison only. Never use them to establish authenticity.
+4. Choose **Apply build** and save the project to retain the ELF. The guided ZIP includes the applied build. A changed sequence, board, configuration, wiring profile or firmware revision can require rebuilding. Use **Reset build profile** after a board change.
+
+The linked program exchanges samples through RAM only. No GPIO, clock initialization, guard circuitry, autonomous watchdog or physical motion. Do not program a device with the test build. No stack high-water measurement or hardware validation is performed.
+
+## 4.1.0 · Sequence firmware
 
 1. Choose **Sequence firmware** in a supported controller project or Guided build. Use **Copy station timings** to turn an applied Machine builder sequence into pairs of work and transfer stages. This copies durations and sensor and output tags only. Review the new sequence separately from the original station logic.
 2. Set the illustrative timer input clock, divisor, scan interval, consecutive stable samples, overdue threshold and cycle count. Each of up to 16 stages waits for its input, then requests one virtual output for the hold duration. Timeout includes input filtering. Each transition has an off scan. A high input may qualify again without a new edge.

@@ -39,7 +39,7 @@ jobs:
           avr-ld -m avr5 -Ttext=0 -o dist/switch.elf dist/switch.o
           avr-objcopy -O binary -j .text dist/switch.elf dist/switch.bin
           node tools/check-switch.cjs dist/switch.bin
-          OMEGA_AVR=dist OMEGA_CORE=dist node test.cjs
+          OMEGA_AVR=dist OMEGA_CORE=dist OMEGA_EMBED=dist node test.cjs
           sh tools/check-core.sh dist
           avr-gcc -mmcu=atmega328p -Os -std=c99 -Wall -Werror -c dist/target2/controller.c -o dist/uno.o
           avr-gcc -mmcu=atmega2560 -Os -std=c99 -Wall -Werror -c dist/target3/controller.c -o dist/mega.o
@@ -55,6 +55,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/boardstudio.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
+          OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
           for source in dist/home*.S; do
             base="${source%.S}"
             avr-as -mmcu=atmega328p -o "$base.o" "$source"
@@ -66,15 +67,15 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 4.0.0 for browser profile migration checks
+      - name: Load 4.1.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 2b093303482176a7e8ea7fb840d77028c9f5b4f5
+          ref: a5dd4e4221eff374b6b055815fe2d5fcacd6e2d0
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 4.0.0 projects, drafts, backups and CAD exchange
+      - name: Check 4.1.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -142,7 +143,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.1.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.2.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -156,9 +157,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.1.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.1.0 — Offline planning" \
-            --notes "Visual sequence editor, timer models, digital waveforms, injected faults and C99 logic with desktop replay. No device drivers or flash image. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.1.0 --dir check
+          gh release create v4.2.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.2.0 — Offline planning" \
+            --notes "AVR-GCC build integration for Uno R3, Nano Classic and Mega 2560, memory-only adapters, ELF budgets and HEX comparison. Install AVR-GCC separately. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.2.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

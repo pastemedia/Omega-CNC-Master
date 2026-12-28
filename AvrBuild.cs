@@ -1,0 +1,91 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows;
+using Microsoft.Web.WebView2.Core;
+
+namespace Omega;
+
+internal sealed class AvrBuild(Window owner)
+{
+    public bool Busy { get; private set; }
+
+    public async void Handle(object sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        if(args.Source!="https://omega.invalid/index.html")return;
+        string msg;
+        try { msg=args.TryGetWebMessageAsString(); } catch { return; }
+        if(!msg.StartsWith("avrbuild:",StringComparison.Ordinal))return;
+        var core=(CoreWebView2)sender;
+        string id="";
+        void Reply(string elf,string error)=>core.PostWebMessageAsJson(JsonSerializer.Serialize(new {avrBuild=id,elf,error}));
+        bool acquired=false;
+        try
+        {
+            using var request=JsonDocument.Parse(msg[9..]);
+            var root=request.RootElement;
+            id=Guid.Parse(root.GetProperty("id").GetString()).ToString();
+            if(Busy)throw new IOException("Another build is running.");
+            Busy=acquired=true;
+            var mcu=root.GetProperty("mcu").GetString();
+            var opt=root.GetProperty("opt").GetString();
+            var code=root.GetProperty("source").GetString();
+            Validate(mcu,opt,code);
+            var picker=new Microsoft.Win32.OpenFileDialog {
+                Title="Select avr-gcc.exe from a trusted AVR toolchain for "+mcu,
+                Filter="AVR GCC|avr-gcc.exe",CheckFileExists=true,RestoreDirectory=true
+            };
+            if(picker.ShowDialog(owner)!=true){Reply(null,"Build cancelled.");return;}
+            var path=picker.FileName;
+            if(!Path.GetFileName(path).Equals("avr-gcc.exe",StringComparison.OrdinalIgnoreCase)||new Uri(path).IsUnc)
+                throw new IOException("Select a local avr-gcc.exe installation.");
+            Reply(Convert.ToBase64String(await Compile(path,mcu,opt,code)),null);
+        }
+        catch(Exception e){ Reply(null,e.Message); }
+        finally{ if(acquired)Busy=false; }
+    }
+
+    private static void Validate(string mcu,string opt,string code)
+    {
+        if(mcu is not ("atmega328p" or "atmega2560")||opt is not ("2" or "s")||
+           string.IsNullOrEmpty(code)||code.Length>24000||code.Contains('\\')||code.Contains("??"))
+            throw new InvalidDataException("Invalid build request.");
+        foreach(var line in code.Split('\n')){
+            if(!line.Contains('#'))continue;
+            if(line is "#include <stdint.h>" or "#include <avr/pgmspace.h>" or "#ifndef OMEGA_HOST" or "#endif")continue;
+            if(!line.StartsWith("#define OMEGA_",StringComparison.Ordinal)||line.LastIndexOf('#')!=0)
+                throw new InvalidDataException("Unexpected compiler directive.");
+        }
+    }
+    internal static async Task<byte[]> Compile(string path,string mcu,string opt,string code)
+    {
+        Validate(mcu,opt,code);
+        var folder=Directory.CreateTempSubdirectory("OmegaAVR").FullName;
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder,"build.c"),code);
+            var start=new ProcessStartInfo(path){
+                WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,
+                ArgumentList={"-std=c99","-Wall","-Werror","-O"+opt,"-mmcu="+mcu,"build.c","-o","build.elf"}
+            };
+            start.Environment["PATH"]=Path.GetDirectoryName(path)+Path.PathSeparator+Environment.GetEnvironmentVariable("PATH");
+            using var process=Process.Start(start);
+            var errors=process.StandardError.ReadToEndAsync();
+            using var limit=new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            try{ await process.WaitForExitAsync(limit.Token); }
+            catch(OperationCanceledException){
+                if(!process.HasExited)process.Kill(true);
+                throw new IOException("AVR compiler timed out.");
+            }
+            var log=await errors;
+            if(process.ExitCode!=0)throw new IOException("AVR-GCC failed. "+log[..Math.Min(log.Length,1800)]);
+            var file=Path.Combine(folder,"build.elf");
+            if(new FileInfo(file).Length>65536)throw new IOException("Unexpected ELF size.");
+            return await File.ReadAllBytesAsync(file);
+        }
+        finally{try{Directory.Delete(folder,true);}catch(IOException){}}
+    }
+}

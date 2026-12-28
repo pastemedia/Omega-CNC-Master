@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,15,16,28,34,17,31,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,15,16,28,34,35,17,31,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -64,6 +64,12 @@ function buildReview(p){
    const target=scTarget(p,p.sequenceCore),tests=scChecks(p.sequenceCore)
    return tests.every(t=>t.pass)?['Simulated',target.part+' · '+tests.length+' checks passed']:['Review','Check failed simulations.']
   })
+  if(ebTargets[p.board])add(35,'Firmware build','Compile the applied sequence or import a matching AVR ELF.',()=>{
+   if(!p.embedded?.elf)return
+   if(p.embedded.board!==p.board)return ['Outdated','Reset the target profile and rebuild.']
+   const r=ebInspect(ebRecipe(p,p.embedded),Uint8Array.from(atob(p.embedded.elf),c=>c.charCodeAt(0)))
+   return [r.fit?'Recorded':'Review',r.flash+' B flash · '+r.ram+' B static RAM · '+(r.fit?'within reserves':'budget exceeded')]
+  })
   add(17,'Motor settings','Check drive interface, axis scaling and limits.',()=>{
    if(axisMode(p)&&!p[axisMode(p)])return
    const a=axisExport(p)
@@ -126,6 +132,7 @@ function buildFiles(project){
  files['Machine.ocnc']=json({version:7,project:p})
  if(p.boardStudio)include('Board',()=>mbFiles(p))
  if(p.fwScript&&p.fwScript.targets.includes(p.board))include('Simulation',()=>fwFiles(p,p.fwScript))
+ if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
  if(p.sequenceCore)include('Controller',()=>scFiles(p,p.sequenceCore))
  if(p.motionLab)include('Motion',()=>mlFiles(p,p.motionLab))
  if(p.acceptance)include('Commissioning',()=>acFiles(acReview(p,p.acceptance)))
@@ -141,7 +148,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.1.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.2.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false
