@@ -161,3 +161,6 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #lineRun{overflow:auto}
 #lineRun[hidden]{display:none}
 #lineQty{width:150px}
+.shiftFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+#lineFlow summary{cursor:pointer;color:#11695f;font-weight:600;padding:8px 0}
+#lineFlow details label{margin-bottom:6px}

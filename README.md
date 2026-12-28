@@ -1,10 +1,22 @@
-# Omega CNC Studio | 2.2.0 · Offline planning
+# Omega CNC Studio | 2.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.3.0 · Shift planning and line costs
+
+Open **Production line** in a finishing project. Existing lines start with continuous working time, unlimited queues and zero losses and costs.
+
+- Under **Station limits**, enter output storage in units. Zero means unlimited. A completed batch stays at the machine until it fits downstream. The planner flags transfers that cannot finish. The last station has no output buffer.
+- Enter a whole reject percentage from 0 to 90. Each cycle adds that percentage to a running total. At 100%, the entire cycle output is discarded and the balance carries forward. Each station runs until it has supplied enough good units. Rejections and surplus pieces are separate.
+- Set one breakdown start and repair duration per station in staffed minutes from line start. Set shared shift minutes and off time between shifts. All stations pause together during off time, including setup and repairs.
+- Enter price per source sheet, cost per staffed line hour and fixed job cost in one currency. The calculation charges staffed time once for the full line including waits and repairs. It excludes off hours. No exchange rates or automatic prices are assumed.
+- Play the timeline to inspect waiting, blocked, repair and off-shift states. **Schedule CSV** and the printable report include costs and delays. **Apply line** and save the project to retain the scenario.
+
+Example using the five-station book line below with buffers of eight after cutting and six after folding, 5% folder rejects, a four-minute folder repair at minute eight and a ten-minute break every 20 staffed minutes. The model uses 79 sheets for 100 books in 36.9 staffed minutes and 46.9 elapsed minutes. With illustrative INR 5 per sheet, INR 600 per hour and INR 250 fixed, the total is INR 1,014.
 
 ## New in 2.2.0 · Production line designer
 
@@ -143,7 +155,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 46 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 49 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

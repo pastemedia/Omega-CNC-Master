@@ -305,6 +305,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Plan shifts and repairs','Set the shared working minutes per shift and the off time between shifts. In Station limits set a breakdown start and repair time in staffed minutes. Setup, cycles and repairs pause between shifts. Zero repair minutes disables the breakdown.'],
+ ['Check buffer limits','Set the waiting capacity after a station in output units. Zero allows unlimited storage. A station holds a completed batch until the whole batch fits. If a cutter and binder cannot exchange a batch, increase capacity. The blocked column covers the entire run.'],
+ ['Estimate line costs','Enter the source sheet price, line cost per staffed hour and fixed job cost in one currency. Reject percentages accumulate each cycle and discard a complete batch at 100 percent. Each station stops after its last required good batch. Elapsed time includes off hours. Billed hours exclude them. Apply line to retain the estimate.'],
  ['Connect finishing stations','Create a finishing project, then open Production line. The first station uses the current setup. Add station inserts an illustrative rate. Add setup JSON copies the rate and cutter yield from a saved finishing setup. Use arrows to rearrange the line. Check dimensions and handoff compatibility separately.'],
  ['Estimate output','Enter the finished quantity and the hourly rate of each station. Set cutter pieces per sheet and incoming units per book at the binder. The slowest equivalent output rate is highlighted in amber. Setup delays and partly used sheets also affect total time.'],
  ['Play a production line','Drag the timeline or choose Play. Input waiting counts unprocessed material. Each station starts when setup and required inputs are complete. Apply line and save the project to retain the sequence. Download Schedule CSV to compare timings.'],
@@ -358,13 +361,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

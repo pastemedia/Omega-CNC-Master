@@ -1,5 +1,9 @@
-Omega CNC Studio 2.2.0
+Omega CNC Studio 2.3.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.3 or later for buffers, shift schedules, failures, losses and costs.
+Back up .ocnc projects before opening them with older versions. Older line
+plans default to continuous operation without waste, breakdowns or charges.
 
 Use 2.2 or later to retain production lines. Apply line before saving
 the project. Setup JSON contains one machine only. Back up .ocnc files
