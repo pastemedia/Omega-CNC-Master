@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','assembly','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -890,5 +890,31 @@ assert.deepEqual(validate(JSON.parse(files30['Project.ocnc']).project),project27
 assert(files30['Chip-plan.json']&&files30['Harness.csv']&&files30['Wiring.svg'])
 assert(engineeringFiles(p25)['Carrier.kicad_pcb'])
 assert(engineeringZip(files30).size>1000)
+const rig31=rigSettings()
+for(const t of library){
+ const p=defaults(t.id),study=rigPlan(p)
+ assert.equal(study.contact,null,t.id)
+ assert.equal(study.end,sceneRun(p).elapsed)
+ assert.equal(rigFrame(study,study.end).pose.stock,430)
+}
+assert.equal(rigSweep([-100,0,0],[100,0,0],[2,2,2]),.49)
+assert.equal(rigSweep([-100,3,0],[100,3,0],[2,2,2]),null)
+assert.equal(rigSweep([0,0,0],[0,0,0],[2,2,2]),0)
+for(const [config,pair] of [[{thick:25},'Tool / stock'],[{width:380},'Stock / side rails'],[{travel:150},'Tool / fixture'],[{fixture:50},'Stock / fixture'],[{thick:40,gap:50},'Clamp / stock']]){
+ const plan31=rigPlan(project27,{...rig31,...config})
+ assert.equal(plan31.contact.pair,pair)
+ assert.deepEqual(rigFrame(plan31,Math.ceil(plan31.end)).pose,plan31.contact.pose)
+ assert.equal(rigReport(plan31).samples.at(-1).ms,plan31.end)
+ if(config.thick===25)assert(Math.abs(plan31.contact.pose.z-25)<.00001)
+}
+const guard31=rigPlan(project27,rig31,{}, {step:6,fault:'Guard opened'})
+assert.equal(guard31.run.reason,'Guard opened')
+assert.equal(rigFrame(guard31,guard31.end).pose.motor,0)
+assert.equal(rigPlan(project27,rig31,{'Stock present':false}).run.reason,'Stock present timeout')
+assert.throws(()=>rigSettings({...rig31,travel:500}))
+assert.throws(()=>rigSettings({...rig31,gap:NaN}))
+const saved31=validate({...project27,rig:{...rig31,travel:110}})
+assert.deepEqual(archiveProjects(projectArchive([{p:saved31}]))[0].rig,saved31.rig)
+assert.equal(JSON.parse(engineeringFiles(saved31)['Motion-review.json']).settings.travel,110)
 console.log('OK')
 `)

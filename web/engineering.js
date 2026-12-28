@@ -93,6 +93,7 @@ function engineeringFiles(project,levels={},fault=null){
   catch(e){omitted.push(name+' · '+e.message)}
  }
  files['Project.ocnc']=json({version:7,project:p})
+ include('Motion-review.json',()=>rigReport(rigPlan(p,p.rig,levels,fault)))
  files['Station.svg']=sceneSVG(layout,sceneFrame(p,run,run.trace.length))
  files['Cycle.json']=json({source:p.cycleLab?'Saved cycle':'Machine example',blocks,levels,fault,run})
  files['Trace.csv']=csvTable([['Event','Block','Operation','Start ms','End ms','Duration ms','Input','Virtual output','Count','Result'],...run.trace.map(r=>Object.values(r))])
@@ -118,7 +119,7 @@ function engineeringFiles(project,levels={},fault=null){
    include('Connectors.csv',()=>carrierBOM(checkedDesign(p)))
   }
  }else omitted.push('Controller and harness files · choose a supported microcontroller.')
- files['README.txt']=['Omega CNC Studio 3.0.0 · '+p.id+' · '+p.name,
+ files['README.txt']=['Omega CNC Studio 3.1.0 · '+p.id+' · '+p.name,
  'Open Project.ocnc to resume. Includes saved project records and notes. Keep private.',
  'Training only. No machine control, firmware installation or fabrication authorization.',
  'Station.svg is a virtual diagram. Cycle.json includes temporary panel inputs and any stop scenario.',
@@ -127,7 +128,7 @@ function engineeringFiles(project,levels={},fault=null){
  return files
 }
 function engineeringView(){
- return '<div class="spread"><h2>Machine studio</h2><div class="row"><button id="eng_reset">Reset layout</button><button id="eng_apply">Apply layout</button><button class="primary" id="eng_zip">Project ZIP</button></div></div>'+
+ return '<div class="spread"><h2>Machine studio</h2><div class="row"><button id="eng_rig">View 3D motion</button><button id="eng_reset">Reset layout</button><button id="eng_apply">Apply layout</button><button class="primary" id="eng_zip">Project ZIP</button></div></div>'+
  '<p>Drag modules or select a wire to inspect its endpoints. Gold highlights the current event. The panel replays '+(job.cycleLab?'your applied Cycle lab blocks':'the machine example')+'. Virtual signals are separate from physical pins and PLC logic.</p>'+
  '<div id="eng_grid"><div class="panel"><div id="eng_art"></div><p id="eng_status" role="status"></p><input type="range" aria-label="Studio event" min="0" id="eng_seek"><div class="row"><button class="primary" id="eng_play">Play</button><button id="eng_step">Step event</button><button id="eng_home">Rewind</button><button id="eng_stop">Virtual stop</button><button id="eng_guard">Open guard</button></div></div>'+
  '<div class="panel"><h3>Virtual control panel</h3><div id="eng_levels"></div><p>Overrides affect every use of the sensor and rewind the run. Stops are modeled at event entry. Rewind clears an injected stop.</p><h3>Selected module</h3><select id="eng_select" aria-label="Station module"></select><div class="fields"><label>X<input type="number" id="eng_x"></label><label>Y<input type="number" id="eng_y"></label></div><p id="eng_path"></p><p id="eng_warn" class="bad"></p></div></div>'+
@@ -207,6 +208,7 @@ function startEngineering(){
  }
  art.onpointermove=e=>{if(drag){const pt=point(e);move(pt.x-drag.x,pt.y-drag.y)}}
  art.onlostpointercapture=art.onpointerup=art.onpointercancel=()=>{drag=null}
+ el('rig').onclick=()=>{pause();tab=25;editor({levels:{...levels},fault})}
  el('reset').onclick=()=>{layout=sceneNodes(blocks);select(0)}
  const snapshot=()=>validate({...p,diagram:layout.parts})
  el('apply').onclick=()=>safe(()=>{pause();job=snapshot();markDirty();editor();toast('Layout applied. Save the project.')})

@@ -1,4 +1,4 @@
-# Omega CNC Studio 3.0.0 engineering assessment
+# Omega CNC Studio 3.1.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -15,7 +15,8 @@
 | Firmware builder | Check controller CSVs, pin swaps, fixed pins, limit observations, missing sections, identity conflicts and restored definition equality. | Checks are based on declared machine identity and saved files. No verified serial number, controller memory access, firmware compilation, HAL mapping or safe motion validation. |
 | Cycle lab | Exercise every catalog example and reachable action/wait fault sweep. Check nested controls, later-pass injection, deadline equality, late signals, event cap, project round trips and unchanged CAM sequence. | No PLC scan timing, continuous input monitoring, mechanical model, physical outputs or safety validation. Trace count represents executed Count blocks. |
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
-| Persistence | The browser upgrade test loads 2.9.0 and 3.0.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
+| Persistence | The browser upgrade test loads 3.0.0 and 3.1.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 
@@ -97,4 +98,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 2.9.0 Omega.html from commit e07686759f1db8b6a2fd9150386f13411a33f126 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 3.0.0 Omega.html from commit 018037b64c14b9c2532e212bb470e052e3d7f3f6 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

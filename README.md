@@ -1,10 +1,18 @@
-# Omega CNC Studio | 3.0.0 · Offline planning
+# Omega CNC Studio | 3.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 3.1.0 · Interactive 3D assembly
+
+1. Open **3D assembly** for the current Cycle lab timing, or use **View 3D motion** in Machine studio to replay its temporary input overrides and stop condition. Playback starts at the beginning. Drag to orbit, scroll to zoom, or choose a fixed view.
+2. Set stock width and thickness, head travel, tool height, fixture offset and clamp stroke in mm. The training rig has a 900 × 380 mm belt and 380 mm stock length. These illustrative dimensions are independent of job geometry. Load, register and eject move the stock. Processing events use a clamp, descent, gantry pass, lift and release.
+3. Play, pause, change speed or scrub time. The first modeled contact ends replay. Try 25 mm stock at the default 18 mm tool height, then reset dimensions. Use **Motion report** to inspect the event, position and time. Apply dimensions and save to retain them. Machine studio includes Motion-review.json in Project ZIP.
+
+The same training rig serves all machine templates. The display is a kinematic illustration, independent of actual CAM paths and controller commands. Five swept bounding-box checks cover stock against rails, fixture, tool and clamp, plus tool against fixture. Touching counts as contact. No collision-free, safety or manufacturing guarantee is implied.
 
 ## New in 3.0.0 · Machine studio
 
@@ -218,7 +226,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 70 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 73 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.rig)test('3D assembly',25,()=>{
+  const r=rigPlan(p,p.rig)
+  if(r.contact)throw Error(r.contact.pair+' at event '+r.contact.step)
+  if(r.run.reason)throw Error(r.run.reason)
+  return 'Five modeled pairs · illustrative training rig only'
+ })
  if(p.diagram)test('Machine studio',24,()=>{
   const a=sceneLayout(p.cycleLab||labRecipe(p.id),p.diagram),issues=sceneConflicts(a)
   if(issues.length)throw Error(issues.join(' · '))
@@ -325,6 +331,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Orbit the 3D assembly','Open 3D assembly and drag to rotate or scroll to zoom. The shared rig replays your applied Cycle lab blocks or the machine example. Use View 3D motion from Machine studio to carry temporary panel settings into the replay.'],
+ ['Review a contact','Enter dimensions in millimetres. Try a 25 mm thick sheet with an 18 mm tool height. Inspect the first contact with the slider. Check the named pair and event in Motion report. The study is independent from CAM and physical hardware.'],
+ ['Save rig dimensions','Apply dimensions and save the project. The Motion-review.json file inside Project ZIP uses the applied dimensions and the current Machine studio scenario. It describes five bounding-box checks only.'],
  ['Arrange the machine diagram','In Machine studio drag a module or select it and enter X and Y screen coordinates. Resolve overlaps. Apply layout and save. The diagram follows the applied Cycle lab operations and sensors. It is not a scaled mechanical layout.'],
  ['Replay a virtual machine','Play or step through events in Machine studio. Gold marks the sampled sensor and active virtual output. A sensor override affects all blocks using that sensor and rewinds playback. Use Rewind after a virtual stop. PLC logic and physical pins remain independent.'],
  ['Package a controller project','Select a harness signal or click its line to highlight related terminals. Project ZIP includes Project.ocnc, the virtual diagram, panel scenario, PLC data and available controller files. Read README.txt for omissions. The package includes private notes. Extract it locally and open Project.ocnc.'],
@@ -402,13 +411,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 3.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 3.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 3.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
