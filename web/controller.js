@@ -88,7 +88,7 @@ function carrierPCB(p){
  '(general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user)) (setup (pad_to_mask_clearance 0))',
  ...nets.map(net),
  ...(d.carrier?.holes||carrierHoles).map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
- ...d.headers.map(h=>'(footprint "Omega:Header_'+h.nets.length+(h.across?'_Right':'')+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*2.54)+' 0':'0 '+fmt(i*2.54))+') (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ ...d.headers.map(h=>'(footprint "'+carrierFootprint(h)+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*carrierPattern(h).pitch)+' 0':'0 '+fmt(i*carrierPattern(h).pitch))+') (size 1.8 1.8) (drill '+carrierPattern(h).drill+') (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
  '(gr_rect (start 5 5) (end '+fmt((d.carrier?.width||120)+5)+' '+fmt((d.carrier?.height||60)+5)+') (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
 }
 function carrierSchematic(p){
@@ -97,7 +97,7 @@ function carrierSchematic(p){
  const uuid=()=>'00000000-0000-4000-8000-'+String(++counter).padStart(12,'0')
  const root=uuid()
  function props(h,x,y){
-  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,'Omega:Header_'+h.nets.length+(h.across?'_Right':'')][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
+  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,carrierFootprint(h)][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
  }
  const lib=d.headers.map(h=>'(symbol "Omega:'+h.ref+'" (in_bom yes) (on_board yes) '+props(h,0,0)+
   ' (symbol "'+h.ref+'_0_1" (rectangle (start -6.35 2.54) (end 6.35 '+fmt(-h.nets.length*2.54)+') (stroke (width 0.254) (type default)) (fill (type background))))'+

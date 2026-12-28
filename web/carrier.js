@@ -11,14 +11,17 @@ function cleanCarrier(raw){
  const c={width:number(raw.width,240),height:number(raw.height,160),margin:number(raw.margin,100)}
  if(c.width<40||c.height<30)throw Error('Use a board 40–240 mm wide and 30–160 mm high')
  for(const k of ['logic','logicLimit','motor','motorLimit'])c[k]=raw[k]===null?null:number(raw[k],10000)
- c.parts=raw.parts.map(({x,y,across,order})=>{
+ c.parts=raw.parts.map(({x,y,across,order},i)=>{
   if(typeof across!=='boolean'||!Array.isArray(order)||order.length!==5||![0,1,2,3,4].every(n=>order.includes(n)))throw Error('Invalid header orientation or duplicate assignment')
-  return {x:number(x,240),y:number(y,160),across,order:[...order]}
+  const pattern=raw.parts[i].pattern
+  if(pattern!==undefined&&(!Number.isInteger(pattern)||!carrierLibrary[pattern]))throw Error('Unknown connector pattern')
+  const load=raw.parts[i].enableMA
+  return {...(load==null?{}:{enableMA:number(load,10000)}),...(pattern===undefined?{}:{pattern}),x:number(x,240),y:number(y,160),across,order:[...order]}
  })
  return c
 }
 function carrierPad(h,i){
- return [fmt(h.x+(h.across?i*2.54:0)),fmt(h.y+(h.across?0:i*2.54))]
+ return [fmt(h.x+(h.across?i*carrierPattern(h).pitch:0)),fmt(h.y+(h.across?0:i*carrierPattern(h).pitch))]
 }
 function arrangeCarrier(p,headers,ports,issues){
  const c=cleanCarrier(p.carrier)
@@ -27,6 +30,7 @@ function arrangeCarrier(p,headers,ports,issues){
  const boxes=[]
  headers.forEach((h,i)=>{
   const part=c.parts[i?ports[i-1]+1:0]
+  h.pattern=c.parts[i].pattern??0
   h.x=fmt(part.x+5);h.y=fmt(part.y+5);h.across=part.across
   if(i){
    const order=c.parts[i].order
@@ -51,11 +55,12 @@ function carrierBudget(p,c){
 function carrierSummary(p){
  const d=checkedDesign(p),c=d.carrier
  if(!c)throw Error('Apply a custom carrier first')
- return [c.width+' × '+c.height+' mm · 2.54 mm headers · 3.2 mm mounting holes',
+ return [c.width+' × '+c.height+' mm · see connector BOM for pitch · 3.2 mm mounting holes',
   'External supplies · '+c.margin+'% added to entered loads',
   ...carrierBudget(p,c).map(r=>r.rail+' · '+(r.volts||'?')+' V · load '+(r.load??'?')+' A · required '+(r.required===null?'?':fmt(r.required))+' A · available '+(r.limit??'?')+' A · '+r.status),
   'No power distribution, isolation, driver stages or routing on this carrier. Review only.',
-  connectorTable(p)].join('\n')
+  'Shared ENABLE · '+(enableAudit(d.carrier).issue||enableAudit(d.carrier).total+' mA within entered pin limit'),
+  carrierBOM(d),connectorTable(p)].join('\n')
 }
 function carrierDrawing(d,selected=-1){
  const {width,height,holes}=d.carrier
@@ -68,7 +73,7 @@ function carrierDrawing(d,selected=-1){
    '<text x="'+h.x+'" y="'+(h.y-1.5)+'" text-anchor="middle" font-size="2" fill="'+selectedColor+'">'+h.ref+'</text>'+
    h.nets.map((n,j)=>{
     const [px,py]=carrierPad(h,j)
-    return '<rect x="'+fmt(px-.9)+'" y="'+fmt(py-.9)+'" width="1.8" height="1.8" rx="'+(j?.9:0)+'" fill="#f4d68d"><title>'+h.ref+'.'+(j+1)+' · '+esc(n)+'</title></rect><circle cx="'+px+'" cy="'+py+'" r=".45" fill="#14353b"/>'
+    return '<rect x="'+fmt(px-.9)+'" y="'+fmt(py-.9)+'" width="1.8" height="1.8" rx="'+(j?.9:0)+'" fill="#f4d68d"><title>'+h.ref+'.'+(j+1)+' · '+esc(n)+'</title></rect><circle cx="'+px+'" cy="'+py+'" r="'+carrierPattern(h).drill/2+'" fill="#14353b"/>'
    }).join('')+'</g>'
  }).join('')+'<text x="5" y="'+(height+9)+'" fill="#37596b" font-size="2">'+width+' × '+height+' mm · UNROUTED</text></svg>'
 }
@@ -76,22 +81,25 @@ function carrierView(){
  const field=(k,label)=>'<label>'+label+'<input id="cb_'+k+'" type="number" min="0" step="any"></label>'
  return '<div class="spread"><h2>Custom signal carrier</h2><div class="row"><button id="cb_reset">Reset placement</button><button class="primary" id="cb_apply">Apply carrier</button></div></div>'+
  '<p>Drag a header or set its first pad position from the top left in mm. Square pads mark pin 1. Switching signals swaps two pins on the selected header.</p>'+
- '<div id="cbGrid"><div class="panel"><div class="fields">'+field('width','Board width')+field('height','Board height')+'</div><label>Connector<select id="cb_select"></select></label><div class="fields">'+field('x','X · mm')+field('y','Y · mm')+'</div><label>Pin progression<select id="cb_across"><option>Down</option><option>Right</option></select></label><div id="cb_order"></div></div>'+
+ '<div id="cbGrid"><div class="panel"><div class="fields">'+field('width','Board width')+field('height','Board height')+'</div><label>Connector<select id="cb_select"></select></label><div class="fields">'+field('x','X · mm')+field('y','Y · mm')+'</div><label>Pin progression<select id="cb_across"><option>Down</option><option>Right</option></select></label><label>Pad pattern<select id="cb_pattern">'+carrierLibrary.map(a=>'<option>'+a.name+' · '+a.pitch+' mm</option>').join('')+'</select></label><label><span id="cb_current"></span><input type="number" min="0" step="any" id="cb_load"></label><div id="cb_order"></div></div>'+
  '<div class="panel"><div id="cb_art"></div><p id="cb_pins"></p><p id="cb_status" role="status"></p><div class="row"><button id="cb_pcb">KiCad PCB</button><button id="cb_sch">KiCad schematic</button><button id="cb_csv">Harness CSV</button><button id="cb_svg">Placement SVG</button></div></div></div>'+
  '<div class="panel"><h3>External supply budget</h3><p>Enter total simultaneous DC input loads and continuous supply ratings in amperes. Use the motor supply from Driver &amp; sensor setup. Do not substitute motor phase currents.</p><div class="fields">'+field('logic','Logic load · A')+field('logicLimit','Logic supply · A')+field('motor','Motor load · A')+field('motorLimit','Motor supply · A')+field('margin','Added reserve · %')+'</div><div id="cb_budget"></div></div>'+
- '<p>Unrouted signal study only. No powered components, protection or safety functions. Do not fabricate or connect. Apply edits before leaving and save the project.</p>'
+ routingPanel()+
+ '<p>Signal study only. No powered components, protection or safety functions. Do not fabricate or connect. Apply edits before leaving and save the project.</p>'
 }
 function startCarrier(){
  const el=k=>$('#cb_'+k),p=job,art=el('art'),base=design({...p,carrier:undefined})
  let c=p.carrier?.parts.length===p.axes+1?cleanCarrier(p.carrier):defaultCarrier(p)
  let selected=0,drag=null
  const part=()=>c.parts[selected?base.ports[selected-1]+1:0]
- const buttons=['apply','pcb','sch','csv','svg']
+ const buttons=['apply','pcb','sch','csv','svg','run']
  const fields=['width','height','logic','logicLimit','motor','motorLimit','margin']
  el('select').replaceChildren(...base.headers.map((h,i)=>new Option(h.ref+' · '+h.value,i)))
  function refresh(){
   buttons.forEach(k=>el(k).disabled=true)
   el('budget').replaceChildren()
+  el('result').replaceChildren()
+  el('run').onclick=null
   art.replaceChildren()
   el('pins').replaceChildren()
   try{
@@ -104,6 +112,7 @@ function startCarrier(){
    el('status').className=''
    el('status').textContent='No placement conflicts detected · '+d.headers.length+' headers · '+d.headers[0].nets.length+' nets'
    buttons.forEach(k=>el(k).disabled=false)
+   el('run').onclick=()=>safe(()=>showRoutes(next,d,el))
    el('pcb').onclick=()=>download('OmegaCarrier.kicad_pcb',carrierPCB(next))
    el('sch').onclick=()=>download('OmegaCarrier.kicad_sch',carrierSchematic(next))
    el('csv').onclick=()=>download('OmegaHarness.csv',connectorTable(next),'text/csv')
@@ -114,6 +123,11 @@ function startCarrier(){
  function select(i){
   selected=i;el('select').value=String(i)
   el('x').value=part().x;el('y').value=part().y
+  el('current').textContent=i?'ENABLE input load · mA':'ENABLE pin limit · mA'
+  el('load').value=c.parts[i].enableMA??''
+  el('load').oninput=()=>{c.parts[i].enableMA=el('load').value===''?null:el('load').valueAsNumber;refresh()}
+  el('pattern').selectedIndex=c.parts[i].pattern??0
+  el('pattern').onchange=()=>{c.parts[i].pattern=el('pattern').selectedIndex;refresh()}
   el('across').selectedIndex=Number(part().across)
   el('order').innerHTML=i?c.parts[i].order.map((n,j)=>'<label>Pin '+(j+1)+'<select>'+carrierSignals.map((s,k)=>'<option '+(n===k?'selected':'')+'>'+s+'</option>').join('')+'</select></label>').join(''):'<p>J1 follows the MCU signal map. Edit controller pins in Electronics &amp; firmware.</p>'
   el('order').querySelectorAll('select').forEach((s,j)=>s.onchange=()=>{

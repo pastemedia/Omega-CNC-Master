@@ -1,5 +1,9 @@
-Omega CNC Studio 2.5.0
+Omega CNC Studio 2.6.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.6 or later for connector patterns and ENABLE current entries.
+Machine JSON v7 retains these settings. Recalculate tracks after loading.
+The separate track draft is for review only. Never fabricate or energize it.
 
 Use 2.5 or later for custom signal carriers and Machine JSON v6.
 Apply the layout before changing tabs. Review wiring after pin changes.

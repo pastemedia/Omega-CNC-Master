@@ -1,10 +1,19 @@
-# Omega CNC Studio | 2.5.0 · Offline planning
+# Omega CNC Studio | 2.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.6.0 · Signal routing studies
+
+1. In **Carrier layout**, choose a generic 2.54 mm pin strip or 3.50 / 3.96 mm wire landing for each connector. Check pad order and orientation. Review the drill sizes in **Connector BOM** against actual parts.
+2. Enter the allowable ENABLE pin current on J1 and the worst-case simultaneous ENABLE input load for each drive in mA. Use ratings for the same operating conditions and drive polarity. The sum checks one pin only. It cannot validate logic thresholds, source versus sink behavior, or controller bank limits.
+3. Select **Study routes**. Inspect both layers separately. Orange tracks are on the front and blue on the back. Pink dashed lines are unresolved. Change the layout or pin order and recalculate. The study includes driver and sensor findings and external supply budgets.
+4. Download **KiCad track draft**, **Layer SVG**, **Connector BOM** and **Review JSON**. The track draft always includes both layers. The placement PCB remains unrouted. Apply and save the carrier settings before leaving. Machine JSON v7 retains non-default patterns and current entries. Routes are recalculated on demand.
+
+Manufacturing remains blocked even if every connection is drawn. These generic signal studies omit physical connector bodies, protection and power circuitry. Do not fabricate, wire or energize them.
 
 ## New in 2.5.0 · Custom signal carrier
 
@@ -173,7 +182,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 55 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 58 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

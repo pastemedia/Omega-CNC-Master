@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -751,5 +751,26 @@ for(const pos of [{x:10,y:8},{x:4,y:5},{x:148,y:8}]){
  assert.throws(()=>machineFile(copy))
 }
 assert.throws(()=>cleanCarrier({...c25,parts:c25.parts.map(a=>({...a,order:[1,1,2,3,4]}))}))
+const p26=structuredClone(p25)
+p26.carrier.parts.forEach((a,i)=>{a.enableMA=i?2:5})
+p26.carrier.parts[3].pattern=1
+assert.equal(machineFile(p26).version,7)
+assert.deepEqual(machineFile(newMachine(machineFile(p26))),machineFile(p26))
+assert.notEqual(guideKey(p26),guideKey(p25))
+assert.equal(enableAudit(p26.carrier).total,6)
+assert(enableAudit(p26.carrier).issue)
+assert(enableAudit(p25.carrier).issue)
+p26.carrier.parts[3].enableMA=1
+assert.equal(enableAudit(p26.carrier).issue,'')
+const r26=studyRoutes(p26)
+assert.equal(r26.paths.length+r26.open.length,15)
+assert.equal(r26.status,'Manufacturing blocked')
+assert(studyPCB(p26,r26).includes('(segment (start'))
+assert(!carrierPCB(p26).includes('(segment (start'))
+assert(carrierSchematic(p26).includes('Wire350'))
+assert(carrierBOM(design(p26)).includes('Wire350'))
+assert(!studySVG(design(p26),r26,'B.Cu').includes(' · F.Cu'))
+p26.carrier.parts[3].pattern=3
+assert.throws(()=>validate(p26))
 console.log('OK')
 `)

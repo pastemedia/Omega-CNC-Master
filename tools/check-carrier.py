@@ -1,5 +1,5 @@
 """Compare the generated KiCad schematic netlists with unrouted PCB pads."""
-import csv, re, subprocess, sys
+import csv, json, re, subprocess, sys
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -25,3 +25,11 @@ for axes in range(2, 6):
         assert pcb['J1',r['MCU pin']] == '/' + r['Net']
     print(axes, 'axes, matching pins', len(pcb))
     subprocess.run(['kicad-cli','pcb','drc','-o',stem.with_suffix('.rpt'),stem.with_suffix('.kicad_pcb')],check=True)
+    study = base / f'carrier{axes}-study'
+    report = study.with_suffix('.rpt')
+    subprocess.run(['kicad-cli','pcb','drc','-o',report,study.with_suffix('.kicad_pcb')],check=True)
+    findings = re.findall(r'^\[([^]]+)\]', report.read_text(), re.M)
+    draft = json.loads(study.with_suffix('.json').read_text())
+    assert len(draft['paths']) + len(draft['open']) == 5*axes
+    assert findings.count('unconnected_items') == len(draft['open'])
+    assert set(findings) <= {'lib_footprint_issues','unconnected_items'}, findings

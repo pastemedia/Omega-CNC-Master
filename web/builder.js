@@ -45,13 +45,13 @@ function machineFile(project){
   data.components=cleanComponents(p.components)
  }
  if(p.carrier){
-  data.version=6
+  data.version=p.carrier.parts.some(a=>a.pattern||a.enableMA!==undefined)?7:6
   data.carrier=cleanCarrier(p.carrier)
  }
  return data
 }
 function newMachine(data){
- if(data?.format!=='Omega machine'||![1,2,3,4,5,6].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
+ if(data?.format!=='Omega machine'||![1,2,3,4,5,6,7].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
  if(machineValues.some(k=>!Object.hasOwn(data.equipment,k)))throw Error('Incomplete machine record')
  const eq=Object.fromEntries(machineValues.map(k=>[k,data.equipment[k]]))
  const logic=applyLogic(defaults(data.id),data.hardware)
@@ -76,8 +76,8 @@ function newMachine(data){
   if(axisMode(p)!=='linuxSetup'||data.worksheet!==undefined)throw Error('Expected a LinuxCNC XYZ machine')
   next.linuxSetup=cleanSetup(data.linuxSetup)
  }
- if(data.version===6)next.carrier=cleanCarrier(data.carrier)
- if(data.version===5||(data.version===6&&data.components!==undefined))next.components=cleanComponents(data.components)
+ if(data.version>=6)next.carrier=cleanCarrier(data.carrier)
+ if(data.version===5||(data.version>=6&&data.components!==undefined))next.components=cleanComponents(data.components)
  const project=validate(next)
  machineFile(project)
  plan(project)
