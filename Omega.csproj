@@ -6,7 +6,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>OmegaCNC</AssemblyName>
-    <Version>4.2.0</Version>
+    <Version>4.3.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
@@ -18,5 +18,6 @@
     <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11"/>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3405.78"/>
     <EmbeddedResource Include="Omega.html"/>
+    <EmbeddedResource Include="web/analysis.ld" LogicalName="Omega.analysis.ld"/>
   </ItemGroup>
 </Project>

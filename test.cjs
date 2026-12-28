@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','embedded','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1354,7 +1354,16 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.throws(()=>ebClean({...config,pinsIn:Array(8).fill(1)}))
   assert.throws(()=>ebClean({...config,opt:'--help'}))
   assert.throws(()=>ebClean({...config,inputs:256}))
-  assert.throws(()=>ebRecipe({...p,board:'ESP32'},config))
+  assert.throws(()=>ebRecipe({...p,board:'PIC'},config))
+  if(r.target){
+   assert.equal(r.timing.scanMs,10)
+   assert(r.source.includes('#define OMEGA_TICKS '+r.timing.ticks+'UL'))
+   assert(r.timing.ticks===({STM32:720,ESP32:10000,RP2040:10000,'Pico W':10000})[board])
+   assert.throws(()=>ebClean({...config,every:0}))
+   assert.throws(()=>ebClean({...config,timerDiv:999999}))
+   assert.throws(()=>mtTiming({...config,baud:9600},{period:1}),/overrun/)
+   assert(ebFiles(p,config)['Telemetry.csv'].includes('Guard'))
+  }
   assert.throws(()=>ebRecipe(defaults('CNC-002'),config))
   if(process.env.OMEGA_EMBED){
    const dir=process.env.OMEGA_EMBED+'/avr'+i
@@ -1362,11 +1371,28 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    const run=(tool,...args)=>cp.execFileSync(tool,args,{cwd:dir,encoding:'utf8'})
    const write=(n,data)=>fs.writeFileSync(dir+'/'+n,data)
    write('build.c',r.source)
-   run('avr-gcc','-Wall','-Werror','-std=c99','-O'+config.opt,'-mmcu='+r.mcu,'build.c','-o','build.elf')
+   if(r.target)write('analysis.ld',mtLinkScript)
+   const tool=mtTool(board)
+   run(tool+'-gcc',...mtArguments(r))
+   if(r.target)run(tool+'-objcopy','-O','binary','-j','.text','build.elf','compare.bin')
+   else
    run('avr-objcopy','-O','ihex','-R','.eeprom','build.elf','compare.hex')
-   const bytes=fs.readFileSync(dir+'/build.elf'),hex=fs.readFileSync(dir+'/compare.hex')
+   const bytes=fs.readFileSync(dir+'/build.elf'),hex=fs.readFileSync(dir+(r.target?'/compare.bin':'/compare.hex'))
    const report=ebInspect(r,bytes)
-   const [text,data,bss]=run('avr-size','build.elf').trim().split('\\n').at(-1).trim().split(/\\s+/).map(Number)
+   if(r.target){
+    const wrong=Buffer.from(bytes)
+    wrong[18]=83
+    assert.throws(()=>ebInspect(r,wrong),/ELF32/)
+    const short=hex.subarray(1)
+    assert.throws(()=>ebCompare(r,report,short),/length/)
+    const small=ebRecipe(p,{...config,opt:'s'})
+    write('size.c',small.source)
+    run(tool+'-gcc',...mtArguments(small).map(a=>a.replace('build.','size.')))
+    const sizeElf=fs.readFileSync(dir+'/size.elf')
+    assert(ebInspect(small,sizeElf).fit)
+    assert.throws(()=>ebInspect(r,sizeElf),/identifier/)
+   }
+   const [text,data,bss]=run(tool+'-size','build.elf').trim().split('\\n').at(-1).trim().split(/\\s+/).map(Number)
    assert.equal(report.flash,text+data);assert.equal(report.ram,data+bss)
    assert.equal(ebCompare(r,report,hex),report.flash)
    assert.throws(()=>ebCompare(r,{...report,image:new Uint8Array(report.flash)},hex))
@@ -1383,7 +1409,7 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    const frames=scTrace(r.v)
    const calls=frames.map(f=>{
     const raw=(pins,x)=>pins.reduce((a,n,i)=>a|((x>>i&1)<<n),0)
-    return 'if(omega_adapter((Sample){'+raw(config.pinsIn,f.inputs^config.inputs)+',1,0,'+f.dt+'})!='+raw(config.pinsOut,f.q^config.outputs)+' || omega_status!='+f.state+') return 1;'
+    return 'if(omega_adapter((Sample){'+raw(config.pinsIn,f.inputs^config.inputs)+',1,0,'+f.dt+'})!='+raw(config.pinsOut,f.q^config.outputs)+' || omega_status!='+f.state+') {return 1;}'+(r.target?'if(omega_packet[0]!='+f.state+' || omega_packet[1]!='+f.pc+' || omega_packet[2]!='+f.cycle+' || omega_packet[3]!='+raw(config.pinsIn,f.inputs^config.inputs)+' || omega_packet[4]!='+raw(config.pinsOut,f.q^config.outputs)+' || omega_packet[5]!=1) return 2;':'')
    })
    write('test.c',['#define OMEGA_HOST','#include "build.c"','int main(void){',...calls,'return 0;}'].join('\\n'))
    run('cc','-std=c99','-Wall','-Werror','test.c','-o','test')

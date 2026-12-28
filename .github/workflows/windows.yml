@@ -34,7 +34,11 @@ jobs:
       - name: Exercise CAD, transfers, storage and layer validation
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y fonts-dejavu-core binutils-avr gcc-avr avr-libc
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core binutils-avr gcc-avr avr-libc gcc-arm-none-eabi binutils-arm-none-eabi
+          curl -fsSL --retry 3 https://dl.espressif.com/dl/xtensa-esp32-elf-gcc8_4_0-esp-2021r2-patch5-linux-amd64.tar.gz -o "$RUNNER_TEMP/xtensa.tar.gz"
+          echo "8ef14e0409c2011b41e504a30f70d3e35287313a795d1f2462ad2cd0e2052d37  $RUNNER_TEMP/xtensa.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/xtensa.tar.gz" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/xtensa-esp32-elf/bin:$PATH"
           avr-as -mmcu=atmega328p -o dist/switch.o tools/switch-test.S
           avr-ld -m avr5 -Ttext=0 -o dist/switch.elf dist/switch.o
           avr-objcopy -O binary -j .text dist/switch.elf dist/switch.bin
@@ -67,15 +71,15 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 4.1.0 for browser profile migration checks
+      - name: Load 4.2.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: a5dd4e4221eff374b6b055815fe2d5fcacd6e2d0
+          ref: 9a3d150d6a5e8cd715d1092f92eda09a471eb65a
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 4.1.0 projects, drafts, backups and CAD exchange
+      - name: Check 4.2.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -143,7 +147,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.2.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.3.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -157,9 +161,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.2.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.2.0 — Offline planning" \
-            --notes "AVR-GCC build integration for Uno R3, Nano Classic and Mega 2560, memory-only adapters, ELF budgets and HEX comparison. Install AVR-GCC separately. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.2.0 --dir check
+          gh release create v4.3.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.3.0 — Offline planning" \
+            --notes "ARM and Xtensa GCC analysis builds for STM32F103C8, RP2040, Pico W and original ESP32. Timer, serial and ELF diagnostics. Install compilers separately. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.3.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

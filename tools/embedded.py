@@ -19,7 +19,7 @@ with sync_playwright() as w:
  from pathlib import Path
  import json,zipfile
  root=Path(os.environ['OMEGA_EMBED'])
- for i in range(3):
+ for i in range(7):
   folder=root/('avr'+str(i))
   q=json.loads((folder/'Training.ocnc').read_text(encoding='utf8'))['project']
   p.evaluate("v=>edit(v.id,'',v)",q)
@@ -33,9 +33,18 @@ with sync_playwright() as w:
    click('Edit sequence')
    click('Apply and build')
    assert 'Within reserved budgets' in p.locator('#ebReport').inner_text()
-  p.locator('#ebHex').set_input_files(folder/'compare.hex')
+  if i>=3:
+   assert p.locator('#ebRate').get_by_text('UART usage',exact=False).is_visible()
+   p.locator('#ebBaud').select_option('9600')
+   assert p.locator('#ebHex').is_disabled()
+   assert '62.5%' in p.locator('#ebRate').inner_text()
+   p.locator('#ebBaud').select_option('115200')
+   p.locator('#ebFile').set_input_files(folder/'build.elf')
+   p.locator('#ebReport').get_by_text('Within reserved budgets').wait_for()
+  p.locator('#ebHex').set_input_files(folder/('compare.hex' if i<3 else 'compare.bin'))
   p.locator('#ebMatch').get_by_text('bytes match',exact=False).wait_for()
-  if not i and os.environ.get('BUILD_SCREEN'):
+  if i==6 and os.environ.get('BUILD_SCREEN'):
+   p.locator('#toast').wait_for(state='hidden')
    p.set_viewport_size({'width':1500,'height':1450})
    p.locator('.scGrid').screenshot(path=os.environ['BUILD_SCREEN'])
   p.get_by_label('I0 bit',exact=True).select_option(str(q['embedded']['pinsIn'][1]))
@@ -54,4 +63,4 @@ with sync_playwright() as w:
    assert files.read('build.c')==(folder/'build.c').read_bytes()
   click('Library')
  assert not errors,errors
- print('AVR profile, mapping, invalidation and artifact checks passed')
+ print('Multi-target profile, mapping, invalidation and artifact checks passed')

@@ -34,23 +34,33 @@ internal sealed class AvrBuild(Window owner)
             var opt=root.GetProperty("opt").GetString();
             var code=root.GetProperty("source").GetString();
             Validate(mcu,opt,code);
+            var compiler=Compiler(mcu);
             var picker=new Microsoft.Win32.OpenFileDialog {
-                Title="Select avr-gcc.exe from a trusted AVR toolchain for "+mcu,
-                Filter="AVR GCC|avr-gcc.exe",CheckFileExists=true,RestoreDirectory=true
+                Title="Select "+compiler+" from a trusted toolchain for "+mcu,
+                Filter="GCC|"+compiler,CheckFileExists=true,RestoreDirectory=true
             };
             if(picker.ShowDialog(owner)!=true){Reply(null,"Build cancelled.");return;}
             var path=picker.FileName;
-            if(!Path.GetFileName(path).Equals("avr-gcc.exe",StringComparison.OrdinalIgnoreCase)||new Uri(path).IsUnc)
-                throw new IOException("Select a local avr-gcc.exe installation.");
+            if(!Path.GetFileName(path).Equals(compiler,StringComparison.OrdinalIgnoreCase)||new Uri(path).IsUnc)
+                throw new IOException("Select the local compiler for this target.");
             Reply(Convert.ToBase64String(await Compile(path,mcu,opt,code)),null);
         }
         catch(Exception e){ Reply(null,e.Message); }
         finally{ if(acquired)Busy=false; }
     }
 
+    private static string Compiler(string mcu)=>mcu switch
+    {
+        "atmega328p" or "atmega2560"=>"avr-gcc.exe",
+        "cortex-m0plus" or "cortex-m3"=>"arm-none-eabi-gcc.exe",
+        "esp32"=>"xtensa-esp32-elf-gcc.exe",
+        _=>throw new InvalidDataException("Unknown build target.")
+    };
+
     private static void Validate(string mcu,string opt,string code)
     {
-        if(mcu is not ("atmega328p" or "atmega2560")||opt is not ("2" or "s")||
+        Compiler(mcu);
+        if(opt is not ("2" or "s")||
            string.IsNullOrEmpty(code)||code.Length>24000||code.Contains('\\')||code.Contains("??"))
             throw new InvalidDataException("Invalid build request.");
         foreach(var line in code.Split('\n')){
@@ -63,14 +73,32 @@ internal sealed class AvrBuild(Window owner)
     internal static async Task<byte[]> Compile(string path,string mcu,string opt,string code)
     {
         Validate(mcu,opt,code);
-        var folder=Directory.CreateTempSubdirectory("OmegaAVR").FullName;
+        var folder=Directory.CreateTempSubdirectory("OmegaBuild").FullName;
         try
         {
             await File.WriteAllTextAsync(Path.Combine(folder,"build.c"),code);
             var start=new ProcessStartInfo(path){
                 WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,
-                ArgumentList={"-std=c99","-Wall","-Werror","-O"+opt,"-mmcu="+mcu,"build.c","-o","build.elf"}
+                ArgumentList={"-std=c99","-Wall","-Werror","-O"+opt}
             };
+            var flags=start.ArgumentList;
+            if(mcu.StartsWith("atmega",StringComparison.Ordinal))flags.Add("-mmcu="+mcu);
+            else
+            {
+                using var stream=typeof(AvrBuild).Assembly.GetManifestResourceStream("Omega.analysis.ld");
+                using var reader=new StreamReader(stream);
+                await File.WriteAllTextAsync(Path.Combine(folder,"analysis.ld"),reader.ReadToEnd());
+                if(mcu=="esp32")flags.Add("-mtext-section-literals");
+                else { flags.Add("-mcpu="+mcu); flags.Add("-mthumb"); }
+                flags.Add("-ffreestanding");
+                flags.Add("-nostdlib");
+                flags.Add("-Wl,-n,--build-id=none");
+                flags.Add("-Wl,--defsym=OMEGA_CODE="+(mcu=="esp32"?"1074593792":mcu=="cortex-m3"?"134217728":"268435456"));
+                flags.Add("-Wl,--defsym=OMEGA_RAM="+(mcu=="esp32"?"1073414144":"536870912"));
+                flags.Add("-T");
+                flags.Add("analysis.ld");
+            }
+            flags.Add("build.c");flags.Add("-o");flags.Add("build.elf");
             start.Environment["PATH"]=Path.GetDirectoryName(path)+Path.PathSeparator+Environment.GetEnvironmentVariable("PATH");
             using var process=Process.Start(start);
             var errors=process.StandardError.ReadToEndAsync();
@@ -78,10 +106,10 @@ internal sealed class AvrBuild(Window owner)
             try{ await process.WaitForExitAsync(limit.Token); }
             catch(OperationCanceledException){
                 if(!process.HasExited)process.Kill(true);
-                throw new IOException("AVR compiler timed out.");
+                throw new IOException("Compiler timed out.");
             }
             var log=await errors;
-            if(process.ExitCode!=0)throw new IOException("AVR-GCC failed. "+log[..Math.Min(log.Length,1800)]);
+            if(process.ExitCode!=0)throw new IOException("GCC failed. "+log[..Math.Min(log.Length,1800)]);
             var file=Path.Combine(folder,"build.elf");
             if(new FileInfo(file).Length>65536)throw new IOException("Unexpected ELF size.");
             return await File.ReadAllBytesAsync(file);

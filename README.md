@@ -1,14 +1,28 @@
-# Omega CNC Studio | 4.2.0 · Offline planning
+# Omega CNC Studio | 4.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.2.0 · Embedded firmware build
+## New in 4.3.0 · Multi-architecture firmware development
 
-**Firmware build** links a memory-only controller test program for Uno R3 or Nano Classic (ATmega328P) and Mega 2560 (ATmega2560). Other targets retain portable C export and virtual diagnostics.
+Choose the project board in **Electronics & firmware**. Apply a program in **Sequence firmware** and choose **Apply and build**. Reset the sequence timing and build profile when changing targets. Review the schematic, channel map and reservations again.
+
+| Board | Separately installed compiler | Analysis budget | Timer model |
+|---|---|---|---|
+| STM32F103C8 | arm-none-eabi-gcc | 64 KiB code, 20 KiB RAM | TIM2 at 72 MHz |
+| RP2040 and Pico W | arm-none-eabi-gcc | 2 MiB code, 264 KiB RAM | Alarm at 1 MHz |
+| Original ESP32-WROOM-32 | xtensa-esp32-elf-gcc | 1 MiB code, 128 KiB RAM | TIMG0 at 80 MHz |
+
+- Use the Windows compiler picker or extract **Build ZIP** and run the commands in Instructions.txt. The desktop compiler requires the full toolchain including binutils. The firmware timer model derives its interval from the applied scan time. Divisors must produce whole counter ticks. The UART model checks six bytes at 8N1 per reporting interval.
+- Inspect the linked ELF and compare its program segment to the raw .text binary. **Apply build** stores the current result. Save the project to keep it. The ZIP includes analysis.ld, timer settings and simulated Telemetry.csv with first-stage faults. Packet bytes represent state, stage index, completed cycles, raw inputs, raw outputs and guard/stop bits. The final counters use zero-based stage indices.
+- These are freestanding memory models. No boot code, vector tables, physical I/O, real UART traffic, SDK, RTOS or radio stack is included. The ESP32 windows are illustrative budgets and exclude operating system overhead. Never flash these analysis files. ESP32-C and S variants require their own targets.
+
+## 4.2.0 · Embedded firmware build
+
+**Firmware build** links a memory-only controller test program for Uno R3 or Nano Classic (ATmega328P) and Mega 2560 (ATmega2560). PIC and Teensy retain portable C export and virtual diagnostics.
 
 1. In **Sequence firmware**, apply a sequence. Open **Firmware build** directly or from Guided build. Review the chip, bootloader and stack reserves. Set optimization and map logical signals to independent input and output memory banks. Selecting an occupied bit swaps assignments. Low inverts that channel. Guard and stop are independent sample fields.
 2. On Windows, install a trusted AVR-GCC toolchain with avr-libc and binutils separately. Choose **Compile with AVR-GCC** and select its local avr-gcc.exe. The desktop app uses a temporary directory and does not invoke a shell. In the offline browser, use **Build ZIP**, extract the archive and follow Instructions.txt. Load build.elf to inspect the result.

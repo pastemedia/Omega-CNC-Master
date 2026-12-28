@@ -64,7 +64,7 @@ function buildReview(p){
    const target=scTarget(p,p.sequenceCore),tests=scChecks(p.sequenceCore)
    return tests.every(t=>t.pass)?['Simulated',target.part+' · '+tests.length+' checks passed']:['Review','Check failed simulations.']
   })
-  if(ebTargets[p.board])add(35,'Firmware build','Compile the applied sequence or import a matching AVR ELF.',()=>{
+  if(ebTargets[p.board])add(35,'Firmware build','Compile the applied sequence or import a matching controller ELF.',()=>{
    if(!p.embedded?.elf)return
    if(p.embedded.board!==p.board)return ['Outdated','Reset the target profile and rebuild.']
    const r=ebInspect(ebRecipe(p,p.embedded),Uint8Array.from(atob(p.embedded.elf),c=>c.charCodeAt(0)))
@@ -148,7 +148,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.2.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.3.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false

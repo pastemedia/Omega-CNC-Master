@@ -1,6 +1,7 @@
-Omega CNC Studio 4.2.0
+Omega CNC Studio 4.3.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 4.3 or later for ARM and ESP32 analysis profiles. Compilers are separate.
 Use 4.2 or later for embedded build profiles and stored ELF files.
 AVR-GCC with avr-libc is a separate installation for local compilation.
 Use 4.1 or later to preserve Sequence firmware programs.

@@ -2,23 +2,25 @@
 const ebTargets={
  [unoTarget]:['atmega328p',2048,5],
  'Nano Classic · ATmega328P':['atmega328p',2048,5],
- 'Mega 2560':['atmega2560',8192,6]
+ 'Mega 2560':['atmega2560',8192,6],
+ ...Object.fromEntries(Object.entries(mtChips).map(([board,t])=>[board,[t.cpu,t.ram,t.cpu==='esp32'?94:40]]))
 }
 function ebDefault(p){
- return {board:p.board,boot:imageTargets[p.board]?.[2]||0,stack:512,opt:'s',inputs:0,outputs:0,
+ return {...(mtChips[p.board]?mtSettings(p.board):{}),board:p.board,boot:imageTargets[p.board]?.[2]||0,stack:mtChips[p.board]?2048:512,opt:'s',inputs:0,outputs:0,
   pinsIn:[0,1,2,3,4,5,6,7],pinsOut:[0,1,2,3,4,5,6,7]}
 }
 function ebClean(raw){
- if(typeof raw?.board!=='string'||!Object.hasOwn(ebTargets,raw.board))throw Error('Select Uno R3, Nano Classic or Mega 2560 for AVR linking.')
+ if(typeof raw?.board!=='string'||!Object.hasOwn(ebTargets,raw.board))throw Error('Select a supported AVR, STM32, RP2040 or ESP32 profile.')
  const {board,boot,stack,opt,inputs,outputs}=raw
  const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
- if(!integer(boot,imageTargets[board][1]-1)||!integer(stack,ebTargets[board][1]-1)||!['s','2'].includes(opt))throw Error('Check boot and stack reserves in bytes and optimization.')
+ if(!integer(boot,(mtChips[board]?.flash||imageTargets[board][1])-1)||!integer(stack,ebTargets[board][1]-1)||!['s','2'].includes(opt))throw Error('Check boot and stack reserves in bytes and optimization.')
  if(!integer(inputs,255)||!integer(outputs,255))throw Error('Check signal polarity')
  function bank(a){
   if(!Array.isArray(a)||a.length!==8||a.some(x=>!integer(x,7))||new Set(a).size!==8)throw Error('Assign each bank bit once')
   return a.slice()
  }
  const v={board,boot,stack,opt,inputs,outputs,pinsIn:bank(raw.pinsIn),pinsOut:bank(raw.pinsOut)}
+ if(mtChips[board])Object.assign(v,mtSettings(board,raw))
  if(raw.elf!==undefined){
   if(typeof raw.elf!=='string'||!raw.elf.length||raw.elf.length>90000||!/^[A-Za-z0-9+/]+={0,2}$/.test(raw.elf))throw Error('Invalid stored ELF')
   v.elf=raw.elf
@@ -37,10 +39,10 @@ function ebRecipe(p,raw){
  if(!p.sequenceCore)throw Error('Apply a sequence in Sequence firmware first.')
  const v=scClean(p.sequenceCore),profile=scTarget(p,v)
  if(!scChecks(v).every(t=>t.pass))throw Error('Check the sequence diagnostics.')
- const [mcu,ram,arch]=ebTargets[p.board],flash=imageTargets[p.board][1]
+ const [mcu,ram,arch]=ebTargets[p.board],flash=mtChips[p.board]?.flash||imageTargets[p.board][1]
  const transform=(bits,from,to)=>bits.map((n,i)=>'    if ('+from+' & '+(1<<n)+'u) '+to+' |= '+(1<<i)+'u;').join('\n')
  const inverse=config.pinsOut.map((_,i)=>config.pinsOut.indexOf(i))
- const code=scSource(v)+`
+ let code=scSource(v)+`
 /* Simulated hardware abstraction. Port values live in RAM only. */
 typedef struct { uint8_t input, guard, stop; uint16_t elapsed; } Sample;
 volatile Sample omega_sample;
@@ -69,12 +71,15 @@ int main(void) {
 }
 #endif
 `
+ const target=mtChips[p.board]
+ if(target)code=mtProgram(code,config,v)
  const key=ebCRC(new TextEncoder().encode(JSON.stringify([code,config,profile,v,p.revision,p.firmware])))
- const stamp='OMEGA42-'+key+'-END'
- const source=code+'#ifndef OMEGA_HOST\nconst char omega_build[] PROGMEM __attribute__((used)) = "'+stamp+'";\n#endif\n'
- return {source,key,stamp,config,mcu,ram,flash,arch,profile,v}
+ const stamp=(target?'OMEGA43-':'OMEGA42-')+key+'-END'
+ const source=code+'#ifndef OMEGA_HOST\nconst char omega_build[] '+(target?'':'PROGMEM ')+'__attribute__((used)) = "'+stamp+'";\n#endif\n'
+ return {source,key,stamp,config,mcu,ram,flash,arch,profile,v,target,timing:target?mtTiming(config,v):null}
 }
 function ebInspect(r,bytes){
+ if(r.target)return mtInspect(r,bytes)
  const invalid=msg=>{throw Error('ELF · '+msg)}
  if(!(bytes instanceof Uint8Array)||bytes.length<52||bytes.length>65536)invalid('Use a linked Omega AVR file up to 64 KiB.')
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
@@ -110,6 +115,12 @@ function ebInspect(r,bytes){
  return {key:r.key,mcu:r.mcu,flash,ram,initialized,spare,free,crc:ebCRC(image.subarray(0,top)),fit:spare>=0&&free>=0,image:image.slice(0,top)}
 }
 function ebCompare(r,report,bytes){
+ if(r.target){
+  if(bytes.length!==report.image.length)throw Error('Binary length differs from the program segment')
+  const bad=bytes.findIndex((b,i)=>b!==report.image[i])
+  if(bad!==-1)throw Error('Different byte at 0x'+(r.target.rom+bad).toString(16))
+  return bytes.length
+ }
  let matched=0
  const info=imageReview(r.config.board,bytes,(offset,data)=>{
   for(const [i,b] of data.entries()){
@@ -122,7 +133,7 @@ function ebCompare(r,report,bytes){
 }
 function ebFiles(p,raw){
  const r=ebRecipe(p,raw),v=r.config
- const command='avr-gcc -std=c99 -Wall -Werror -O'+v.opt+' -mmcu='+r.mcu+' build.c -o build.elf'
+ const tool=mtTool(p.board),command=tool+'-gcc '+mtArguments(r).join(' ')
  const files={'build.c':r.source,'Configuration.json':JSON.stringify({key:r.key,config:v,profile:r.profile,sequence:r.v},null,2),
  'Channels.csv':csvTable([['Logical','Bank','Bit','Active'],...['I','Q'].flatMap((tag,i)=>(i?v.pinsOut:v.pinsIn).map((bit,n)=>[tag+n,i?'Output':'Input',bit,(i?v.outputs:v.inputs)&1<<n?'Low':'High']))]),
  'Instructions.txt':['Omega AVR memory-only build · '+r.key,'Use AVR-GCC with avr-libc in this directory.',command,
@@ -130,6 +141,16 @@ function ebFiles(p,raw){
  'Import build.elf into Firmware build. Compare the HEX against the loaded ELF. Do not flash either file.',
  'The adapter reads a simulated sample from RAM on omega_pending. Guard and stop are separate active-high sample fields. No GPIO, interrupts, autonomous watchdog, clock setup or physical outputs.',
  'Reserves are assumptions. Stack and heap use are not measured. The identifier detects stale settings only. It does not authenticate files.'].join('\n')}
+ if(r.target){
+  files['analysis.ld']=mtLinkScript
+  files['Peripherals.json']=JSON.stringify({timing:r.timing,memory:r.target},null,2)
+  files['Telemetry.csv']=mtPackets(r)
+  files['Instructions.txt']=[p.board+' · '+r.mcu+' · '+r.key,'Use the '+tool+' toolchain in this directory.',command,
+   tool+'-size build.elf',tool+'-objcopy -O binary -j .text build.elf compare.bin',
+   'Load build.elf in Firmware build and compare compare.bin. Never flash these files. No boot code, startup, real timer, UART, GPIO or safety circuitry.',
+   'Memory windows in Peripherals.json are analysis budgets. The scan model assumes nominal clocks. UART packets use 8N1 with no framing overhead beyond start and stop bits.',
+   'Telemetry.csv contains simulated six-byte payloads. Faults are injected at the first stage. No physical signals are sampled. The build identifier only checks for stale settings.'].join('\n')
+ }
  if(raw.elf){
   const bytes=Uint8Array.from(atob(raw.elf),c=>c.charCodeAt(0))
   const {image,...report}=ebInspect(r,bytes)
@@ -139,20 +160,28 @@ function ebFiles(p,raw){
  return files
 }
 function ebView(){
+ const tool=mtTool(job.board)+'-gcc',target=mtChips[job.board]
  return `<div class="spread"><h2>Firmware build</h2><div class="row">
  <button onclick="tab=34;editor()">Edit sequence</button><button id="ebZip">Build ZIP</button>
- <button id="ebSave">Apply build</button><button id="ebCompile" class="primary">Compile with AVR-GCC</button></div></div>
- <p>Build the applied sequence as an AVR memory-only test program. No pin drivers, connected machine or flashing. Select a trusted local avr-gcc.exe when prompted.</p>
+ <button id="ebSave">Apply build</button><button id="ebCompile" class="primary">Compile with ${tool}</button></div></div>
+ <p>Build an offline ${target?target.cpu:'AVR'} analysis program. Select a trusted local ${tool}.exe when prompted. No boot, GPIO or device flashing.</p>
  <div class="scGrid"><div><div class="panel"><div class="spread"><h3 id="ebPart"></h3><button id="ebReset">Reset build profile</button></div>
- <p id="ebTarget"></p><div class="scFields"><label>Boot reserve · B<input id="ebBoot" type="number"></label>
+ <p id="ebTarget"></p><div class="scFields"><label>${target?'Code':'Boot'} reserve · B<input id="ebBoot" type="number"></label>
  <label>Stack reserve · B<input id="ebStack" type="number"></label><label>Optimization<select id="ebOpt"><option value="s">Size · -Os</option><option value="2">Speed · -O2</option></select></label></div>
  <div id="ebMessage" role="alert"></div></div>
+ ${target?`<div class="panel"><h3>${target.timer} · Timer and serial model</h3>
+ <p>${target.clock/1e6} MHz nominal timer clock · 8N1 · 6 bytes per packet</p>
+ <div class="scFields"><label>Timer divisor<input id="ebDiv" type="number" ${target===mtPico?'readonly':''}></label>
+ <label>Baud<select id="ebBaud">${[9600,19200,38400,57600,115200,230400].map(b=>'<option>'+b+'</option>').join('')}</select></label>
+ <label>Scans / frame<input id="ebEvery" type="number"></label></div>
+ <div id="ebRate" role="status"></div>
+ <p>Timing uses the applied scan interval. Counters and UART are modeled in memory only.</p></div>`:''}
  <div class="panel"><h3>Hardware abstraction</h3><p>Map virtual signals to two independent 8-bit memory banks. Reassigning a bit swaps the two channels. Guard and stop use separate active-high fields.</p>
  <div id="ebBanks"></div></div></div>
  <div><div class="panel"><h3>Linked memory</h3><div id="ebReport"></div>
- <p>Bars include reserves. Static RAM excludes stack and heap. Reserve values are planning assumptions. Confirm the bootloader and actual stack use independently.</p></div>
+ <p>Bars include reserves. Memory windows are planning budgets. Static RAM excludes stack and heap. ${job.board==='ESP32'?'The ESP32 model assumes 1 MiB code and 128 KiB data windows. Check the actual partition and SDK layout.':''}</p></div>
  <div class="panel"><h3>File verification</h3><label>Load a linked build.elf<input type="file" id="ebFile" accept=".elf"></label>
- <label>Compare Intel HEX to this ELF<input type="file" id="ebHex" accept=".hex"></label>
+ <label>Compare ${target?'raw .text binary':'Intel HEX'} to this ELF<input type="file" id="ebHex" accept="${target?'.bin':'.hex'}"></label>
  <p id="ebMatch" role="status"></p><p>The build ID flags changed settings. It cannot prove file authenticity. Compare only trusted artifacts.</p></div>
  <div class="panel"><details><summary>Compiler input · build.c</summary><pre id="ebSource"></pre></details></div></div></div>`
 }
@@ -167,6 +196,7 @@ function startEmbedded(){
   revision++
   if(reset)delete draft.elf
   recipe=report=null
+  if(el('Rate'))el('Rate').textContent=''
   el('Compile').disabled=el('File').disabled=el('Hex').disabled=el('Zip').disabled=el('Save').disabled=true
   el('Source').textContent=el('Match').textContent=''
   el('Target').textContent=p.board
@@ -175,13 +205,25 @@ function startEmbedded(){
    recipe=ebRecipe(p,draft)
    el('Target').textContent=p.board+' · '+recipe.v.steps.length+' stages · '+recipe.v.period+' ms scan · ID '+recipe.key
    el('Source').textContent=recipe.source
+   if(recipe.timing){
+    const a=recipe.timing
+    el('Rate').innerHTML='<strong>'+a.registers+' · '+a.scanMs+' ms</strong><div class="ebMeter"><progress max="100" value="'+a.utilization+'"></progress><span>'+fmt(a.utilization)+'% UART usage · '+fmt(a.frameMs)+' ms every '+a.interval+' ms</span></div>'
+    const packets=scTrace(recipe.v).filter((_,i)=>(i+1)%a.every===0)
+    const details=document.createElement('details')
+    details.innerHTML='<summary>Normal cycle · '+packets.length+' status packets</summary>'
+    const sample=document.createElement('pre')
+    sample.textContent=packets.length?packets.slice(0,8).map(f=>f.time+' ms · '+scStates[f.state]+' · '+(f.state===2?'End':recipe.v.steps[f.pc].name)).join('\n'):'The program ends before its first report. Reduce scans per frame.'
+    details.append(sample)
+    el('Rate').append(details)
+    el('Target').textContent+=' · Code 0x'+recipe.target.rom.toString(16)+' · RAM 0x'+recipe.target.sram.toString(16)
+   }
    el('File').disabled=false
    el('Compile').disabled=!bridge||busy
    message(bridge?'Select Compile or load a matching ELF.':'Use Build ZIP for command-line compilation. The Windows app also supports a local compiler.')
    if(draft.elf){
     report=ebInspect(recipe,Uint8Array.from(atob(draft.elf),c=>c.charCodeAt(0)))
     el('Report').innerHTML='<strong class="'+(report.fit?'':'bad')+'">'+(report.fit?'Within reserved budgets':'Memory budget exceeded')+'</strong>'+
-     meter('Flash',report.flash,recipe.flash,draft.boot,report.spare)+meter('Static RAM',report.ram,recipe.ram,draft.stack,report.free)+
+     meter(recipe.target?'Code window':'Flash',report.flash,recipe.flash,draft.boot,report.spare)+meter('Static RAM',report.ram,recipe.ram,draft.stack,report.free)+
      '<p>'+report.initialized+' B initialized data · Image CRC32 '+report.crc+'</p>'
     el('Hex').disabled=false
     message('ELF matches the current target and build ID. Apply to retain this file.')
@@ -208,7 +250,13 @@ function startEmbedded(){
   })
  }
  function init(){
-  el('Part').textContent=chipProfiles[p.board][0]+' · AVR-GCC'
+  el('Part').textContent=chipProfiles[p.board][0]+' · '+mtTool(p.board)+'-gcc'
+  if(mtChips[p.board]){
+   for(const [id,key] of [['Div','timerDiv'],['Baud','baud'],['Every','every']]){
+    el(id).value=draft[key]??''
+    el(id).oninput=e=>{draft[key]=+e.target.value;render(true)}
+   }
+  }
   el('Boot').value=draft.boot;el('Stack').value=draft.stack;el('Opt').value=draft.opt
   banks();render()
  }
@@ -221,7 +269,7 @@ function startEmbedded(){
   job=validate({...job,embedded:ebClean(draft)})
   markDirty();toast('Build applied. Save the project.')
  })
- el('Zip').onclick=()=>safe(()=>download('Omega-AVR.zip',engineeringZip(ebFiles(p,draft)),'application/zip'))
+ el('Zip').onclick=()=>safe(()=>download('Omega-'+recipe.mcu+'.zip',engineeringZip(ebFiles(p,draft)),'application/zip'))
  for(const k of ['File','Hex'])el(k).onchange=async e=>{
   const file=e.target.files[0],token=++revision
   e.target.value='';el('Match').textContent=''
@@ -230,7 +278,7 @@ function startEmbedded(){
    if(file.size>(k==='File'?65536:5000000))throw Error('File too large')
    const bytes=new Uint8Array(await file.arrayBuffer())
    if(token!==revision)return
-   if(k==='Hex')el('Match').textContent=ebCompare(recipe,report,bytes)+' bytes match at every flash address.'
+   if(k==='Hex')el('Match').textContent=ebCompare(recipe,report,bytes)+' bytes match at every program address.'
    else{
     ebInspect(recipe,bytes)
     draft.elf=btoa(Array.from(bytes,n=>String.fromCharCode(n)).join(''))
@@ -250,7 +298,7 @@ function startEmbedded(){
   el('Hex').disabled=el('Save').disabled=el('Zip').disabled=true
   el('Match').textContent=''
   el('Report').textContent='Build in progress…'
-  message('Waiting for AVR-GCC…')
+  message('Waiting for '+mtTool(p.board)+'-gcc…')
   function receive(e){
    if(e.data?.avrBuild!==id)return
    bridge.removeEventListener('message',receive)
