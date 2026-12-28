@@ -134,7 +134,7 @@ function fwBackup(p,bytes,reserved){
   'Recovery.txt':'Original user-supplied bytes. This archive does not read device memory. Preserve the original and compare against an independent read-back. Verify board revision, flash layout, bootloader, power and programmer documentation. Stop on mismatch. No automatic device restore.'}
 }
 function fwView(){
- return `<div class="spread"><h2>Firmware studio</h2><div class="row"><button id="fwImport">Import script</button><input type="file" hidden id="fwFile" accept=".json"><button id="fwZip">Simulation ZIP</button><button class="primary" id="fwApply">Apply script</button></div></div>
+ return `<div class="spread"><h2>Firmware studio</h2><div class="row"><button onclick="tab=34;editor()">Open sequence editor</button><button id="fwImport">Import script</button><input type="file" hidden id="fwFile" accept=".json"><button id="fwZip">Simulation ZIP</button><button class="primary" id="fwApply">Apply script</button></div></div>
  <div class="fwGrid"><div class="panel"><div class="spread"><h3>Diagnostic blocks</h3><button id="fwAdd">+ Block</button></div>
  <div id="fwBlocks"></div><p>Drag the number to reorder blocks. Only Wait advances simulated time. Apply and save before leaving.</p>
  <h3>Script versions</h3><div class="row"><input id="fwName" placeholder="Version name" maxlength="40" aria-label="Version name"><button id="fwKeep">Capture</button></div>

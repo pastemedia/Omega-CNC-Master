@@ -1,12 +1,21 @@
-# Omega CNC Studio | 4.0.0 · Offline planning
+# Omega CNC Studio | 4.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.0.0 · Unified no-code machine builder
+## New in 4.1.0 · Sequence firmware
+
+1. Choose **Sequence firmware** in a supported controller project or Guided build. Use **Copy station timings** to turn an applied Machine builder sequence into pairs of work and transfer stages. This copies durations and sensor and output tags only. Review the new sequence separately from the original station logic.
+2. Set the illustrative timer input clock, divisor, scan interval, consecutive stable samples, overdue threshold and cycle count. Each of up to 16 stages waits for its input, then requests one virtual output for the hold duration. Timeout includes input filtering. Each transition has an off scan. A high input may qualify again without a new edge.
+3. Choose a fault and injection stage. Step scans or scrub the waveform. Loss of input during a hold, an open guard, a stop request or a late scan latches a fault. Restart the simulation to clear it. The nominal check and six cases per stage run automatically.
+4. Choose **Apply sequence** and save the project. **C project ZIP** exports the current draft, portable C99 state machine, desktop verifier, test vectors, controller profile, stage CSV and results. Restore the draft with **Import sequence** and Sequence.json. The guided build ZIP includes the applied version.
+
+The C logic has no pin drivers, interrupt setup or autonomous watchdog. Timing uses sample counts. A stopped scheduler cannot detect its own failure. Only run the verifier on a computer. No machine-ready firmware or electrical approval is provided.
+
+## 4.0.0 · Unified no-code machine builder
 
 1. Choose **Guided machine build** in the library. Select a router, laser, plotter or finishing machine. Enter verified equipment data and review wiring where available. For an existing project choose **Guided build**.
 2. Open a step and apply edits in its tool before navigating. Changes in tool drafts are excluded until applied. **Build overview** recalculates the list from current records. **Resume** opens the last selected step. **All tools** returns to the full editor.

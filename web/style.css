@@ -400,3 +400,16 @@ button.ubStep{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-
 .ubStep .ubDone{color:#066359;background:#def4ef}
 .ubBar p{margin-bottom:0}
 @media(max-width:940px){.ubGrid{grid-template-columns:1fr}}
+.scGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.scGrid>div{min-width:0}
+.scFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.scFields:has(#scAt){grid-template-columns:1fr 1fr}
+.scGrid summary{cursor:pointer;margin:12px 0;color:#16665d;font-weight:600}
+#scList,.scTests{max-height:235px;overflow:auto;margin-top:10px}
+#scList button{display:flex;justify-content:space-between;width:100%;margin-bottom:4px;gap:6px;height:auto;white-space:normal}
+#scList b{overflow-wrap:anywhere;text-align:left}
+#scList span{font-size:12px;flex:none}
+#scFrame{font-weight:600;margin:16px 0 4px;overflow-wrap:anywhere}
+#scWave svg{background:#122f43;border-radius:9px;width:100%}
+#scCode{max-height:360px;overflow:auto}
+@media(max-width:940px){.scGrid{grid-template-columns:1fr}}

@@ -1,6 +1,7 @@
-Omega CNC Studio 4.0.0
+Omega CNC Studio 4.1.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 4.1 or later to preserve Sequence firmware programs.
 Use 4.0 or later to preserve guided build notes and the last selected step.
 Back up existing projects before upgrading.
 

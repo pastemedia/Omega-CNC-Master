@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1306,6 +1306,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(buildReview(p).find(r=>r.tab===32).state,'Review')
  assert(JSON.parse(buildFiles(p)['Review.json']).omitted.some(x=>x.startsWith('Board')))
  for(const v of [null,{step:999,notes:''},{step:3,notes:1},{step:3,notes:'x'.repeat(3001)}])assert.throws(()=>validate({...p,buildPlan:v}))
+}
+{
+ for(const [i,board] of Object.keys(platforms).entries()){
+  const p=validate({...defaults('CNC-002'),board,axes:3,controller:'Unspecified'})
+  const v=scClean({...scExample(p),repeat:2,stable:i+1})
+  v.steps[0].input=7
+  v.steps[1].out=7
+  v.steps[0].timeout=v.period*v.stable
+  const files=scFiles(p,v)
+  assert.equal(JSON.parse(files['Diagnostics.json']).length,25)
+  assert.equal(scTrace(v,2,1).at(-1).state,4)
+  assert.equal(scTrace(v,4,0).at(-1).state,6)
+  assert.equal(scTrace(v,6,0).at(-1).state,3)
+  assert.equal(scTrace(v).filter(f=>f.q===128).length,40)
+  const q=validate({...p,sequenceCore:v})
+  assert.deepEqual(q.sequenceCore,v)
+  assert.equal(buildReview(q).find(r=>r.tab===34).state,'Simulated')
+  assert(buildFiles(q)['Controller/controller.c'])
+  if(process.env.OMEGA_CORE){
+   const d=process.env.OMEGA_CORE+'/target'+i
+   fs.mkdirSync(d,{recursive:true})
+   for(const [name,data] of Object.entries(files))fs.writeFileSync(d+'/'+name,data)
+  }
+ }
+ const p=configured13,v=scExample(p)
+ assert.throws(()=>scFiles({...p,board:'ESP32'},v),/Board changed/)
+ assert.throws(()=>scClean({...v,divider:3}),/exact/)
+ assert.throws(()=>scClean({...v,divider:1}),/ticks/)
+ assert.throws(()=>scClean({...v,divider:10}),/Timer1/)
+ assert.throws(()=>scClean({...v,mhz:24}),/clock/)
+ for(const bad of [{watch:10},{stable:0},{repeat:0},{steps:[]},{steps:Array(17).fill(v.steps[0])},{board:'__proto__'}])assert.throws(()=>scClean({...v,...bad}))
+ for(const bad of [{input:-1},{out:8},{name:''},{timeout:10},{hold:23}])assert.throws(()=>scClean({...v,steps:[{...v.steps[0],...bad}]}))
+ const z=scFromCell({...p,cell:cellDefault(p.id)})
+ assert.equal(z.steps.length,2*cellDefault(p.id).length)
+ assert(scChecks(scClean(z)).every(t=>t.pass))
 }
 console.log('OK')
 `)

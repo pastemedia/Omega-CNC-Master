@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,15,16,28,17,31,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,15,16,28,34,17,31,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -57,6 +57,12 @@ function buildReview(p){
    if(!p.fwScript.targets.includes(p.board))return ['Outdated','Add '+p.board+' to the simulation targets.']
    fwFiles(p,p.fwScript)
    return ['Simulated',p.fwScript.blocks.length+' diagnostic blocks · no device writes']
+  })
+  add(34,'Sequence firmware','Set the scan timing, program stages and test virtual faults.',()=>{
+   if(!p.sequenceCore)return
+   if(p.sequenceCore.board!==p.board)return ['Outdated','Reset target timing and review the target.']
+   const target=scTarget(p,p.sequenceCore),tests=scChecks(p.sequenceCore)
+   return tests.every(t=>t.pass)?['Simulated',target.part+' · '+tests.length+' checks passed']:['Review','Check failed simulations.']
   })
   add(17,'Motor settings','Check drive interface, axis scaling and limits.',()=>{
    if(axisMode(p)&&!p[axisMode(p)])return
@@ -120,6 +126,7 @@ function buildFiles(project){
  files['Machine.ocnc']=json({version:7,project:p})
  if(p.boardStudio)include('Board',()=>mbFiles(p))
  if(p.fwScript&&p.fwScript.targets.includes(p.board))include('Simulation',()=>fwFiles(p,p.fwScript))
+ if(p.sequenceCore)include('Controller',()=>scFiles(p,p.sequenceCore))
  if(p.motionLab)include('Motion',()=>mlFiles(p,p.motionLab))
  if(p.acceptance)include('Commissioning',()=>acFiles(acReview(p,p.acceptance)))
  if(p.finish)include('Finishing',()=>({'Plan.json':json(finishPlan(p)),'PLC.json':json(finishChecks(p))}))
@@ -134,7 +141,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.0.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.1.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false
