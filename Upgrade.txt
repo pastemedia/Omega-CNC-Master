@@ -1,4 +1,4 @@
-Omega CNC Studio 1.2.0
+Omega CNC Studio 1.3.0
 Windows 10/11 x64 - offline planning and simulation
 
 Before upgrading

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -405,5 +405,31 @@ assert.equal(check12('G1 X20 F100').linear,10)
 for(const bad of ['G1 X200 F100','G1 Z-3 F50','G1 X30 F401','G1 X20 X30 F20','G91','G2 X5','M3','G1 X5','G0 Z-1','G1 X20 Z0 F100'])assert.throws(()=>check12(bad,'G1 X20 F100'),/Line 4/)
 assert.throws(()=>check12('G1 Z-1 F50','G0 X40'),/clearance/)
 assert.throws(()=>reviewLinear({...router12.p,keepX:20,keepY:0,keepW:5,keepH:80},router12.code),/zone/)
+const grid13={...first12,pattern:'Drill array',columns:3,rows:2,pitchX:20,pitchY:15}
+const drill13=firstProgram(grid13)
+assert.equal(drill13.m.items.length,6)
+assert.equal(drill13.m.moves.filter(m=>m.kind==='plunge').length,12)
+assert.equal(reviewLinear(drill13.p,drill13.code).moves.length,drill13.m.moves.length+1)
+assert.throws(()=>firstProgram({...grid13,pitchX:2}),/pitch/)
+assert.throws(()=>firstProgram({...grid13,columns:100}),/144/)
+assert.throws(()=>firstProgram({...grid13,pitchY:100}),/fit/)
+const setup13={drive:driveTypes[0],contact:switchTypes[0],rows:[0,1,2].map(i=>({pulses:200,micro:8,ratio:1,lead:8,travel:[200,150,25][i],rate:[800,900,400][i],accel:30,negative:i===2,reverse:i===1}))}
+assert.equal(motorPlan(setup13.rows[0],false).scale,200)
+assert.throws(()=>motorPlan(setup13.rows[0],true),/Servo/)
+assert.throws(()=>motorPlan({...setup13.rows[0],rate:30000},false),/30 kHz/)
+assert.throws(()=>cleanSetup({...setup13,rows:[]}))
+const configured13=grblProject(drill13.p,setup13)
+assert.deepEqual(validate(JSON.parse(JSON.stringify(configured13))).grblSetup,setup13)
+assert.deepEqual(checkedDesign(configured13).map,grblMap)
+assert.throws(()=>grblProject({...configured13,board:'ESP32',ioMap:[]},setup13))
+assert.throws(()=>grblProject({...configured13,feed:2000},setup13))
+const u113=boardParts(configured13)[0].pins
+for(const [k,v] of Object.entries(grblMap))assert.equal(u113[(+v.slice(1))+(+v.slice(1)<5?1:5)],k)
+const worksheet13=setupReport(setup13,['$100=100','$20=1','$22=0'].join(String.fromCharCode(10)))
+assert(worksheet13.includes('reported 100 · review difference'))
+assert(worksheet13.includes('Conflict')&&worksheet13.includes('negative mask · 4')&&worksheet13.includes('invert mask · 2'))
+assert.throws(()=>setupReport(setup13,['$100=1','$100=2'].join(String.fromCharCode(10))))
+assert(switchTestHex().endsWith(':00000001FF'+String.fromCharCode(10)))
+assert.throws(()=>checkStock({...defaults('PRT-003'),model:'Heidelberg Speedmaster SX 52-4'}),/published/)
 console.log('OK')
 `)

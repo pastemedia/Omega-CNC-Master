@@ -5,6 +5,13 @@ function blink(count){
  const ldi=(r,n)=>0xe000|((n&240)<<4)|((r-16)<<4)|(n&15)
  const wait=n=>[ldi(16,0),ldi(17,0),ldi(18,n),0x5001,0x4010,0x4020,0xf7e1]
  const words=[0x9a25,ldi(19,count),0x9a2d,...wait(2),0x982d,...wait(2),0x953a,0xf771,...wait(10),0xc000|((-27)&4095)]
+ return benchHex(words)
+}
+function switchTestHex(){
+ // tools/switch-test.S, assembled independently in CI
+ return benchHex([0x9a25,0xe106,0xb905,0xb113,0x7116,0x3116,0xf011,0x9a2d,0xcffa,0x982d,0xcff8])
+}
+function benchHex(words){
  let bytes=words.flatMap(x=>[x&255,x>>8]),records=[]
  for(let i=0;i<bytes.length;i+=16){
  let chunk=bytes.slice(i,i+16),line=[chunk.length,0,i,0,...chunk]

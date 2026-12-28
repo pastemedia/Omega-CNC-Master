@@ -271,6 +271,10 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Program a drill array','Open Set up CNC, select Router and enter usable XYZ limits. Choose Drill array. Set the measured drill diameter, columns, rows and centre pitches. Review the hole coordinates in CAM. The margin starts at the top left of the hole outlines. Each plunge uses the selected depth per pass.'],
+ ['Prepare a GRBL motherboard','For an XYZ router with the Uno R3 profile, choose Electronics & firmware → GRBL motherboard setup. Enter the drive data and verify motor and home direction on each axis. Paste a saved GRBL report to compare. Apply updates the project only. Save the project to retain the worksheet.','The profile assumes standard Grbl 1.1 variable spindle and a 16 MHz build. It does not change clock fuses, install GRBL or configure hardware. Check the independent emergency stop and guards with a qualified technician.'],
+ ['Inspect a fresh ATmega328P','Under Electronics & firmware choose Inspect or test fresh chip. Use a separate regulated test fixture and a trusted AVRDUDE installation on Windows. Inspect first. The LED and switch indicator tests are alternative images for a blank chip. Disconnect machine wiring and switches during ISP. Power off before changing connections. These tests do not verify a safety circuit.'],
+
  ['Set up CNC','From the library select Set up CNC. Choose a machine and simulation format. Enter usable travel and feed limits from your equipment record or import a saved GRBL settings report. Verify every value. The smallest axis limit caps the program feed.','To review calibration, enter the current steps/mm, requested distance and measured distance per axis. Verify the calculated scale independently. The app never writes these values to the controller.','Preview the first program, download the review text and open CAM. Save the project. Under Equipment record use Equipment presets to reuse the measured limits. Select the simulation post again on each new job.'],
  ['Check G-code','In generic router or laser CAM, use Check G-code. Open a text file or use the current simulation. This checks a restricted set of linear moves in absolute millimetres with explicit feed per minute. Use a separate Z block for a router.','Inspect the first reported error. Unsupported commands stop the review. The check assumes a lower-left origin and stock surface Z zero. It cannot verify the physical machine, tool, fixtures, homing or controller state.'],
  ['Make a carton and export a batch','In CAD, select Flap carton or Box sleeve. Enter dimensions between scores. Check the glue tab and allowance on a physical proof. The drawing is centred on the sheet.','For single closed outlines use Batch nesting. Optimize the batch, download All sheets backup and restore it through Backups to review each sheet separately.'],
@@ -288,13 +292,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

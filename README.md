@@ -1,10 +1,18 @@
-# Omega CNC Studio | 1.2.0 · Offline planning
+# Omega CNC Studio | 1.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.3.0 · CNC programming and board setup
+
+- **Set up CNC → Router → Drill array** generates a multi-hole program from the drill diameter, rows, columns and centre pitches. The top and left margins start at the outside of the hole pattern. Preview up to 144 holes with the existing stock, clearance and feed checks. Open the project in CAM or continue directly to motherboard setup.
+- **Electronics & firmware → GRBL motherboard setup** applies to generic XYZ router and mill projects using the Uno R3 profile. Enter full motor steps, microsteps, transmission ratio, lead, maximum feed, travel and acceleration. Pulse/direction servos use command pulses per turn and microsteps of one. Resolution equals pulses × microsteps × motor turns per output turn / mm per output turn. The individual 30 kHz planning ceiling does not guarantee achievable rates.
+- Review motor inversion, home direction and a saved GRBL settings dump. Check limit polarity, homing and the physical stop circuit independently. The worksheet shows differences and missing readings. **Apply to project** replaces the pin assignments, driver type, limit contacts, travel, feed ceiling and simulation post. Save as .ocnc to retain the worksheet inputs. Older versions may drop these inputs when resaving. The comparison dump is not saved.
+- The three-axis variable-spindle profile uses D2/D3/D4 for steps, D5/D6/D7 for direction, D8 for enable and D9/D10/D12 for limits. D11 is reserved for PWM. The movable harness and fixed DIP-28 board use different connector numbering. The fixed board is a study, not a production controller. Check the actual build and clock separately. No GRBL firmware or configuration is sent to hardware.
+- **Electronics & firmware → Inspect or test fresh chip** offers read-only Windows inspection and two alternative diagnostic images. A dedicated blank ATmega328P fixture with factory fuse settings is required. Never use a populated Uno or production machine for these tests. The switch indicator uses internal pull-ups and lights PB5 when PB1, PB2 or PB4 is low. Power down and disconnect ISP before fitting passive test contacts. PB4 shares the programmer data line. This demonstration does not test a safety circuit.
 
 ## New in 1.2.0 · CNC setup and programming
 
@@ -38,7 +46,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search fourteen offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search seventeen offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 
@@ -203,9 +211,9 @@ Manufacturer references are for identification and preliminary sizing. Model dim
 
 The two- and three-axis ATmega328P DIP drafts are placement and connectivity studies only. Open in KiCad 9 for review. Default KiCad 9 checks on both routed drafts reported zero unconnected pads, zero footprint errors and zero design-rule violations. No library equivalence, electrical, EMI, safety or manufacturability assessment is implied. Footprints are embedded drafts. The 1×6 ISP breakout is not a standard keyed header. Verify every pin. Oscillator and capacitor selection, supply protection, driver interfaces, isolation, independent safety functions and engineering review remain outstanding. Do not fabricate or connect these drafts to equipment.
 
-The Windows bench wizard is experimental. It requires a separately installed, trusted AVRDUDE executable with USBasp support and a dedicated isolated test fixture. Use a factory-new ATmega328P with a current-limited LED on PB5. No connected tools, motors, output modules or production boards. A technician must check wiring and supply. The wizard reads the chip signature, low and high fuses and flash, then requests a second confirmation for flash erase/write/verify. A wrong signature, clock or nonblank flash aborts the wizard. Never override checks. It does not change fuses. The optional manual instructions bypass the wizard's blank check. Use only on a known blank chip. A flash operation can erase data.
+The Windows bench wizard is experimental. It requires a separately installed, trusted AVRDUDE executable with USBasp support and a dedicated isolated test fixture. Use a factory-new ATmega328P with a current-limited LED on PB5. No connected tools, motors, output modules or production boards. A technician must check wiring and supply. The wizard reads the chip signature, low, high and extended fuses, lock bits, flash and EEPROM, then requests a second confirmation for flash erase/write/verify. A wrong signature, clock or nonblank flash aborts the wizard. Never override checks. It does not change fuses. The optional manual instructions bypass the wizard's blank check. Use only on a known blank chip. A flash operation can erase data.
 
-The HEX file pulses the LED according to sequence length. It cannot run a machine. Other controller profiles support planning and simulation only. Physical programming, OEM integrations, production firmware and safety validation remain untested or unavailable. Do not use for production.
+The LED HEX file pulses the LED according to sequence length. It cannot run a machine. Other controller profiles support planning and simulation only. Physical programming, OEM integrations, production firmware and safety validation remain untested or unavailable. Do not use for production.
 
 ## Build from source
 

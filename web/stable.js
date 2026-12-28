@@ -147,7 +147,7 @@ function firstProgram(data){
  const {id,controller,axes,pattern}=data
  if(!Object.hasOwn(cncFamilies,id)||!cncFamilies[id][1].includes(controller))throw Error('Choose a compatible simulation')
  const xyz=id==='CNC-002'
- if(!['Rectangle','Ellipse',...(xyz?['Pocket','Drill']:[])].includes(pattern))throw Error('Unsupported first operation')
+ if(!['Rectangle','Ellipse',...(xyz?['Pocket','Drill','Drill array']:[])].includes(pattern))throw Error('Unsupported first operation')
  if(!data.name.trim()||data.name.length>60)throw Error('Name the machine first')
  if(!Array.isArray(axes)||axes.length!==(xyz?3:2))throw Error('Check axis count')
  const drives=axes.map(({travel,limit,steps,commanded,actual},i)=>{
@@ -168,6 +168,7 @@ function firstProgram(data){
   W:data.W,H:data.H,m:data.m,w:drill?d:data.w,h:drill?d:data.h,diameter:d,feed:data.feed,rapid:Math.min(1800,maxFeed),
   shape:drill||pattern==='Ellipse'?'Ellipse':'Rectangle',strategy:drill?'Drill':pattern==='Pocket'?'Pocket':'Profile',
   ...(xyz?{thickness:data.thickness,cutDepth:data.cutDepth,passDepth:data.passDepth,plunge:data.plunge,clearance:data.clearance}:{}),
+  ...(pattern==='Drill array'?drillArray(data):{}),
   q:1,rotate:false,notes:'First program · simulation only. Confirm work zero, units, tool, clamps and homing independently.'})
  if(p.m<d/2)throw Error('Reserve at least the tool radius at each edge')
  const m=motion(p),code=formatSimulation(p,m)
@@ -184,6 +185,7 @@ function cncSetup(){
  '<p>Optional calibration uses existing measurements. Enter current steps/mm and both distances to calculate a suggested scale. No settings are written.</p><div id="cn_axes"></div>'+
  '<h3>2 · First program</h3><div class="fields"><label>Operation<select id="cn_pattern"></select></label>'+input('diameter','Tool / kerf / blade width',1)+input('W','Stock width',100)+input('H','Stock height',80)+input('m','Edge margin',10)+input('feed','Program feed',200)+'</div>'+
  '<div id="cn_size"><div class="fields">'+input('w','Shape width',40)+input('h','Shape height',30)+'</div></div>'+
+ '<div id="cn_grid" hidden><div class="fields">'+input('columns','Columns',3)+input('rows','Rows',2)+input('pitchX','X pitch',20)+input('pitchY','Y pitch',15)+'</div><p>Pitches are centre distances. Margin is measured to the top and left of the hole outlines.</p></div>'+
  '<div id="cn_mill"><div class="fields">'+input('thickness','Stock thickness',3)+input('cutDepth','Total depth',1)+input('passDepth','Depth per pass',.5)+input('clearance','Clearance above stock',3)+input('plunge','Plunge feed',80)+'</div></div>'+
  '<p>Drill makes one hole matching the tool diameter. Profiles follow the centre line. X/Y zero is the bottom left of the stock. Router Z zero is the stock surface.</p>'+
  '<button class="primary" id="cn_check">Preview program</button><div id="cn_result" aria-live="polite"></div>')
@@ -194,15 +196,15 @@ function cncSetup(){
  function family(){
   const xyz=value('id')==='CNC-002'
   el('controller').innerHTML=options(cncFamilies[value('id')][1])
-  el('pattern').innerHTML=options(['Rectangle','Ellipse',...(xyz?['Pocket','Drill']:[])])
-  el('mill').hidden=!xyz;el('size').hidden=false
+  el('pattern').innerHTML=options(['Rectangle','Ellipse',...(xyz?['Pocket','Drill','Drill array']:[])])
+  el('mill').hidden=!xyz;el('size').hidden=false;el('grid').hidden=true
   el('report').hidden=!value('controller').startsWith('GRBL')
   el('axes').innerHTML=axisList().map(a=>'<div class="block"><b>'+a+' axis</b><div class="fields">'+axisKeys.map((key,i)=>input(a+key,['Travel','Maximum feed','Steps/mm','Requested distance','Measured distance'][i])).join('')+'</div></div>').join('')
   el('message').textContent='';el('dump').value=''
  }
  family()
  el('id').onchange=family
- el('pattern').onchange=()=>el('size').hidden=value('pattern')==='Drill'
+ el('pattern').onchange=()=>{el('size').hidden=value('pattern').startsWith('Drill');el('grid').hidden=value('pattern')!=='Drill array'}
  el('controller').onchange=()=>el('report').hidden=!value('controller').startsWith('GRBL')
  const invalidate=()=>result.replaceChildren()
  modal.addEventListener('input',invalidate)
@@ -223,12 +225,13 @@ function cncSetup(){
  el('check').onclick=()=>{
   try{
    const axes=axisList().map(a=>Object.fromEntries(axisKeys.map(k=>[k,number(a+k)])))
-   const data=Object.fromEntries(['W','H','m','w','h','feed','diameter','thickness','cutDepth','passDepth','plunge','clearance'].map(k=>[k,number(k)]))
+   const data=Object.fromEntries(['columns','rows','pitchX','pitchY','W','H','m','w','h','feed','diameter','thickness','cutDepth','passDepth','plunge','clearance'].map(k=>[k,number(k)]))
    for(const k of ['name','id','controller','firmware','pattern'])data[k]=value(k)
    const {p,m,code}=firstProgram({...data,axes})
    const report=[p.name,p.controller+' · simulation only',p.drives,'Feed ceiling · '+p.maxFeed+' mm/min across axes',m.moves.length+' moves · '+m.passes+' passes', 'Review homing, end stops, emergency stop, units, work zero, tool and fixture clearance independently. No machine has been commissioned.'].join('\n')
-   result.innerHTML='<h3>3 · Review</h3><pre>'+esc(report)+'</pre><div class="row"><button class="primary" id="cn_open">Open in CAM</button><button id="cn_save">Download setup and program</button></div><pre style="max-height:260px;overflow:auto">'+esc(code.slice(0,12000))+(code.length>12000?'\nPreview truncated':'')+'</pre>'
+   result.innerHTML='<h3>3 · Review</h3><pre>'+esc(report)+'</pre><div class="row"><button class="primary" id="cn_open">Open in CAM</button>'+(p.controller==='GRBL 1.1 XYZ'?'<button id="cn_board">Continue to motherboard</button>':'')+'<button id="cn_save">Download setup and program</button></div><pre style="max-height:260px;overflow:auto">'+esc(code.slice(0,12000))+(code.length>12000?'\nPreview truncated':'')+'</pre>'
    el('save').onclick=()=>download('CNC-review.txt',report+'\n\n'+code)
+   if(el('board'))el('board').onclick=()=>{modal.close();edit(p.id,'',p);markDirty();tab=2;editor();boardSetup()}
    el('open').onclick=()=>{modal.close();edit(p.id,'',p);markDirty();tab=8;editor()}
   }catch(e){result.textContent=e.message}
   result.scrollIntoView({block:'nearest'})

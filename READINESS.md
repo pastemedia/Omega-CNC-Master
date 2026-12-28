@@ -1,4 +1,4 @@
-# Omega CNC Studio 1.2.0 engineering assessment
+# Omega CNC Studio 1.3.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -9,9 +9,13 @@
 | Planning | Node regression suite covers all 200 templates, 20 worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
 | Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
-| Persistence | The browser upgrade test loads 1.1.0 and 1.2.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 1.2.0 and 1.3.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## 1.3.0 verification boundaries
+
+The Windows launch check exercises factory-profile and blank-memory validation using synthetic readbacks, including missing and changed bytes. Linux CI compares the switch diagnostic export with assembled AVR source. Browser checks cover motherboard setup, comparison with a settings report, saved worksheet inputs and a drill array. No tests operated USBasp, exercised a physical chip, installed GRBL, validated a motion controller or commissioned a machine.
 
 ## 1.2.0 CNC programming scope
 
@@ -43,4 +47,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 1.1.0 Omega.html from commit 178799eb5efe375da1f42ac7186ac5d2f45f1840 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 1.2.0 Omega.html from commit 0fbd656d4474d204091ec75e9c93dd112c2f815c to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

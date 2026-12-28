@@ -41,18 +41,19 @@ function validate(p){
  if(!['Existing machine','Upgrade machine','New machine'].includes(r.intent))throw Error('Invalid workflow')
  if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline','Artwork'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
  checkExtras(r)
+ if(p.grblSetup!==undefined&&r.board===unoTarget&&r.axes===3&&mill(r))r.grblSetup=cleanSetup(p.grblSetup)
  if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')
  return r
 }
 function checkStock(p){
  envelope(p)
+ const source=refs.find(([id,n])=>p.id===id&&p.model===n)
+ if(source?.[2]&&(p.W>source[2]||p.H>source[3]))throw Error('Stock exceeds the published working area')
 }
 function plan(p){
  p=validate(p)
  checkStock(p)
  let {W,H,w,h,m,q,gap,panels,pages,caliper,depth,tab,bleed}=p,k=kind(byID(p.id))
- const source=refs.find(([id,n])=>p.id===id&&p.model===n)
- if(source?.[2]&&(W>source[2]||H>source[3]))throw Error('Stock exceeds the published working area')
  if(!Number.isInteger(q)||q<1||q>1e7||![W,H].every(v=>v>=1&&v<=100000)||![2,3,4,5].includes(p.axes))throw Error('Check dimensions, axes and whole quantity')
  if(k==='reference')return {k,metrics:[['Quantity',q],['Steps',p.sequence.length]],notes:['Station operations · '+station(p.id).join(' → ')]}
  if(k==='fold'){
