@@ -1,12 +1,24 @@
-# Omega CNC Studio | 5.3.0 · Offline planning
+# Omega CNC Studio | 5.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.3.0 · Machine setup and troubleshooting
+## New in 5.4.0 · Advanced motherboard and custom controller designer
+
+Open **Board studio → Custom controller wizard** from a machine project. The wizard works on a copy. **Cancel wizard** discards the copy. **Use this draft** returns the selected variant to Board studio. Review it, choose **Apply design**, then save the project. Back up existing work before switching controller profiles.
+
+1. **Controller** shows the MCU, nominal logic voltage and pin demand for the project axes. Auto-assign uses the board’s pin pool, input restrictions, reserved pins, signal locks and applicable fixed AVR GRBL map. Set constraints in Board studio under Pins.
+2. **Interfaces** selects each driver, sensor, active level and conditioning stage. Compare pulse duration, drive voltage range, logic margin and peak input level against the exact module datasheets. Frequency and microstep checks need a compatible axis worksheet.
+3. **Power** adds base logic and per-axis supply currents. Enter zero for a known zero load. Blanks keep the breakdown incomplete. **Use calculated loads** copies the totals into the aggregate rail budgets. Reserve is added once. Check ENABLE current separately in Board studio.
+4. **Placement** compares row and column layouts with center or edge controller headers. It skips candidates that fail the board outline, mounting and overlap checks. Inspect the dashed connections by axis or signal. Rankings use estimated horizontal plus vertical distance for each connector branch. Check the selected placement separately under Routing for open branches and gap findings.
+5. **Purchasing** groups parts, rounds up spares per line and computes a priced subtotal in the recorded currency. Enter supplier codes and prices from current quotes. Blank prices stay unpriced. Verify quoted specifications after editing the design. Labor, tax and freight are excluded.
+
+Extract the **Engineering ZIP** and open **Controller-review.html**. The archive includes purchasing, interface, connector and placement tables, a connection overlay and separate KiCad carrier and trial routing projects. The carrier contains signal connectors only. The MCU module, drives and sensors are external. These are engineering studies. Do not fabricate or connect them without independent design completion and verification.
+
+## 5.3.0 · Machine setup and troubleshooting
 
 Open **Machine assistant** from any project or the Guided build dashboard. The assistant uses rules and applied project records. Save changes in each tool before returning to the assistant.
 

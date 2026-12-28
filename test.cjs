@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1723,6 +1723,43 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(assistReport(p).axes.length,0)
  p.acceptance.checks[1]="Issue"
  assert.equal(assistReport(p).actions[0].level,"Hold")
+}
+{
+ const p=mbDraft(defaults('CNC-002'))
+ p.ioMap=mbAllocate(p)
+ const v=p.boardStudio.custom=cbDefaults(p)
+ const before=JSON.stringify(p)
+ const variants=cbLayouts(p)
+ assert(variants.length>=3)
+ assert.equal(JSON.stringify(p),before)
+ for(const t of variants){
+  const q={...p,carrier:t.carrier}
+  assert.deepEqual(mbInspect(q).errors,[])
+  assert(t.length>=variants[0].length)
+  assert.equal(cbBranches(design(q)).length,5*q.axes)
+ }
+ p.ports=[2,0,1]
+ p.carrier.parts[1].pattern=2
+ p.carrier.parts[2].order=[4,3,2,1,0]
+ for(const t of cbLayouts(p)){
+  const branches=cbBranches(checkedDesign({...p,carrier:t.carrier}))
+  assert.equal(branches[5][3],'GND')
+  assert.equal(branches[5][0],'GND')
+ }
+ assert.equal(cbLoads(v).logic,null)
+ v.base=0.3;v.loads.forEach(t=>{t.logic=.1;t.motor=1.25})
+ assert.deepEqual(cbLoads(v),{logic:.6,motor:3.75})
+ v.lot=10;v.spares=5
+ const drive=cbCost(p).rows.find(t=>t.group==='Drive')
+ assert.equal(drive.qty,32)
+ v.quotes=[{id:drive.id,code:'<script>',price:1.01}]
+ assert.equal(cbCost(p).total,32.32)
+ assert.equal(cbCost(p).missing,cbCost(p).rows.length-1)
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).boardStudio.custom,v)
+ assert(!cbSheet(p)['Controller-review.html'].includes('<script>'))
+ p.components.rows[0].part='DRV8825'
+ assert.equal(cbCost(p).rows.find(t=>t.name==='DRV8825').price,null)
+ for(const invalid of [{lot:0},{spares:101},{loads:[]},{quotes:v.quotes.concat(v.quotes)},{base:-1},{quotes:[{...v.quotes[0],price:NaN}]}])assert.throws(()=>cbClean({...v,...invalid},3))
 }
 console.log('OK')
 `)

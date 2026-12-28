@@ -566,3 +566,21 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #asEvidence .asScroll :is(th,td):not(:last-child){white-space:nowrap}
 #asEvidence .asScroll td:last-child{min-width:190px}
 #asEvidence .asScroll td{vertical-align:top}
+#cbWizard{margin-top:12px;line-height:1.45}
+.cbTop{background:#102f44;color:white;padding:18px 24px;border-radius:14px;display:flex;align-items:center;justify-content:space-between}
+.cbTop small{font-weight:bold;color:#7ae7cc;letter-spacing:1.1px}
+.cbTop h2{margin:5px 0;color:white}
+.cbTop button{color:#163c50}
+#cbSteps{margin:12px 0;flex-wrap:wrap}
+.cbGrid{display:grid;grid-template-columns:minmax(330px,2fr) minmax(0,3fr);gap:14px;margin-bottom:14px}
+.cbGrid>.panel{max-height:58vh;overflow:auto;padding:18px}
+.cbGrid input,.cbGrid select{display:block;width:100%;min-width:0;margin-top:4px}
+.cbGrid fieldset{border:1px solid #cad9e4;border-radius:9px;padding:12px;margin:12px 0;min-width:0}
+.cbGrid legend{font-weight:700;color:#147066}
+.cbFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cbPreview svg{max-height:340px;width:100%}
+#cbAudit{font-size:13px;overflow-wrap:anywhere}
+#cbAudit li{margin:4px 0}
+#cbOptions button{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;margin:6px 0;gap:6px}
+#cbOptions span{font-weight:400}
+@media(max-width:950px){.cbGrid{grid-template-columns:1fr}}

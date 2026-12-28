@@ -15,7 +15,7 @@ function mbClean(s){
   return {x:t.x,y:t.y}
  })
  for(const n of [s.logic,s.high,s.threshold])if(n!==null&&(!Number.isFinite(n)||n<=0||n>60))throw Error('Enter positive logic ratings up to 60 V')
- return {rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
+ return {...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
 }
 function mbDraft(p,board=p.board){
  const changed=p.board!==board
@@ -109,6 +109,7 @@ function mbInspect(p){
  if(s.logic!==d.volts)warnings.push('Verify the logic rail against '+d.volts+' V.')
  if(!s.high||!s.threshold)warnings.push('Enter guaranteed output high and drive input threshold.')
  else if(s.high>d.volts||s.high<=s.threshold)warnings.push('No valid output high margin. Check level translation.')
+ warnings.push(...cbWarnings(p))
  const power=carrierBudget(p,p.carrier)
  for(const r of power)if(r.status!=='Within entered budget')warnings.push(r.rail+' · '+r.status)
  const enable=enableAudit(p.carrier)
@@ -192,7 +193,7 @@ function mbFiles(p){
  const r=mbInspect(p)
  if(r.errors.length)throw Error(r.errors[0])
  const d=checkedDesign(p)
- return {...pcbPackage(p,r),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
+ return {...pcbPackage(p,r),...cbSheet(p),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
   'Placement.csv':csvTable([['Ref','Pad 1 X mm','Pad 1 Y mm','Direction','Pitch mm','Pad count'],...d.headers.map(h=>[h.ref,fmt(h.x-5),fmt(h.y-5),h.across?'Right':'Down',carrierPattern(h).pitch,h.nets.length])]),
   'Connector-BOM.csv':carrierBOM(d),'Pinout.csv':connectorTable(p),
   'Carrier.kicad_pcb':carrierPCB(p),'Carrier.kicad_sch':carrierSchematic(p),
@@ -203,11 +204,11 @@ function mbFiles(p){
    'Complete routing, electrical rules and design rule checks with a qualified engineer before a manufacturing review.',carrierSummary(p),...r.warnings].join('\r\n\r\n')}
 }
 function mbView(){
- return `<div class="spread"><h2>Board studio</h2><div class="row"><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
+ return `<div id="cbWizard" hidden></div><div id="mbWorkbench"><div class="spread"><h2>Board studio</h2><div class="row"><button id="mbCustom">Custom controller wizard</button><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
  <div class="mbGrid"><div class="panel"><label>Controller module<select id="mbBoard"></select></label><small>Each profile has a separate draft. Apply before leaving.</small><div class="row" id="mbTabs"></div><div id="mbEdit"></div></div>
  <div><div class="panel"><div class="spread"><h3 id="mbTitle"></h3><button id="mbReset">Arrange blocks</button></div>
  <div id="mbCanvas"></div><p id="mbHint"></p></div><div class="panel" id="mbStatus" role="status"></div></div></div>
- <p>Apply the design and save the project. The ZIP includes the unrouted carrier and a separate KiCad routing study. Controller, drivers and sensors are external. Review power distribution, returns, isolation, decoupling and independent stop circuits separately. Do not fabricate or connect these drafts.</p>`
+ <p>Apply the design and save the project. The ZIP includes the unrouted carrier and a separate KiCad routing study. Controller, drivers and sensors are external. Review power distribution, returns, isolation, decoupling and independent stop circuits separately. Do not fabricate or connect these drafts.</p></div>`
 }
 function startBoardStudio(){
  const el=k=>$('#mb'+k),base=job,canvas=el('Canvas')
@@ -215,6 +216,13 @@ function startBoardStudio(){
  const variants=new Map()
  const panels=['Modules','Pins','Power','PCB','Routing']
  const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+ el('Custom').onclick=()=>safe(()=>cbWizard(draft,next=>{
+  if(next.board!==draft.board)variants.set(draft.board,draft)
+  draft=next
+  el('Board').value=next.board
+  axis=selected=page=0;undoShift=null;render()
+  toast('Draft updated. Choose Apply design to change the project.')
+ },board=>variants.get(board)||mbDraft(base,board)))
  el('Board').innerHTML=options(Object.keys(platforms),draft.board)
  function review(){
   let valid=false

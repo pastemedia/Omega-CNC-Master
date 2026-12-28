@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Custom controller wizard','Open Board studio. Choose a module and auto-assign pins. Set each drive and sensor interface. Enter supply draw per axis and choose Use calculated loads. Compare header layouts and trace individual connections. Enter unit prices, then choose Use this draft. Apply design and save. Extract Engineering ZIP and open Controller-review.html. Complete independent electrical and fabrication review before any hardware work.'],
  ['Design a controller board','Open Board studio and choose a controller. Each profile starts a separate draft. Select a drive or sensor block and drag to arrange the functional schematic. Enter driver, limit and enable ratings from your datasheets.','In Pins reserve lines used elsewhere and lock assignments to retain. Allocate pins assigns remaining functions within profile limits. Verify multiplexing, boot straps and debugger pins independently.'],
  ['Machine assistant','Follow the equipment path, filter Hold, Review or Missing and open the named tool. Apply changes before returning. Simulated axis faults do not change the journal. Record observed faults with technician and date, then save the project. Use Maintenance to document resolution. The ZIP contains inspection and service records. Independent safety verification is required.'],
  ['Controller link','Load the example and play recorded XYZ frames. Use as baseline, then paste one GRBL settings report. Compare changed and missing values. Import Snapshot.json from a review ZIP for later comparison. Apply the review before leaving and save the project. Logs are included in exports. Windows Listen is receive-only. Opening a port can reset a board. Use a disconnected, isolated fixture. Verify USB hints, units and firmware independently.'],
@@ -476,13 +477,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 5.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 5.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 5.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 5.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
