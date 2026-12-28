@@ -230,9 +230,9 @@ function dtView(){
  <div class="panel"><div class="spread"><h3>Virtual commissioning</h3><button id="dtTest">Run checks</button></div><div id="dtResults">Test each axis, motor, limit and feedback channel with separate fault cases.</div></div>
  </div></div>`
 }
-function startTwin(){
+function startTwin(trial){
  const p=job,el=k=>$('#dt'+k),axes=[...'XYZAB'.slice(0,p.axes)]
- let draft=p.digitalTwin?dtClean(p.digitalTwin):dtDefault(p),selected=0,model,run,cursor=0,playing=false
+ let draft=trial?dtClean(trial):p.digitalTwin?dtClean(p.digitalTwin):dtDefault(p),selected=0,model,run,cursor=0,playing=false
  const options=(arr,offset=0)=>arr.map((s,i)=>'<option value="'+(i+offset)+'">'+esc(s)+'</option>').join('')
  el('Axis').innerHTML=options(axes)
  function pause(){
@@ -341,4 +341,5 @@ function startTwin(){
   pause();download('Omega-twin.zip',engineeringZip(dtFiles(p,draft,selected,run.fault,run.at)),'application/zip')
  })
  resetEvent()
+ if(trial)toast('Cabinet signal trial. Apply twin to keep these assignments.')
 }

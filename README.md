@@ -1,12 +1,24 @@
-# Omega CNC Studio | 4.4.0 · Offline planning
+# Omega CNC Studio | 4.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.4.0 · Controller digital twin
+## New in 4.5.0 · Electrical cabinet designer
+
+**Electrical cabinet** is available for supported microcontroller projects directly and through **Guided build**. This is a low-voltage planning tool for two to five base axes.
+
+1. Review the board and carrier pin order. Set the backplate dimensions, rail count and planning gap. Drag devices between rails or set their left offsets. Edit the example footprints to match your drawings. **Auto arrange** keeps your device sizes and resets positions.
+2. Choose a DC supply example or enter ratings for PS1. Select each driver and enter its DC input demand in amperes. The supply estimate adds the selected reserve to the combined drive loads. It excludes logic and auxiliary equipment. Review the driver and sensor worksheet for missing input limits and timing data.
+3. Inspect **Signal plan** for each axis. A1.J2.1 denotes controller header J2, pad 1. Terminal sides A and B have independent lead numbers. Open connections reserve a number. The terminal schedule uses the carrier pad order and records the corresponding J1 pad. Physical placement never changes the IDs.
+4. **Cabinet ZIP** contains the backplate, per-axis signal drawings, wire and terminal lists, printable labels, component quantities, placement coordinates and review findings. Open findings stay in the archive. Exports are drafts.
+5. **Apply and test in twin** applies the cabinet and previews STEP, DIR and LIMIT connections. The saved twin stays unchanged until you choose **Apply twin**. Drive choices and supply ratings do not replace Board studio data. Save the project to retain applied settings. If the original machine changes, reload the cabinet and review it again.
+
+No protection design, mains circuits, isolation, grounding, motor phases, thermal calculations or certified safety wiring is provided. Never wire from these conceptual drawings.
+
+## 4.4.0 · Controller digital twin
 
 Open **Digital twin** on a microcontroller project or from **Guided build**. Choose **Axis test** for a short virtual out-and-back stroke or **Program** to replay an applied Controller program, including its ladder gates. The lab is independent of the compiled firmware and physical machine.
 

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1453,6 +1453,45 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(buildReview(project).find(r=>r.tab===36).state,'Simulated')
  assert(buildFiles(project)['Twin/Trace.csv'])
  assert.equal(buildReview({...project,revision:'new'}).find(r=>r.tab===36).state,'Outdated')
+}
+{
+ for(const board of Object.keys(platforms))for(const axes of [2,3,4,5]){
+  const p=validate({...defaults('CNC-002'),axes,board,controller:'Unspecified'})
+  if(design(p).issues.length)continue
+  const v=cabDefault(p),r=cabReview(p,v)
+  assert.equal(r.wires.length,axes*10)
+  assert.equal(r.terminals.length,axes*5)
+  assert.equal(new Set(r.wires.map(row=>row[0])).size,axes*10)
+  assert(!r.issues.some(s=>/overlap|border/.test(s)))
+  assert.equal(r.load,null)
+  v.rows.forEach(row=>row.amps=2)
+  assert.equal(cabReview(p,v).required,axes*2*1.2)
+  assert.equal(cabReview(p,v).issues.some(s=>s.includes('exceeds PS1')),axes===5)
+  const original=JSON.stringify(p)
+  v.rows[0].step=-1
+  const open=cabReview(p,v)
+  assert.equal(open.wires.length,r.wires.length-1)
+  assert.deepEqual(open.wires[1],r.wires[2])
+  assert.equal(dtRun(dtModel(p,cabTwin(p,v))).reason,'X following error')
+  assert.equal(JSON.stringify(p),original)
+ }
+ const p=mbDraft({...defaults('CNC-002'),controller:'Unspecified'})
+ p.carrier.parts[1].order=[4,3,2,1,0]
+ const v=cabDefault(p)
+ assert.equal(cabReview(p,v).terminals[0].from,'A1.J2.5')
+ v.rows[0].step=1
+ assert(cabReview(p,v).issues.some(s=>s.includes('Duplicate Y')))
+ v.places[0]={...v.places[1]}
+ assert(cabReview(p,v).issues.some(s=>s.includes('overlap')))
+ v.rows[0].part='A4988'
+ v.volts=48
+ assert(cabReview(p,v).issues.some(s=>s.includes('Supply outside')))
+ const q=validate({...p,cabinet:v})
+ assert.deepEqual(q.cabinet,v)
+ assert.equal(buildReview({...q,revision:'new'}).find(r=>r.tab===37).state,'Outdated')
+ assert(buildFiles(q)['Cabinet/Signal-plan.svg'])
+ assert.throws(()=>cabReview({...q,revision:'new'},v),/changed/)
+ for(const x of [{railCount:0},{start:-1},{start:1.1},{gap:null},{volts:80},{places:[]},{rows:[{},{}]}])assert.throws(()=>validate({...p,cabinet:{...v,...x}}))
 }
 console.log('OK')
 `)

@@ -61,6 +61,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
           for source in dist/home*.S; do
             base="${source%.S}"
             avr-as -mmcu=atmega328p -o "$base.o" "$source"
@@ -72,15 +73,15 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 4.3.0 for browser profile migration checks
+      - name: Load 4.4.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 9dd36fc080a43f189d81a2b50451075f8f058f30
+          ref: 8286a9ee96a2e0f242631a15353877a323f64c8f
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 4.3.0 projects, drafts, backups and CAD exchange
+      - name: Check 4.4.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -148,7 +149,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.4.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.5.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -162,9 +163,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.4.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.4.0 — Offline planning" \
-            --notes "Controller digital twin with interactive wiring, motion playback, encoder feedback, fault injection and virtual commissioning reports. No machine communication in this lab. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.4.0 --dir check
+          gh release create v4.5.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.5.0 — Offline planning" \
+            --notes "Electrical cabinet planning, drag-and-drop layouts, DC drive budgets, signal and terminal schedules, printable labels and digital twin trials. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.5.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

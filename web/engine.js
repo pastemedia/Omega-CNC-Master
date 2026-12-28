@@ -57,6 +57,7 @@ function validate(p){
  if(p.serviceLog!==undefined)r.serviceLog=cleanLog(p.serviceLog)
  if(p.maintenanceBook!==undefined)r.maintenanceBook=mtJournal(p.maintenanceBook).entries
  if(p.motionLab!==undefined)r.motionLab=mlClean(p.motionLab)
+ if(p.cabinet!==undefined)r.cabinet=cabClean(p.cabinet)
  if(p.digitalTwin!==undefined)r.digitalTwin=dtClean(p.digitalTwin)
  if(p.embedded!==undefined)r.embedded=ebClean(p.embedded)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
