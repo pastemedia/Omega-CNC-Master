@@ -915,7 +915,8 @@ with sync_playwright() as w:
  assert p.locator('#eng_net').input_value()==first_wire[2]
  assert p.locator('#eng_term').inner_text()==f'J1.{first_wire[4]} ↔ J2.1'
  click('Play')
- p.wait_for_function("Number(document.querySelector('#eng_seek').value)>0")
+ import re
+ p.locator("#eng_status").filter(has_text=re.compile(r"Event ([2-9]|[1-9][0-9]+) ·")).wait_for(state="visible")
  click('Pause')
  click('Rewind')
  for i in range(5):click('Step event')
