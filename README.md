@@ -1,12 +1,24 @@
-# Omega CNC Studio | 4.3.0 · Offline planning
+# Omega CNC Studio | 4.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.3.0 · Multi-architecture firmware development
+## New in 4.4.0 · Controller digital twin
+
+Open **Digital twin** on a microcontroller project or from **Guided build**. Choose **Axis test** for a short virtual out-and-back stroke or **Program** to replay an applied Controller program, including its ladder gates. The lab is independent of the compiled firmware and physical machine.
+
+1. Select a motor. Compare command and drive steps per unit, encoder counts per unit, maximum tracking error and simulated pulse loss. XYZ use millimetres and AB use degrees. Check the assumed values against your own equipment.
+2. Select STEP, DIR or LIMIT on the diagram to disconnect or restore that virtual connection. Use the source selectors to model crossed cables. Changes stay in the lab.
+3. Play the trace, scrub the timeline or advance a scan. Choose a fault to inject it at the current scan. Change the starting scan to move the event. Clear the event before trying another scenario. A modeled trip ends the run. The white trace is the request, green is motor travel and amber is encoder feedback.
+4. **Run checks** tests the configured axes independently, guard, stop, limit contacts, open wires, jammed drives and frozen feedback. Program mode adds the applied cycle and required stock and mark contacts. A normally open limit may hide a wire break. Review every unmatched result.
+5. **Trace ZIP** exports the chosen scenario, per-axis CSV and commissioning report. **Apply twin** stores lab settings. Save the project to keep them. Guided build recomputes checks and exports a baseline trace. Changing the machine or program can require reloading settings.
+
+The 100 ms model assumes idealized inhibition and does not measure stop distances, pulse timing, electrical levels or physical safety. No controller connection is made.
+
+## 4.3.0 · Multi-architecture firmware development
 
 Choose the project board in **Electronics & firmware**. Apply a program in **Sequence firmware** and choose **Apply and build**. Reset the sequence timing and build profile when changing targets. Review the schematic, channel map and reservations again.
 

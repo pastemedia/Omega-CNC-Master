@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,15,16,28,34,35,17,31,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,15,16,28,34,35,17,31,36,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -86,6 +86,12 @@ function buildReview(p){
    issues.push(...mlCompatibility(p,plan.program).warnings)
    return issues.length?inspect(issues):['Simulated',tests.length+' virtual checks passed']
   })
+  add(36,'Digital twin','Test the virtual harness, motor tracking and fault detection.',()=>{
+   if(!p.digitalTwin)return
+   if(p.digitalTwin.key!==dtKey(p))return ['Outdated','Reload project settings and repeat the virtual tests.']
+   const suite=dtSuite(dtModel(p,p.digitalTwin))
+   return [suite.ok?'Simulated':'Review',suite.passed+' / '+suite.checks.length+' virtual tests · '+suite.issues.length+' setup findings']
+  })
   if(cnc)add(18,'Axis calibration','Enter measured distances and repeat the virtual commissioning test.',()=>{
    if(!p.guide)return
    const r=calibrationRows(p),g=guideRecord(p)
@@ -132,6 +138,7 @@ function buildFiles(project){
  files['Machine.ocnc']=json({version:7,project:p})
  if(p.boardStudio)include('Board',()=>mbFiles(p))
  if(p.fwScript&&p.fwScript.targets.includes(p.board))include('Simulation',()=>fwFiles(p,p.fwScript))
+ if(p.digitalTwin)include('Twin',()=>dtFiles(p,p.digitalTwin))
  if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
  if(p.sequenceCore)include('Controller',()=>scFiles(p,p.sequenceCore))
  if(p.motionLab)include('Motion',()=>mlFiles(p,p.motionLab))
@@ -148,7 +155,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.3.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.4.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false

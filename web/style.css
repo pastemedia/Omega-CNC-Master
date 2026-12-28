@@ -420,3 +420,18 @@ button.ubStep{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-
 .ebMeter progress{width:100%;accent-color:#08796f}
 #ebSource{max-height:420px;overflow:auto}
 #ebMessage,#ebMatch{white-space:pre-wrap;overflow-wrap:anywhere}
+.dtGrid{display:grid;grid-template-columns:minmax(322px,1fr) minmax(0,2.4fr);gap:18px;align-items:start}
+.dtGrid>div{min-width:0}
+.dtGrid .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dtGrid .fields label{min-width:0}
+.dtGrid svg{width:100%;display:block;font-size:14px}
+#dtBoard{margin:14px 0 6px}
+#dtBoard [role=button]{cursor:pointer}
+#dtBoard [role=button]:hover rect:first-child{stroke:#ffbf74}
+#dtTime{width:100%;accent-color:#06796e}
+#dtState{font-weight:600;line-height:1.5}
+#dtChart{margin:10px 0}
+#dtNotice.bad,#dtIssues:not(:empty),#dtError:not(:empty){padding:10px;background:#fff1df;color:#8d390d;border-radius:6px}
+.dtChecks{max-height:270px;overflow:auto}
+.dtChecks>div{border-top:1px solid #dce7ef;padding:8px 0}
+@media(max-width:1000px){.dtGrid{grid-template-columns:1fr}}

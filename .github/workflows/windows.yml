@@ -60,6 +60,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           for source in dist/home*.S; do
             base="${source%.S}"
             avr-as -mmcu=atmega328p -o "$base.o" "$source"
@@ -71,15 +72,15 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 4.2.0 for browser profile migration checks
+      - name: Load 4.3.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 9a3d150d6a5e8cd715d1092f92eda09a471eb65a
+          ref: 9dd36fc080a43f189d81a2b50451075f8f058f30
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 4.2.0 projects, drafts, backups and CAD exchange
+      - name: Check 4.3.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -147,7 +148,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.3.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.4.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,9 +162,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.3.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.3.0 — Offline planning" \
-            --notes "ARM and Xtensa GCC analysis builds for STM32F103C8, RP2040, Pico W and original ESP32. Timer, serial and ELF diagnostics. Install compilers separately. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.3.0 --dir check
+          gh release create v4.4.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.4.0 — Offline planning" \
+            --notes "Controller digital twin with interactive wiring, motion playback, encoder feedback, fault injection and virtual commissioning reports. No machine communication in this lab. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.4.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

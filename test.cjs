@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1417,6 +1417,42 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    console.log(board,report.flash,report.ram)
   }
  }
+}
+{
+ for(const board of Object.keys(platforms))for(const axes of [2,3,4,5]){
+  const p=validate({...defaults('CNC-002'),axes,board,controller:'Unspecified',limitType:'Normally closed'})
+  if(design(p).issues.length)continue
+  const v=dtDefault(p),m=dtModel(p,v)
+  const suite=dtSuite(m)
+  assert(suite.ok,JSON.stringify(suite))
+  assert.equal(suite.passed,axes*6+2)
+  for(let i=0;i<axes;i++){
+   const r=dtRun(m,i)
+   assert.equal(r.frames.at(-1).channels[i].actual,0)
+   assert(r.frames.some(f=>f.channels[i].delta<0))
+   assert.equal(dtRun(m,i,2,1).frames.at(-1).channels[i].delta,0)
+   assert.equal(dtRun(m,i,1).frames[0].enabled,false)
+  }
+ }
+ const p={...defaults('CNC-002'),limitType:'Normally closed'}
+ const v=dtDefault(p)
+ const altered=changes=>dtModel(p,{...v,rows:[{...v.rows[0],...changes},...v.rows.slice(1)]})
+ for(const changes of [{step:-1},{step:1},{loss:25},{drive:80},{reverse:true},{limit:-1}])assert(!dtRun(altered(changes)).complete)
+ const q={...p,limitType:'Normally open'}
+ assert(!dtSuite(dtModel(q,dtDefault(q))).ok)
+ assert(dtRun(dtModel(q,dtDefault(q)),0,4).complete)
+ for(const bad of [{scale:0},{drive:0},{loss:101},{step:5},{dir:null},{encoder:NaN}])assert.throws(()=>altered(bad))
+ assert.throws(()=>dtModel({...p,revision:'new'},v),/changed/)
+ p.motionLab=mlDefaults(p)
+ const model=dtModel(p,dtDefault(p))
+ assert(dtRun(model).complete)
+ assert.equal(dtRun(model,0,8).reason,'PLC gate blocked')
+ assert.equal(dtRun(model,0,5).reason,'X following error')
+ assert.equal(dtRun(model,0,6).frames.at(-1).channels[0].count,0)
+ const project=validate({...p,digitalTwin:model.v})
+ assert.equal(buildReview(project).find(r=>r.tab===36).state,'Simulated')
+ assert(buildFiles(project)['Twin/Trace.csv'])
+ assert.equal(buildReview({...project,revision:'new'}).find(r=>r.tab===36).state,'Outdated')
 }
 console.log('OK')
 `)
