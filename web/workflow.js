@@ -97,6 +97,12 @@ function reviewProject(p){
    add('Axis setup',17,a.findings.join(' ')||'Confirm controller timing and directions before use.')
   }catch(e){add('Axis setup',17,e.message,'Fix')}
  }
+ if(p.components){
+  try{
+   const r=componentReview(p,p.components)
+   add('Controller components',20,r.issues.join(' ')||'Review carrier and signal ratings independently.',r.issues.length?'Fix':'Review')
+  }catch(e){add('Controller components',20,e.message,'Fix')}
+ }
  if(p.preparation){
   if(Object.hasOwn(chipProfiles,p.board)){
    const a=prepAudit(p,p.preparation)
@@ -305,6 +311,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Choose motor drivers','Open Driver & sensor setup. Enter motor supply and firmware STEP high time. Select A4988, DRV8825 or an external pulse drive for each base axis. Use manufacturer data for the actual carrier. Apply components, then save the project.'],
+ ['Review pulse timing','The maximum axis feed and steps/mm determine the pulse period. The designer subtracts STEP high time to estimate remaining low time. It checks nominal minimum times and supported microsteps. Confirm pulse jitter, direction timing and current limits separately.'],
+ ['Review a limit interface','Select the sensor and interface, then enter the actuated level and peak voltage at the MCU pin. The board pull-up model assumes a dry contact returns the nominal logic voltage. Check the commissioning report for discrepancies with the common contact model.'],
  ['Plan shifts and repairs','Set the shared working minutes per shift and the off time between shifts. In Station limits set a breakdown start and repair time in staffed minutes. Setup, cycles and repairs pause between shifts. Zero repair minutes disables the breakdown.'],
  ['Check buffer limits','Set the waiting capacity after a station in output units. Zero allows unlimited storage. A station holds a completed batch until the whole batch fits. If a cutter and binder cannot exchange a batch, increase capacity. The blocked column covers the entire run.'],
  ['Estimate line costs','Enter the source sheet price, line cost per staffed hour and fixed job cost in one currency. Reject percentages accumulate each cycle and discard a complete batch at 100 percent. Each station stops after its last required good batch. Elapsed time includes off hours. Billed hours exclude them. Apply line to retain the estimate.'],
@@ -361,13 +370,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

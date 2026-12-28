@@ -41,15 +41,15 @@ jobs:
           node tools/check-switch.cjs dist/switch.bin
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
 
-      - name: Load 2.2.0 for browser profile migration checks
+      - name: Load 2.3.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 62bee3ee553c01d336f5bd6a3bf628319eb12322
+          ref: 91e81af39db73162a64450b11bf976ac4e1da034
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 2.2.0 projects, drafts, backups and CAD exchange
+      - name: Check 2.3.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -117,7 +117,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 2.3.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 2.4.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -131,9 +131,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v2.3.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 2.3.0 — Offline planning" \
-            --notes "Production shifts, finite buffers, station breakdowns, material losses and line costs. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v2.3.0 --dir check
+          gh release create v2.4.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 2.4.0 — Offline planning" \
+            --notes "Per-axis controller components, driver timing, sensor interface checks and commissioning reports. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v2.4.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

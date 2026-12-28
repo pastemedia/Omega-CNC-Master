@@ -164,3 +164,11 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 .shiftFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
 #lineFlow summary{cursor:pointer;color:#11695f;font-weight:600;padding:8px 0}
 #lineFlow details label{margin-bottom:6px}
+#partCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;margin-top:16px}
+#partCards section{background:#f3f8fa;border:1px solid #d4e2eb;padding:16px;border-radius:12px}
+#partCards h3,#partCards .partPath{color:#06665a}
+#partCards .partPath{padding:10px;border-radius:8px;background:#ddf2ee;font-weight:600;line-height:1.6}
+#partCards .partPath.bad{color:#88321a;background:#fce8de}
+#partCards [hidden]{display:none}
+#partCards label{margin:10px 0}
+#partReview .note{margin:5px 0;padding:9px}

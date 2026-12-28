@@ -47,6 +47,7 @@ function validate(p){
   r.line=cleanLine(p.line)
  }
  if(p.finish!==undefined)r.finish=cleanFinish(p.id,p.finish)
+ if(p.components!==undefined)r.components=cleanComponents(p.components)
  if(p.guide!==undefined)r.guide=cleanGuide(p.guide)
  if(p.preparation!==undefined)r.preparation=cleanPrep(p.preparation)
  if(p.expansion!==undefined)r.expansion=cleanRack(p.expansion)

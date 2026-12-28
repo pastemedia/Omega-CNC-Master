@@ -1,10 +1,19 @@
-# Omega CNC Studio | 2.3.0 · Offline planning
+# Omega CNC Studio | 2.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.4.0 · Driver and sensor setup
+
+1. Choose a microcontroller and configure the base axes. In **Driver & sensor setup**, enter the motor supply and firmware STEP high time. Select a driver per axis. The A4988 and DRV8825 options describe nominal IC limits. Verify the actual carrier, current regulation, heat dissipation and voltage transients independently.
+2. For external drives enter the operating voltage range and the stricter minimum STEP high or low duration. An XYZ worksheet provides microstep and pulse rate data where supported. Low time is estimated from the nominal period. The screen cannot verify real pulse timing.
+3. Select each sensor, interface, actuated level and peak voltage at the controller pin. Review active levels against the assumed pull-up contact model. A GRBL worksheet supplies the numbered settings. Mixed or inconsistent levels leave the common limit inversion unresolved. LinuxCNC exports include joint parameters.
+4. Export **Review JSON** or **Commissioning report**. These are planning records only. **Apply components** and **Save project** retain the study. Applying component changes invalidates earlier configuration-dependent reviews, calibration and virtual results. Machine JSON v5 carries the component selection without private review notes.
+
+Nominal reference data comes from the [Allegro A4988 datasheet](https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf) and [TI DRV8825 datasheet](https://www.ti.com/lit/ds/symlink/drv8825.pdf). Confirm manufacturer specifications for your exact revision. No hardware or firmware is changed by the component editor.
 
 ## New in 2.3.0 · Shift planning and line costs
 
@@ -155,7 +164,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 49 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 52 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

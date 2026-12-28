@@ -39,10 +39,15 @@ function machineFile(project){
   data.version=4
   data.linuxSetup=cleanSetup(p.linuxSetup)
  }
+ if(p.components){
+  if(p.components.rows.length!==p.axes)throw Error('Reconcile controller components with axis count')
+  data.version=5
+  data.components=cleanComponents(p.components)
+ }
  return data
 }
 function newMachine(data){
- if(data?.format!=='Omega machine'||![1,2,3,4].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
+ if(data?.format!=='Omega machine'||![1,2,3,4,5].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
  if(machineValues.some(k=>!Object.hasOwn(data.equipment,k)))throw Error('Incomplete machine record')
  const eq=Object.fromEntries(machineValues.map(k=>[k,data.equipment[k]]))
  const logic=applyLogic(defaults(data.id),data.hardware)
@@ -62,11 +67,12 @@ function newMachine(data){
   next.layoutPlan=layoutPlan(p,data.devices).a
   next.currency=data.currency
  }
- if(data.version===3||(data.version===4&&data.expansion!==undefined))next.expansion=cleanRack(data.expansion)
- if(data.version===4){
+ if(data.version===3||(data.version>=4&&data.expansion!==undefined))next.expansion=cleanRack(data.expansion)
+ if(data.version===4||(data.version===5&&data.linuxSetup!==undefined)){
   if(axisMode(p)!=='linuxSetup'||data.worksheet!==undefined)throw Error('Expected a LinuxCNC XYZ machine')
   next.linuxSetup=cleanSetup(data.linuxSetup)
  }
+ if(data.version===5)next.components=cleanComponents(data.components)
  const project=validate(next)
  machineFile(project)
  plan(project)
@@ -153,6 +159,7 @@ function machineBuilder(previous=null){
    checkMachine(p)
    if(previous&&previous.board===p.board&&previous.id===p.id&&previous.controller===p.controller){
     p.ioMap=previous.ioMap;p.ports=previous.ports
+    if(previous.components)p.components=previous.components
     if(previous.expansion)p.expansion=previous.expansion
     if(previous.linuxSetup)p.linuxSetup=previous.linuxSetup
     if(previous.grblSetup)p.grblSetup=previous.grblSetup

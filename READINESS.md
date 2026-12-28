@@ -1,4 +1,4 @@
-# Omega CNC Studio 2.3.0 engineering assessment
+# Omega CNC Studio 2.4.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -9,9 +9,13 @@
 | Planning | Node regression suite covers all 201 templates, 20 worked examples, reports and project validation | Generic catalog entries do not establish manufacturer compatibility |
 | Geometry | DXF unit conversion, SVG page scaling, CSV headers and mixed-row bounds have dedicated regressions | Check physical scale, coordinate orientation, clipping and layer assignments with a known drawing |
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
-| Persistence | The browser upgrade test loads 2.2.0 and 2.3.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 2.3.0 and 2.4.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
+
+## 2.4.0 verification boundaries
+
+Tests cover voltage ranges, unsupported microsteps, minimum STEP timing, return voltage, polarity conflicts, firmware review parameters, stale records and v5 machine exchange. These checks use entered values and nominal IC limits. They omit carrier design, actual timing, electrical isolation, current and thermal measurements. No expansion outputs are modeled by the new base-channel editor. Physical commissioning requires independent verification.
 
 ## 2.3.0 verification boundaries
 
@@ -87,4 +91,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 2.2.0 Omega.html from commit 62bee3ee553c01d336f5bd6a3bf628319eb12322 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 2.3.0 Omega.html from commit 91e81af39db73162a64450b11bf976ac4e1da034 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

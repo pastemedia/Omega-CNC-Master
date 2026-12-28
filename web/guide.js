@@ -88,6 +88,11 @@ function guideSteps(p){
   const rows=faultRows(p)
   return ['Simulated',rows.length+' cases · '+rows.filter(v=>!v.blocked).length+' undetected by the pull-up model. Review independent protection.']
  })
+ item('Drivers and sensors',20,()=>{
+  if(!p.components)return ['Pending','Select driver and sensor interfaces and check STEP timing.']
+  const r=componentReview(p,p.components)
+  return [r.issues.length?'Review':'Recorded',r.rows.length+' base channels · '+r.issues.length+' open findings']
+ })
  return list
 }
 function guideReport(p){
@@ -103,6 +108,7 @@ function guideReport(p){
  (p.layoutPlan?drawing('Device layout',()=>layoutSVG(p,layout()))+block('Components · '+p.currency,()=>layout().rows.map(r=>r.name+' × '+r.qty+' · '+(r.unit?r.total:'Unpriced')).join('\n')):'')+
  drawing('Expansion study',()=>rackSheet(p,auditRack(p,p.expansion||emptyRack())))+
  block('Board review',()=>rackReport(p,auditRack(p,p.expansion||emptyRack()),p.boardReview))+
+ (p.components?block('Controller components',()=>componentText(componentReview(p,p.components))):'')+
  block('Firmware preparation',()=>prepText(p,p.preparation||blankPrep(),''))+
  block('Controller settings · review only',()=>JSON.stringify(axisExport(p),null,2))+
  section('Linear calibration',calibrationRows(p).map(({axis,status,detail,row})=>axis+' · '+status+'\n'+detail+(row?'\n'+row.scale+' steps/mm · target '+row.target+' ± '+row.tolerance+' mm · readings '+row.readings.join(', '):'')).join('\n\n'))+

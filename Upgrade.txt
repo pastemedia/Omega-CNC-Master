@@ -1,5 +1,9 @@
-Omega CNC Studio 2.3.0
+Omega CNC Studio 2.4.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.4 or later for component records and Machine JSON v5. Back up
+projects before upgrading. Earlier versions can discard controller fields.
+Recheck earlier measurements and reviews after applying component changes.
 
 Use 2.3 or later for buffers, shift schedules, failures, losses and costs.
 Back up .ocnc projects before opening them with older versions. Older line
