@@ -1,10 +1,28 @@
-# Omega CNC Studio | 3.1.0 · Offline planning
+# Omega CNC Studio | 3.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 3.2.0 · Machine-specific assemblies
+
+Open **3D assembly** to see the training mechanism assigned to the selected template. Seven profiles cover 39 templates. The other 162 use the shared gantry rig. The motion follows applied Cycle lab blocks or the machine example. Timings and dimensions are illustrative.
+
+| Profile | Catalog templates | Illustrated motion |
+| --- | --- | --- |
+| CNC router | CNC-002 through 007 and CNC-010 | Spindle and carriage pass |
+| Laser gantry | LAS-001 through 015 | Nozzle traverse and spot |
+| Paper guillotine | PAP-001 and 002 | Hold-down, cut and stack separation |
+| Offset press | PRT-001 through 005 | One, two or four print units and incremental colour application |
+| Paper folder | BND-001 through 006 | Sheet rotation around a crease |
+| Folder-gluer | PKG-007 | Folding flap and adhesive pass |
+| Book binder | BND-013 through 015 | Clamp, spine adhesive and cover |
+
+Set **Station X offset** to move the processing unit along the bed and **Stock Y offset** to change the feed lane. Check alignment in **Top view**, apply dimensions and save. Offsets default to zero in earlier projects. Select a processing event and scrub through its duration. Download **Motion report** for the selected profile, dimensions, phases and modeled contacts.
+
+Finishing profiles check incoming flat stock against the feed opening and side rails only. The router, laser and shared rig retain five bounding-box checks. Actual cutting, heat, nip pressure, adhesive behavior, folded clearances, machine-specific axes and protective systems are outside the model. No commissioning or physical clearance approval is provided.
 
 ## New in 3.1.0 · Interactive 3D assembly
 
@@ -226,7 +244,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 73 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 76 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

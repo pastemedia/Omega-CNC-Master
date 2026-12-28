@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','assembly','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -916,5 +916,32 @@ assert.throws(()=>rigSettings({...rig31,gap:NaN}))
 const saved31=validate({...project27,rig:{...rig31,travel:110}})
 assert.deepEqual(archiveProjects(projectArchive([{p:saved31}]))[0].rig,saved31.rig)
 assert.equal(JSON.parse(engineeringFiles(saved31)['Motion-review.json']).settings.travel,110)
+const families32=['CNC-002','LAS-001','PAP-001','PRT-003','BND-001','PKG-007','BND-013','PRT-010']
+assert.deepEqual(families32.map(stationFamily),Object.keys(stationNames))
+const sample32=(id,patch={},fault=null)=>rigPlan(defaults(id),{...rigSettings(),...patch},{},fault)
+const press32=sample32('PRT-003',{mount:35,lane:-10})
+assert.equal(press32.settings.units,4)
+assert.equal(press32.phases.find(a=>a.op==='Print').to.stock,295)
+assert.equal(sample32('PRT-002').settings.units,2)
+assert.equal(sample32('PRT-001').settings.units,1)
+assert.equal(sample32('PAP-001').phases.find(a=>a.to.blade===1).op,'Cut')
+assert.equal(sample32('BND-001').phases.find(a=>a.to.fold===1).op,'Fold')
+assert.equal(sample32('PKG-007').phases.find(a=>a.to.nozzle===1).to.fold,1)
+assert.equal(sample32('BND-013').phases.find(a=>a.to.cover===1).op,'Bind')
+const stop32=sample32('BND-013',{}, {step:6,fault:'Guard opened'})
+assert.equal(stop32.phases.at(-1).to.cover,0)
+assert.equal(sample32('BND-001',{gap:9}).contact.pair,'Stock / feed opening')
+for(const id of families32){
+ const r=sample32(id,{width:320,lane:-30})
+ assert.equal(r.contact.pair,'Stock / side rails')
+ assert.equal(rigReport(r).profile,stationNames[stationFamily(id)])
+}
+const {mount:mx32,lane:ly32,...legacy32}=rigSettings()
+assert.deepEqual(rigSettings(legacy32),rigSettings())
+assert.throws(()=>rigSettings({...rigSettings(),lane:41}))
+assert.throws(()=>rigSettings({...rigSettings(),mount:-46}))
+const p32=validate({...defaults('PRT-003'),rig:press32.settings})
+assert.deepEqual(archiveProjects(projectArchive([{p:p32}]))[0].rig,p32.rig)
+assert.equal(JSON.parse(engineeringFiles(p32)['Motion-review.json']).profile,'Offset press')
 console.log('OK')
 `)

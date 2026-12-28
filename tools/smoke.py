@@ -963,5 +963,25 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.rig.travel===110")
+ p.evaluate("edit('PRT-003','',defaults('PRT-003'))")
+ click('3D assembly')
+ assert 'Offset press' in p.locator('#rg_read').inner_text()
+ assert p.locator('#rg_travel').count()==0
+ p.locator('#rg_mount').fill('35')
+ p.locator('#rg_lane').fill('-10')
+ p.locator('#rg_gap').fill('9')
+ assert 'Stock / feed opening' in p.locator('#rg_result').inner_text()
+ p.locator('#rg_gap').fill('18')
+ p.locator('#rg_time').evaluate("s=>{s.value=1710;s.dispatchEvent(new Event('input'))}")
+ assert 'Print' in p.locator('#rg_state').inner_text()
+ with p.expect_download() as report32:click('Motion report')
+ import json
+ motion32=json.loads(report32.value.path().read_text())
+ assert motion32['settings']['units']==4 and motion32['settings']['mount']==35
+ assert motion32['profile']=='Offset press' and motion32['contact'] is None
+ click('Apply dimensions')
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.rig.lane===-10 && saved[0].p.rig.mount===35")
  assert not errors
  print('Browser tests passed')

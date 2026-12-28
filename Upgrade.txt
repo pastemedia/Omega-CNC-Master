@@ -1,5 +1,10 @@
-Omega CNC Studio 3.1.0
+Omega CNC Studio 3.2.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.2 or later for saved station and stock offsets. Older projects
+start at zero offset. Recheck dimensions after migration. For finishing
+profiles the height field now represents the incoming feed opening.
+The motion report identifies the profile and checks that apply.
 
 Use 3.1 or later for saved training rig dimensions. Apply dimensions
 and save. The 3D assembly illustrates cycle timing and selected contacts

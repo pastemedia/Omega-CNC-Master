@@ -2,11 +2,12 @@
 const rigFields=[
  ['width','Stock width',80,420,240],['thick','Stock thickness',1,90,10],
  ['travel','Head half-travel',20,150,95],['gap','Tool height above belt',1,80,18],
- ['fixture','Fixture offset from centre',0,185,168],['stroke','Clamp stroke',0,75,50]
+ ['fixture','Fixture offset from centre',0,185,168],['stroke','Clamp stroke',0,75,50],
+ ['mount','Station X offset',-45,45,0],['lane','Stock Y offset',-40,40,0]
 ]
 function rigSettings(raw){
  return Object.fromEntries(rigFields.map(([k,label,min,max,start])=>{
-  const n=raw===undefined?start:raw?.[k]
+  const n=raw===undefined||(['mount','lane'].includes(k)&&raw?.[k]===undefined)?start:raw?.[k]
   if(!Number.isInteger(n)||n<min||n>max)throw Error(label+' must be '+min+'–'+max+' mm.')
   return [k,n]
  }))
@@ -39,12 +40,14 @@ function rigMix(a,b,t){
  return Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+(b[k]-a[k])*t]))
 }
 function rigContacts(a,b,c){
- const pairs=[
-  ['Stock / side rails',s=>[0,210,0],[300,c.width/2+20,100]],
-  ['Stock / fixture',s=>[s.stock-85,c.fixture,0],[210,c.width/2+20,200]],
-  ['Tool / stock',s=>[s.x-s.stock,s.y,s.z+30-c.thick/2],[205,c.width/2+15,30+c.thick/2]],
-  ['Tool / fixture',s=>[s.x-85,s.y-c.fixture,s.z+30-45],[35,35,75]],
-  ['Clamp / stock',s=>[-195-s.stock,0,85-s.clamp+5-c.thick/2],[215,c.width/2+30,5+c.thick/2]]
+ const rail=['Stock / side rails',s=>[0,210-Math.abs(c.lane),0],[300,c.width/2+20,100]]
+ const pairs=!hasBridge(c.model)?[rail,
+  ['Stock / feed opening',s=>[s.stock-c.mount+(c.model==='press'?260:126),c.gap,0],[stationLength(c.model)/2+9,c.thick,1]]
+ ]:[rail,
+  ['Stock / fixture',s=>[s.stock-c.mount-85,c.fixture-c.lane,0],[210,c.width/2+20,200]],
+  ['Tool / stock',s=>[s.x-s.stock,s.y-c.lane,s.z+30-c.thick/2],[205,c.width/2+15,30+c.thick/2]],
+  ['Tool / fixture',s=>[s.x-c.mount-85,s.y-c.fixture,s.z+30-45],[35,35,75]],
+  ['Clamp / stock',s=>[c.mount-195-s.stock,c.lane,85-s.clamp+5-c.thick/2],[215,c.width/2+30,5+c.thick/2]]
  ]
  return pairs.flatMap(([pair,position,size])=>{
   const hit=rigSweep(position(a),position(b),size)
@@ -53,7 +56,10 @@ function rigContacts(a,b,c){
 }
 function rigPlan(p,settings,levels={},fault=null){
  const c=rigSettings(settings),run=sceneRun(p,levels,fault),phases=[]
- let state={stock:-430,belt:0,x:-105,y:-c.travel,z:85,clamp:0,motor:0},contact=null
+ c.model=stationFamily(p.id)
+ c.units=c.model==='press'?({'PRT-001':1,'PRT-002':2}[p.id]||4):0
+ const blank={blade:0,split:0,fold:0,glue:0,hold:0,cover:0,ink:0,nozzle:0}
+ let state={...blank,stock:-430,belt:0,x:c.mount-105,y:-c.travel,z:85,clamp:0,motor:0},contact=null
  for(const row of run.trace){
   let start=0
   function move(end,patch){
@@ -67,15 +73,16 @@ function rigPlan(p,settings,levels={},fault=null){
    state=to;start=end
   }
   if(row.output==='Load'){
-   if(state.stock>=400)state={...state,stock:-430}
-   move(1,{stock:-150})
-  }else if(row.output==='Register'||row.output==='Feed')move(1,{stock:0})
+   if(state.stock>=400)state={...state,...blank,stock:-430}
+   move(1,{stock:c.mount+(c.model==='press'?-330:-150)})
+  }else if(row.output==='Register'||row.output==='Feed')move(1,{stock:c.mount+(c.model==='press'?-260:0)})
   else if(row.output==='Eject')move(1,{stock:430})
   else if(row.output&&row.output!=='Inspect'){
-   const sign=state.x<0?1:-1
+   if(!hasBridge(c.model)){stationProcess(c,row.output,move);continue}
+   const sign=state.x<c.mount?1:-1
    move(.15,{clamp:c.stroke})
    move(.3,{z:c.gap})
-   move(.7,{x:105*sign,y:c.travel*sign,motor:state.motor+4})
+   move(.7,{x:c.mount+105*sign,y:c.travel*sign,motor:state.motor+4})
    move(.85,{z:85})
    move(1,{clamp:0})
   }else move(1,{})
@@ -91,7 +98,7 @@ function rigFrame(plan,time){
 }
 function rigReport(plan){
  const {settings,contact,end,run}=plan
- return {scope:'Illustrative rig only. No CAM or machine certification.',settings,units:'mm and ms',contact,end,stop:contact?contact.pair:run.reason||'Complete',
+ return {scope:'Illustrative mechanism only. No CAM or machine certification.',profile:stationNames[settings.model],checks:stationScope(settings.model),settings,units:'mm and ms',contact,end,stop:contact?contact.pair:run.reason||'Complete',
   samples:plan.phases.filter(a=>a.fromMs<=end).map(a=>({step:a.step,block:a.block,op:a.op,ms:Math.min(end,a.toMs),pose:contact&&a.toMs>=end?contact.pose:a.to}))}
 }
 // Orthographic software renderer. Depth test every scanline so the offline editor
@@ -183,27 +190,54 @@ function rigRenderer(canvas){
   cylinder(450,272,-29,35,15,'y',navy)
   cylinder(450,285,-29,27,12,'y',steel,-s.belt/29,true)
   const accent=part=>frame.pair?.toLowerCase().includes(part)?0xe33a3a:orange
-  box(s.stock,0,c.thick/2,380,c.width,c.thick,frame.pair?.toLowerCase().includes('stock')?0xf68067:0xe3b879)
-  for(const k of [-1,1]){
-   box(s.stock+177*k,0,c.thick+.4,1.6,c.width-24,.7,navy)
-   box(s.stock,k*(c.width/2-12),c.thick+.4,355,1.6,.7,navy)
+  if(!hasBridge(c.model)){
+   drawStation({box,cylinder,point,face,navy,steel,silver,cyan,orange,black},s,c,frame)
+   ctx.putImageData(img,0,0)
+   return
   }
-  for(let i=0;i<4;i++)box(s.stock-72+i*16,0,c.thick+.4,8,c.width*.43,.7,cyan)
-  box(85,c.fixture,45,40,40,90,accent('fixture'))
-  cylinder(85,c.fixture,94,9,8,'z',navy)
+  const laser=c.model==='laser',router=c.model==='router'
+  if(laser){
+   for(const side of [-1,1])box(0,side*227,63,947,12,94,navy)
+   for(let x=-437;x<450;x+=25)box(x,0,.4,3,373,.6,steel)
+  }
+  box(s.stock,c.lane,c.thick/2,380,c.width,c.thick,frame.pair?.toLowerCase().includes('stock')?0xf68067:0xe3b879)
+  for(const k of [-1,1]){
+   box(s.stock+177*k,c.lane,c.thick+.4,1.6,c.width-24,.7,navy)
+   box(s.stock,c.lane+k*(c.width/2-12),c.thick+.4,355,1.6,.7,navy)
+  }
+  for(let i=0;i<4;i++)box(s.stock-72+i*16,c.lane,c.thick+.4,8,c.width*.43,.7,cyan)
+  box(c.mount+85,c.fixture,45,40,40,90,accent('fixture'))
+  cylinder(c.mount+85,c.fixture,94,9,8,'z',navy)
   // Pneumatic clamp and guided rod on an independent support.
-  box(-195,-213,75,50,46,150,navy);box(-195,-103,145,48,266,27,steel)
-  cylinder(-195,0,164,23,86,'z',cyan)
-  for(const z of [122,206])cylinder(-195,0,z,26,12,'z',navy)
-  cylinder(-195,0,(215-s.clamp)/2,9,25+s.clamp,'z',silver)
-  box(-195,0,90-s.clamp,50,60,10,accent('clamp'))
+  box(c.mount-195,-213,75,50,46,150,navy);box(c.mount-195,-103,145,48,266,27,steel)
+  cylinder(c.mount-195,0,164,23,86,'z',cyan)
+  for(const z of [122,206])cylinder(c.mount-195,0,z,26,12,'z',navy)
+  cylinder(c.mount-195,0,(215-s.clamp)/2,9,25+s.clamp,'z',silver)
+  box(c.mount-195,0,90-s.clamp,50,60,10,accent('clamp'))
   for(const y of [-210,210]){
    box(s.x,y,42,108,50,29,cyan);box(s.x,y,133,64,44,158,navy)
    box(s.x,y+Math.sign(y)*23,133,39,4,118,steel)
   }
-  box(s.x,0,220,75,475,55,cyan)
+  box(s.x,0,220,75,475,55,laser?0x476fc5:cyan)
   for(const side of [-1,1])box(s.x+side*38,0,222,5,458,15,silver)
   box(s.x,s.y,253,92,74,22,navy)
+  if(laser){
+   box(s.x,s.y,287,65,54,45,navy)
+   box(s.x,s.y,148,44,48,89,0x476fc5)
+   cylinder(s.x,s.y,(104+s.z)/2,12,104-s.z,'z',silver)
+   cylinder(s.x,s.y,s.z+10,15,20,'z',accent('tool'))
+   if(s.z===c.gap&&!frame.pair){
+    cylinder(s.x,s.y,(s.z+c.thick)/2,2.5,s.z-c.thick,'z',0xff254c)
+    cylinder(s.x,s.y,c.thick+1,7,2,'z',0xff4258)
+   }
+   ctx.putImageData(img,0,0)
+   return
+  }
+  if(router){
+   box(s.x,s.y,283,52,55,38,navy)
+   cylinder(s.x,s.y,s.z+79,21,65,'z',steel)
+   for(let j=0;j<5;j++)cylinder(s.x,s.y,s.z+65+j*7,22,3,'z',navy)
+  }
   cylinder(s.x,s.y,281,29,36,'z',steel,s.motor*Math.PI*2,true)
   cylinder(s.x,s.y,300,23,4,'z',navy,s.motor*Math.PI*2,true)
   cylinder(s.x,s.y,(195+s.z+60)/2,11,135-s.z,'z',silver)
@@ -214,18 +248,20 @@ function rigRenderer(canvas){
  }
 }
 function assemblyView(){
+ const model=stationFamily(job.id)
  return '<div class="spread"><h2>3D assembly</h2><div class="row"><button id="rg_report">Motion report</button><button class="primary" id="rg_apply">Apply dimensions</button></div></div>'+
- '<p>Shared training rig · '+(job.cycleLab?'Applied Cycle lab':'Machine example')+' · Station actions use an illustrative gantry pass. No CAM, controller or safety verification.</p>'+
+ '<p>'+stationNames[model]+' · '+(job.cycleLab?'Applied Cycle lab':'Machine example')+' · Illustrative mechanisms and motion. No CAM, controller or safety verification.</p>'+
  '<div id="rg_grid"><div class="panel"><div class="spread"><b id="rg_state" role="status"></b><div class="row"><button id="rg_iso">Isometric</button><button id="rg_top">Top view</button><button id="rg_front">Front view</button></div></div>'+
- '<canvas id="rg_canvas" width="1350" height="770" aria-label="Virtual conveyor and gantry"></canvas><small>Drag to orbit · Scroll to zoom · Orange marks the fixture, tool and clamp · Red indicates contact</small>'+
+ '<canvas id="rg_canvas" width="1350" height="770" aria-label="Virtual '+stationNames[model]+' assembly"></canvas><small>Drag to orbit · Scroll to zoom · Red marks modeled contact</small>'+
  '<div id="rg_read"></div><input type="range" id="rg_time" min="0" step="any" aria-label="Simulation time">'+
  '<div class="row"><button id="rg_play" class="primary">Play motion</button><button id="rg_back">Previous event</button><button id="rg_next">Next event</button><button id="rg_reset">Restart</button><select id="rg_speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option></select></div><p id="rg_result"></p></div>'+
- '<div class="panel"><h3>Rig dimensions · mm</h3><p>900 × 380 mm belt · 380 mm stock length</p><div class="fields">'+rigFields.map(([k,label,min,max])=>'<label>'+label+'<input id="rg_'+k+'" type="number" min="'+min+'" max="'+max+'"></label>').join('')+'</div>'+
+ '<div class="panel"><h3>Rig dimensions · mm</h3><p>900 × 380 mm belt · '+stationLength(model)+' mm stock length</p><div class="fields">'+stationFields(model).map(([k,label,min,max])=>'<label>'+label+'<input id="rg_'+k+'" type="number" min="'+min+'" max="'+max+'"></label>').join('')+'</div>'+
  '<button id="rg_defaults">Reset dimensions</button><h3>Event inspection</h3><select id="rg_event" aria-label="Cycle event"></select><p id="rg_note"></p><p>Apply dimensions and save before leaving. Temporary panel overrides are included when opened from Machine studio.</p></div></div>'+
- '<p>Contact screening uses bounding boxes for stock against side rails, fixture, tool and clamp, plus tool against fixture. Playback ends at first contact. Other collisions, acceleration limits, cutting forces and stopping distance are outside this study.</p>'
+ '<p>Bounding-box checks · '+stationScope(model)+' Playback ends at first contact. Other collisions, acceleration limits, cutting forces and stopping distance are outside this study.</p>'
 }
 function startAssembly(scenario={}){
  let p=job;const el=k=>$('#rg_'+k),canvas=el('canvas'),draw=rigRenderer(canvas)
+ const fields=stationFields(stationFamily(p.id))
  const cam={yaw:.57,pitch:.58,zoom:1}
  let plan,ms=0,running=false,last=0,drag=null
  function pause(){
@@ -238,7 +274,7 @@ function startAssembly(scenario={}){
   el('time').value=ms===plan.end?Math.ceil(ms):ms
   el('event').value=frame.step
   el('state').textContent='Event '+frame.step+' · '+frame.op+' · '+Math.round(ms)+' / '+Math.round(plan.end)+' ms'
-  el('read').textContent='X '+s.x.toFixed(1)+'   Y '+s.y.toFixed(1)+'   Z '+s.z.toFixed(1)+'   |   Sheet '+s.stock.toFixed(1)+'   |   Clamp '+s.clamp.toFixed(1)+' mm'
+  el('read').textContent=!hasBridge(plan.settings.model)?stationNames[plan.settings.model]+'   |   Stock X '+s.stock.toFixed(1)+' mm   |   Belt '+s.belt.toFixed(1)+' mm':'X '+s.x.toFixed(1)+'   Y '+s.y.toFixed(1)+'   Z '+s.z.toFixed(1)+'   |   Sheet '+s.stock.toFixed(1)+'   |   Clamp '+s.clamp.toFixed(1)+' mm'
   el('note').textContent='Block '+frame.block+' · '+(frame.stopped?(frame.pair||plan.run.reason||'Cycle complete'):'Virtual motion study')
   el('back').disabled=ms<=0
   el('next').disabled=ms>=plan.end
@@ -249,13 +285,13 @@ function startAssembly(scenario={}){
   pause();plan=null
   for(const k of ['apply','report','time','play','back','next','reset','event'])el(k).disabled=true
   try{
-   const c=Object.fromEntries(rigFields.map(([k])=>[k,el(k).valueAsNumber]))
+   const c={...rigSettings(p.rig),...Object.fromEntries(fields.map(([k])=>[k,el(k).valueAsNumber]))}
    plan=rigPlan(p,c,scenario.levels,scenario.fault)
    el('time').max=Math.ceil(plan.end)
    el('event').replaceChildren(...plan.run.trace.filter(r=>(r.duration||r===plan.run.trace.at(-1)||r.step===plan.contact?.step)&&r.start<=plan.end&&(!plan.contact||r.step<=plan.contact.step)).map(r=>new Option(r.step+' · '+r.op+' · '+r.start+' ms',r.step)))
    for(const k of ['apply','report','time','reset','event'])el(k).disabled=false
    el('result').className=plan.contact||plan.run.reason?'bad':'note'
-   el('result').textContent=plan.contact?'Contact · '+plan.contact.pair+' · Event '+plan.contact.step+' at '+Math.round(plan.end)+' ms':plan.run.reason?'Cycle stopped · '+plan.run.reason:'No contact found in the five modeled pairs.'
+   el('result').textContent=plan.contact?'Contact · '+plan.contact.pair+' · Event '+plan.contact.step+' at '+Math.round(plan.end)+' ms':plan.run.reason?'Cycle stopped · '+plan.run.reason:'No contact found in the modeled pairs.'
    seek(0)
   }catch(e){
    canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
@@ -263,7 +299,7 @@ function startAssembly(scenario={}){
    el('result').className='bad';el('result').textContent=e.message
   }
  }
- function load(c){for(const [k] of rigFields)el(k).value=c[k];refresh()}
+ function load(c){for(const [k] of fields)el(k).value=c[k];refresh()}
  function tick(){
   if(!running||!canvas.isConnected||job!==p){pause();return}
   const now=performance.now()
@@ -293,7 +329,7 @@ function startAssembly(scenario={}){
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null}
  canvas.onwheel=e=>{e.preventDefault();cam.zoom=Math.max(.6,Math.min(2.5,cam.zoom*Math.exp(-e.deltaY*.001)));display()}
- for(const [k] of rigFields)el(k).oninput=refresh
+ for(const [k] of fields)el(k).oninput=refresh
  el('defaults').onclick=()=>load(rigSettings())
  el('apply').onclick=()=>safe(()=>{pause();p=job=validate({...job,rig:plan.settings});markDirty();toast('Dimensions applied. Save the project.')})
  el('report').onclick=()=>download('Motion-review.json',JSON.stringify({machine:p.id,scenario,...rigReport(plan)},null,2),'application/json')
