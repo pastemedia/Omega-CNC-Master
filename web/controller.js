@@ -106,24 +106,27 @@ function carrierPCB(p,library=false){
  '(gr_rect (start 5 5) (end '+fmt((d.carrier?.width||120)+5)+' '+fmt((d.carrier?.height||60)+5)+') (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
 }
 function carrierSchematic(p,library=false){
- const d=checkedDesign(p),font='(effects (font (size 1.27 1.27)))'
+ return omegaSchematic(checkedDesign(p),library)
+}
+function omegaSchematic(d,library){
+ const font='(effects (font (size 1.27 1.27)))'
  let counter=0
  const uuid=()=>'00000000-0000-4000-8000-'+String(++counter).padStart(12,'0')
  const root=uuid()
  function props(h,x,y){
-  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,carrierFootprint(h)][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
+  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,h.footprint||carrierFootprint(h)][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
  }
  const lib=d.headers.map(h=>'(symbol "Omega:'+h.ref+'" (in_bom yes) (on_board yes) '+props(h,0,0)+
   ' (symbol "'+h.ref+'_0_1" (rectangle (start -6.35 2.54) (end 6.35 '+fmt(-h.nets.length*2.54)+') (stroke (width 0.254) (type default)) (fill (type background))))'+
   ' (symbol "'+h.ref+'_1_1" '+h.nets.map((_,i)=>'(pin passive line (at 12.7 '+fmt(-2.54*i)+' 180) (length 6.35) (name "'+h.nets[i]+'" '+font+') (number "'+(i+1)+'" '+font+'))').join('\n')+'))')
  if(library)return ['(kicad_symbol_lib (version 20231120) (generator "Omega")',...lib.map(x=>x.replace('"Omega:', '"')),')'].join('\n')
  const body=d.headers.map(h=>{
-  const x=h.ref==='J1'?25.4:101.6+Math.floor(d.ports[d.headers.indexOf(h)-1]/3)*76.2
-  const y=h.ref==='J1'?30.48:30.48+(d.ports[d.headers.indexOf(h)-1]%3)*40.64
+  const x=h.sx??(h.ref==='J1'?25.4:101.6+Math.floor(d.ports[d.headers.indexOf(h)-1]/3)*76.2)
+  const y=h.sy??(h.ref==='J1'?30.48:30.48+(d.ports[d.headers.indexOf(h)-1]%3)*40.64)
   return '(symbol (lib_id "Omega:'+h.ref+'") (at '+x+' '+fmt(y)+' 0) (unit 1) (in_bom yes) (on_board yes) (uuid '+uuid()+') '+props(h,x,y)+
   h.nets.map((_,i)=>'(pin "'+(i+1)+'" (uuid '+uuid()+'))').join('')+
   '(instances (project "OmegaCarrier" (path "/'+root+'" (reference "'+h.ref+'") (unit 1)))))\n'+
-  h.nets.map((n,i)=>'(label "'+n+'" (at '+fmt(x+12.7)+' '+fmt(y+i*2.54)+' 0) (effects (font (size 1 1)) (justify left bottom)) (uuid '+uuid()+'))').join('\n')
+  h.nets.map((n,i)=>h.unused?.has(n)?'(no_connect (at '+fmt(x+12.7)+' '+fmt(y+i*2.54)+') (uuid '+uuid()+'))':'(label "'+n+'" (at '+fmt(x+12.7)+' '+fmt(y+i*2.54)+' 0) (effects (font (size 1 1)) (justify left bottom)) (uuid '+uuid()+'))').join('\n')
  })
  return ['(kicad_sch (version 20231120) (generator "Omega") (uuid '+root+') (paper "A4")','(lib_symbols',...lib,')',...body,'(sheet_instances (path "/" (page "1"))))'].join('\n')
 }

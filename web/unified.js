@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,37,15,16,28,34,35,17,31,36,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,38,37,15,16,28,34,35,17,31,36,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -38,6 +38,12 @@ function buildReview(p){
    if(!p.boardStudio)return
    const a=mbInspect(p)
    return inspect([...a.errors,...a.warnings],a.part+' · '+Object.keys(a.map).length+' signals')
+  })
+  add(38,'Fresh chip','Check package, clock, supply and programmer assumptions.',()=>{
+   if(!p.fresh)return
+   if(p.fresh.key!==freshKey(p))return ['Outdated','Reload the chip study.']
+   const r=freshReview(p,p.fresh)
+   return inspect(r.issues,r.part+' · '+r.pkg)
   })
   add(37,'Electrical cabinet','Place devices, route the harness and check drive ratings and continuity.',()=>{
    if(!p.cabinet)return
@@ -144,6 +150,7 @@ function buildFiles(project){
  files['Machine.ocnc']=json({version:7,project:p})
  if(p.boardStudio)include('Board',()=>mbFiles(p))
  if(p.fwScript&&p.fwScript.targets.includes(p.board))include('Simulation',()=>fwFiles(p,p.fwScript))
+ if(p.fresh)include('Fresh',()=>freshFiles(p,p.fresh))
  if(p.cabinet)include('Cabinet',()=>cabFiles(p,p.cabinet))
  if(p.digitalTwin)include('Twin',()=>dtFiles(p,p.digitalTwin))
  if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
@@ -162,7 +169,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.7.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.8.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false

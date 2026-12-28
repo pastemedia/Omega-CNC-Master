@@ -62,6 +62,7 @@ function validate(p){
  if(p.embedded!==undefined)r.embedded=ebClean(p.embedded)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
  if(p.buildPlan!==undefined)r.buildPlan=cleanBuild(p.buildPlan)
+ if(p.fresh!==undefined)r.fresh=freshClean(p.fresh)
  if(p.boardStudio!==undefined)r.boardStudio=mbClean(p.boardStudio)
  if(p.cycleLab!==undefined)r.cycleLab=labProgram(p.id,p.cycleLab).blocks
  if(p.acceptance!==undefined)r.acceptance=acClean(p.acceptance)

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','fresh','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1536,6 +1536,35 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(buildFiles(q)['Cabinet/Signal-plan.svg'])
  assert.throws(()=>cabReview({...q,revision:'new'},v),/changed/)
  for(const x of [{railCount:0},{start:-1},{start:1.1},{gap:null},{volts:80},{places:[]},{rows:[{},{}]}])assert.throws(()=>validate({...p,cabinet:{...v,...x}}))
+}
+{
+ for(const board of Object.keys(platforms)){
+  const p=validate({...defaults('CNC-002'),board,controller:'Unspecified'})
+  const v=freshDefault(p)
+  Object.assign(v,{cl:18,stray:4,load:100,capacity:180})
+  if(!v.plan.clock)v.plan.clock=v.plan.expected='8'
+  const r=freshReview(p,v),files=freshFiles(p,v)
+  assert.equal(r.cap,v.plan.source==='Crystal'?28:null)
+  assert.equal(r.required,120)
+  assert.equal(r.pins.filter(a=>a.signal).length,signals(p).length)
+  assert.deepEqual(validate({...p,fresh:v}).fresh,v)
+  assert.throws(()=>freshReview({...p,revision:'changed'},v),/changed/)
+  assert.throws(()=>freshClean({...v,tol:-1}))
+  assert.equal(r.cad,['DIP-28','DIP-40'].includes(r.pkg))
+  if(r.cad){
+   assert.equal(r.pins.length,board==='PIC'?40:28)
+   assert.equal(r.pins[board==='PIC'?18:3].pin,board==='PIC'?'RD0':'D2')
+   assert(files['Motherboard.kicad_sch'].includes('28 pF'))
+   assert(!files['Motherboard.kicad_pcb'].includes('(segment '))
+   assert(buildFiles({...p,fresh:v})['Fresh/Package.svg'])
+  }else assert(!files['Motherboard.kicad_pcb'])
+  v.plan.rail='Onboard regulator'
+  Object.assign(v,{input:12,drop:1,thermal:0.2,railRead:2,freqRead:1})
+  const a=freshReview(p,v)
+  assert(!a.cad)
+  assert(a.issues.some(x=>x.includes('dissipation')))
+  assert(a.readings.every(row=>row[4]==='Outside tolerance'))
+ }
 }
 console.log('OK')
 `)

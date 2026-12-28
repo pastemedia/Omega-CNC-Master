@@ -1,12 +1,24 @@
-# Omega CNC Studio | 4.7.0 · Offline planning
+# Omega CNC Studio | 4.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.7.0 · Board studio routing review
+## New in 4.8.0 · Fresh chip
+
+Open **Board studio** to select and apply a controller. Open **Fresh chip** directly or through Guided build. Reload after changing the project. Fresh chip imports a saved Chip setup plan when available.
+
+1. **Target** covers the physical device, programming interface, reset, supply and reference levels. The default profile describes the intended application. Confirm the actual factory clock, device identity, boot state and part suffix independently.
+2. **Clock** compares hardware and build references. Equal crystal capacitor estimates use twice the difference between load and stray capacitance. Confirm each value against the oscillator specification.
+3. **Power** estimates supply demand with reserve. Onboard regulator mode assumes a linear regulator. Enter the input voltage, worst-case dropout and allowed loss. Bypass, bulk and pull-up values are illustrative.
+4. **Bench** compares independently recorded clock and rail readings against a user tolerance. Changes to relevant inputs clear readings. **Apply study** preserves the separate Chip setup plan. **Apply and open chip setup** copies the plan and restarts review stages. Save the project.
+5. **Chip ZIP** includes findings, pin assignments and measurement tables. DIP-28 ATmega328P (Uno or Nano mapping) and DIP-40 PIC16F887 can include a package diagram and an unrouted KiCad motherboard study. Select fresh chip, external regulated supply, external reset network and crystal with the profile voltage, clock and component values. Extract the entire archive before opening Motherboard.kicad_pro. J1 follows the Board studio carrier and J2 lists programming signals in a custom order.
+
+The other six profiles provide logical worksheets. ESP32 and Teensy profiles require modules or assemblies. No physical programming, routing of motherboard tracks, production footprints or electrical qualification is included. Do not fabricate or connect these drafts.
+
+## 4.7.0 · Board studio routing review
 
 1. Open **Board studio**. Select the controller and drive modules, assign pins and enter rail ratings. Power shows current remaining after reserve and the required watts.
 2. In **PCB**, place headers or use auto-placement. **Routing** compares short, long and STEP-first orders. Automatic favours fewer spacing findings, then fewer open connections, then shorter added track length. A retry gives blocked branches priority.

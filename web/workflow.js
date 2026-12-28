@@ -375,6 +375,7 @@ const lessons=[
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
  ['Design a controller board','Open Board studio and choose a controller. Each profile starts a separate draft. Select a drive or sensor block and drag to arrange the functional schematic. Enter driver, limit and enable ratings from your datasheets.','In Pins reserve lines used elsewhere and lock assignments to retain. Allocate pins assigns remaining functions within profile limits. Verify multiplexing, boot straps and debugger pins independently.'],
+ ['Fresh chip study','Apply the controller in Board studio. In Fresh chip review Target, Clock, Power and Bench. Enter independently observed values. Check shared programming pins and save the applied study.','Chip ZIP includes tables. Eligible DIP studies include an unrouted KiCad project. Apply and open chip setup copies the plan and resets its review stages. Never fabricate or connect these drafts.'],
  ['Compare routing trials','Open Board studio and choose Routing. Trace individual nets and inspect open branches and spacing findings. Try header shifts moves axis connectors as a group. Undo before switching tabs. Apply and save the preferred draft.','Extract the entire Engineering ZIP. Carrier is the blank signal layout and schematic. Study is a separate track draft. Run independent KiCad checks. Neither project is approved for manufacturing.'],
  ['Check supply and PCB layout','In Board studio open Power. Record both external rails, total loads, available currents and margin. Compare guaranteed high output with the highest driver input requirement. In PCB choose a header, pitch and pad 1 location or use Auto-place headers.','Resolve geometric and assignment conflicts. Engineering ZIP includes diagrams, BOM, pinout, placement, electrical notes and an unrouted KiCad signal carrier. External components and power stages require separate engineering. Apply design and save before leaving.'],
  ['Build a controller program','Open Controller program and choose a stage. Set a unique output. A motor or actuator runs for its entered duration. Coordinated moves use absolute targets. Positions start at zero. Confirm travel, rate and acceleration for every axis.','Click a sensor contact in the ladder to cycle between Ignore, ON and OFF. Choose AND or OR and set the stock and mark signals for each stage. Reorder with Earlier and Later. Apply program and save.'],
@@ -471,13 +472,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 4.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 4.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 4.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 4.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
