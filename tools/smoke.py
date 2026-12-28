@@ -911,7 +911,9 @@ with sync_playwright() as w:
  p.locator('#eng_net').select_option('GND')
  assert 'J2.' in p.locator('#eng_term').inner_text()
  p.locator('#eng_svg path').first.dispatch_event('click')
- assert 'J1.1 ' in p.locator('#eng_term').inner_text()
+ first_wire=harness25.value.path().read_text().splitlines()[1].split(',')
+ assert p.locator('#eng_net').input_value()==first_wire[2]
+ assert p.locator('#eng_term').inner_text()==f'J1.{first_wire[4]} ↔ J2.1'
  click('Play')
  p.wait_for_function("Number(document.querySelector('#eng_seek').value)>0")
  click('Pause')
