@@ -41,6 +41,8 @@ function validate(p){
  if(!['Existing machine','Upgrade machine','New machine'].includes(r.intent))throw Error('Invalid workflow')
  if(!r.name.trim()||r.name.length>100||!Object.hasOwn(boards,r.board)||!['Rectangle','Ellipse','Polyline','Artwork'].includes(r.shape)||!Array.isArray(r.sequence)||!r.sequence.length||r.sequence.length>60||r.sequence.some(x=>!steps.includes(x))||!Array.isArray(r.points)||r.points.length>2500||r.points.some(pt=>!Array.isArray(pt)||pt.length!==2||!pt.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Check project fields')
  checkExtras(r)
+ if(p.layoutPlan!==undefined)r.layoutPlan=cleanLayout(p.layoutPlan)
+ if(p.serviceLog!==undefined)r.serviceLog=cleanLog(p.serviceLog)
  if(p.programBlocks!==undefined)r.programBlocks=cleanBlocks(r,p.programBlocks)
  if(p.grblSetup!==undefined&&r.board===unoTarget&&r.axes===3&&mill(r))r.grblSetup=cleanSetup(p.grblSetup)
  if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')

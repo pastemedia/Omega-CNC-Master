@@ -9,7 +9,7 @@ for file,marker in [('Omega.csproj','<Version>{}</Version>'),('Omega.iss','AppVe
                     ('.github/workflows/windows.yml','[release {}]')]:
     if marker.format(version) not in read(file):
         raise ValueError(f'Expected version {version} in {file}')
-modules=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','app']
+modules=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','app']
 libs=['opentype.js/dist/opentype.min.js','clipper-lib/clipper.js','paper/dist/paper-core.min.js']
 code='\n;\n'.join([read('node_modules/'+p) for p in libs]+[read('web/'+p+'.js') for p in modules])
 examples=[json.loads(read(f))['project'] for f in sorted((root/'examples').glob('*.ocnc'))]

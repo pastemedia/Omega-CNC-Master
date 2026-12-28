@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.layoutPlan){
+  try{
+   const parts=layoutPlan(p,p.layoutPlan)
+   add('Machine layout',14,parts.motors+' motors · '+parts.unknown+' unpriced lines · '+parts.issues.join(' '),parts.issues.length?'Review':'Checked')
+  }catch(e){add('Machine layout',14,e.message,'Fix')}
+ }
  if(p.rungs.length||p.widgets.length){
   const warnings=plcWarnings(p)
   const used=new Set(p.rungs.flatMap(r=>[r.reset,...r.branches.flat()]).map(k=>k.replace(/^!/,'')).filter(k=>k[0]==='I'))
@@ -271,6 +277,11 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Plan a gantry','Open Machine layout. Choose single or paired motors for X and Y. Independent motors require extra motion channels and homing logic. Review the layout warnings and have the electrical design checked independently. Apply layout, then save the project.'],
+ ['Estimate components','Choose the head, sensing arrangement and cylinder count. Each station assumes a cylinder, a single-solenoid valve and two position sensors. Enter unit prices and download BOM CSV. The subtotal covers priced lines only. Confirm all prices after changing components or currency.'],
+ ['Simulate a timed cycle','Choose preparation, processing and return times in Machine layout. Load virtual cycle replaces project PLC logic after confirmation. In PLC & HMI toggle Test request, then Step or Run. Clear the request to reset. Lamps have no physical outputs.'],
+ ['Keep service records','Open Service records in Machine layout or Equipment record. Add the activity, date, technician, findings and optional due date. Export Service CSV and save the project. Records stay with the project and its backup. They are excluded from Machine JSON.'],
+
  ['Build a machine','Choose Build machine in the library. Enter your equipment, measured travel and feed ceiling. Review the wiring and virtual fault tests. Create setup project and save it. Replace the sample geometry and enter real tool data before any CAM review.','Machine JSON saves equipment and wiring separately. Import creates a new project with a fresh training PLC. Custom networks and jobs remain in the original project.'],
  ['Trace wiring and faults','In Controller designer choose Wiring and tests. Select a coloured connection and a controller pin. Occupied pins swap assignments. Standard AVR GRBL profiles require the fixed map. Reset edits before applying to undo changes.','Fault tests assume pull-ups. Open circuits read high. Shorts to ground read low. Undetected means a fault mimics the resting contact. This software cannot check physical safety systems.'],
  ['Test virtual CNC logic','The CNC training PLC treats axis inputs as active faults. Toggle Test request and advance three 100 ms scans for the virtual indicator. Activate a limit or guard fault and step once. Clear the fault and request before acknowledging. The test in the wiring view always uses the original training networks.'],
@@ -301,13 +312,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

@@ -1,10 +1,19 @@
-# Omega CNC Studio | 1.5.0 · Offline planning
+# Omega CNC Studio | 1.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.6.0 · Machine layouts and service records
+
+1. Open a project and select **Machine layout**. Choose the X and Y drive arrangements, axis sensing, tool head, cylinder count and additional sensors. Each motor has its own drive. Shared commands count once per logical axis. Independent gantries need another step/direction channel and separate homing logic. Additional motors do not acquire pins automatically.
+2. Review the channel table. The STEP, DIR and limit labels come from the current controller design. A second independent motor remains unassigned. The simplified sensor model counts one home sensor or two end sensors per command channel. Only one base limit input per axis is shown. Auxiliary devices add requirements without connecting real outputs.
+3. Use **Layout SVG** for a planning diagram and **BOM CSV** for component counts, pricing, channel assignments and unresolved requirements. A zero price means unpriced. Confirm quotes after changing device types, ratings or currency. The subtotal excludes power, safety systems, electrical protection, labour and installation. Do not add it to the controller estimate without checking for duplicated parts.
+4. Select **Apply layout** before leaving the tab, then save the project. **Load virtual cycle** also applies the layout and replaces any existing project PLC logic after confirmation. The three stage durations use 100 ms increments and total at most 60 seconds. In PLC & HMI turn Test request on to simulate preparation, processing, return and completion lamps. Release the request to reset. Axis, guard and stop faults latch alarms. The simulation has no actuator feedback or hardware outputs.
+5. **Service records** is available from Machine layout and Equipment record. Log up to 100 dated commissioning reviews, inspections, maintenance tasks, repairs and calibrations per project. Export Service CSV and save the project. Records are editable notes, not evidence of certification. Their optional due dates do not schedule reminders.
+6. Project files and backups retain layouts and service records. **Machine JSON** with a layout uses machine format 2, which includes component prices and currency. Technician names and service entries are excluded. Importing creates the original training PLC. Load the timed cycle separately if needed. Version 1 machine files still open. Older releases may drop new project data when resaving.
 
 ## New in 1.5.0 · Machine builder
 
@@ -71,7 +80,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 24 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 28 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

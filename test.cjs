@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -489,5 +489,38 @@ for(const board of Object.keys(platforms)){
 }
 assert(faultLog(['ALARM:8','error:999'].join(String.fromCharCode(10))).includes('pull-off'))
 assert.throws(()=>faultLog('ok'))
+const arch16={...initialLayout(next15),gantry:[gantryModes[0],gantryModes[2]],head:'Spindle + VFD',rpm:18000,cylinders:2,extra:1,sensors:'Both ends',prices:{part1:100,part10:50}}
+const req16=layoutPlan(next15,arch16)
+assert.deepEqual([req16.motors,req16.channels,req16.inputs,req16.outputs,req16.total],[4,4,13,3,450])
+assert.deepEqual(req16.routing[2].slice(0,4),['Y2','Unassigned','Unassigned','Unassigned'])
+assert.equal(req16.routing[0][1],'D2')
+assert(req16.issues.some(s=>s.includes('GRBL')))
+assert(layoutCSV(next15,req16).includes('Variable frequency drive'))
+assert.equal(layoutPlan(next15,{...arch16,gantry:[gantryModes[1],gantryModes[0]]}).channels,3)
+assert.throws(()=>layoutPlan(next15,{...arch16,axes:2}))
+assert.throws(()=>cleanLayout({...arch16,prices:{part1:-1}}))
+assert.throws(()=>cleanLayout({...arch16,rpm:0}))
+assert.throws(()=>cleanLayout({...arch16,cylinders:1.5}))
+const log16={date:'2026-05-31',due:'2026-07-01',type:'Inspection',by:'Alex',notes:'Private record'}
+assert.throws(()=>serviceEntry({...log16,date:'2026-02-30'}))
+assert.throws(()=>serviceEntry({...log16,due:'2026-01-01'}))
+assert.throws(()=>cleanLog(Array(101).fill(log16)))
+assert(csvTable([['=test']]).includes("'=test"))
+const study16=validate({...next15,layoutPlan:arch16,serviceLog:[log16],currency:'EUR'})
+const file16=machineFile(study16)
+assert.equal(file16.version,2)
+assert(!JSON.stringify(file16).includes('Private record'))
+assert.deepEqual(machineFile(newMachine(file16)),file16)
+assert.deepEqual(archiveProjects(projectArchive([{p:study16}]))[0].serviceLog,[log16])
+const cycle16=layoutPLC(next15,arch16),state16=newScan()
+state16.bits.I7=true
+for(let i=1;i<=20;i++){
+ scanPLC(cycle16,state16)
+ assert.deepEqual(plcCoils.filter(k=>state16.bits[k]),[i<5?'Q0':i<15?'Q1':i<20?'Q2':'Q3'])
+}
+state16.bits.I6=true
+scanPLC(cycle16,state16)
+assert(state16.bits.A1&&!plcCoils.some(k=>state16.bits[k]))
+assert.throws(()=>layoutPLC(next15,{...arch16,delays:[20000,30000,40000]}))
 console.log('OK')
 `)

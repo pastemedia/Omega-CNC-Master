@@ -23,10 +23,15 @@ function machineFile(project){
   if(p.controller!=='GRBL 1.1 XYZ'||s.drive!==p.driverType||s.contact!==p.limitType||s.rows.some((a,i)=>a.travel!==p['travel'+'XYZ'[i]])||Math.min(...s.rows.map(a=>a.rate))!==p.maxFeed)throw Error('Reconcile the GRBL worksheet and machine values before exporting.')
   data.worksheet=s
  }
+ if(p.layoutPlan){
+  data.version=2
+  data.devices=layoutPlan(p,p.layoutPlan).a
+  data.currency=p.currency
+ }
  return data
 }
 function newMachine(data){
- if(data?.format!=='Omega machine'||data.version!==1||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
+ if(data?.format!=='Omega machine'||![1,2].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
  if(machineValues.some(k=>!Object.hasOwn(data.equipment,k)))throw Error('Incomplete machine record')
  const eq=Object.fromEntries(machineValues.map(k=>[k,data.equipment[k]]))
  const logic=applyLogic(defaults(data.id),data.hardware)
@@ -40,6 +45,11 @@ function newMachine(data){
  if(data.worksheet!==undefined){
   if(p.board!==unoTarget||p.axes!==3)throw Error('Worksheet requires a three-axis Uno')
   next.grblSetup=cleanSetup(data.worksheet)
+ }
+ if(data.version===2){
+  if(typeof data.currency!=='string')throw Error('Missing BOM currency')
+  next.layoutPlan=layoutPlan(p,data.devices).a
+  next.currency=data.currency
  }
  const project=validate(next)
  machineFile(project)
@@ -127,6 +137,7 @@ function machineBuilder(previous=null){
    if(previous&&previous.board===p.board&&previous.id===p.id&&previous.controller===p.controller){
     p.ioMap=previous.ioMap;p.ports=previous.ports
     if(previous.grblSetup)p.grblSetup=previous.grblSetup
+    if(previous.layoutPlan){p.layoutPlan=previous.layoutPlan;p.currency=previous.currency}
     for(const k of ['manual','drives','limits'])p[k]=previous[k]
    }
    wiringLab(newMachine(machineFile(p)),true)
@@ -141,7 +152,7 @@ function wiringLab(project=job,creating=false){
  '<p>Choose a signal in the drawing or list. An occupied pin swaps assignments. Changes stay here until applied. The drawing represents logic connections only. Firmware and hardware compatibility are unverified.</p>'+
  '<div class="wireGrid"><div><div class="fields"><label>Signal<select id="wireSignal"></select></label><label>Controller pin<select id="wirePin"></select></label></div><div id="wireMap"></div></div>'+
  '<div><h3>Virtual fault tests</h3><p>Pull-up model · 100 ms scans. A fixed training PLC latches alarms and turns off a simulated lamp. This test does not run custom PLC networks or verify physical safety.</p><div id="faults"></div></div></div>'+
- '<p id="wireError" class="bad" role="alert"></p><div class="row"><button class="primary" id="wireApply">'+(creating?'Create setup project':'Apply wiring')+'</button><button id="wireFile">Machine JSON</button><button id="wireSvg">Wiring diagram</button><button id="wireTests">Fault report</button></div><p>Machine files contain equipment, pins and applicable GRBL worksheet values. Artwork, job programs and custom PLC logic are excluded.</p></div>')
+ '<p id="wireError" class="bad" role="alert"></p><div class="row"><button class="primary" id="wireApply">'+(creating?'Create setup project':'Apply wiring')+'</button><button id="wireFile">Machine JSON</button><button id="wireSvg">Wiring diagram</button><button id="wireTests">Fault report</button></div><p>Machine files contain equipment, pins and applicable GRBL worksheet values. Layouts include component prices. Service entries, artwork, job programs and custom PLC logic are excluded.</p></div>')
  const signal=$('#wireSignal'),pin=$('#wirePin'),error=$('#wireError')
  function refresh(){
   const d=design(draft)
@@ -157,6 +168,12 @@ function wiringLab(project=job,creating=false){
   try{machineFile(draft);$('#wireFile').disabled=false}
   catch(e){error.textContent='Machine file unavailable · '+e.message;if(creating)$('#wireApply').disabled=true}
   $('#wireMap').innerHTML=wiringSVG(draft)
+  if(draft.layoutPlan){
+   const note=document.createElement('p')
+   note.className='note'
+   note.textContent='Base controller channels only. See Machine layout for paired motors, unassigned inputs and auxiliaries.'
+   $('#wireMap').append(note)
+  }
   const paths=$('#wireMap').querySelectorAll('path')
   d.axes.forEach((a,i)=>{
    ;[a+'_STEP',a+'_DIR','ENABLE',a+'_LIMIT'].forEach((k,j)=>{
