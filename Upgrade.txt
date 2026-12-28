@@ -1,5 +1,9 @@
-Omega CNC Studio 1.7.0
+Omega CNC Studio 1.8.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 1.8 or later to retain chip setup observations and review progress.
+Keep projects and reports private. File inspections appear in the current
+setup report only. Existing projects start with no recorded setup reviews.
 
 Use 1.7 or later for virtual modules, review notes and format 3 Machine JSON.
 Back up before opening projects in an older version. Older versions may discard

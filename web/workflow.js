@@ -83,6 +83,12 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.preparation){
+  if(Object.hasOwn(chipProfiles,p.board)){
+   const a=prepAudit(p,p.preparation)
+   add('Chip setup',16,a.done+' of 4 reviews recorded · '+a.issues.join(' · '),a.issues.length?'Fix':'Review')
+  }else add('Chip setup',16,'Select a supported controller.','Fix')
+ }
  if(p.expansion){
   try{
    const a=auditRack(p,p.expansion)
@@ -285,6 +291,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Prepare a fresh chip','Enter revision and firmware in Equipment record. In Chip setup, compare the documented build target with the observed part or AVR signature. A signature identifies a device family only. It cannot establish blank memory, clock options or board compatibility.'],
+ ['Check interface levels','Use datasheet ratings at the actual pins. Compare guaranteed output high with the drive threshold and maximum return level with the input rating. The screen uses nominal logic voltage as a conservative ceiling. Check low levels, timing, isolation and transients separately.'],
+ ['Record a setup review','Optionally inspect a local image on a supported platform. Download Setup report to retain its SHA-256 fingerprint and inspection result. Record manual reviews in order. Apply setup, then Save project. Recheck the file after switching tabs. No chip is written.'],
  ['Plan expansion','Apply a Machine layout first. Open Motherboard and add virtual motion or digital modules. Auto-assign channels replaces manual choices. Click a signal and select a compatible terminal to change it. Each independent motor needs one STEP/DIR pair. Physical pin assignments remain in Base controller.'],
  ['Review a motherboard','Check allocation issues and firmware warnings separately. Enter a reviewer, record checklist findings and download Review report. Apply plan and save the project. A changed configuration requires a fresh review. Machine JSON carries a complete channel map without review notes.'],
  ['Simulate a move','Open Motherboard, then Axis simulation. Set start and target positions within each travel range. Enter rates per minute and acceleration per second squared. Simulate move and drag the time slider or download Sample CSV. This study assumes independent joints and excludes collisions, gantry dynamics and controller timing.'],
@@ -323,13 +332,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

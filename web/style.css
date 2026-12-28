@@ -116,3 +116,9 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #jointPlot>div{display:grid;grid-template-columns:140px 1fr 115px;gap:14px;align-items:center;padding:9px}
 #jointPlot progress{width:100%;accent-color:#08776b}
 @media(max-width:800px){#rackGrid{grid-template-columns:1fr}}
+#prepGrid{display:grid;grid-template-columns:minmax(270px,2fr) minmax(320px,3fr);gap:18px;align-items:start}
+#prepGrid h3{margin:14px 0}
+#prepResult,#prepFindings{overflow-wrap:anywhere}
+#prepSteps label{display:flex;gap:10px;align-items:start;margin:12px 0}
+#prepSteps input{width:auto;flex:none}
+@media(max-width:800px){#prepGrid{grid-template-columns:1fr}}

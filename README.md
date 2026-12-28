@@ -1,10 +1,19 @@
-# Omega CNC Studio | 1.7.0 · Offline planning
+# Omega CNC Studio | 1.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.8.0 · Chip setup
+
+1. Open a machine project and select a controller. Enter the board revision and firmware version in **Equipment record**. Under **Chip setup**, select the target specified by the firmware provider. Enter the observed AVR signature or the exact listed device or module marking.
+2. Compare guaranteed high levels at the drive interface and the maximum return voltage at the controller input. Use data for the actual supply and load. Check the low level, current, isolation and timing separately.
+3. Optionally inspect an AVR HEX or Pico UF2 file. **Setup report** includes a SHA-256 file fingerprint, inspection findings, the base signal map and any saved GRBL worksheet. Download the report before leaving. File bytes and fingerprints stay out of projects.
+4. Record each manual review in sequence, add notes, choose **Apply setup** and save the project. A change in controller, wiring, declared build or signal ratings resets review progress. Machine JSON excludes the private setup record.
+
+This workflow works offline with nine controller profiles. It does not detect blank flash, validate the actual clock or fuses, authenticate files, install firmware or authorize operation. Use manufacturer documentation and qualified personnel for all physical work.
 
 ## New in 1.7.0 · Motherboard planning and axis simulation
 
@@ -89,7 +98,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 31 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 34 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

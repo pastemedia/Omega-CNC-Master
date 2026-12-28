@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -558,5 +558,23 @@ assert.throws(()=>jointMove(next15,rows17.map(v=>({...v,to:v.from}))))
 const rot17=jointMove({...next15,axes:5},[...rows17,x17,{...x17,ramp:.1}])
 assert.equal(rot17.at(.5)[4].unit,'°')
 assert(Math.abs(rot17.duration-2*rot17.rise)<1e-10)
+assert.deepEqual(Object.keys(chipProfiles).sort(),Object.keys(platforms).sort())
+const base18=validate({...next15,revision:'R3',firmware:'test-1'})
+const prep18={...blankPrep(),target:unoTarget,identity:'1e 95 0f',revision:'R3',build:'test-1',high:'4.1',threshold:'3',peak:'5',rating:'5',notes:'Private observation',done:3}
+prep18.key=prepKey(base18,prep18)
+assert.deepEqual(prepAudit(base18,prep18).issues,[])
+assert.equal(prepAudit(base18,prep18).done,3)
+for(const patch of [{identity:'1e9801'},{target:'Pico W'},{revision:'R2'},{build:'old'},{high:'3'},{peak:'24'},{rating:'3.3'},{threshold:'NaN'}]){
+ const a=prepAudit(base18,{...prep18,...patch})
+ assert(a.issues.length)
+ assert.equal(a.done,0)
+}
+assert.throws(()=>cleanPrep({...prep18,done:5}))
+assert.equal(prepAudit({...base18,firmware:'other'},prep18).done,0)
+const proj18=validate({...base18,preparation:prep18})
+assert(!JSON.stringify(machineFile(proj18)).includes('Private observation'))
+assert.deepEqual(archiveProjects(projectArchive([{p:proj18}]))[0].preparation,prep18)
+assert(prepText(base18,prep18,'').includes('No image attached'))
+assert(prepAudit(project17,prep18).issues.some(v=>v.includes('independent')))
 console.log('OK')
 `)
