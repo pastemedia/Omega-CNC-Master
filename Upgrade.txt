@@ -1,5 +1,9 @@
-Omega CNC Studio 3.6.0
+Omega CNC Studio 3.7.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.7 or later to preserve the maintenance journal. Existing
+equipment notes and service records stay separate. Save the project
+after recording work. Use .ocnc for project backups.
 
 Use 3.6 or later to retain commissioning worksheets. Reports use
 one applied inspection per project. Export older records before

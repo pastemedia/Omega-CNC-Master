@@ -55,6 +55,7 @@ function validate(p){
  if(p.boardReview!==undefined)r.boardReview=checkedNotes(p.boardReview)
  if(p.layoutPlan!==undefined)r.layoutPlan=cleanLayout(p.layoutPlan)
  if(p.serviceLog!==undefined)r.serviceLog=cleanLog(p.serviceLog)
+ if(p.maintenanceBook!==undefined)r.maintenanceBook=mtJournal(p.maintenanceBook).entries
  if(p.cycleLab!==undefined)r.cycleLab=labProgram(p.id,p.cycleLab).blocks
  if(p.acceptance!==undefined)r.acceptance=acClean(p.acceptance)
  if(p.fwScript!==undefined)r.fwScript=fwClean(p.fwScript)

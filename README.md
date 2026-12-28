@@ -1,12 +1,24 @@
-# Omega CNC Studio | 3.6.0 · Offline planning
+# Omega CNC Studio | 3.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.6.0 · CNC commissioning and calibration
+## New in 3.7.0 · Maintenance and machine health
+
+Open **Maintenance** in any project. Use one project per physical machine. Save the project to retain up to 500 journal events. Project copies have independent histories and inventory.
+
+1. **Schedule** recurring work from the last service or baseline date using manufacturer intervals. Update cumulative meter hours manually. Enter meter and schedule records in date order. The first calendar or hour limit reached triggers a reminder. Due soon means within seven days or the last 10% of the hour interval. Record completed service to restart both intervals.
+2. **Spare parts** tracks stock by part number or unique name. Receipts add units and replacements consume units. The reorder reminder appears at or below the entered minimum. Enter the component location and findings with each replacement.
+3. **Fault guide** provides questions and next checks based on the symptom. Preserve fault evidence and record independent verification before closing an issue. Closing a record never authorizes equipment operation.
+4. **Calibration** captures distance measurements from an applied, current commissioning record with a machine ID, inspector and date. Capture once per axis and date before replacing the inspection. Compare peak absolute error, signed mean error and spread for the same machine, axis and target distance. Verify instrument and setup consistency separately.
+5. **Journal** lists transactions and previous service records. Undo removes the last journal entry and recalculates balances. Use **Service ZIP** for printable HTML, CSV and JSON. Keep the .ocnc project for recovery.
+
+The Maintenance badge refreshes in the editor and counts upcoming or due tasks, low stock and open faults. Historical service log dates remain reference information. No automatic controller connection or background notifications.
+
+## 3.6.0 · CNC commissioning and calibration
 
 Open **Commissioning** on a supported controller project. Start with an equipment record and the applicable axis worksheet. Matching Setup guide measurements prefill the new inspection. The worksheet uses linear XYZ only. Auxiliary axes require separate review.
 

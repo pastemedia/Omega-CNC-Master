@@ -324,3 +324,22 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 .acItem.acFail{border-color:#be6329;background:#fff0df}
 @media(max-width:1040px){.acGrid{grid-template-columns:1fr}}
 #acResults svg{width:100%;max-height:165px}
+.mtGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start;margin-top:14px}
+#mtStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+#mtStats div{border:1px solid #d5e1e6;border-radius:10px;padding:14px;background:white;color:#38576b;font-size:13px}
+#mtStats div:first-child{background:#15364c;color:white}
+#mtStats b{display:block;font-size:25px;margin-bottom:6px}
+#mtStats .mtAlert{background:#fff1dc;color:#874318;border-color:#f1d4ae}
+#mtTabs{flex-wrap:wrap;gap:6px}
+#mtForm label{margin:10px 0}
+#mtForm .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#mtForm :is(select,input,textarea){min-width:0;width:100%;padding:9px}
+#mtForm,#mtList{overflow-wrap:anywhere;max-height:690px;overflow:auto}
+.mtCard,#mtAdvice{padding:13px;background:#edf6f3;border-radius:7px;border-left:4px solid #078879;margin:10px 0}
+.mtCard small{display:block;line-height:1.55;font-size:13px;margin-top:6px}
+.mtCard.mtWarn{background:#fff3e0;border-color:#c27329}
+#mtError{color:#982d1b}
+#mtList svg{width:100%;max-height:250px}
+@media(max-width:920px){.mtGrid{grid-template-columns:1fr}#mtStats b{font-size:20px}}
+#mtTab[data-alerts]:not([data-alerts=""])::after{content:attr(data-alerts);background:#fff1d6;color:#873d13;border-radius:12px;padding:2px 6px;margin-left:5px}
+.mtComplete{margin:-2px 0 10px;padding:6px 10px;font-size:12px}

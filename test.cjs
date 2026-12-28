@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1108,6 +1108,49 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.equal(acReview(project,worksheet).status,'Incomplete')
   assert.deepEqual(validate({...project,acceptance:worksheet}).acceptance,worksheet)
  }
+}
+{
+ const base=defaults('CNC-002')
+ const event=(kind,data={},date='2024-02-28')=>({date,kind,by:'Technician',note:'Review',...data})
+ const name='Drive belt'
+ const schedule=event('Schedule',{name,days:2,interval:100,hours:10})
+ const meter=event('Meter',{hours:100})
+ const active=[schedule,meter]
+ const review=(entries,date='2024-02-28')=>mtReport({...base,maintenanceBook:entries},date)
+ assert.equal(review(active).schedules[0].date,'2024-03-01')
+ assert.equal(review(active).schedules[0].state,'Soon')
+ assert.equal(review(active,'2024-03-01').schedules[0].state,'Due')
+ const due=active.concat(event('Meter',{hours:110}))
+ assert.equal(review(due).schedules[0].state,'Due')
+ const reset=due.concat(event('Service',{name,hours:110},'2024-03-01'))
+ assert.equal(review(reset,'2024-03-01').schedules[0].at,210)
+ assert.equal(review(reset,'2024-03-01').schedules[0].date,'2024-03-03')
+ assert.equal(review(reset.concat(event('Retire',{name},'2024-03-02'))).schedules.length,0)
+ assert.throws(()=>review(active.concat(event('Meter',{hours:99}))))
+ assert.throws(()=>review(active.concat(event('Service',{name,hours:null}))))
+ assert.throws(()=>review([event('Meter',{hours:0},'2025-02-29')]))
+ assert.throws(()=>review([schedule,schedule]))
+ const stock=[event('New part',{name,qty:2,min:1}),event('Replace',{name,qty:1})]
+ assert.equal(review(stock).low.length,1)
+ assert.throws(()=>review(stock.concat(event('Replace',{name,qty:2}))))
+ assert.equal(review(stock.concat(event('Receive',{name,qty:3}))).parts[0].qty,4)
+ const fault=event('Fault',{symptom:4,answer:'Unknown',note:'<script>bad</script>'})
+ assert(mtAdvice(4,'Unknown').includes('out of service'))
+ assert.equal(review([fault]).alerts,1)
+ assert.equal(review([fault,event('Resolve',{id:1})]).alerts,0)
+ assert.throws(()=>review([fault,event('Resolve',{id:2})]))
+ assert(!mtFiles({...base,maintenanceBook:[fault]})['Service.html'].includes('<script>'))
+ const inspection=acBlank(base)
+ Object.assign(inspection,{asset:'Example',inspector:'Tester',date:'2024-02-28'})
+ Object.assign(inspection.rows[0],{scale:'80',travel:'200',target:'100',tol:'0.1',trials:'100 100.1 99.9'})
+ const sample=mtCapture({...base,acceptance:inspection})
+ assert.equal(sample.samples[0].axis,'X')
+ assert.throws(()=>mtCapture({...base,acceptance:inspection,revision:'Changed'}))
+ assert.throws(()=>review([sample,sample]))
+ const project=validate({...base,maintenanceBook:[...active,...stock,fault,sample]})
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(project))),project)
+ assert(engineeringFiles(project)['Service.html'].includes('Drive belt'))
+ for(const t of library)assert.equal(mtReport(validate({...defaults(t.id),maintenanceBook:stock})).low.length,1)
 }
 console.log('OK')
 `)
