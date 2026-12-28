@@ -102,7 +102,7 @@ function plcST(p){
 
 let plcRun,plcBlock=false,plcEdit,plcDrag
 function plcView(){
- return '<div class="panel plcTop"><div class="spread"><h2>Virtual PLC</h2><div class="row"><button id="demoPLC">Load feeder example</button><button id="exportST">Training ST</button><button id="tracePLC">Scan CSV</button></div></div><p>Offline training · 100 ms per scan · independent of Sequence, CAM and physical inputs. Saving, editing or leaving this view resets simulation state. Save the project to keep networks and tiles.</p></div>'+
+ return '<div class="panel plcTop"><div class="spread"><h2>Virtual PLC</h2><div class="row"><button id="machinePLC">Load CNC example</button><button id="demoPLC">Load feeder example</button><button id="exportST">Training ST</button><button id="tracePLC">Scan CSV</button></div></div><p>Offline training · 100 ms per scan · independent of Sequence, CAM and physical inputs. Saving, editing or leaving this view resets simulation state. Save the project to keep networks and tiles.</p></div>'+
  '<div class="plcGrid"><div class="panel"><div class="spread"><h2>Logic networks</h2><div class="row"><button id="ladderPLC">Ladder</button><button id="blockPLC">Function blocks</button><button class="primary" id="addPLC">Add network</button></div></div><p>Drag networks to change scan order. Parallel branches use OR. Contacts in series use AND.</p><div id="plcLogic"></div></div>'+
  '<div><div class="panel"><div class="spread"><h2>HMI simulator</h2><span class="badge" id="scanClock"></span></div><div class="row"><button id="playPLC" class="primary">Run</button><button id="stepPLC">Step</button><button id="resetPLC">Reset</button><button id="tilePLC">Design HMI</button></div><p>Toggle switches, then Step or Run. Drag tiles to rearrange.</p><div id="plcScreen"></div></div><div class="panel"><div class="spread"><h2>Alarm history</h2><button id="ackPLC">Acknowledge</button></div><div id="plcAlarm"></div><button id="alarmCSV">Alarm CSV</button></div></div></div>'
 }
@@ -199,6 +199,11 @@ function startPLC(){
   plcDrop(el,'widgets',i);screen.append(el)
  }
  if(!job.widgets.length)screen.textContent='Design HMI to add switches and displays.'
+ $('#machinePLC').onclick=()=>safe(()=>{
+  const sample=machinePLC(job)
+  if((job.rungs.length||job.widgets.length)&&!confirm('Replace virtual PLC networks and HMI tiles with the CNC training example?'))return
+  plcSave(sample)
+ })
  const step=ack=>{scanPLC(job,plcRun,ack);plcPaint()}
  $('#playPLC').onclick=()=>{
   if(ticker){plcPause();return}

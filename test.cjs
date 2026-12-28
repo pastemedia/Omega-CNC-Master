@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -460,5 +460,34 @@ for(const [k,v] of [[0,0x0a324655],[4,0x9e5d5157],[8,8192],[12,0x10000000],[16,2
 assert.equal(imageReview('Pico W',uf14).size,256)
 uf14.writeUInt32LE(0,28)
 assert.throws(()=>imageReview('RP2040',uf14))
+const machine15=machineFile(configured13),next15=newMachine(JSON.parse(JSON.stringify(machine15)))
+assert.deepEqual(machineFile(next15),machine15)
+assert.deepEqual(next15.paths,[])
+assert.equal(next15.intent,'New machine')
+assert.equal(next15.rungs.length,4)
+assert.equal(next15.grblSetup.rows[1].reverse,true)
+assert.throws(()=>newMachine({...machine15,equipment:{}}),/Incomplete/)
+assert.throws(()=>newMachine({...machine15,hardware:{...machine15.hardware,pins:{...machine15.hardware.pins,X_STEP:'D5'}}}),/assigned/)
+assert.throws(()=>newMachine({...machine15,equipment:{...machine15.equipment,travelZ:0}}),/limits/)
+assert.throws(()=>newMachine({...machine15,equipment:{...machine15.equipment,travelX:220}}),/Reconcile/)
+assert.throws(()=>newMachine({...machine15,id:'SIG-001'}))
+for(const board of Object.keys(platforms)){
+ for(const [id,[title,posts15]] of Object.entries(cncFamilies)){
+  const p={...defaults(id),board,axes:id==='CNC-002'?3:2,travelX:300,travelY:200,travelZ:id==='CNC-002'?50:0,maxFeed:500,controller:posts15[0],machineModel:'Workshop'}
+  if([unoTarget,'Nano Classic · ATmega328P'].includes(board)&&p.controller.startsWith('GRBL'))p.ioMap=signals(p).map(k=>grblMap[k])
+  const imported=newMachine(machineFile(p))
+  assert.equal(imported.board,board)
+  for(const limitType of switchTypes){
+   const faults=faultRows({...imported,limitType})
+   assert.equal(faults.length,3*p.axes+2)
+   assert.equal(faults.filter(a=>!a.blocked).length,p.axes)
+   assert(faults.every(a=>a.blocked===a.latched))
+   assert.equal(faults[1].blocked,limitType==='Normally closed')
+   assert(faults.at(-1).latched)
+  }
+ }
+}
+assert(faultLog(['ALARM:8','error:999'].join(String.fromCharCode(10))).includes('pull-off'))
+assert.throws(()=>faultLog('ok'))
 console.log('OK')
 `)

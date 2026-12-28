@@ -1,10 +1,21 @@
-# Omega CNC Studio | 1.4.0 · Offline planning
+# Omega CNC Studio | 1.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.5.0 · Machine builder
+
+1. Choose **Build machine** on the library sidebar. Pick a generic XYZ router, XY laser or XY vinyl plotter. Record the controller, revision, drive, contact type, measured travel and the lowest verified axis feed ceiling. The simulation format is a separate planning choice. Selecting a microcontroller does not establish firmware support.
+2. Choose **Review wiring**. Select a signal by clicking its coloured line or choosing it from the list. Assigning an occupied pin swaps the signals. Check the voltage, pin functions, connector order and isolation independently. Uno R3 and Nano Classic GRBL studies require the standard variable-spindle signal assignments. The controller designer remains available for custom studies.
+3. Review the **Virtual fault tests** before creating the project. The software assumes pull-ups. A break reads high and a short to ground reads low. On a normally closed input, a short can look like the resting contact. On a normally open input, a broken wire can look like the resting contact. Undetected means that the simplified input model reports no alarm. No physical fault is introduced.
+4. Choose **Create setup project** and save it. Edit the placeholder stock, geometry, tool and machining values before reviewing CAM. Open **PLC & HMI** to edit the training logic. I0–I2 represent active axis limits where applicable, I5 represents an open guard, I6 a stop request, and I7 a test request. Three 100 ms scans with a request and no fault turn on the virtual Q0 lamp. Clear the fault and request before acknowledging. The wiring dialog always tests a fresh copy of this training example, independent of edits to the project PLC.
+5. Use **Wiring and tests → Machine JSON** for a reusable equipment definition. **Build machine → Import machine file** opens a new project with the saved board, firmware label, drive, travel, connectors and applicable GRBL worksheet. It excludes original artwork, programs, costs, custom networks and firmware binaries. Use a project file to retain those job settings.
+6. Use **Equipment record → GRBL fault review** to interpret saved GRBL 1.1 alarm and error lines. Unknown codes retain their line numbers for manual lookup. The reviewer does not access serial ports or send commands.
+
+All wiring and fault results are training aids. They cannot certify safety, validate stop circuits or establish a commissioned machine.
 
 ## New in 1.4.0 · Visual CNC programming
 
@@ -60,7 +71,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search twenty offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 24 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

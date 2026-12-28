@@ -271,6 +271,11 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Build a machine','Choose Build machine in the library. Enter your equipment, measured travel and feed ceiling. Review the wiring and virtual fault tests. Create setup project and save it. Replace the sample geometry and enter real tool data before any CAM review.','Machine JSON saves equipment and wiring separately. Import creates a new project with a fresh training PLC. Custom networks and jobs remain in the original project.'],
+ ['Trace wiring and faults','In Controller designer choose Wiring and tests. Select a coloured connection and a controller pin. Occupied pins swap assignments. Standard AVR GRBL profiles require the fixed map. Reset edits before applying to undo changes.','Fault tests assume pull-ups. Open circuits read high. Shorts to ground read low. Undetected means a fault mimics the resting contact. This software cannot check physical safety systems.'],
+ ['Test virtual CNC logic','The CNC training PLC treats axis inputs as active faults. Toggle Test request and advance three 100 ms scans for the virtual indicator. Activate a limit or guard fault and step once. Clear the fault and request before acknowledging. The test in the wiring view always uses the original training networks.'],
+ ['Review GRBL faults','In Equipment record, choose GRBL fault review and paste a saved log. Verify each interpretation against your controller build. This tool does not issue unlock, reset or motion commands.'],
+
  ['Visual programming','Choose a generic GRBL router, LinuxCNC XYZ router or GRBL laser job. Enter stock, measured travel, feed ceiling and tool width. In CAM choose Visual program. Add blocks, place their starts or centres by clicking the stock and move the slider to inspect the code.','Keep in project updates the unsaved project. Save the project to retain the blocks. This is a separate one-sheet simulation. CAM layout operations and costs do not include these blocks.'],
  ['Inspect a firmware file','In Electronics & firmware choose the board, then Inspect firmware file. Supported profiles check Intel HEX records or RP2040 UF2 blocks and flash address ranges. Bootloader sizes are assumptions. Only the separate isolated ATmega328P diagnostic wizard can write its built-in tests.'],
  ['Repeatability and calibration','In Equipment record open Axis calibration. Compare 3–20 measurements from the same direction. Excess spread suppresses the proposed scale correction. Check mechanics and repeat independently before changing settings.'],
@@ -296,13 +301,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')
