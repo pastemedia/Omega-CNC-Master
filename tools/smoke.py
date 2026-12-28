@@ -624,6 +624,7 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.guide.samples.length===3 && guideSteps(saved[0].p)[7].state==='Simulated'")
+ router_key=p.evaluate("saved[0].key")
  values21=dict(machineModel='Finishing station',make='Example',revision='A',firmware='Study',W=600,H=400,q=120,w=200,h=100,m=0,panels=3,pages=128,caliper=0.1,glue=1,allowance=2,marks='100 310',belt=650,speed=9,spacing=50,capacity=600)
  for ident in ['PAP-001','BND-001','BND-013','PAP-019','PAP-013','PAP-026']:
   click('New CNC machine')
@@ -718,7 +719,7 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.line.rest===10 && saved[0].p.line.stages[3].loss===5")
- p.evaluate("edit(saved[0].p.id,saved[0].key)")
+ p.evaluate("key=>edit(saved.find(row=>row.key===key).p.id,key)",router_key)
  click('Driver & sensor setup')
  p.locator('#partSupply').fill('48')
  p.locator('#partWidth').fill('10')
