@@ -41,6 +41,9 @@ with sync_playwright() as w:
   assert 'Test 36' in f.read('Acceptance.html').decode()
   assert json.loads(f.read('Inspection.json'))['runs'][0]['distance']['suggested']==200.401
   assert b'Gantry alignment' in f.read('Measurements.csv')
+ click('Firmware studio')
+ p.locator('#fwRun').click()
+ assert 'PULSE' in p.inner_text('#fwState')
  click('Commissioning')
  assert p.locator('[data-field=target]').input_value()=='100'
  p.evaluate("job.revision='New revision';editor()")

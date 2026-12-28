@@ -150,7 +150,7 @@ function editor(scenario={}){
  if(tab===23)startLab()
  if(tab===24)startEngineering()
  if(tab===29)startAcceptance()
- if(tab===28)startFirmware()()
+ if(tab===28)startFirmware()
  if(tab===27)startHome()
  if(tab===26)startCell()
  if(tab===25)startAssembly(scenario)
