@@ -1,6 +1,7 @@
-Omega CNC Studio 5.6.0
+Omega CNC Studio 5.7.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 5.7 or later for production plans and inspection history. Export each revision ZIP before changing the design.
 Use 5.6 or later to retain PCB routing preferences. Export the routing ZIP separately to preserve exact copper trials.
 Use 5.5 or later to retain integrated motherboard studies. Save a backup before upgrading.
 Use 5.4 or later to retain controller quotes and per-axis supply estimates. Back up projects before upgrading.

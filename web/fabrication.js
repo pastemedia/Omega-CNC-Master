@@ -283,11 +283,12 @@ function fabStudio(project,initial,accept){
  const origin=$('#ibStudio'),box=document.createElement('div')
  box.id='fabStudio'
  const el=k=>$('#fab'+k)
+ let production=initial.v.production
  let r=initial,c={...fabDefaults,...r.v.routing},result=null,worker=null,timer=null,auto=false
  if(r.power.isolated)c.planes=false
  const field=(k,label)=>'<label>'+label+'<input type="number" step="any" data-rule="'+k+'" value="'+c[k]+'"></label>'
  box.innerHTML=`<div class="cbTop"><div><small>MANUFACTURING PREPARATION &nbsp; / &nbsp; DIP STUDY</small><h2>PCB routing</h2></div>
- <div class="row"><button id="fabCancel">Discard</button><button id="fabUse">Keep settings &amp; placement</button><button id="fabZip" disabled>Export routing ZIP</button></div></div>
+ <div class="row"><button id="fabProduction" disabled>Production studio</button><button id="fabCancel">Discard</button><button id="fabUse">Keep settings &amp; placement</button><button id="fabZip" disabled>Export routing ZIP</button></div></div>
  <div class="fabGrid"><div class="panel"><h3>Stack &amp; trace rules</h3>
  <label>Copper layers<select id="fabStack"><option value="2">2 · Outer faces</option><option value="4">4 · Outer + inner</option></select></label>
  <div class="cbFields">${field('signal','Signal · mm')+field('power','Power · mm')+field('gap','Clearance · mm')+field('amps','Design current · A')+field('foil','Copper · µm')+field('rise','Temp. rise · °C')}</div>
@@ -315,7 +316,7 @@ function fabStudio(project,initial,accept){
   stop();result=m
   const a=m.audit
   el('State').textContent=m.route.order+' selected. Edits rerun the checks.'
-  el('Zip').disabled=false
+  el('Production').disabled=el('Zip').disabled=false
   const metric=(k,n)=>'<div>'+k+'<b>'+n+'</b></div>'
   el('Stats').innerHTML=metric('Open nets',a.open.length)+metric('Spacing findings',m.gaps)+metric('Minimum gap',fmt(a.minGap)+' mm')+metric('Through vias',m.route.vias.length)
   el('Report').innerHTML='<h3>Routing trials</h3>'+assistTable(['Order','Spacing','Open nets','Vias','Track mm'],m.trials)+'<p>Ranked by spacing, open nets, search failures and length with a 5 mm penalty per via.</p><details><summary>Net connectivity · '+a.rows.length+' nets</summary>'+assistTable(['Net','Pads','Islands','Vias','Status'],a.rows)+'</details><h3>Manufacturing blocked</h3><ul>'+fabNotes(r,c,m).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'
@@ -333,7 +334,7 @@ function fabStudio(project,initial,accept){
   }catch(e){stop();el('State').textContent=e.message}
  }
  function update(){
-  stop();result=null;el('Zip').disabled=true
+  stop();result=null;el('Production').disabled=el('Zip').disabled=true
   el('Stats').innerHTML=''
   el('Report').innerHTML='<h3>Unrouted preview</h3><p>Run the router to check copper spacing, trace lengths and connected pad groups.</p>'
   const layers=fabLayers(c)
@@ -370,7 +371,8 @@ function fabStudio(project,initial,accept){
  el('Run').onclick=()=>{stop();auto=false;update();if(!el('Run').disabled)run()}
  el('Stop').onclick=()=>{auto=false;stop();el('State').textContent='Stopped. Run a new trial to export.'}
  el('Cancel').onclick=close
- el('Use').onclick=()=>safe(()=>{const next=ibClean({...r.v,routing:fabClean(c)});close();accept(next)})
+ el('Use').onclick=()=>safe(()=>{const next=ibClean({...r.v,production,routing:fabClean(c)});close();accept(next)})
+ el('Production').onclick=()=>safe(()=>prodStudio(project,r,c,result,production,v=>{production=v}))
  el('Zip').onclick=()=>safe(()=>download('PCB-preparation.zip',engineeringZip(fabFiles(r,c,result)),'application/zip'))
  update()
 }

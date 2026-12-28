@@ -1,12 +1,27 @@
-# Omega CNC Studio | 5.6.0 · Offline planning
+# Omega CNC Studio | 5.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.6.0 · Advanced PCB Routing and Manufacturing Preparation Studio
+## New in 5.7.0 · CNC Motherboard Manufacturing and Production Studio
+
+In **Board studio → Integrated motherboard → PCB routing**, run **Route board** and open **Production studio**. Use an ATmega328P DIP-28 or PIC16F887 DIP-40 project.
+
+1. **Lot & panel** compares uniform 0° and 90° grids after edge rails and board gaps. Panel cost applies to whole panels. Assembly and testing apply to requested boards. Extra blanks stay unpopulated. This drawing does not include panel tooling, breakaway tabs or scoring.
+2. **Parts & suppliers** groups integrated components by value and pad pattern. Enter supplier, part code, price, pack size, minimum order and lead time in days. Verify grouping against actual specifications. Spare quantities round up before minimums and packs. Blank prices are excluded from the subtotal and counted as missing. Freight and tax are excluded. The currency is retained from the original plan.
+3. **Assembly** locates footprint bodies and identifies pad 1. The drawing and CSV are top views with a top-left origin. Body centers are estimates. Verify actual part orientation and centroids.
+4. **Quality & history** records revision notes and unit inspection results. Set a batch ID before recording entries. Counts use the board design ID, revision and batch. Failed units remain on hold until a recorded retest passes all checks. History preserves earlier entries. A design ID is a change indicator, not proof of authenticity. Inspection data is manually entered.
+5. **Export production ZIP** saves the exact trial under Routing, a printable Production.html report, procurement and cost tables, assembly and panel drawings, inspection history and a lot snapshot. Supplier and inspector details are included. Review before sharing.
+6. Choose **Keep production plan → Keep settings & placement → Use motherboard draft → Apply design**, then save the project. To revisit the plan, regenerate the route. Keep each ZIP to preserve its exact copper trial.
+
+For closed trials with no board or spacing conflicts and no unfilled planes, Plots contains single-board metric RS-274X copper, top and bottom mask openings, outline and Excellon plated drills. Coordinates use a common lower-left origin, Y upward. The assumed mask expansion is 0.05 mm per side with tented vias. No silkscreen, paste, panel fabrication data or production approval is included. Quality holds are documented and review exports remain available for investigation.
+
+To compare a trusted extracted study with KiCad 9, install Gerbonara 1.6.3 in a Python environment with kicad-cli on PATH and run `python tools/verify-plots.py path-to-extracted-study`. The check compares geometry and mask openings. Complete independent hardware and manufacturing verification before considering fabrication.
+
+## 5.6.0 · Advanced PCB Routing and Manufacturing Preparation Studio
 
 Open **Board studio → Integrated motherboard → PCB routing** on an ATmega328P DIP-28 or PIC16F887 DIP-40 study. Resolve board conflicts before routing. The original integrated design remains available as an unrouted export.
 

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1834,6 +1834,43 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(copperAudit([],[],crossing,.2).issues.length)
  crossing.paths[1].layer='B.Cu'
  assert(!copperAudit([],[],crossing,.2).issues.length)
+}
+{
+ const p=mbDraft(defaults('CNC-002')),r=ibReview(p,ibDefault(p)),v=prodBlank(p)
+ const plan=prodPlan(r,v)
+ assert.equal(plan.panel.count,4)
+ assert.equal(plan.panel.panels,3)
+ assert.equal(plan.panel.extra,2)
+ assert.equal(plan.missing,plan.lines.length+4)
+ assert.throws(()=>prodPlan(r,{...v,width:60}))
+ const id=plan.lines[0].id
+ v.quotes=[{id,supplier:'<img onerror=1>',code:'=2+3',price:.1234,minimum:20,pack:6,days:4}]
+ const q=prodPlan(r,v)
+ assert.equal(q.lines[0].buy,24)
+ assert.equal(q.parts,2.96)
+ for(const invalid of [{quotes:v.quotes.concat(v.quotes)},{lot:-1},{currency:'unknown'},{panel:NaN},{history:[{}]}])assert.throws(()=>prodClean({...v,...invalid}))
+ const c=fabClean({...fabDefaults,power:.8})
+ const m=fabCompare(fabPads(r),r.v.width,r.v.height,c,false)
+ const key=prodKey(r,c,m)
+ v.batch='Demo'
+ const entry={date:'2026-01-01',by:'Test',unit:'ABC',inspect:true,note:'Example',results:prodChecks.map(()=>'Fail')}
+ const first=prodAdd(r,v,key,entry)
+ const pending=prodAdd(r,first,key,{...entry,results:prodChecks.map(()=>"Pending")})
+ assert.equal(prodHistory(prodPlan(r,pending),key).hold,1)
+ const latest=prodAdd(r,first,key,{...entry,results:prodChecks.map(()=>'Pass')})
+ assert.equal(prodHistory(prodPlan(r,latest),key).pass,1)
+ assert.equal(prodHistory(prodPlan(r,latest),key).hold,0)
+ assert.equal(prodHistory(prodPlan(r,latest),key).tested,1)
+ assert.equal(prodHistory(prodPlan(r,latest),'different').tested,0)
+ assert.equal(latest.history.length,2)
+ assert.equal(prodHistory(prodPlan(r,{...latest,revision:'B'}),key).tested,0)
+ const files=prodFiles(r,c,m,latest)
+ assert(!files['Production.html'].includes('<img onerror'))
+ assert(files['Procurement.csv'].includes("'=2+3"))
+ assert.deepEqual(prodPlots(r,{...c,planes:true},m),{})
+ assert.deepEqual(prodPlots(r,c,{...m,gaps:1}),{})
+ assert.deepEqual(prodPlots(r,c,{...m,audit:{open:['VMOT']}}),{})
+ assert.deepEqual(ibClean({...r.v,production:latest}).production,latest)
 }
 console.log('OK')
 `)

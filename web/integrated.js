@@ -22,6 +22,7 @@ function ibDefault(p){
 }
 function ibClean(v){
  const out=v?.routing===undefined?{}:{routing:fabClean(v.routing)}
+ if(v?.production!==undefined)out.production=prodClean(v.production)
  for(const [k,choices] of Object.entries(ibOptions)){
   if(!choices.includes(v?.[k]))throw Error('Check '+k+' selection.')
   out[k]=v[k]
