@@ -61,6 +61,10 @@ with sync_playwright() as w:
   with zipfile.ZipFile(pack.value.path()) as files:
    assert files.read('build.elf')==(folder/'build.elf').read_bytes()
    assert files.read('build.c')==(folder/'build.c').read_bytes()
+  if i<3:
+   click('Firmware deployment')
+   p.click('#dpElf')
+   assert 'Project ELF' in p.inner_text('#dpResults'),p.inner_text('#dpStatus')
   click('Library')
  assert not errors,errors
  print('Multi-target profile, mapping, invalidation and artifact checks passed')

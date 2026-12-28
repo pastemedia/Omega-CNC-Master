@@ -1,12 +1,23 @@
-# Omega CNC Studio | 5.7.0 · Offline planning
+# Omega CNC Studio | 5.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.7.0 · CNC Motherboard Manufacturing and Production Studio
+## New in 5.8.0 · CNC Firmware Programming and Controller Deployment Studio
+
+Open **Firmware deployment** for Uno R3, Nano Classic or Mega 2560. This offline review compares files supplied by the operator. It cannot read or program a physical chip.
+
+1. Give the fixture a unit ID and enter the observed AVR signature. Uno and Nano share a signature. Confirm the board revision independently.
+2. Choose **Fresh chip** for an erased device, **Application update** to preserve a specified boot region or **Recovery** to compare the entire readback with the backup. Check the actual boot reserve against the device configuration. Changing it here only changes the comparison.
+3. Import a full backup and a separate full readback as raw BIN or Intel HEX, including erased bytes. Load a contiguous application HEX starting at zero before the readback. For a software exercise use the PB5 study on a 328P or apply a linked build in **Embedded build** and choose **Use project ELF**. Keep study images off hardware.
+4. Inspect page differences. **Apply plan to project** retains the unit ID, board, mode and reserve when saved. Export the private ZIP before leaving the tab for normalized binary copies, SHA-256 hashes, input issues and per-page results. Treat the ZIP as sensitive. Store an independent trusted copy.
+
+The comparison assumes FF padding after the application. Recovery covers flash only. Keep EEPROM, fuse and lock records separately. A match does not establish image origin, controller compatibility or machine safety. Review the physical setup and acceptance tests separately.
+
+## 5.7.0 · CNC Motherboard Manufacturing and Production Studio
 
 In **Board studio → Integrated motherboard → PCB routing**, run **Route board** and open **Production studio**. Use an ATmega328P DIP-28 or PIC16F887 DIP-40 project.
 

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1871,6 +1871,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.deepEqual(prodPlots(r,c,{...m,gaps:1}),{})
  assert.deepEqual(prodPlots(r,c,{...m,audit:{open:['VMOT']}}),{})
  assert.deepEqual(ibClean({...r.v,production:latest}).production,latest)
+}
+{
+ for(const board of [unoTarget,'Nano Classic · ATmega328P','Mega 2560']){
+  const p={...defaults('CNC-002'),board},d={board,unit:'Bench-7',mode:'update',boot:imageTargets[board][2]}
+  const signature=chipProfiles[board][2],flash=imageTargets[board][1]
+  const backup=new Uint8Array(flash).fill(255),candidate=Uint8Array.of(1,2)
+  backup[flash-1]=88
+  backup[512]=5
+  const readback=backup.slice()
+  readback.set(candidate);readback[512]=255
+  const images={backup,candidate,readback}
+  const review=(changes={},data=images)=>deployReview(p,{...d,...changes},signature,data)
+  assert.deepEqual(review().issues,[])
+  assert.equal(review().changed,3)
+  assert.equal(review().ranges.length,flash/review().page)
+  assert.deepEqual(validate({...p,deployment:d}).deployment,d)
+  assert.throws(()=>review({boot:1}))
+  assert.throws(()=>review({}, {...images,candidate:new Uint8Array(flash)}))
+  assert.throws(()=>review({}, {...images,backup:backup.slice(1)}))
+  assert.ok(deployReview(p,d,'wrong',images).issues.length)
+  readback[flash-1]=9
+  assert.equal(review().ranges.at(-1).first,flash-1)
+  assert.equal(review().ranges.at(-1).region,'Boot')
+  assert.equal(review().differences,1)
+  assert.deepEqual(review({mode:'restore'},{backup,readback:backup.slice()}).issues,[])
+  assert.ok(review({mode:'blank',boot:0}).issues.length)
+  backup.fill(255);readback[flash-1]=255
+  assert.deepEqual(review({mode:'blank',boot:0}).issues,[])
+  assert.ok(review().issues.length)
+  const hex=s=>deployImage(board,new TextEncoder().encode(s))
+  assert.equal(hex(blink(1)).length,56)
+  assert.throws(()=>hex(':020000000102FB\\n:020004000102F7\\n:00000001FF'),/gaps/)
+  assert.throws(()=>hex(':020000000102FB\\n:020000000102FB\\n:00000001FF'),/Overlapping/)
+  assert.throws(()=>hex(':020000000102F0\\n:00000001FF'),/checksum/)
+ }
 }
 console.log('OK')
 `)

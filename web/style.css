@@ -646,3 +646,13 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #prodError,#prodStatus{color:#964d13;font-weight:600}
 @media(max-width:980px){.prodGrid{grid-template-columns:1fr}#prodTotals{grid-template-columns:repeat(2,1fr)}}
 #prodHold:not(:empty){margin:12px 0;padding:10px 14px;color:#852d1c;background:#ffebe1;border:1px solid #eac0ac;border-radius:8px;font-weight:600}
+
+.dpGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px;margin:18px 0}
+.dpGrid>div{border:1px solid #8595ac55;border-radius:10px;padding:14px;min-width:0}
+.dpGrid label{display:grid;gap:4px;margin:10px 0}
+.dpGrid input,.dpGrid select{width:100%;min-width:0}
+#dpStatus{overflow-wrap:anywhere}
+#dpResults .asScroll{max-height:300px}
+#dpStatus{padding:12px;border-radius:8px;margin-bottom:12px}
+.dpHold{background:#fff4df;color:#784006}
+.dpMatch{background:#dcf7ec;color:#105738}
