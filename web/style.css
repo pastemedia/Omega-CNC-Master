@@ -454,3 +454,41 @@ button.ubStep{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-
 #mbResults .cabTable{max-height:260px}
 #mbResults .cabTable:first-of-type table{table-layout:fixed}
 #mbResults .cabTable:first-of-type :is(th,td):first-child{width:19%}
+aside .nav.suLaunch{background:#10695f;color:white;font-weight:600;justify-content:center}
+.suHero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;margin:6px 0 18px;background:linear-gradient(115deg,#10293f,#133e50);color:white;border-radius:16px}
+.suHero h2{color:white;font-size:24px;overflow-wrap:anywhere;margin:7px 0}
+.suHero p{color:#ccdfeb;margin:5px 0 14px}
+.suHero button{background:#21465b;border:1px solid #507083;color:#fff}
+.suHero button:hover,.suHero #suSetup{background:#9af4d9;color:#123a3a;border-color:#9af4d9}
+.suHero #suSetup:hover{background:white}
+.suProgress{display:flex;gap:16px;align-items:center;min-width:275px}
+.suProgress svg{width:92px}
+.suProgress strong{font-size:22px}
+.suProgress small{color:#ffd699}
+.suKicker{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#086b61}
+.suHero .suKicker{color:#93e4d5}
+#suHome .ubGrid>*{min-width:0}
+#suHome .row{flex-wrap:wrap}
+#suHome .panel{padding:20px}
+#suHome .suRail .panel{margin-bottom:15px}
+#suHome .suRail button{width:100%;justify-content:center;margin:7px 0;white-space:normal}
+#suHome .suRail h2{margin:8px 0}
+#suHome [aria-pressed=true]{background:#d9f4eb;border-color:#8ecfc1;color:#065d53}
+#suFilters{gap:4px;margin:12px 0}
+#suFilters button{padding:7px 9px;font-size:12px}
+#suSearch{width:100%;margin:0 0 12px}
+#suTasks .suPending{background:#eef2f6;color:#41596f}
+#suTasks .ubStep small{line-height:1.45}
+#suTasks .ubStep:hover,#suIssues button:hover{background:#f1f8f9}
+#suIssues .suIssue{display:grid;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:1px solid #dfe6ef;border-radius:0;padding:13px 6px;gap:6px}
+.suIssue b{color:#086b61}
+.suIssue small{color:#42596e}
+dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
+.suSteps{display:flex;gap:8px;margin:12px 0 22px}
+.suSteps b{flex:1;background:#eff3f7;padding:10px;color:#4a6277;border-radius:7px}
+.suSteps .suActive{color:white;background:#10695f}
+.suPage label.row,.suChoice{padding:12px;margin:7px 0;border:1px solid #dfe6ee;border-radius:9px}
+.suPage input[type=checkbox]{width:17px;height:17px;accent-color:#08796f}
+.suChoice p{margin:5px 0 0}
+#suPlot svg,#suCursor{width:100%}
+@media(max-width:1000px){.suHero{padding:18px;flex-wrap:wrap}.suProgress svg{width:64px}.suProgress p{margin:0}.suProgress strong{font-size:17px}}

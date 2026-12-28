@@ -1,12 +1,23 @@
-# Omega CNC Studio | 4.9.0 · Offline planning
+# Omega CNC Studio | 5.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.9.0 · Motherboard routing review
+## New in 5.0.0 · Machine development dashboard
+
+Start **Guided machine build** from the library or **Guided build** in an existing project. The dashboard groups tasks by machine, electronics, programming and verification. Select a group or search the plan. **Diagnostics** opens findings in the relevant tools. The percentage counts recorded and simulated tasks only.
+
+1. On a controller project, choose **Connected setup** and select hardware, firmware or twin drafts. Compare A4988 and DRV8825 nominal motor voltage and minimum STEP high time. External drive ratings stay blank. The comparison omits thermal limits, carrier ratings, current and logic compatibility.
+2. Preview additions, retained records and outdated reviews. Create studies to populate missing records only. Defaults are examples. Review hardware and program assumptions before saving. Editing earlier studies may require reloading dependent ones.
+3. Use **Test an axis** to replay motion, inject a virtual fault and inspect signal history. The trial uses current cabinet assignments first, then saved twin links or sample links. **Test finishing PLC** displays expected and observed logic responses for finishing machines.
+4. Add handoff notes, save the project and choose **Download build ZIP**. Extract the complete archive and open Handoff.html locally. Review unavailable reports, diagnostics and links to engineering studies. Index.csv records file sizes excluding itself. Machine.ocnc resumes the applied project.
+
+These are offline planning and simulation tools. The suite does not program physical chips, validate safety systems or operate machinery.
+
+## 4.9.0 · Motherboard routing review
 
 Open **Fresh chip** on an eligible ATmega328P DIP-28 or PIC16F887 DIP-40 study and select **Route motherboard**. Choose a net and face to inspect the proposed copper. Every change to study inputs clears the preview. The ZIP regenerates the trial from current values.
 

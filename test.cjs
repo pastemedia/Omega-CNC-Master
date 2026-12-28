@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1582,6 +1582,38 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert(!a.cad)
   assert(a.issues.some(x=>x.includes('dissipation')))
   assert(a.readings.every(row=>row[4]==='Outside tolerance'))
+ }
+}
+{
+ const options={hardware:true,firmware:true,twin:true,volts:24,width:5,part:'A4988'}
+ assert.throws(()=>suiteChoices(0,2))
+ assert.throws(()=>suiteDraft(defaults('CNC-002'),{...options,volts:40}),/Supply/)
+ assert.throws(()=>suiteDraft(defaults('CNC-002'),{...options,width:.5}),/STEP/)
+ for(const [id,[title,formats]] of Object.entries(cncFamilies)){
+  const p={...defaults(id),machineModel:title,controller:formats[0],axes:id==='CNC-002'?3:2,travelX:500,travelY:400,travelZ:id==='CNC-002'?50:0,maxFeed:900}
+  if(p.controller.startsWith('GRBL'))p.ioMap=signals(p).map(k=>grblMap[k])
+  const machine=newMachine(machineFile(p)),before=JSON.stringify(machine)
+  const result=suiteDraft(machine,options),q=result.project
+  assert.equal(JSON.stringify(machine),before)
+  assert(!result.stale.length)
+  assert.equal(q.digitalTwin.key,dtKey(q))
+  assert.equal(q.cabinet.key,cabKey(q))
+  assert.equal(q.fresh.key,freshKey(q))
+  assert.equal(suiteDraft(q,options).added.length,0)
+  assert.deepEqual(suiteDraft(q,{...options,part:'DRV8825'}).project,q)
+  const snapshot=JSON.stringify(q)
+  assert(suiteTrial(q).run.complete)
+  assert.equal(suiteTrial(q,0,5).run.reason,'X following error')
+  assert.equal(JSON.stringify(q),snapshot)
+  q.cabinet.rows[0].step=-1
+  assert.equal(suiteTrial(q).run.reason,'X following error')
+  assert.equal(q.digitalTwin.rows[0].step,0)
+  assert.throws(()=>suiteTrial({...q,revision:'changed'}),/outdated/)
+  const files=buildFiles(q)
+  assert(files['Engineering/Device-BOM.csv'])
+  assert(files['Dashboard/Diagnostics.csv'].includes('STEP'))
+  assert(files['Dashboard/Virtual-trials.csv'].includes('following error'))
+  assert(files['Index.csv'].includes('Machine.ocnc'))
  }
 }
 console.log('OK')

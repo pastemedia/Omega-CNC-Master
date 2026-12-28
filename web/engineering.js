@@ -82,11 +82,11 @@ function engineeringZip(files){
  const count=Object.keys(files).length
  return new Blob([...chunks,Uint8Array.from(directory),Uint8Array.from([80,75,5,6,0,0,0,0,...u16(count),...u16(count),...u32(directory.length),...u32(offset),0,0])],{type:'application/zip'})
 }
-function engineeringFiles(project,levels={},fault=null){
+function engineeringFiles(project,levels={},fault=null,omitted=[]){
  const p=validate(project),blocks=p.cycleLab||labRecipe(p.id),layout=sceneLayout(blocks,p.diagram)
  const issues=sceneConflicts(layout)
  if(issues.length)throw Error(issues[0])
- const run=sceneRun(p,levels,fault),files={},omitted=[]
+ const run=sceneRun(p,levels,fault),files={}
  const json=v=>JSON.stringify(v,null,2)
  function include(name,fn){
   try{const value=fn();files[name]=typeof value==='string'?value:json(value)}
@@ -127,7 +127,7 @@ function engineeringFiles(project,levels={},fault=null){
    include('Connectors.csv',()=>carrierBOM(checkedDesign(p)))
   }
  }else omitted.push('Controller and harness files · choose a supported microcontroller.')
- files['README.txt']=['Omega CNC Studio 4.9.0 · '+p.id+' · '+p.name,
+ files['README.txt']=['Omega CNC Studio 5.0.0 · '+p.id+' · '+p.name,
  'Open Project.ocnc to resume. Includes saved project records and notes. Keep private.',
  'Training only. No machine control, firmware installation or fabrication authorization.',
  'Station.svg is a virtual diagram. Cycle.json includes temporary panel inputs and any stop scenario.',

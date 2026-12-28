@@ -167,9 +167,15 @@ function buildFiles(project){
   if(Object.hasOwn(cncFamilies,p.id))include('Calibration',()=>({'Readings.json':json(calibrationRows(p)),...(p.guide?.test===guideKey(p)?{'Virtual-PLC.txt':benchReport(p)}:{})}))
  }
  include('Service',()=>mtFiles(p))
+ include('Dashboard',()=>suiteExport(p,rows))
+ const unavailable=[]
+ include('Engineering',()=>engineeringFiles(p,{},null,unavailable))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
- files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.9.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
+ files['Review.json']=json(review)
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 5.0.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Handoff.html']=suiteIndex(p,review,files)
+ files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files
 }
 let guidedMode=false
@@ -189,20 +195,66 @@ function buildBar(){
  (r&&rows[i+1]?'<button class="primary" onclick="buildGo('+rows[i+1].tab+')">Next · '+rows[i+1].name+' →</button>':'<button onclick="buildGo()">Review build</button>')+'</div><p>'+esc(r?.hint||'Return to the overview when finished.')+' Apply changes in this tool before leaving.</p></div>'
 }
 function buildView(){
- const rows=buildReview(job),count=rows.filter(r=>r.recorded).length
- const next=rows.find(r=>!r.recorded),resume=rows.find(r=>r.tab===job.buildPlan?.step)
+ const rows=buildReview(job),count=rows.filter(r=>r.recorded).length,issues=suiteFindings(job,rows)
+ const next=rows.find(r=>r.state==='Outdated')||rows.find(r=>!r.recorded)
+ const resume=rows.find(r=>r.tab===job.buildPlan?.step)
+ const groups=[...new Set(rows.map(r=>suiteGroup(r.tab)))]
+ const hw=!!platforms[job.board]&&!job.finish
  const action=(r,label)=>r?'<button class="primary" onclick="buildGo('+r.tab+')">'+label+' · '+esc(r.name)+'</button>':''
- return '<div class="ubGrid"><div class="panel"><div class="spread"><h2>Guided machine build</h2><button onclick="guidedMode=false;tab=0;editor()">All tools</button></div>'+
- '<p>'+esc(job.machineModel||job.name)+' · '+esc(job.board)+' · '+(platforms[job.board]?job.axes+' axes':'OEM review')+'</p>'+
- rows.map((r,i)=>'<button class="ubStep" data-build="'+r.tab+'" onclick="buildGo('+r.tab+')"><b>'+(i+1)+'</b><span>'+r.name+'<small>'+esc(r.detail)+'</small></span><em class="'+(r.recorded?'ubDone':'')+'">'+r.state+'</em></button>').join('')+
- '</div><div><div class="panel"><h2>'+count+' of '+rows.length+' recorded or simulated</h2><progress aria-label="Build progress" value="'+count+'" max="'+rows.length+'"></progress><p>'+esc(next?.hint||'Review all evidence independently.')+'</p>'+
- action(next,'Open')+(resume&&resume!==next?action(resume,'Resume'):'')+
- (rows.some(r=>r.tab===18)&&!job.finish?'<button id="ubTest">Run virtual PLC checks</button>':'')+
- '<p>Offline planning only. External reviews remain open. No step authorizes machine operation.</p></div>'+
- '<div class="panel"><h2>Shift handoff</h2><label>Operator notes<textarea id="ubNotes" maxlength="3000" rows="5" placeholder="Record open questions and the next action.">'+esc(job.buildPlan?.notes||'')+'</textarea></label>'+
- '<p>Save the project to keep your place. The ZIP includes applied settings, notes and available reports.</p><button id="ubZip">Download build ZIP</button></div></div></div>'
+ const tasks=rows.map((r,i)=>`<button class="ubStep" data-build="${r.tab}" data-area="${suiteGroup(r.tab)}" onclick="buildGo(${r.tab})">
+ <b>${String(i+1).padStart(2,'0')}</b><span>${esc(r.name)}<small>${esc(r.detail)}</small></span><em class="${r.recorded?'ubDone':r.state==='Pending'?'suPending':''}">${r.state}</em></button>`).join('')
+ const alerts=issues.map(a=>{
+  const row=rows.find(r=>r.tab===a.tab)
+  return row?`<button class="suIssue" onclick="buildGo(${a.tab})"><b>${esc(row.name)} ↗</b><span>${esc(a.message)}</span><small>${esc(row.hint)}</small></button>`:''
+ }).join('')
+ const pct=Math.round(count/rows.length*100)
+ return `<div id="suHome"><div class="suHero">
+ <div><div class="suKicker">DEVELOPMENT SUITE &nbsp; / &nbsp; OFFLINE</div>
+ <h2>${esc(job.machineModel||job.name)}</h2><p>${esc(job.board)} · ${hw?job.axes+' axes · '+esc(job.controller):'OEM review'}</p>
+ <div class="row">${hw?'<button id="suSetup">Connected setup</button>':''}
+ <button id="suTest">${hw?'Test an axis':job.finish?'Test finishing PLC':'Open PLC simulator'}</button>
+ <button onclick="guidedMode=false;tab=0;editor()">All tools</button></div></div>
+ <div class="suProgress"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#375468" stroke-width="7"/><circle cx="50" cy="50" r="42" fill="none" stroke="#63e6c2" stroke-width="7" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 50 50)"/><text x="50" y="56" fill="white" text-anchor="middle" font-size="20" font-weight="600">${pct}%</text></svg>
+ <div><strong>${count} of ${rows.length}</strong><p>Recorded or simulated</p><small>Uncommissioned</small></div></div></div>
+ <div class="ubGrid"><div class="panel">
+ <div class="spread"><h2>Build plan</h2><button id="suAlerts">Diagnostics · ${issues.length}</button></div>
+ <div class="row" id="suFilters">${['All',...groups].map((g,i)=>'<button aria-pressed="'+(!i)+'">'+g+'</button>').join('')}</div>
+ <input type="search" id="suSearch" placeholder="Find a tool or finding" aria-label="Filter build plan">
+ <div id="suTasks">${tasks}</div><div id="suIssues" hidden>${alerts}</div><p id="suEmpty" hidden>No matching items.</p></div>
+ <div class="suRail"><div class="panel"><div class="suKicker">NEXT REVIEW</div><h2>${esc(next?.name||'Review the evidence')}</h2>
+ <p>${esc(next?.hint||'Verify all records independently.')}</p>
+ ${action(next,'Open')}${resume&&resume!==next?action(resume,'Resume'):''}
+ ${rows.some(r=>r.tab===18)&&!job.finish?'<button id="ubTest">Run virtual PLC checks</button>':''}</div>
+ <div class="panel"><h2>Shift handoff</h2><label>Operator notes<textarea id="ubNotes" maxlength="3000" rows="4" placeholder="Record open questions and the next action.">${esc(job.buildPlan?.notes||'')}</textarea></label>
+ <p>Save the project to keep your place. The ZIP includes applied studies, virtual checks, diagnostics and a file index.</p>
+ <button class="primary" id="ubZip">Download build ZIP</button></div>
+ <p>Planning only. No step authorizes machine operation, fabrication or firmware installation.</p></div></div></div>`
+}
+function suiteFilters(){
+ const buttons=Array.from($('#suFilters').children),search=$('#suSearch')
+ let area='All',alerts=false
+ function update(){
+  const q=search.value.trim().toLowerCase()
+  $('#suTasks').hidden=alerts;$('#suIssues').hidden=!alerts
+  $('#suAlerts').setAttribute('aria-pressed',String(alerts))
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(!alerts&&b.textContent===area)))
+  let matches=0
+  for(const b of (alerts?$('#suIssues'):$('#suTasks')).children){
+   const visible=(alerts||area==='All'||b.dataset.area===area)&&b.textContent.toLowerCase().includes(q)
+   b.style.display=visible?'':'none'
+   if(visible)matches++
+  }
+  $('#suEmpty').hidden=matches>0
+ }
+ for(const b of buttons)b.onclick=()=>{area=b.textContent;alerts=false;update()}
+ $('#suAlerts').onclick=()=>{alerts=!alerts;update()}
+ search.oninput=update
+ if($('#suSetup'))$('#suSetup').onclick=()=>safe(suiteWizard)
+ $('#suTest').onclick=()=>safe(suiteSimulator)
+ update()
 }
 function startBuild(){
+ suiteFilters()
  if($('#ubTest'))$('#ubTest').onclick=()=>safe(()=>{
   const report=benchReport(job)
   job=validate({...job,guide:{...guideRecord(job),test:guideKey(job)}})

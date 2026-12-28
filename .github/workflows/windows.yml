@@ -59,6 +59,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/boardstudio.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fresh.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
@@ -150,7 +151,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.9.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 5.0.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -164,9 +165,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.9.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.9.0 — Offline planning" \
-            --notes "Automatic DIP motherboard routing, rail connectivity, programming signal and bypass reviews, and STM32 package mapping. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.9.0 --dir check
+          gh release create v5.0.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 5.0.0 — Offline planning" \
+            --notes "Unified machine development dashboard, guided setup, drive comparisons, virtual fault trials and indexed engineering exports. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v5.0.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
