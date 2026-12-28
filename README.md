@@ -1,12 +1,21 @@
-# Omega CNC Studio | 3.9.0 · Offline planning
+# Omega CNC Studio | 4.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.9.0 · Board studio
+## New in 4.0.0 · Unified no-code machine builder
+
+1. Choose **Guided machine build** in the library. Select a router, laser, plotter or finishing machine. Enter verified equipment data and review wiring where available. For an existing project choose **Guided build**.
+2. Open a step and apply edits in its tool before navigating. Changes in tool drafts are excluded until applied. **Build overview** recalculates the list from current records. **Resume** opens the last selected step. **All tools** returns to the full editor.
+3. For motion projects, review the layout, controller board, expansion, chip, diagnostic simulation, axes, controller program, calibration and commissioning. Axis worksheets depend on the controller. The setup guide covers linear XYZ readings. Use independent verification for other axes. OEM projects use external programming and commissioning review, with virtual PLC, station and service planning.
+4. Add handoff notes and save. **Download build ZIP** collects the editable project, status, notes and available reports. Check Start here.txt for missing evidence and export errors. The archive can contain service history, names and measurements. Share only with authorized reviewers.
+
+Progress counts recorded or simulated steps. It does not certify hardware, production readiness or safety. The builder never sends commands to a machine.
+
+## 3.9.0 · Board studio
 
 Choose **Board studio** on a supported controller project. Each controller profile has its own temporary draft based on the applied project. **Apply design** and save to retain a draft. Changing the project controller replaces the pin map and clears the GRBL worksheet and virtual homing exercise. Review earlier setup evidence again.
 

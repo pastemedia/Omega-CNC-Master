@@ -1,5 +1,8 @@
-Omega CNC Studio 3.9.0
+Omega CNC Studio 4.0.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 4.0 or later to preserve guided build notes and the last selected step.
+Back up existing projects before upgrading.
 
 Use 3.9 or later to preserve Board studio positions, pin locks and
 reservations. Switching board profiles replaces the pin map and

@@ -50,6 +50,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/maintenance.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/motionlab.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/boardstudio.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           for source in dist/home*.S; do
             base="${source%.S}"
             avr-as -mmcu=atmega328p -o "$base.o" "$source"
@@ -61,15 +62,15 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 3.8.0 for browser profile migration checks
+      - name: Load 3.9.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 9a7abbc4008d289e5d2547e40d22ebcaa6656e20
+          ref: f730506b9853b3d3ab28bd9eaf93a70f979508e8
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 3.8.0 projects, drafts, backups and CAD exchange
+      - name: Check 3.9.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -137,7 +138,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 3.9.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.0.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -151,9 +152,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v3.9.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 3.9.0 — Offline planning" \
-            --notes "Board studio with editable module diagrams, pin allocation, electrical checks, connector placement and KiCad review files. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v3.9.0 --dir check
+          gh release create v4.0.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.0.0 — Offline planning" \
+            --notes "Unified guided build for CNC and finishing machines with project-based progress, commissioning review, shift notes and a handoff ZIP. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.0.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

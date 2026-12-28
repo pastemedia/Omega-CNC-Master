@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1272,6 +1272,40 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  fit.carrier=mbArrange(fit)
  assert.deepEqual(design(fit).issues,[])
  assert.throws(()=>mbClean({...fit.boardStudio,reserved:['not-a-pin']}))
+}
+{
+ for(const t of library){
+  const p=defaults(t.id),rows=buildReview(p)
+  assert.equal(new Set(rows.map(r=>r.tab)).size,rows.length)
+  assert(rows.every(r=>buildTabs.includes(r.tab)&&typeof r.detail==='string'))
+ }
+ for(const id in finishProfiles){
+  const p=finishProject(id,fields21),rows=buildReview(p)
+  assert(!rows.some(r=>r.tab===32))
+  assert(rows.find(r=>r.tab===18).recorded)
+  assert(buildFiles(p)['Finishing/Plan.json'])
+ }
+ const p=mbDraft(configured13)
+ p.ioMap=mbAllocate(p)
+ p.carrier=mbArrange(p)
+ p.motionLab=mlDefaults(p)
+ p.fwScript=fwExample(p)
+ p.acceptance=acBlank(p)
+ p.cell=cellDefault(p.id)
+ assert(buildFaults(p).every(t=>t.pass))
+ assert.equal(buildReview(p).find(r=>r.tab===16).state,'Pending')
+ assert(buildFiles(p22)['Line/Production.csv'])
+ p.buildPlan={step:31,notes:'Shift B <verify>'}
+ const files=buildFiles(p)
+ assert.deepEqual(JSON.parse(files['Review.json']).omitted,[])
+ assert.deepEqual(validate(JSON.parse(files['Machine.ocnc']).project).buildPlan,p.buildPlan)
+ for(const file of ['Board/Pinout.csv','Simulation/Script.json','Motion/Trace.csv','Commissioning/Inspection.json','Service/Service.csv','Axes/Settings.json'])assert(files[file],file)
+ assert.equal(buildReview({...p,serial:'Changed serial'}).find(r=>r.tab===29).state,'Outdated')
+ assert.equal(buildReview({...p,fwScript:{...p.fwScript,targets:['ESP32']}}).find(r=>r.tab===28).state,'Outdated')
+ p.boardStudio.reserved=['D2']
+ assert.equal(buildReview(p).find(r=>r.tab===32).state,'Review')
+ assert(JSON.parse(buildFiles(p)['Review.json']).omitted.some(x=>x.startsWith('Board')))
+ for(const v of [null,{step:999,notes:''},{step:3,notes:1},{step:3,notes:'x'.repeat(3001)}])assert.throws(()=>validate({...p,buildPlan:v}))
 }
 console.log('OK')
 `)

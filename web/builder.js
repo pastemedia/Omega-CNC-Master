@@ -130,11 +130,11 @@ function benchReport(p){
   'An undetected fault looks like a resting contact. Check wiring and independent protection with a qualified technician.',
   'No physical inputs, interlocks, stop circuits or firmware were tested.'].join('\n')
 }
-function machineBuilder(previous=null){
+function machineBuilder(previous=null,guided=false){
  const select=(id,label,values)=>'<label>'+label+'<select id="mb_'+id+'">'+values.map(([v,title])=>'<option value="'+esc(v)+'">'+esc(title)+'</option>').join('')+'</select></label>'
  const options=list=>list.map(v=>[v,v])
  const field=(key,label,type='text')=>'<label>'+label+'<input id="mb_'+key+'" type="'+type+'" maxlength="80" step="any"></label>'
- show('New CNC Machine Wizard','<div id="builder"><p>Choose a machine type first. Finishing machines open a separate job form. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
+ show(guided?'Guided machine build · Select equipment':'New CNC Machine Wizard','<div id="builder"><p>Choose a machine type first. Finishing machines open a separate job form. Use measured travel and the lowest verified axis feed limit. Simulation formats do not establish firmware compatibility.</p>'+
  '<div class="row"><button id="mb_load">Import machine file</button></div><h3>1 · Equipment</h3><div class="fields">'+
  field('machineModel','Machine name')+field('make','Manufacturer')+select('id','Machine type',Object.entries({...cncFamilies,...finishProfiles}).map(([v,[title]])=>[v,title]))+select('controller','Simulation format',[])+
  select('board','Controller study',options(Object.keys(platforms)))+field('revision','Board revision')+field('firmware','Firmware version')+select('drive','Drive interface',options(driveTypes))+select('limit','Limit contacts',options(switchTypes))+'</div>'+
@@ -142,7 +142,7 @@ function machineBuilder(previous=null){
  const el=k=>$('#mb_'+k)
  function typeChanged(){
   const id=el('id').value
-  if(Object.hasOwn(finishProfiles,id)){finishForm(id);return}
+  if(Object.hasOwn(finishProfiles,id)){finishForm(id,null,guided);return}
   el('controller').replaceChildren(...cncFamilies[id][1].map(v=>new Option(v,v)))
   el('travelZ').parentNode.hidden=id!=='CNC-002'
   el('board').value=unoTarget
@@ -153,7 +153,7 @@ function machineBuilder(previous=null){
   for(const k of [...machineValues,'board'])if(el(k))el(k).value=previous[k]
   el('drive').value=previous.driverType;el('limit').value=previous.limitType
  }
- el('load').onclick=()=>pick('.json',s=>{const data=JSON.parse(s);if(data?.format==='Omega finishing setup')openFinish(readFinishFile(data));else wiringLab(newMachine(data),true)})
+ el('load').onclick=()=>pick('.json',s=>{const data=JSON.parse(s);if(data?.format==='Omega finishing setup')openFinish(readFinishFile(data),guided);else wiringLab(newMachine(data),true,guided)})
  el('build').onclick=()=>{
   try{
    const id=el('id').value,axes=id==='CNC-002'?3:2
@@ -172,11 +172,11 @@ function machineBuilder(previous=null){
     if(previous.layoutPlan){p.layoutPlan=previous.layoutPlan;p.currency=previous.currency}
     for(const k of ['manual','drives','limits'])p[k]=previous[k]
    }
-   wiringLab(newMachine(machineFile(p)),true)
+   wiringLab(newMachine(machineFile(p)),true,guided)
   }catch(e){el('error').textContent=e.message}
  }
 }
-function wiringLab(project=job,creating=false){
+function wiringLab(project=job,creating=false,guided=false){
  let draft=validate(project)
  const original=structuredClone(draft)
  let key='X_LIMIT'
@@ -235,7 +235,7 @@ function wiringLab(project=job,creating=false){
  if(creating){
   const back=document.createElement('button')
   back.textContent='Edit equipment'
-  back.onclick=()=>machineBuilder(draft)
+  back.onclick=()=>machineBuilder(draft,guided)
   $('#wireReset').before(back)
  }
  $('#wireReset').onclick=()=>{draft=structuredClone(original);refresh()}
@@ -246,7 +246,7 @@ function wiringLab(project=job,creating=false){
   checkedDesign(draft)
   if(creating){
    const p=newMachine(machineFile(draft))
-   modal.close();edit(p.id,'',p);tab=18
+   modal.close();edit(p.id,'',p);guidedMode=guided;tab=guided?33:18
   }else{
    if((draft.grblSetup||draft.controller.startsWith('GRBL')&&[unoTarget,'Nano Classic · ATmega328P'].includes(draft.board))&&design(draft).keys.some(k=>design(draft).map[k]!==grblMap[k]))throw Error('Restore standard pins before applying to a GRBL project')
    modal.close();job=draft

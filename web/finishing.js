@@ -111,14 +111,14 @@ function finishReport(p){
  }
  return projectReport(p).replace('</body>',()=>'<h2>Finishing setup</h2><pre style="white-space:pre-wrap">'+esc(lines.join('\n'))+'</pre></body>')
 }
-function openFinish(p){
- modal.close();edit(p.id,'',p);tab=18;markDirty();editor()
+function openFinish(p,guided=false){
+ modal.close();edit(p.id,'',p);guidedMode=guided;tab=guided?33:18;markDirty();editor()
 }
-function finishForm(id,previous=null){
+function finishForm(id,previous=null,guided=false){
  const fields=finishFields(id),v=previous?finishData(previous):{}
  const field=([k,title],text)=>'<label>'+title+'<input id="fin_'+k+'" type="'+(text?'text':'number')+'" maxlength="500" step="any" value="'+esc(k==='marks'?v.marks?.join(' ')||'':v[k]??'')+'"></label>'
  show('Finishing setup · '+finishProfiles[id][0],'<p>'+finishProfiles[id][4]+' Use verified job dimensions and planning rates. Virtual PLC only.</p><div class="fields">'+finishCommon.map(f=>field(f,true)).join('')+fields.map(f=>field(f,f[0]==='marks')).join('')+'</div><p role="alert" class="bad" id="finError"></p><div class="row">'+(previous?'':'<button id="finBack">Change machine</button>')+'<button class="primary" id="finApply">'+(previous?'Apply finishing setup':'Create finishing project')+'</button></div>')
- if(!previous)$('#finBack').onclick=()=>machineBuilder()
+ if(!previous)$('#finBack').onclick=()=>machineBuilder(null,guided)
  $('#finApply').onclick=()=>{
   try{
    const values={}
@@ -127,7 +127,7 @@ function finishForm(id,previous=null){
     values[k]=k==='marks'?el.value.trim().split(/\s+/).map(Number):el.type==='number'?el.valueAsNumber:el.value
    }
    const p=finishProject(id,values,previous)
-   if(!previous)openFinish(p)
+   if(!previous)openFinish(p,guided)
    else{modal.close();job=p;markDirty();editor()}
   }catch(e){$('#finError').textContent=e.message}
  }
