@@ -1,6 +1,7 @@
-Omega CNC Studio 4.5.0
+Omega CNC Studio 4.6.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 4.6 or later to preserve harness duct and termination settings.
 Use 4.5 or later to preserve cabinet positions, ratings and terminal assignments.
 Use 4.4 or later to preserve virtual wiring and digital twin settings.
 Use 4.3 or later for ARM and ESP32 analysis profiles. Compilers are separate.

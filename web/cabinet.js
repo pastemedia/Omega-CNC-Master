@@ -9,7 +9,7 @@ function cabKey(p){
 function cabDefault(p){
  const c=p.components?.rows.length===p.axes?cleanComponents(p.components):componentDefaults(p)
  const rows=c.rows.map((r,i)=>({part:r.part,amps:null,step:i,dir:i,limit:i}))
- const v={key:cabKey(p),width:600,height:450,railCount:3,gap:12,start:101,
+ const v={harness:harnessSettings(),key:cabKey(p),width:600,height:450,railCount:3,gap:12,start:101,
   volts:c.supply||24,capacity:p.carrier?.motorLimit||10,margin:p.carrier?.margin??20,
   pulse:c.width||5,rows,places:[]}
  v.places=cabArrange(v)
@@ -54,7 +54,7 @@ function cabClean(v){
   return {part,amps,step,dir,limit}
  })
  const places=v.places.map(({x,rail,w,h})=>({...((w===undefined&&h===undefined)?{}:{w:num(w,60,600,'device width',true),h:num(h,60,600,'device height',true)}),x:num(x,0,2000,'offset',true),rail:num(rail,0,railCount-1,'rail',true)}))
- return {key,width,height,railCount,gap,start,volts,capacity,margin,pulse,rows,places}
+ return {harness:harnessSettings(v.harness),key,width,height,railCount,gap,start,volts,capacity,margin,pulse,rows,places}
 }
 function cabY(v,rail){return Math.round((rail+.5)*v.height/v.railCount)}
 function cabReview(p,raw){
@@ -121,7 +121,9 @@ function cabReview(p,raw){
   const b=mbInspect(p)
   issues.push(...b.errors);notes.push(...b.warnings)
  }
- return {sensors:c.rows.map(t=>t.sensor),v,d,parts,terminals,wires,issues:[...new Set(issues)],notes:[...new Set(notes)],load,required}
+ const harness=harnessPlan({v,parts,terminals,wires})
+ issues.push(...harness.issues)
+ return {harness,sensors:c.rows.map(t=>t.sensor),v,d,parts,terminals,wires,issues:[...new Set(issues)],notes:[...new Set(notes)],load,required}
 }
 function cabTwin(p,v){
  const r=cabReview(p,v)
@@ -205,14 +207,14 @@ function cabLabels(r){
 }
 function cabFiles(p,raw){
  const r=cabReview(p,raw)
- return {'Labels.svg':cabLabels(r),'Backplate.svg':cabPlate(r),'Signal-plan.svg':cabDrawing(r),
+ return {...harnessFiles(r),'Labels.svg':cabLabels(r),'Backplate.svg':cabPlate(r),'Signal-plan.svg':cabDrawing(r),
   'Terminals.csv':csvTable([['Terminal','Axis','Role','Source','J1 pad','Net','Wire A','Wire B','Field','Status'],...r.terminals.map(t=>[t.tag,t.axis,t.role,t.from,t.mcu||'',t.net,t.left,t.right,t.to,t.status])]),
   'Wires.csv':csvTable([['Wire','From','To','Role','Net','Status'],...r.wires]),
   'Labels.csv':csvTable([['Wire','End','Endpoint'],...r.wires.flatMap(([id,a,b])=>[[id,1,a],[id,2,b]])]),
   'Parts.csv':csvTable([['Planning item','Quantity','References'],...cabBom(r)]),
   'Placement.csv':csvTable([['Ref','Name','Rail','X mm','Y mm','Width mm','Height mm'],...r.parts.map(a=>[a.id,a.name,a.rail+1,a.x,a.y,a.w,a.h])]),
   'Review.json':JSON.stringify({scope:cabScope,project:p.name,board:p.board,config:r.v,loadA:r.load,requiredA:r.required,issues:r.issues,notes:r.notes},null,2),
-  'Readme.txt':[cabScope,'PS1 is a motor DC supply estimate. Equipment footprints are illustrative. Verify actual parts, mounting, separation and access independently.',
+  'Readme.txt':[cabScope,harnessScope,'PS1 is a motor DC supply estimate. Equipment footprints are illustrative. Verify actual parts, mounting, separation and access independently.',
    'Terminal sides A and B identify separate leads. Blank wire numbers indicate missing leads. S references are field interfaces. GND is a signal reference, not protective earth.',
    'Open findings',...r.issues,'Review notes',...r.notes].join('\r\n')}
 }
@@ -230,8 +232,11 @@ function cabView(){
  <div id="cabPower" class="fields"></div><p id="cabBudget"></p></div>
  <div class="panel"><h3>Drive and signal assignment</h3><label>Axis<select id="cabAxis"></select></label>
  <div id="cabDrive" class="fields"></div><p>Use drive DC input current from equipment records. Cabinet selections are planning alternatives. They leave Board studio unchanged.</p></div></div>
- <div><div class="panel"><div class="spread"><div class="row" id="cabLayers"><button>Layout</button><button>Signal plan</button><button>Wires</button><button>Parts</button></div>
+ <div><div class="panel"><div class="spread"><div class="row" id="cabLayers"><button>Layout</button><button>Signal plan</button><button>Wires</button><button>Parts</button><button>Harness</button><button>Lengths</button><button>Continuity</button><button>Ends</button></div>
  <span id="cabCount"></span></div>
+ <div id="cabHarness" hidden><h3>Signal harness</h3><div class="fields" id="cabDucts"></div>
+ <label id="cabTraceLabel">Trace wire<select id="cabTrace"></select></label>
+ <p id="cabStats"></p><p>${harnessScope}</p></div>
  <div id="cabError" role="alert" class="bad"></div><div id="cabCanvas"></div><p id="cabCaption"></p></div>
  <div class="panel"><h3>Design review</h3><div id="cabReview" role="status"></div>
  <p>The twin receives only STEP, DIR and LIMIT assignments. It does not simulate supply capacity, protection or heat. Apply the twin separately to retain its settings.</p></div>
@@ -293,6 +298,9 @@ function startCabinet(){
  }
  function refresh(){
   report=null
+  el('Harness').hidden=layer<4
+  el('TraceLabel').style.display=layer===4?'':'none'
+  el('Stats').textContent='' 
   const controls=['Apply','Twin','Zip']
   controls.forEach(k=>el(k).disabled=true)
   for(const k of ['Error','Count','Caption','Review','Canvas','Budget'])el(k).textContent=''
@@ -300,16 +308,29 @@ function startCabinet(){
   try{
    const r=cabReview(p,v)
    report=r
+   const m=r.harness,trace=el('Trace'),prev=trace.value
+   trace.innerHTML='<option value="">All wires</option>'+m.leads.map(l=>'<option value="'+l.id+'">'+esc(l.id+' · '+l.from+' → '+l.to+' · '+l.estimate+' mm · '+l.state)+'</option>').join('')
+   trace.value=m.leads.some(l=>l.id===prev)?prev:''
+   el('Stats').textContent=m.linked+' / '+m.checks.length+' linked · '+m.total+' mm estimated · '+m.ends.filter(e=>e[2]==='Ferrule').length+' proposed ferrules · '+m.ducts.map(q=>q.id+' × '+q.leads.length).join(' · ')
    el('Count').textContent=r.parts.length+' devices · '+r.wires.length+' wires'
    el('Budget').textContent=r.required===null?'Missing one or more drive loads.':fmt(r.load)+' A load · '+fmt(r.required)+' A with margin · '+fmt(r.required*v.volts)+' W required'
    el('Budget').className=r.required===null||r.required>v.capacity?'bad':''
    canvas.innerHTML=layer===0?cabPlate(r,index):layer===1?cabDrawing(r,axis):layer===2?
-    table(['Wire','From','To','Role','Net','Status'],r.wires):table(['Planning item','Qty','References'],cabBom(r))
+    table(['Wire','From','To','Role','Net','Status'],r.wires):
+    layer===3?table(['Planning item','Qty','References'],cabBom(r)):
+    layer===4?harnessDrawing(r,trace.value):
+    layer===5?table(harnessRows(m)[0],harnessRows(m).slice(1)):
+    layer===6?table(['Terminal','Signal','Source','A lead','B lead','Target','Virtual link'],m.checks):
+    table(['Wire','Endpoint','Proposed termination'],m.ends)
    el('Caption').textContent=[
     'Orange outline · '+r.parts[index].id+' · '+r.parts[index].w+' × '+r.parts[index].h+' mm · 15 mm planning border',
     axes[axis]+' axis · Select an axis to inspect another terminal group. The ZIP contains the complete plan.',
     'Each terminal receives separate A and B lead numbers. Open leads keep their numbers reserved.',
-    'Concept quantities only. Verify actual modules and mounting hardware.'
+    'Concept quantities only. Verify actual modules and mounting hardware.',
+    'Teal paths are linked. Orange marks a finding. Paths may coincide. Select a wire to isolate it. Duct counts use whole runs.',
+    'Path plus slack and one tail per internal endpoint, rounded up per lead. External sensor lengths excluded.',
+    'Each virtual link follows both numbered leads through the terminal. Check duplicate endpoints before an axis trial.',
+    'End choices apply to terminal blocks only. Confirm actual contact types independently. Print Assembly.html from Cabinet ZIP.'
    ][layer]
    const list=arr=>'<ul>'+arr.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
    el('Review').innerHTML='<strong class="'+(r.issues.length?'bad':'')+'">'+r.issues.length+' open findings</strong>'+list(r.issues)+'<details><summary>'+r.notes.length+' engineering notes</summary>'+list(r.notes)+'</details>'
@@ -322,6 +343,8 @@ function startCabinet(){
   el('Device').innerHTML=options(cabParts(v).map(a=>a.id+' · '+a.name))
   el('Axis').innerHTML=options([...'XYZAB'.slice(0,v.rows.length)])
   fields('Size',v,[['width','Width · mm'],['height','Height · mm'],['railCount','Rail count'],['gap','Gap · mm'],['start','First wire no.']])
+  fields('Ducts',v.harness,[['side','Trunk side',['Right','Left']],['duct','Duct width · mm'],['offset','Centre offset · mm'],['limit','Lead limit per duct'],['slack','Slack · %'],['tail','Tail per end · mm'],['end','Terminal ends',['Unspecified','Ferrule','Bare end']]])
+  el('Trace').onchange=refresh
   fields('Power',v,[['volts','Motor rail · V'],['capacity','Capacity · A'],['margin','Reserve · %'],['pulse','STEP high · µs']])
   place();drive();refresh()
  }

@@ -149,7 +149,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.5.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 4.6.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -163,9 +163,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v4.5.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 4.5.0 — Offline planning" \
-            --notes "Electrical cabinet planning, drag-and-drop layouts, DC drive budgets, signal and terminal schedules, printable labels and digital twin trials. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v4.5.0 --dir check
+          gh release create v4.6.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 4.6.0 — Offline planning" \
+            --notes "Signal harness routing, duct layout, length estimates, termination schedules, virtual continuity checks and printable assembly review. No installation drawings or physical control. Do not flash the test build. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v4.6.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

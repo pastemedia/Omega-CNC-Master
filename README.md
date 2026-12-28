@@ -1,12 +1,21 @@
-# Omega CNC Studio | 4.5.0 · Offline planning
+# Omega CNC Studio | 4.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v4.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 4.5.0 · Electrical cabinet designer
+## New in 4.6.0 · Signal harness routing
+
+In **Electrical cabinet**, select **Harness**. Existing cabinet projects start with a right trunk and one horizontal duct per rail. The centre offset is measured from the selected side and the top of each rail band.
+
+1. Set the duct width, offset and example lead limit. Inspect the findings for collisions. Counts include every lead using any portion of a duct. The 30-lead default is an example and provides no physical fill rating.
+2. Trace an individual wire to separate overlapping paths. **Lengths** shows the orthogonal route between device top centres, plus a separate estimate including slack and tails. Field leads stop at the plate edge and have one internal tail. Supply wiring and external cable runs are excluded.
+3. Check **Continuity** for open, crossed or duplicate endpoints. This checks logical assignments only. **Ends** lists contact categories and your terminal end preference. Confirm every material, terminal and dimension independently.
+4. Choose **Cabinet ZIP** and open **Assembly.html** locally to print the review. Routes.svg and the Lengths, Ducts, Ends and Continuity CSV files support offline review. Use **Apply cabinet** and save the project to retain changes.
+
+## 4.5.0 · Electrical cabinet designer
 
 **Electrical cabinet** is available for supported microcontroller projects directly and through **Guided build**. This is a low-voltage planning tool for two to five base axes.
 

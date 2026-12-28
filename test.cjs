@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1460,6 +1460,23 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   if(design(p).issues.length)continue
   const v=cabDefault(p),r=cabReview(p,v)
   assert.equal(r.wires.length,axes*10)
+  assert.equal(r.harness.linked,axes*5)
+  assert.equal(r.harness.ends.length,axes*20)
+  assert.equal(r.harness.leads.filter(l=>l.field).length,axes)
+  for(const l of r.harness.leads){
+   const sum=l.points.slice(1).reduce((total,[x,y],i)=>total+Math.hypot(x-l.points[i][0],y-l.points[i][1]),0)
+   assert.equal(l.length,sum)
+   assert.equal(l.estimate,Math.ceil(sum*110/100)+(l.field?25:50))
+  }
+  assert.equal(r.harness.issues.length,axes>3?2:0)
+  assert.equal(r.harness.ducts[2].leads.length,10*axes)
+  assert.equal(r.harness.ducts.at(-1).leads.length,9*axes)
+  const old={...v}
+  delete old.harness
+  assert.deepEqual(cabClean(old),v)
+  assert.throws(()=>cabClean({...v,harness:{tail:-1}}))
+  assert(cabReview(p,{...v,harness:{side:'Left',offset:25}}).issues.some(x=>x.includes('intersects PS1')))
+  assert.equal(cabReview(p,{...v,harness:{tail:26}}).harness.total-r.harness.total,19*axes)
   assert.equal(r.terminals.length,axes*5)
   assert.equal(new Set(r.wires.map(row=>row[0])).size,axes*10)
   assert(!r.issues.some(s=>/overlap|border/.test(s)))
@@ -1470,6 +1487,7 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const original=JSON.stringify(p)
   v.rows[0].step=-1
   const open=cabReview(p,v)
+  assert.equal(open.harness.linked,axes*5-1)
   assert.equal(open.wires.length,r.wires.length-1)
   assert.deepEqual(open.wires[1],r.wires[2])
   assert.equal(dtRun(dtModel(p,cabTwin(p,v))).reason,'X following error')
@@ -1481,6 +1499,7 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(cabReview(p,v).terminals[0].from,'A1.J2.5')
  v.rows[0].step=1
  assert(cabReview(p,v).issues.some(s=>s.includes('Duplicate Y')))
+ assert.equal(cabReview(p,v).harness.checks.filter(c=>c[6].includes('Duplicate')).length,2)
  v.places[0]={...v.places[1]}
  assert(cabReview(p,v).issues.some(s=>s.includes('overlap')))
  v.rows[0].part='A4988'

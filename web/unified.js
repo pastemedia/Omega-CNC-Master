@@ -39,7 +39,7 @@ function buildReview(p){
    const a=mbInspect(p)
    return inspect([...a.errors,...a.warnings],a.part+' · '+Object.keys(a.map).length+' signals')
   })
-  add(37,'Electrical cabinet','Arrange the devices, check drive ratings and inspect the numbered terminals.',()=>{
+  add(37,'Electrical cabinet','Place devices, route the harness and check drive ratings and continuity.',()=>{
    if(!p.cabinet)return
    if(p.cabinet.key!==cabKey(p))return ['Outdated','Reload the cabinet and review the current harness.']
    const r=cabReview(p,p.cabinet)
@@ -162,7 +162,7 @@ function buildFiles(project){
  include('Service',()=>mtFiles(p))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  files['Review.json']=json({scope,rows,omitted})
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.5.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine.ocnc in Omega CNC Studio 4.6.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted].join('\r\n')
  return files
 }
 let guidedMode=false
