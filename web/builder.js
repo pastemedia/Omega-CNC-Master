@@ -44,10 +44,14 @@ function machineFile(project){
   data.version=5
   data.components=cleanComponents(p.components)
  }
+ if(p.carrier){
+  data.version=6
+  data.carrier=cleanCarrier(p.carrier)
+ }
  return data
 }
 function newMachine(data){
- if(data?.format!=='Omega machine'||![1,2,3,4,5].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
+ if(data?.format!=='Omega machine'||![1,2,3,4,5,6].includes(data.version)||!Object.hasOwn(cncFamilies,data.id)||!data.equipment)throw Error('Expected an Omega machine definition')
  if(machineValues.some(k=>!Object.hasOwn(data.equipment,k)))throw Error('Incomplete machine record')
  const eq=Object.fromEntries(machineValues.map(k=>[k,data.equipment[k]]))
  const logic=applyLogic(defaults(data.id),data.hardware)
@@ -68,11 +72,12 @@ function newMachine(data){
   next.currency=data.currency
  }
  if(data.version===3||(data.version>=4&&data.expansion!==undefined))next.expansion=cleanRack(data.expansion)
- if(data.version===4||(data.version===5&&data.linuxSetup!==undefined)){
+ if(data.version===4||(data.version>=5&&data.linuxSetup!==undefined)){
   if(axisMode(p)!=='linuxSetup'||data.worksheet!==undefined)throw Error('Expected a LinuxCNC XYZ machine')
   next.linuxSetup=cleanSetup(data.linuxSetup)
  }
- if(data.version===5)next.components=cleanComponents(data.components)
+ if(data.version===6)next.carrier=cleanCarrier(data.carrier)
+ if(data.version===5||(data.version===6&&data.components!==undefined))next.components=cleanComponents(data.components)
  const project=validate(next)
  machineFile(project)
  plan(project)
@@ -159,6 +164,7 @@ function machineBuilder(previous=null){
    checkMachine(p)
    if(previous&&previous.board===p.board&&previous.id===p.id&&previous.controller===p.controller){
     p.ioMap=previous.ioMap;p.ports=previous.ports
+    if(previous.carrier)p.carrier=previous.carrier
     if(previous.components)p.components=previous.components
     if(previous.expansion)p.expansion=previous.expansion
     if(previous.linuxSetup)p.linuxSetup=previous.linuxSetup
@@ -202,7 +208,9 @@ function wiringLab(project=job,creating=false){
   }
   const paths=$('#wireMap').querySelectorAll('path')
   d.axes.forEach((a,i)=>{
-   ;[a+'_STEP',a+'_DIR','ENABLE',a+'_LIMIT'].forEach((k,j)=>{
+   ;(d.headers[i+1].roles||['STEP','DIR','ENABLE','LIMIT','GND']).forEach((role,j)=>{
+    if(role==='GND')return
+    const k=role==='ENABLE'?role:a+'_'+role
     const line=paths[5*i+j]
     line.setAttribute('stroke-width',k===key?7:3)
     const box=line.getBBox(),target=document.createElementNS('http://www.w3.org/2000/svg','rect')

@@ -1,10 +1,19 @@
-# Omega CNC Studio | 2.4.0 · Offline planning
+# Omega CNC Studio | 2.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.5.0 · Custom signal carrier
+
+1. Choose a microcontroller and 2–5 axes. Open **Carrier layout**. Set the board size and drag headers on the half-millimetre grid or enter exact positions relative to the top left. The square pad marks pin 1. Choose Down or Right for the remaining pins.
+2. Select an axis connector and change one signal to swap two positions. J1 follows the controller mapping. Resolve edge, mounting and overlap conflicts before exporting. The harness CSV includes both KiCad page coordinates and board-relative endpoints in mm.
+3. Enter external logic and motor supply loads and ratings. Motor voltage comes from **Driver & sensor setup**. The budget adds your reserve to each simultaneous load. Missing or insufficient ratings are advisory and remain visible in the setup report.
+4. Export a KiCad schematic, unrouted PCB, placement SVG and harness CSV. Select **Apply carrier** before leaving the tab, then **Save project**. Machine JSON v6 preserves the layout. Recheck the setup guide after edits.
+
+This connector study has no powered electronics, protection, isolation, routing or verified mechanical fit. Do not fabricate, wire or power it.
 
 ## New in 2.4.0 · Driver and sensor setup
 
@@ -164,7 +173,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 52 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 55 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

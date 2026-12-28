@@ -1,5 +1,9 @@
-Omega CNC Studio 2.4.0
+Omega CNC Studio 2.5.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.5 or later for custom signal carriers and Machine JSON v6.
+Apply the layout before changing tabs. Review wiring after pin changes.
+The PCB is an unrouted study and must not be fabricated or powered.
 
 Use 2.4 or later for component records and Machine JSON v5. Back up
 projects before upgrading. Earlier versions can discard controller fields.

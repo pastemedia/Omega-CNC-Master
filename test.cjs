@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -729,5 +729,27 @@ const micro24=structuredClone(next15)
 micro24.grblSetup.rows[0].micro=32
 assert(componentReview(micro24,parts24).issues.some(s=>s.includes('microstep division')))
 assert(!componentReview(micro24,x24).issues.some(s=>s.includes('microstep division')))
+const c25=defaultCarrier(p24)
+Object.assign(c25,{width:150,height:85,logic:.4,logicLimit:1,motor:4,motorLimit:4})
+Object.assign(c25.parts[1],{x:36,y:42,across:true,order:[3,1,2,0,4]})
+const p25=validate({...p24,carrier:c25})
+assert.equal(design(p25).headers[1].nets[0],'D9_X_LIMIT')
+assert.equal(carrierBudget(p25,c25)[1].status,'Over budget')
+assert.equal(fmt(carrierBudget(p25,c25)[1].watts),115.2)
+assert.equal(machineFile(p25).version,6)
+assert.deepEqual(machineFile(newMachine(machineFile(p25))),machineFile(p25))
+assert.deepEqual(archiveProjects(projectArchive([{p:p25}]))[0].carrier,c25)
+assert.notEqual(guideKey(p25),guideKey(p24))
+assert(guideReport(p25).includes('Carrier placement'))
+assert(carrierPCB(p25).includes('(end 155 90)'))
+assert.deepEqual(carrierPad(design(p25).headers[1],1),[43.54,47])
+assert(connectorTable(p25).includes('J2,1,D9_X_LIMIT,J1,8,41,47,36,42,10,25.78,LIMIT'))
+for(const pos of [{x:10,y:8},{x:4,y:5},{x:148,y:8}]){
+ const copy=structuredClone(p25)
+ Object.assign(copy.carrier.parts[1],pos)
+ assert.throws(()=>carrierPCB(copy))
+ assert.throws(()=>machineFile(copy))
+}
+assert.throws(()=>cleanCarrier({...c25,parts:c25.parts.map(a=>({...a,order:[1,1,2,3,4]}))}))
 console.log('OK')
 `)

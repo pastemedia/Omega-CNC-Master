@@ -97,6 +97,10 @@ function reviewProject(p){
    add('Axis setup',17,a.findings.join(' ')||'Confirm controller timing and directions before use.')
   }catch(e){add('Axis setup',17,e.message,'Fix')}
  }
+ if(p.carrier){
+  const ratings=platforms[p.board]?carrierBudget(p,p.carrier):[]
+  add('External supplies',21,ratings.map(r=>r.rail+' · '+r.status).join(' / ')||'Select a controller.',ratings.some(r=>r.status==='Over budget')?'Fix':'Review')
+ }
  if(p.components){
   try{
    const r=componentReview(p,p.components)
@@ -311,6 +315,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Place carrier headers','Open Carrier layout. Drag a header on the signal board or enter the position of pad 1 in millimetres from the upper left. Select Down or Right. Resolve overlaps and mounting hole or edge conflicts before export. Apply carrier and save the project.'],
+ ['Assign harness pins','Choose an axis connector in Carrier layout. Select the required function at a pin to swap two assignments. Check the square pin 1 mark. Download the harness CSV, schematic and PCB together. The PCB and CSV use a 5 mm drawing offset.'],
+ ['Budget external power','Use simultaneous supply-side DC loads, continuous ratings and reserve percentage. Check motor voltage under Driver & sensor setup. Budgets exclude transients and wiring losses. The carrier contains no power distribution or protective circuits.'],
  ['Choose motor drivers','Open Driver & sensor setup. Enter motor supply and firmware STEP high time. Select A4988, DRV8825 or an external pulse drive for each base axis. Use manufacturer data for the actual carrier. Apply components, then save the project.'],
  ['Review pulse timing','The maximum axis feed and steps/mm determine the pulse period. The designer subtracts STEP high time to estimate remaining low time. It checks nominal minimum times and supported microsteps. Confirm pulse jitter, direction timing and current limits separately.'],
  ['Review a limit interface','Select the sensor and interface, then enter the actuated level and peak voltage at the MCU pin. The board pull-up model assumes a dry contact returns the nominal logic voltage. Check the commissioning report for discrepancies with the common contact model.'],
@@ -370,13 +377,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

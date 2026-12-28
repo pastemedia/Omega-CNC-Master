@@ -87,7 +87,7 @@ function rackKey(p,raw){
  const a=cleanLayout(p.layoutPlan||initialLayout(p))
  const {prices,...devices}=a
  return JSON.stringify([p.board,p.axes,p.controller,p.firmware,p.revision,p.machineModel,p.driverType,p.limitType,p.ioMap,p.ports,
- p.travelX,p.travelY,p.travelZ,p.maxFeed,p.limits,p.linuxSetup||p.grblSetup,devices,cleanRack(raw),...(p.components?[cleanComponents(p.components)]:[])])
+ p.travelX,p.travelY,p.travelZ,p.maxFeed,p.limits,p.linuxSetup||p.grblSetup,devices,cleanRack(raw),...(p.components?[cleanComponents(p.components)]:[]),...(p.carrier?[cleanCarrier(p.carrier)]:[])])
 }
 function checkedNotes(v){
  if(typeof v?.key!=='string'||v.key.length>16000||typeof v.by!=='string'||v.by.length>80||

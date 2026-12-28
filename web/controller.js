@@ -42,7 +42,8 @@ function design(p){
  const headers=[{ref:'J1',value:'MCU harness',x:15,y:13,nets:[...keys.map(k=>map[k]+'_'+k),'GND']}]
  axes.forEach((a,i)=>headers.push({ref:'J'+(2+i),value:a+' axis',x:48+ports[i]*16,y:13,nets:[a+'_STEP',a+'_DIR','ENABLE',a+'_LIMIT'].map(k=>map[k]+'_'+k).concat('GND')}))
  const bom=[[name,1],[p.driverType,p.axes],[p.limitType+' limit',p.axes],['Header set',1],['Carrier PCB',1]].map(([part,qty],i)=>({part,qty,unit:p.partCosts[i],amount:fmt(qty*p.partCosts[i])}))
- return {name,volts,pool,keys,pins,ports,map,issues,axes,headers,bom,total:fmt(bom.reduce((s,b)=>s+b.amount,0))}
+ const carrier=p.carrier?arrangeCarrier(p,headers,ports,issues):null
+ return {carrier,name,volts,pool,keys,pins,ports,map,issues,axes,headers,bom,total:fmt(bom.reduce((s,b)=>s+b.amount,0))}
 }
 function checkedDesign(p){
  const d=design(p)
@@ -86,9 +87,9 @@ function carrierPCB(p){
  return ['(kicad_pcb (version 20240108) (generator "Omega")',
  '(general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user)) (setup (pad_to_mask_clearance 0))',
  ...nets.map(net),
- ...carrierHoles.map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
- ...d.headers.map(h=>'(footprint "Omega:Header_'+h.nets.length+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at 0 '+fmt(i*2.54)+') (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
- '(gr_rect (start 5 5) (end 125 65) (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
+ ...(d.carrier?.holes||carrierHoles).map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
+ ...d.headers.map(h=>'(footprint "Omega:Header_'+h.nets.length+(h.across?'_Right':'')+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*2.54)+' 0':'0 '+fmt(i*2.54))+') (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ '(gr_rect (start 5 5) (end '+fmt((d.carrier?.width||120)+5)+' '+fmt((d.carrier?.height||60)+5)+') (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))',')'].join('\n')
 }
 function carrierSchematic(p){
  const d=checkedDesign(p),font='(effects (font (size 1.27 1.27)))'
@@ -96,7 +97,7 @@ function carrierSchematic(p){
  const uuid=()=>'00000000-0000-4000-8000-'+String(++counter).padStart(12,'0')
  const root=uuid()
  function props(h,x,y){
-  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,'Omega:Header_'+h.nets.length][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
+  return ['Reference','Value','Footprint'].map((k,i)=>'(property "'+k+'" "'+[h.ref,h.value,'Omega:Header_'+h.nets.length+(h.across?'_Right':'')][i]+'" (at '+x+' '+fmt(y-7+i*2.54)+' 0) '+(i===2?'(effects (font (size 1 1)) hide)':font)+')').join('\n')
  }
  const lib=d.headers.map(h=>'(symbol "Omega:'+h.ref+'" (in_bom yes) (on_board yes) '+props(h,0,0)+
   ' (symbol "'+h.ref+'_0_1" (rectangle (start -6.35 2.54) (end 6.35 '+fmt(-h.nets.length*2.54)+') (stroke (width 0.254) (type default)) (fill (type background))))'+
@@ -121,12 +122,13 @@ function wiringSVG(p){
    label(462,y+19,h.ref+' · '+a+' axis · slot '+(d.ports[i]+1),15)+
    h.nets.map((n,j)=>{
     const yy=y+35+j*15,pin=d.headers[0].nets.indexOf(n)+1
-    return label(18,yy,'J1.'+pin+'   '+n)+'<path d="M210 '+(yy-4)+'H450" stroke="'+['#137f76','#236ebb','#ac5806','#8158bb','#516070'][j]+'" stroke-width="2"/>'+label(462,yy,(j+1)+'   '+['STEP','DIR','ENABLE','LIMIT','GND'][j])
+    return label(18,yy,'J1.'+pin+'   '+n)+'<path d="M210 '+(yy-4)+'H450" stroke="'+['#137f76','#236ebb','#ac5806','#8158bb','#516070'][j]+'" stroke-width="2"/>'+label(462,yy,(j+1)+'   '+(h.roles||['STEP','DIR','ENABLE','LIMIT','GND'])[j])
    }).join('')
  }).join('')
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 '+height+'" font-family="sans-serif"><rect width="100%" height="100%" fill="#f4f8fa"/>'+label(18,24,d.name+' · '+d.volts+' V logic · '+p.driverType,16)+label(18,45,'J1 harness · '+p.limitType+' inputs · shared enable and ground')+rows+label(18,height-12,'Signal plan only · no power, isolation, protection or safety circuits')+'</svg>'
 }
 function controllerBoard(d){
+ if(d.carrier)return carrierDrawing(d)
  return '<svg viewBox="0 0 130 70" style="width:100%" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="120" height="60" rx="3" fill="#12534b"/>'+
   carrierHoles.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="white"/>').join('')+
   d.headers.map(h=>'<g transform="translate('+h.x+' '+h.y+')"><text fill="white" font-size="3" y="-3">'+h.ref+'</text>'+h.nets.map((n,i)=>'<circle cy="'+i*2.54+'" r=".94" fill="#ffd694"><title>'+h.ref+'.'+(i+1)+' · '+n+'</title></circle>').join('')+'<text x="3" y="2" font-size="2.8" fill="#d4f8e8">'+h.value+'</text></g>').join('')+
@@ -196,11 +198,12 @@ function testController(){
 const carrierHoles=[[9,9],[121,9],[9,61],[121,61]]
 function connectorTable(p){
  const d=checkedDesign(p),trunk=d.headers[0].nets
- const rows=['Axis connector,Pin,Net,MCU header,MCU pin,X mm,Y mm']
+ const rows=['Axis connector,Pin,Net,MCU header,MCU pin,KiCad X mm,KiCad Y mm,Board X mm,Board Y mm,MCU board X mm,MCU board Y mm,Signal']
  for(const h of d.headers.slice(1))h.nets.forEach((net,i)=>{
   const pin=trunk.indexOf(net)+1
   if(!pin)throw Error('Missing MCU net '+net)
-  rows.push([h.ref,i+1,net,'J1',pin,h.x,fmt(h.y+i*2.54)].join(','))
+  const at=carrierPad(h,i),mcu=carrierPad(d.headers[0],pin-1)
+  rows.push([h.ref,i+1,net,'J1',pin,...at,...[...at,...mcu].map(x=>fmt(x-5)),(h.roles||carrierSignals)[i]].join(','))
  })
  return rows.join('\r\n')
 }

@@ -1,5 +1,5 @@
 """Compare the generated KiCad schematic netlists with unrouted PCB pads."""
-import re, subprocess, sys
+import csv, re, subprocess, sys
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -17,5 +17,11 @@ for axes in range(2, 6):
         for number, name in re.findall(r'\(pad "(\d+)".*?\(net \d+ "([^"]+)"',chunk):
             pcb[ref,number] = name
     assert len(nets)==3*axes+2 and len(pcb)==8*axes+2 and schematic==pcb, (axes,schematic,pcb)
+    with stem.with_suffix('.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 5*axes
+    assert {(r['Axis connector'], r['Pin']):'/' + r['Net'] for r in rows} == {k:v for k,v in pcb.items() if k[0]!='J1'}, (rows[0],pcb)
+    for r in rows:
+        assert pcb['J1',r['MCU pin']] == '/' + r['Net']
     print(axes, 'axes, matching pins', len(pcb))
     subprocess.run(['kicad-cli','pcb','drc','-o',stem.with_suffix('.rpt'),stem.with_suffix('.kicad_pcb')],check=True)

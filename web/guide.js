@@ -93,6 +93,11 @@ function guideSteps(p){
   const r=componentReview(p,p.components)
   return [r.issues.length?'Review':'Recorded',r.rows.length+' base channels · '+r.issues.length+' open findings']
  })
+ item('Carrier layout',21,()=>{
+  if(!p.carrier)return ['Optional','Customize header placement and estimate external power requirements.']
+  const d=checkedDesign(p),ratings=carrierBudget(p,p.carrier)
+  return [ratings.some(r=>r.status!=='Within entered budget')?'Review':'Recorded',d.headers.length+' connectors · '+ratings.map(r=>r.rail+' '+r.status).join(' · ')]
+ })
  return list
 }
 function guideReport(p){
@@ -104,6 +109,7 @@ function guideReport(p){
  const layout=()=>layoutPlan(p,p.layoutPlan)
  const report=projectReport(p)
  const appendix=section('Setup guide · offline planning only',lines)+
+ (p.carrier?drawing('Carrier placement',()=>carrierDrawing(checkedDesign(p)))+block('Harness and external power',()=>carrierSummary(p)):'')+
  drawing('Base wiring',()=>wiringSVG(p))+
  (p.layoutPlan?drawing('Device layout',()=>layoutSVG(p,layout()))+block('Components · '+p.currency,()=>layout().rows.map(r=>r.name+' × '+r.qty+' · '+(r.unit?r.total:'Unpriced')).join('\n')):'')+
  drawing('Expansion study',()=>rackSheet(p,auditRack(p,p.expansion||emptyRack())))+

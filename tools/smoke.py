@@ -604,7 +604,7 @@ with sync_playwright() as w:
  assert p.evaluate("saved[0].p.grblSetup.rows[0].lead===8 && prepAudit(saved[0].p,saved[0].p.preparation).done===0")
  p.evaluate("edit(saved[0].p.id,saved[0].key)")
  click('Setup guide')
- assert p.locator('#guideFlow button').count()==9
+ assert p.locator('#guideFlow button').count()==10
  click('Axis calibration')
  for a in 'XYZ':
   p.locator('#gcAxis').select_option(a)
@@ -750,5 +750,31 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.components.rows[0].part==='DRV8825'")
+ p.evaluate("edit(saved[0].p.id,saved[0].key)")
+ click('Carrier layout')
+ p.locator('#cb_width').fill('150')
+ p.locator('#cb_height').fill('85')
+ p.locator('#cb_select').select_option('1')
+ p.locator('#cb_x').fill('10')
+ assert p.locator('#cb_apply').is_disabled()
+ p.locator('#cb_x').fill('36');p.locator('#cb_y').fill('42')
+ p.locator('#cb_across').select_option(label='Right')
+ p.locator('#cb_order select').first.select_option(label='LIMIT')
+ for k,v in [('logic',.4),('logicLimit',1),('motor',4),('motorLimit',4)]:p.locator('#cb_'+k).fill(str(v))
+ assert 'Over budget' in p.locator('#cb_budget').inner_text()
+ p.locator('#cb_motorLimit').fill('6')
+ assert p.locator('#cb_budget').inner_text().count('Within entered budget')==2
+ with p.expect_download() as pcb25:p.locator('#cb_pcb').click()
+ with p.expect_download() as sch25:p.locator('#cb_sch').click()
+ with p.expect_download() as harness25:p.locator('#cb_csv').click()
+ with p.expect_download() as svg25:p.locator('#cb_svg').click()
+ assert '_X_LIMIT' in harness25.value.path().read_text().splitlines()[1]
+ click('Apply carrier')
+ click('Setup guide')
+ with p.expect_download() as report25:click('Printable setup report')
+ assert 'Carrier placement' in report25.value.path().read_text()
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.carrier.parts[1].order[0]===3")
  assert not errors
  print('Browser tests passed')

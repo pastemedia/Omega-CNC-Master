@@ -172,3 +172,11 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #partCards [hidden]{display:none}
 #partCards label{margin:10px 0}
 #partReview .note{margin:5px 0;padding:9px}
+#cbGrid{display:grid;grid-template-columns:minmax(230px,1fr) 3fr;gap:16px}
+#cb_art{touch-action:none;user-select:none}
+#cb_art [data-header]{cursor:grab}
+#cb_art [data-header]:active{cursor:grabbing}
+#cb_order label{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+#cb_order select{width:65%}
+#cb_status{padding:10px 0}
+@media(max-width:850px){#cbGrid{grid-template-columns:1fr}}
