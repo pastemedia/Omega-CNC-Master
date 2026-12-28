@@ -1,8 +1,8 @@
 [Setup]
 AppId=OmegaCNCStudio
 AppName=Omega CNC Studio
-AppVersion=2.9.0
-VersionInfoVersion=2.9.0.0
+AppVersion=3.0.0
+VersionInfoVersion=3.0.0.0
 AppSupportURL=https://github.com/pastemedia/Omega-CNC-Master
 AppUpdatesURL=https://github.com/pastemedia/Omega-CNC-Master/releases
 UsePreviousAppDir=yes

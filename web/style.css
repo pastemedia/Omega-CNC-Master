@@ -225,3 +225,18 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #cy_table tbody tr{cursor:pointer}
 #cy_table tbody tr:hover,#cy_table .current{background:#fff0d6}
 @media(max-width:930px){#cy_grid{grid-template-columns:1fr}}
+#eng_grid{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:14px;align-items:start}
+#eng_grid .panel{margin:0}
+#eng_grid h3{margin:6px 0 14px}
+#eng_levels label{display:grid;align-items:center;grid-template-columns:1fr 122px;font-size:12px}
+#eng_levels select{padding:7px;margin:2px 0}
+#eng_art{touch-action:none}
+#eng_art svg{display:block;width:100%}
+#eng_art [data-node]{cursor:grab}
+#eng_art [data-wire],#eng_svg path{cursor:pointer}
+#eng_seek{accent-color:#088575;margin:8px 0 16px}
+#eng_status,#eng_term{font-weight:600;background:#edf5f8;border-radius:8px;padding:12px}
+#eng_stop,#eng_guard{color:#a12b24;border-color:#dbb9b2}
+#eng_svg{max-width:780px;margin:auto}
+#eng_net{max-width:320px}
+@media(max-width:940px){#eng_grid{grid-template-columns:1fr}}

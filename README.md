@@ -1,10 +1,19 @@
-# Omega CNC Studio | 2.9.0 · Offline planning
+# Omega CNC Studio | 3.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 3.0.0 · Machine studio
+
+1. Open **Machine studio** on any catalog machine. The diagram follows your applied Cycle lab blocks or the default two-pass example. Add or remove devices by editing the cycle in Cycle lab. Drag modules or enter screen coordinates, resolve overlaps, then apply the layout and save. Positions have no mechanical units.
+2. Select a virtual wire or module to inspect its endpoints and related blocks. Play, pause, step or scrub the cycle. Overrides for an input apply to every occurrence of that sensor and restart the trace. **Rewind** clears injected stops. Return inputs to **Block setting** to clear overrides. Playback gives zero-time events a short visible dwell. Reported milliseconds use simulated durations.
+3. The separate **Controller harness** shows the project pin map where supported. Click a line or select a net to highlight J1 and every corresponding axis terminal. Check the actual board independently. Virtual signals have no physical connection.
+4. **Project ZIP** captures current diagram positions and the selected scenario. Extract the ZIP locally and open Project.ocnc to resume editing. Cycle.json and Trace.csv preserve temporary panel results. Check README.txt inside the ZIP for unavailable exports. A full project includes notes and records. Review them before sharing.
+
+This is an offline functional diagram and training replay. The PLC program remains independent. Stops act at event entry. No physical operation, safety verification or fabrication approval occurs.
 
 ## New in 2.9.0 · Cycle lab
 
@@ -209,7 +218,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 67 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 70 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

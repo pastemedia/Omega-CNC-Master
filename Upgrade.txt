@@ -1,5 +1,9 @@
-Omega CNC Studio 2.9.0
+Omega CNC Studio 3.0.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.0 or later for Machine studio diagrams. Apply layout and save.
+Extract project ZIP archives and open Project.ocnc. Temporary overrides
+and stops remain in the exported trace. Keep project notes private.
 
 Use 2.9 or later to retain Cycle lab blocks. Apply cycle before saving.
 Save a separate Cycle JSON report for temporary faults and sweep results.

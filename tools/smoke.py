@@ -883,5 +883,51 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.cycleLab[2].ms===200")
+ p.evaluate("key=>edit(saved.find(row=>row.key===key).p.id,key)",router_key)
+ click('Machine studio')
+ assert p.locator('#eng_art [data-node]').count()>=8
+ p.locator('#eng_select').select_option(index=1)
+ p.locator('#eng_x').fill('310');p.locator('#eng_x').press('Tab')
+ p.locator('#eng_y').fill(p.evaluate("String(sceneNodes(job.cycleLab||labRecipe(job.id)).parts[0].y)"))
+ p.locator('#eng_y').press('Tab')
+ assert p.locator('#eng_zip').is_disabled()
+ click('Reset layout')
+ n=p.locator('#eng_art [data-node="0"]')
+ n.scroll_into_view_if_needed()
+ box=n.bounding_box()
+ x,y=box['x']+box['width']/2,box['y']+box['height']/2
+ p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+28,y+16,steps=6);p.mouse.up()
+ assert int(p.locator('#eng_x').input_value())>310
+ click('Step event')
+ assert 'Load' in p.locator('#eng_status').inner_text()
+ click('Open guard')
+ assert 'Guard opened' in p.locator('#eng_status').inner_text()
+ assert p.locator('#eng_play').is_disabled()
+ click('Rewind')
+ p.locator('[data-input="Stock present"]').select_option('Off')
+ click('Step event');click('Step event')
+ assert 'timeout' in p.locator('#eng_status').inner_text()
+ p.locator('[data-input="Stock present"]').select_option('Block setting')
+ p.locator('#eng_net').select_option('GND')
+ assert 'J2.' in p.locator('#eng_term').inner_text()
+ p.locator('#eng_svg path').first.dispatch_event('click')
+ assert 'J1.1 ' in p.locator('#eng_term').inner_text()
+ click('Play')
+ p.wait_for_function("Number(document.querySelector('#eng_seek').value)>0")
+ click('Pause')
+ click('Rewind')
+ for i in range(5):click('Step event')
+ with p.expect_download() as pack30:click('Project ZIP')
+ import json,zipfile
+ with zipfile.ZipFile(pack30.value.path()) as z:
+  assert z.testzip() is None
+  assert 'Wiring.svg' in z.namelist()
+  proj30=json.loads(z.read('Project.ocnc'))['project']
+  assert proj30['diagram'][0]['x']>310
+  assert json.loads(z.read('Cycle.json'))['run']['count']==2
+ click('Apply layout')
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.diagram[0].x>310")
  assert not errors
  print('Browser tests passed')

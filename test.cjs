@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -866,5 +866,29 @@ const project29=validate({...defaults(id29),cycleLab:example29})
 assert.deepEqual(archiveProjects(projectArchive([{p:project29}]))[0].cycleLab,example29)
 assert.deepEqual(compileCycle(project29),compileCycle(defaults(id29)))
 assert(reviewProject(project29).rows.some(r=>r.name==='Cycle lab'&&r.status==='Checked'))
+for(const t of library){
+ const blocks=labRecipe(t.id),diagram=sceneLayout(blocks)
+ assert.deepEqual(sceneConflicts(diagram),[],t.id)
+ const p=validate({...defaults(t.id),diagram:diagram.parts})
+ assert.equal(sceneRun(p).count,2)
+ assert.equal(sceneRun(p,{'Stock present':false}).reason,'Stock present timeout')
+}
+const studio30=validate({...project29,diagram:sceneNodes(example29).parts})
+const stop30=sceneRun(studio30,{}, {step:18,fault:'Guard opened'})
+assert.equal(sceneFrame(studio30,stop30,17).output,'')
+assert.equal(sceneFrame(studio30,run29,17).output,'Glue')
+assert.equal(sceneFrame(studio30,run29,run29.trace.length).output,'')
+assert.equal(sceneFrame(studio30,run29,run29.trace.length).count,2)
+assert.deepEqual(archiveProjects(projectArchive([{p:studio30}]))[0].diagram,studio30.diagram)
+assert.throws(()=>validate({...studio30,diagram:[{name:'Cycle controller',x:Infinity,y:0}]}))
+assert.throws(()=>validate({...studio30,diagram:[studio30.diagram[0],studio30.diagram[0]]}))
+const conflict30=structuredClone(studio30)
+Object.assign(conflict30.diagram[1],{x:310,y:conflict30.diagram[0].y})
+assert.throws(()=>engineeringFiles(conflict30),/overlaps/)
+const files30=engineeringFiles(project27)
+assert.deepEqual(validate(JSON.parse(files30['Project.ocnc']).project),project27)
+assert(files30['Chip-plan.json']&&files30['Harness.csv']&&files30['Wiring.svg'])
+assert(engineeringFiles(p25)['Carrier.kicad_pcb'])
+assert(engineeringZip(files30).size>1000)
 console.log('OK')
 `)
