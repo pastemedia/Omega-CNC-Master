@@ -271,6 +271,10 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Visual programming','Choose a generic GRBL router, LinuxCNC XYZ router or GRBL laser job. Enter stock, measured travel, feed ceiling and tool width. In CAM choose Visual program. Add blocks, place their starts or centres by clicking the stock and move the slider to inspect the code.','Keep in project updates the unsaved project. Save the project to retain the blocks. This is a separate one-sheet simulation. CAM layout operations and costs do not include these blocks.'],
+ ['Inspect a firmware file','In Electronics & firmware choose the board, then Inspect firmware file. Supported profiles check Intel HEX records or RP2040 UF2 blocks and flash address ranges. Bootloader sizes are assumptions. Only the separate isolated ATmega328P diagnostic wizard can write its built-in tests.'],
+ ['Repeatability and calibration','In Equipment record open Axis calibration. Compare 3–20 measurements from the same direction. Excess spread suppresses the proposed scale correction. Check mechanics and repeat independently before changing settings.'],
+
  ['Program a drill array','Open Set up CNC, select Router and enter usable XYZ limits. Choose Drill array. Set the measured drill diameter, columns, rows and centre pitches. Review the hole coordinates in CAM. The margin starts at the top left of the hole outlines. Each plunge uses the selected depth per pass.'],
  ['Prepare a GRBL motherboard','For an XYZ router with the Uno R3 profile, choose Electronics & firmware → GRBL motherboard setup. Enter the drive data and verify motor and home direction on each axis. Paste a saved GRBL report to compare. Apply updates the project only. Save the project to retain the worksheet.','The profile assumes standard Grbl 1.1 variable spindle and a 16 MHz build. It does not change clock fuses, install GRBL or configure hardware. Check the independent emergency stop and guards with a qualified technician.'],
  ['Inspect a fresh ATmega328P','Under Electronics & firmware choose Inspect or test fresh chip. Use a separate regulated test fixture and a trusted AVRDUDE installation on Windows. Inspect first. The LED and switch indicator tests are alternative images for a blank chip. Disconnect machine wiring and switches during ISP. Power off before changing connections. These tests do not verify a safety circuit.'],
@@ -292,13 +296,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 1.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 1.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 1.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

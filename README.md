@@ -1,10 +1,24 @@
-# Omega CNC Studio | 1.3.0 · Offline planning
+# Omega CNC Studio | 1.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v1.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 1.4.0 · Visual CNC programming
+
+1. Start with **Set up CNC** and enter the machine limits and stock. Choose GRBL 1.1 XYZ or LinuxCNC XYZ for a supported router, or GRBL 1.1 XY for a laser. Open **CAM → Visual program**.
+2. Add up to 60 blocks. A rectangle starts at its lower-left corner. A circle uses centre and radius, with 64 straight segments. A line has two endpoints. Router drilling uses the current tool at a single point. Enter coordinates in millimetres or click the preview to place the selected block. Use Earlier, Later, Duplicate and Remove to edit the order.
+3. The orange marker follows the move slider. Green paths are programmed feeds and dashed lines connect operations. Check the Z value and code for each pass. Router depths are positive distances below the top surface. Blocks inherit the project's maximum depth, stepdown, clearance, tool and exclusion zone. Rejected moves block export.
+4. **Download simulation** saves a tool-off text program. Keep it away from physical equipment. **Keep in project** commits the blocks to the editor. Save the project to retain them in the .ocnc file. Closing the dialog discards unkept edits. Reopen Visual program to view them. This independent single-sheet simulation does not replace CAD or the CAM layout and does not enter costing. Older releases may discard the new fields when saving.
+5. **Equipment record → Axis calibration** compares 3–20 measurements in the same direction. If spread exceeds the entered tolerance, check mechanics and measurement technique before changing calibration. The report makes no hardware changes.
+
+### Firmware and motherboard review
+
+Nano Classic (ATmega328P) and Pico W join the controller designer. Their logic pin profiles do not imply an electrical or firmware match. **Electronics & firmware → Inspect firmware file** checks AVR Intel HEX for Uno R3, Nano Classic and Mega 2560, or RP2040-family UF2 for Pico and Pico W. The file stays local. No firmware is installed by the inspector.
+
+HEX checks cover record types 00, 01, 02 and 04, checksums, overlaps and address ranges. Bootloader warnings assume 512, 2048 and 8192 bytes respectively. Bootloader size depends on the actual fuses and installation. UF2 checks expect 256-byte aligned flash payloads with the RP2040 family flag and a complete, unique block sequence in a 2 MiB flash range. Other valid formats may be rejected. These checks cannot identify an exact target model or establish authenticity, wiring, clock or runtime compatibility.
 
 ## New in 1.3.0 · CNC programming and board setup
 
@@ -46,7 +60,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search seventeen offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search twenty offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

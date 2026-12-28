@@ -1,5 +1,8 @@
-Omega CNC Studio 1.3.0
+Omega CNC Studio 1.4.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 1.4 or later to retain visual program blocks and new board profiles.
+Keep a backup before opening projects in earlier versions.
 
 Before upgrading
 Save work and close all instances. In versions before RC1, export important

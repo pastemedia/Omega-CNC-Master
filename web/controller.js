@@ -1,6 +1,8 @@
 // Logic-only breakout studies. No physical I/O or programming transport.
 const pinNames=(prefix,values)=>values.map(n=>prefix+n)
 const platforms={
+ 'Nano Classic · ATmega328P':['Nano Classic',5,[...pinNames('D',[2,3,4,5,6,7,8,9,10,11,12]),...pinNames('A',[0,1,2,3,4,5])]],
+ 'Pico W':['Pico W',3.3,pinNames('GP',Array.from({length:23},(_,i)=>i))],
  'Uno R3 · ATmega328P':['Uno R3',5,[...pinNames('D',[2,3,4,5,6,7,8,9,10,11,12]),...pinNames('A',[0,1,2,3,4,5])]],
  'Mega 2560':['Mega 2560 R3',5,pinNames('D',Array.from({length:32},(_,i)=>22+i))],
  ESP32:['ESP32-WROOM-32 DevKitC',3.3,pinNames('GPIO',[4,13,14,16,17,18,19,21,22,23,25,26,27,32,33,34,35,36,39])],

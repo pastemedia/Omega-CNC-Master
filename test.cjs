@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,200)
@@ -431,5 +431,34 @@ assert(worksheet13.includes('Conflict')&&worksheet13.includes('negative mask · 
 assert.throws(()=>setupReport(setup13,['$100=1','$100=2'].join(String.fromCharCode(10))))
 assert(switchTestHex().endsWith(':00000001FF'+String.fromCharCode(10)))
 assert.throws(()=>checkStock({...defaults('PRT-003'),model:'Heidelberg Speedmaster SX 52-4'}),/published/)
+const block14={kind:'Rectangle',x:15,y:15,w:30,h:25,feed:150,depth:1}
+const ops14=['Rectangle','Line','Circle','Drill'].map(kind=>({...block14,kind,x:40,y:40,w:10}))
+const sample14=blockProgram(router12.p,ops14)
+assert.equal(sample14.moves.filter(a=>a.z===-1&&!a.fast).length,73)
+assert.equal(sample14.code.split('(Block ').length,5)
+assert.deepEqual(validate({...router12.p,programBlocks:ops14}).programBlocks,ops14)
+assert.throws(()=>blockProgram(router12.p,[{...block14,x:94}]),/Block 1/)
+assert.throws(()=>blockProgram(router12.p,[{...block14,depth:2}]),/depth/)
+assert.throws(()=>blockProgram(router12.p,[{...block14,feed:9999}]),/feed/)
+assert.throws(()=>blockProgram({...router12.p,keepX:20,keepY:0,keepW:2,keepH:80},[block14]),/zone/)
+assert.throws(()=>cleanBlocks(router12.p,Array(61).fill(block14)))
+const l14=firstProgram({...first12,id:'LAS-001',controller:'GRBL 1.1',axes:first12.axes.slice(0,2)}).p
+assert(!blockProgram(l14,[block14]).code.includes(' Z'))
+assert.throws(()=>blockProgram(l14,[ops14.at(-1)]))
+assert(blockProgram({...router12.p,controller:'LinuxCNC XYZ'},[block14]).code.endsWith('M30'))
+assert.equal(measurementReview(80,100,[99,99,99],.01).suggested,80.808)
+assert(measurementReview(80,100,[98,99,99],.05).unstable)
+assert.equal(measurementReview(80,100,[100,100,100],.05).suggested,null)
+assert.throws(()=>measurementReview(80,100,[0,0,0],.01))
+const image14=Buffer.from(switchTestHex())
+assert.equal(imageReview(unoTarget,image14).size,22)
+assert.throws(()=>imageReview(unoTarget,Buffer.from(switchTestHex().replace(':10',':20'))))
+assert.throws(()=>imageReview(unoTarget,Buffer.from(switchTestHex().repeat(2))))
+assert.throws(()=>imageReview(unoTarget,Buffer.from(':01800000017E'+String.fromCharCode(10)+':00000001FF')),/outside/)
+const uf14=Buffer.alloc(512)
+for(const [k,v] of [[0,0x0a324655],[4,0x9e5d5157],[8,8192],[12,0x10000000],[16,256],[24,1],[28,0xe48bff56],[508,0x0ab16f30]])uf14.writeUInt32LE(v,k)
+assert.equal(imageReview('Pico W',uf14).size,256)
+uf14.writeUInt32LE(0,28)
+assert.throws(()=>imageReview('RP2040',uf14))
 console.log('OK')
 `)
