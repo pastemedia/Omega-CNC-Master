@@ -2,7 +2,7 @@
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
-## Setup assistant
+## Machine assistant
 
 Deterministic review of applied project data. Simulated axis faults cannot detect real wiring conditions. The assistant highlights recorded safety issues, controller conflicts, missing commissioning readings and maintenance reminders. It cannot detect unreported hazards or certify a machine. Applied inspections can become outdated after configuration changes. Review their original scope before using the exported history.
 

@@ -8,7 +8,7 @@ Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases
 
 ## New in 5.3.0 · Machine setup and troubleshooting
 
-Open **Setup assistant** from any project or the Guided build dashboard. The assistant uses rules and applied project records. Save changes in each tool before returning to the assistant.
+Open **Machine assistant** from any project or the Guided build dashboard. The assistant uses rules and applied project records. Save changes in each tool before returning to the assistant.
 
 1. Start with **Equipment** and record the machine name, board revision, controller and working limits. Follow the numbered path for the selected equipment. **Pin assignments** compares standard AVR GRBL signals on matching targets. A pin match covers the logical map only. Consult OEM documentation for external controllers.
 2. Filter the follow-up list. **Hold** flags recorded guard or emergency-stop issues. **Review** identifies conflicts, outdated evidence and service concerns. **Missing** shows incomplete records. Open the named tool beside a finding to review it. Keep equipment isolated until a qualified technician independently verifies safety.

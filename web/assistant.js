@@ -116,7 +116,7 @@ function assistTable(columns,rows){
 }
 function assistView(){
  return `<div id="asStudio">
- <div class="asBanner"><div><small>SETUP ASSISTANT &nbsp; / &nbsp; OFFLINE REVIEW</small>
+ <div class="asBanner"><div><small>MACHINE ASSISTANT &nbsp; / &nbsp; OFFLINE REVIEW</small>
  <h2>${esc(job.machineModel||job.name)}</h2><span>${esc(job.board)} · ${esc(job.controller)} · ${esc(job.revision||'Revision missing')}</span></div>
  <div class="row"><button onclick="buildGo()">Guided build</button><button id="asExport">Export setup ZIP</button></div></div>
  <div class="asGrid"><div>

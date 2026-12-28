@@ -23,7 +23,7 @@ with sync_playwright() as w:
   p.locator('#mb_'+key).fill(str(n))
  click('Review wiring')
  p.locator('#wireApply').click()
- click('Setup assistant')
+ click('Machine assistant')
  assert p.locator('#asPath button').count()>=8
  assert p.locator('.asBanner button').evaluate_all(r'''buttons=>buttons.every(b=>{
   const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((total,v,i)=>{
@@ -64,7 +64,7 @@ with sync_playwright() as w:
   assert len(json.loads(z.read('Service.json'))['faults'])==1
  p.locator('.asItem button').first.click()
  assert p.evaluate('tab')==30
- click('Setup assistant')
+ click('Machine assistant')
  assert 'Guard inspection outstanding' in p.inner_text('#asEvidence')
  assert not errors,errors
  print('Assistant routing, fault guidance, virtual trials, maintenance and export passed')
