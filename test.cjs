@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -772,5 +772,38 @@ assert(carrierBOM(design(p26)).includes('Wire350'))
 assert(!studySVG(design(p26),r26,'B.Cu').includes(' · F.Cu'))
 p26.carrier.parts[3].pattern=3
 assert.throws(()=>validate(p26))
+assert.deepEqual(Object.keys(boardPaths).sort(),Object.keys(chipProfiles).sort())
+const plan27={...blankPlan(),form:'Fresh chip',probe:'AVR ISP',rail:'External regulated supply',source:'Crystal',reset:'External reset network',voltage:'5',reference:'5',clock:'16',expected:'16'}
+const setup27=validate({...p24,revision:'R3',firmware:'test-1'})
+const line27=String.fromCharCode(10)
+const rows27=programmingPlan(setup27,plan27).registers
+assert.equal(rows27.length,16)
+plan27.settings=rows27.map(v=>v.id+'='+v.planned).join(line27)
+assert.deepEqual(programmingPlan(setup27,plan27).issues,[])
+for(const delta of [{probe:'AVR serial bootloader'},{reference:'3.3'},{expected:'8'},{clock:'20',expected:'20'},{settings:''},{source:'Internal oscillator'}])
+ assert(programmingPlan(setup27,{...plan27,...delta}).issues.length)
+assert.throws(()=>cleanPlan({...plan27,form:'unknown'}))
+assert.throws(()=>compareRegisters('$3=1'+line27+'$3=0',{}))
+assert.equal(compareRegisters('$3=0',{'$3':1})[0].state,'Different')
+const prep27={...prep18,plan:plan27}
+prep27.key=prepKey(setup27,prep27)
+const project27=validate({...setup27,preparation:prep27})
+assert.equal(prepAudit(project27,prep27).done,3)
+assert.equal(prepAudit(project27,{...prep27,plan:{...plan27,clock:'8'}}).done,0)
+assert.notEqual(guideKey(project27),guideKey(setup27))
+assert.deepEqual(archiveProjects(projectArchive([{p:project27}]))[0].preparation.plan,plan27)
+assert(guideReport(project27).includes('AVR ISP'))
+assert(!JSON.stringify(machineFile(project27)).includes('External reset network'))
+assert(compareImages(unoTarget,image14,image14).match)
+const hex27=(...lines)=>Buffer.from([...lines,':00000001FF'].join(line27))
+const a27=':0100000001FE',b27=':0100010002FC'
+assert(compareImages(unoTarget,hex27(a27,b27),hex27(b27,a27)).match)
+assert.equal(compareImages(unoTarget,hex27(a27),hex27(b27)).extra,1)
+assert.equal(compareImages(unoTarget,hex27(a27),hex27(b27)).missing,1)
+assert.equal(compareImages(unoTarget,hex27(a27),hex27(':0100000002FD')).different,1)
+uf14.writeUInt32LE(0xe48bff56,28)
+const other27=Buffer.from(uf14)
+other27[42]=255
+assert.equal(compareImages('RP2040',uf14,other27).first,10)
 console.log('OK')
 `)

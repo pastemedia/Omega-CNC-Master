@@ -180,3 +180,9 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #cb_order select{width:65%}
 #cb_status{padding:10px 0}
 @media(max-width:850px){#cbGrid{grid-template-columns:1fr}}
+
+#bp_panel[hidden],#bp_panel [hidden],#bp_start[hidden]{display:none}
+#bp_panel .fields{grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}
+#bp_summary summary{cursor:pointer;color:#08796e;font-weight:600;padding:12px 0}
+#bp_checks .spread{border-bottom:1px solid #dbe4ed;padding:9px 0}
+#bp_checks b{color:#186a67}

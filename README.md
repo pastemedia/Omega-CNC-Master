@@ -1,10 +1,19 @@
-# Omega CNC Studio | 2.6.0 · Offline planning
+# Omega CNC Studio | 2.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.7.0 · Fresh-chip wizard
+
+1. Enter the physical revision and firmware build in **Equipment record**. Choose a board in **Electronics & firmware**. Open **Chip setup → Start plan**. Choose the target condition, interface, supply, reset and clock parts. Enter nominal logic levels and the clock reference before multiplication. The choices describe a design. Confirm the actual programmer model, connector, electrical ratings, oscillator, reset and recovery requirements in manufacturer documentation.
+2. Record observed identity and signal ratings. For Uno GRBL 1.1 XYZ, complete **Axis setup** and **Driver & sensor setup**. Paste a single saved settings report into the wizard. Expand the comparison to inspect planned, missing and different settings. Extra registers are outside the comparison. The report never changes the controller.
+3. On Uno, Nano Classic and Mega use Intel HEX. On Pico and Pico W use supported RP2040 UF2 files. Select the local build first, then an independent readback in the same format. Check warnings, address differences and extra data. The comparison covers only supplied addresses. Obtain other device reports with the vendor tools.
+4. Download **Programming review JSON** and **Setup report** before leaving. Review the commissioning record, then **Apply setup** and save the project. In **Setup guide** complete virtual tests and review calibration separately. Changed plans invalidate prior records. File evidence is session-only. Plan fields and pasted settings stay in the project and are excluded from Machine JSON.
+
+No device discovery, fuse writes, firmware installation, powered commissioning or machine motion. A matching file cannot prove device identity, provenance, safe behavior or correct programming.
 
 ## New in 2.6.0 · Signal routing studies
 
@@ -182,7 +191,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 58 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 61 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

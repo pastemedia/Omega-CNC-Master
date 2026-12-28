@@ -315,6 +315,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Plan a fresh chip','In Chip setup choose Start plan and select the physical target and programmer interface. Confirm board logic levels and clock reference against the build manifest. Record the supply and reset circuit. Apply setup and save.'],
+ ['Compare firmware files','In Chip setup choose a local HEX or UF2 build on a supported target. Select an independent readback in the same format. The review compares every addressed byte and counts missing, different and extra bytes. File equality cannot verify authenticity or which device was read.'],
+ ['Review GRBL readback','Use the Uno GRBL XYZ worksheet and Driver & sensor setup. In Chip setup paste a single saved GRBL settings report. Expand the comparison and resolve differences against your records. Export Programming review JSON before leaving. No controller commands are issued.'],
  ['Select connector patterns','In Carrier layout select J1 or an axis header and choose the pad pattern. Confirm the pitch, drill, pin order and orientation against your drawing. Apply and save before changing tabs.'],
  ['Study signal routing','Choose Study routes to try both copper faces. Inspect orange front and blue back tracks. Pink dashed lines are open connections. Move connectors, change pin order or rotate them and retry. Export the track draft separately from the placement PCB.'],
  ['Review a routing draft','Export Review JSON and Connector BOM. Review missing ratings and driver findings. The generic patterns omit component bodies. Check actual footprints, track clearances, return paths, protection and mechanical fit in a dedicated CAD workflow. Do not fabricate or connect.'],
@@ -380,13 +383,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

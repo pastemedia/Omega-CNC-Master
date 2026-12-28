@@ -5,7 +5,7 @@ const imageTargets={
  RP2040:['UF2',2097152,0],
  'Pico W':['UF2',2097152,0]
 }
-function imageReview(board,bytes){
+function imageReview(board,bytes,record){
  const spec=imageTargets[board]
  if(!spec||!Object.hasOwn(imageTargets,board))throw Error('No image check for this platform')
  if(!bytes.length||bytes.length>5e6)throw Error('Use a nonempty file under 5 MB')
@@ -27,7 +27,7 @@ function imageReview(board,bytes){
    if(eof||s.length>521||!/^:(?:[a-fA-F0-9]{2}){5,}$/.test(s))bad()
    const a=s.slice(1).match(/../g).map(v=>parseInt(v,16)),[n,h,l,type]=a,offset=h*256+l
    if(n+5!==a.length||a.reduce((x,y)=>x+y,0)%256)bad()
-   if(type===0)region(base+offset,n)
+   if(type===0){region(base+offset,n);record?.(base+offset,a.slice(4,4+n))}
    else if(type===1&&!n&&!offset)eof=true
    else if((type===2||type===4)&&n===2&&!offset)base=(a[4]*256+a[5])*(type===2?16:65536)
    else bad()
@@ -42,6 +42,7 @@ function imageReview(board,bytes){
     word(8)!==0x2000||word(28)!==0xe48bff56||word(16)!==256||word(12)%256||
     word(24)!==count||word(20)>=count||numbers.has(word(20)))throw Error('Invalid RP2040 UF2 block '+(i+1)+' or unsupported format')
    numbers.add(word(20));region(word(12)-0x10000000,256)
+   record?.(word(12)-0x10000000,bytes.subarray(i*512+32,i*512+288))
   }
  }
  const warnings=[]

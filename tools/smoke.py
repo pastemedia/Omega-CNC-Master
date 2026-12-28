@@ -804,5 +804,33 @@ with sync_playwright() as w:
  click('Save project')
  p.reload()
  assert p.evaluate("saved[0].p.carrier.parts[3].enableMA===1")
+ p.evaluate("edit(saved[0].p.id,saved[0].key)")
+ click('Chip setup')
+ click('Start plan')
+ p.locator('#bp_form').select_option('Fresh chip')
+ p.locator('#bp_probe').select_option('AVR serial bootloader')
+ assert 'confirmed existing bootloader' in p.locator('#bp_summary').inner_text()
+ for k,v in dict(probe='AVR ISP',rail='External regulated supply',source='Crystal',reset='External reset network').items():
+  p.locator('#bp_'+k).select_option(v)
+ for k,v in dict(voltage='5',reference='5',clock='16',expected='16').items():
+  p.locator('#bp_'+k).fill(v)
+ p.locator('#bp_settings').fill('$3=1\n$3=2')
+ assert 'repeated GRBL' in p.locator('#bp_summary').inner_text()
+ p.locator('#bp_settings').fill('$3=2')
+ p.locator('#prep_target').select_option('Uno R3 · ATmega328P')
+ for k,v in dict(identity='1E950F',revision='R3',build='test-1',high='4.1',threshold='3',peak='5',rating='5').items():
+  p.locator('#prep_'+k).fill(v)
+ fixture=dict(name='sample.hex',mimeType='text/plain',buffer=p.evaluate('switchTestHex()').encode())
+ p.locator('#prepImage').set_input_files(fixture)
+ p.locator('#prepCopy').set_input_files(fixture)
+ p.locator('#prepResult').filter(has_text='Addressed bytes match').wait_for(state='visible')
+ with p.expect_download() as plan27:click('Programming review JSON')
+ assert '"match": true' in plan27.value.path().read_text()
+ p.locator('#prep_build').fill('changed')
+ assert p.locator('#prepResult').inner_text()==''
+ click('Apply setup')
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.preparation.plan.probe==='AVR ISP'")
  assert not errors
  print('Browser tests passed')

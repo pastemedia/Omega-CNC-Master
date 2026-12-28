@@ -1,6 +1,6 @@
 // Guide records are project-local. Derive status from the current configuration.
 function guideKey(p){
- return JSON.stringify([p.id,p.make,rackKey(p,p.expansion||emptyRack())])
+ return JSON.stringify([p.id,p.make,rackKey(p,p.expansion||emptyRack()),...(p.preparation?.plan?[cleanPlan(p.preparation.plan)]:[])])
 }
 function cleanGuide(raw){
  if(!raw||typeof raw.test!=='string'||raw.test.length>40000||!Array.isArray(raw.samples)||raw.samples.length>3)throw Error('Invalid setup guide')

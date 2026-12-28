@@ -1,4 +1,4 @@
-# Omega CNC Studio 2.6.0 engineering assessment
+# Omega CNC Studio 2.7.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
 
@@ -11,7 +11,8 @@
 | Exchange | Chromium imports a 100 × 50 mm drawing, exports layered DXF and reopens it with width and Score layer preserved | CAD export approximates curves and includes visible Guide geometry |
 | Signal carrier | Run node tools/board.cjs dist in a prepared build, then python tools/check-carrier.py dist with KiCad CLI 9. Compare 2–5 axis schematic nets, PCB pads and harness endpoints after swapping pins and moving headers. | Unconnected pads and missing Omega library warnings are expected. Placement checks use rectangles and circular keepouts. The budget uses entered loads and omits transients. |
 | Routing study | The same KiCad check compares the track draft with the reported open count and flags unexpected DRC findings. The four fixtures cover 70 branches and three pad patterns. | Fixed 0.25 mm tracks, 0.5 mm search grid, two faces, no vias. One retry prioritizes open branches. No impedance, EMI, thermal, current capacity or fabrication checks. Independent DRC is required for every layout. |
-| Persistence | The browser upgrade test loads 2.5.0 and 2.6.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Fresh-chip wizard | Test programmer and reference mismatch, malformed and duplicate register rows, calibration invalidation, reordered HEX records, extra, missing and changed bytes and UF2 differences. | Interface family checks use profile assumptions. GRBL comparison covers the Uno XYZ worksheet only. No programmer detection, physical readback, signature authentication or verified circuit design. |
+| Persistence | The browser upgrade test loads 2.6.0 and 2.7.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 
@@ -93,4 +94,4 @@ The isolated AVR LED bench wizard is a separate physical flash operation. It can
 
 ## Reproduce
 
-Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 2.5.0 Omega.html from commit 1d1c99af55d2455fc81237819edcb53d5bb7af08 to python tools/upgrade.py. The Windows release workflow records the build and packaging results.
+Run the source build and tests in README.md. To repeat the browser migration test, pass a local copy of the 2.6.0 Omega.html from commit e0c5bd60f7d326b2c99b83ca0a00bba8de2de72f to python tools/upgrade.py. The Windows release workflow records the build and packaging results.

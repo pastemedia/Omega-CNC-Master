@@ -1,5 +1,9 @@
-Omega CNC Studio 2.6.0
+Omega CNC Studio 2.7.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.7 or later to retain programming plans and saved GRBL comparisons.
+Back up projects first. Apply setup before saving. Export session-only file
+evidence separately. A file comparison cannot verify hardware or safety.
 
 Use 2.6 or later for connector patterns and ENABLE current entries.
 Machine JSON v7 retains these settings. Recalculate tracks after loading.

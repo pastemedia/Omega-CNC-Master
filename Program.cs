@@ -16,7 +16,7 @@ public static class Program
         if(smoke && !Bench.CheckFixtureGuard())return 5;
         SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
         var browser = new WebView2();
-        var window = new Window { Title="Omega CNC Studio 2.6.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
+        var window = new Window { Title="Omega CNC Studio 2.7.0", Width=1320, Height=870, MinWidth=850, MinHeight=600, Content=browser, WindowStartupLocation=WindowStartupLocation.CenterScreen };
         window.Loaded += async (_,_) =>
         {
             try
@@ -38,7 +38,7 @@ public static class Program
                 if(smoke){
                     core.NavigationCompleted+=async (_,nav)=>{
                         if(!nav.IsSuccess){app.Shutdown(2);return;}
-                        var result=await core.ExecuteScriptAsync("typeof studyRoutes==='function' && typeof carrierBudget==='function' && typeof componentReview==='function' && typeof shiftSettings==='function' && typeof linePlan==='function' && typeof finishPlan==='function' && typeof guideReport==='function' && typeof axisTrace==='function' && typeof prepAudit==='function' && typeof auditRack==='function' && typeof layoutPlan==='function' && typeof machineBuilder==='function' && typeof blockEditor==='function' && typeof imageReview==='function' && switchTestHex().includes(':00000001FF') && typeof boardSetup==='function' && cartonBlank(70,110,40,12,20,2).lines.length===13 && library.length===201 && wizardExamples.length===20 && reviewProject(wizardExamples[5]).rows.length>0 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
+                        var result=await core.ExecuteScriptAsync("typeof programmingPlan==='function' && typeof studyRoutes==='function' && typeof carrierBudget==='function' && typeof componentReview==='function' && typeof shiftSettings==='function' && typeof linePlan==='function' && typeof finishPlan==='function' && typeof guideReport==='function' && typeof axisTrace==='function' && typeof prepAudit==='function' && typeof auditRack==='function' && typeof layoutPlan==='function' && typeof machineBuilder==='function' && typeof blockEditor==='function' && typeof imageReview==='function' && switchTestHex().includes(':00000001FF') && typeof boardSetup==='function' && cartonBlank(70,110,40,12,20,2).lines.length===13 && library.length===201 && wizardExamples.length===20 && reviewProject(wizardExamples[5]).rows.length>0 && plan(defaults('PAP-001')).n===8 && document.querySelectorAll('.card').length>0");
                         app.Shutdown(result=="true"?0:3);
                     };
                 }
