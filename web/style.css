@@ -492,3 +492,25 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 .suChoice p{margin:5px 0 0}
 #suPlot svg,#suCursor{width:100%}
 @media(max-width:1000px){.suHero{padding:18px;flex-wrap:wrap}.suProgress svg{width:64px}.suProgress p{margin:0}.suProgress strong{font-size:17px}}
+#fbGrid{display:grid;grid-template-columns:minmax(355px,1fr) minmax(400px,1.25fr);gap:18px;align-items:start}
+#fbGrid .panel{margin-bottom:14px}
+#fbGrid .row{flex-wrap:wrap;gap:7px;margin:10px 0}
+#fbGrid button{padding:8px 11px;white-space:normal;overflow-wrap:anywhere}
+#fbGrid select,#fbGrid input,#fbGrid label{min-width:0;max-width:100%}
+#fbGrid .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fbGrid .fbWide{grid-column:1/-1}
+#fbGrid #fbPause{width:17px}
+#fbGrid .fbRow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,36px);gap:5px;margin:6px 0}
+#fbList .fbRow button:first-child{justify-content:flex-start;text-align:left;border-left:5px solid #29bca7}
+#fbPalette button{font-size:12px;background:#e4f4f2;color:#075952}
+#fbScreen{background:#102c41;color:white;padding:18px;border-radius:12px;margin-top:12px;font-variant-numeric:tabular-nums}
+#fbScreen p{color:#c0d6e7}
+.fbBank{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:7px 0}
+.fbBank span{background:#24495e;color:#bed5e0;text-align:center;padding:7px 0;border-radius:6px}
+.fbBank .fbOn{color:#0b3533;background:#74efd0;font-weight:700}
+.fbAxis{display:grid;grid-template-columns:22px 1fr 78px;gap:10px;align-items:center;margin:13px 0}
+.fbAxis progress,#fbRange{width:100%;accent-color:#28b89e}
+#fbScreen .spread b{overflow-wrap:anywhere}
+#fbSource{max-height:300px;overflow:auto}
+@media(max-width:1060px){#fbGrid{grid-template-columns:minmax(0,1fr)}}
+#fbGraph svg{width:100%;display:block;margin-top:10px}

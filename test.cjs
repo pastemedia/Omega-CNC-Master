@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1614,6 +1614,58 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert(files['Dashboard/Diagnostics.csv'].includes('STEP'))
   assert(files['Dashboard/Virtual-trials.csv'].includes('following error'))
   assert(files['Index.csv'].includes('Machine.ocnc'))
+ }
+}
+{
+ const cp=require('node:child_process')
+ for(const [i,board] of Object.keys(platforms).entries()){
+  const p=validate({...defaults('CNC-002'),board,controller:'Unspecified'})
+  const draft=fbExample(p)
+  draft.calls.push(0,1)
+  const m=fbCompile(p,draft)
+  assert.equal(m.steps.length,8)
+  assert.equal(m.tests.length,49)
+  assert(m.tests.every(t=>t.pass))
+  const frames=fbTrace(m)
+  assert.equal(frames.filter(t=>t.breakpoint).length,2)
+  assert.equal(frames.at(-1).stage,8)
+  assert.equal(frames.at(-1).label,'Process / Return')
+  assert.equal(frames.at(-1).state,2)
+  assert(frames.at(-1).position.every(x=>x===0))
+  const fault=fbTrace(m,2,1)
+  assert.equal(fault.at(-1).q,0)
+  assert.equal(fault.at(-1).state,4)
+  assert(fault.at(-1).position[0]<5)
+  const project=validate({...p,blockStudio:draft,sequenceCore:m.sequence})
+  assert(!fbStale(project))
+  assert(fbStale({...project,sequenceCore:scExample(p)}))
+  const files=fbFiles(p,draft)
+  assert.equal(!!files['Target/build.c'],!!ebTargets[board])
+  if(process.env.OMEGA_EMBED){
+   const dir=process.env.OMEGA_EMBED+'/blocks'+i
+   fs.mkdirSync(dir,{recursive:true})
+   const run=(program,args,input)=>cp.execFileSync(program,args,{cwd:dir,input,encoding:'utf8'})
+   for(const path of ['controller.c','verify.c'])fs.writeFileSync(dir+'/'+path,files[path])
+   run('cc',['-std=c99','-Wall','-Wextra','-Werror','verify.c','-o','verify'])
+   run('./verify',[],files['vectors.txt'])
+   if(m.recipe){
+    fs.writeFileSync(dir+'/build.c',files['Target/build.c'])
+    if(m.recipe.target)fs.writeFileSync(dir+'/analysis.ld',files['Target/analysis.ld'])
+    run(mtTool(board)+'-gcc',mtArguments(m.recipe))
+    project.embedded={...m.recipe.config,elf:fs.readFileSync(dir+'/build.elf').toString('base64')}
+    const usage=fbCompile(project,draft).memory
+    assert(usage?.fit)
+    fs.writeFileSync(dir+'/Usage.json',JSON.stringify(usage,null,2))
+    const changed=structuredClone(draft)
+    changed.functions[0].blocks[0].out=6
+    assert.equal(fbCompile(project,changed).memory,null)
+   }
+  }
+  assert.throws(()=>fbCompile(p,{...draft,calls:[0],timing:{...draft.timing,repeat:2}}),/Return/)
+  assert.throws(()=>fbClean({...draft,calls:[-1]}))
+  assert.throws(()=>fbCompile(p,{...draft,calls:[0,1,0,1,0,1,0,1,0]}),/16-stage/)
+  draft.functions[0].blocks[0].out=7
+  assert.equal(fbCompile(p,draft).sequence.steps[4].out,7)
  }
 }
 console.log('OK')

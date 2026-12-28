@@ -1,12 +1,24 @@
-# Omega CNC Studio | 5.0.0 · Offline planning
+# Omega CNC Studio | 5.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.0.0 · Machine development dashboard
+## New in 5.1.0 · Firmware blocks
+
+Open **Firmware blocks** from a controller project or Guided build. Start with the example or use **Copy sequence** to convert the applied sequence into one routine of timed relay blocks. Save existing work before loading another draft.
+
+1. Select a routine and edit its blocks. Each block waits for a stable sensor signal on I0–I7, then holds one virtual output on Q0–Q7. Motor, actuator and relay blocks use a timed hold. A coordinated move computes the hold from the synchronized travel profile and rounds up to a scan boundary. XYZ use mm and AB use degrees.
+2. Choose **+ Routine** to create a definition and **+ Call** to insert it into the call order. Reordering or editing a definition changes every call. Unused routines stay in the project. Remove all calls before deleting a routine.
+3. Select **Break on activation**, then **Next breakpoint**. The marker stops at the first active scan. Choose a scenario and injection stage, then step through the trace. Each plot scales to the maximum simulated position of that axis.
+4. **Apply blocks** updates the project's Sequence firmware stages after confirmation if an existing sequence changes. Save the project. Direct sequence edits can make the block study outdated. Review both drafts before reapplying.
+5. **Block project ZIP** includes the editable block data, expanded call map, selected trace, generated C99 and host verification vectors. The Target folder appears for compatible embedded build profiles. Use **Apply and open build** for compiler diagnostics and ELF inspection. PIC and Teensy support host replay only.
+
+Only virtual output timing and input checks are generated in C. Positions and breakpoints are viewer features. The generated projects have no physical motion driver or hardware interlocks. Never flash them.
+
+## 5.0.0 · Machine development dashboard
 
 Start **Guided machine build** from the library or **Guided build** in an existing project. The dashboard groups tasks by machine, electronics, programming and verification. Select a group or search the plan. **Diagnostics** opens findings in the relevant tools. The percentage counts recorded and simulated tasks only.
 

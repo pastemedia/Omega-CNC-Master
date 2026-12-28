@@ -68,7 +68,7 @@ function suiteDraft(project,options){
 function suiteGroup(tab){
  if([3,0,14,17,18,19].includes(tab))return 'Machine'
  if([32,37,38,15,16,2].includes(tab))return 'Electronics'
- if([28,34,35,31,12,26].includes(tab))return 'Programming'
+ if([28,39,34,35,31,12,26].includes(tab))return 'Programming'
  return 'Verification'
 }
 function suiteFindings(p,rows){

@@ -1,5 +1,5 @@
 // Persist navigation and operator notes only. Recompute evidence on every review.
-const buildTabs=[3,14,27,32,38,37,15,16,28,34,35,17,31,36,18,29,19,26,12,30,2,0]
+const buildTabs=[3,14,27,32,38,37,15,16,28,39,34,35,17,31,36,18,29,19,26,12,30,2,0]
 function cleanBuild(v){
  if(!v||!buildTabs.includes(v.step)||typeof v.notes!=='string'||v.notes.length>3000)throw Error('Invalid guided build')
  return {step:v.step,notes:v.notes}
@@ -69,6 +69,12 @@ function buildReview(p){
    if(!p.fwScript.targets.includes(p.board))return ['Outdated','Add '+p.board+' to the simulation targets.']
    fwFiles(p,p.fwScript)
    return ['Simulated',p.fwScript.blocks.length+' diagnostic blocks · no device writes']
+  })
+  add(39,'Firmware blocks','Arrange reusable routines and inspect their scan traces.',()=>{
+   if(!p.blockStudio)return
+   if(fbStale(p))return ['Outdated','Review the block program and reapply it to the current sequence.']
+   const m=fbCompile(p,p.blockStudio)
+   return inspect(m.tests.filter(t=>!t.pass),m.v.functions.length+' routines · '+m.steps.length+' stages · '+m.tests.length+' virtual checks')
   })
   add(34,'Sequence firmware','Set the scan timing, program stages and test virtual faults.',()=>{
    if(!p.sequenceCore)return
@@ -154,6 +160,7 @@ function buildFiles(project){
  if(p.cabinet)include('Cabinet',()=>cabFiles(p,p.cabinet))
  if(p.digitalTwin)include('Twin',()=>dtFiles(p,p.digitalTwin))
  if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
+ if(p.blockStudio)include('Blocks',()=>{if(fbStale(p))throw Error('Reapply the block program before export.');return fbFiles(p,p.blockStudio)})
  if(p.sequenceCore)include('Controller',()=>scFiles(p,p.sequenceCore))
  if(p.motionLab)include('Motion',()=>mlFiles(p,p.motionLab))
  if(p.acceptance)include('Commissioning',()=>acFiles(acReview(p,p.acceptance)))
@@ -173,7 +180,7 @@ function buildFiles(project){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 5.0.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 5.1.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

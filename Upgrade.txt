@@ -1,7 +1,7 @@
-Omega CNC Studio 5.0.0
+Omega CNC Studio 5.1.0
 Windows 10/11 x64 - offline planning and simulation
 
-Back up projects before upgrading. Open Guided build for the development dashboard.
+Use 5.1 or later to preserve reusable block programs. Back up projects before upgrading. Open Guided build for the development dashboard.
 Use 4.9 or later for routed motherboard studies.
 Use 4.8 or later to preserve fresh-chip design studies.
 Use 4.7 or later to preserve Board studio routing preferences.
@@ -92,7 +92,7 @@ Import finishing setup JSON through New CNC machine. Save full .ocnc files
 before upgrades to retain custom project logic and notes.
 
 Use 2.0 or later for guide measurements and virtual commissioning records.
-Back up projects before upgrading. Open Setup guide in a supported project
+Use 5.1 or later to preserve reusable block programs. Back up projects before upgrading. Open Setup guide in a supported project
 to continue. Printable reports include private notes and service history.
 
 Use 1.9 or later for LinuxCNC XYZ worksheets and format 4 Machine JSON.
