@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1804,6 +1804,36 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(mbFiles(p)['Integrated/Integrated.kicad_pcb'])
  assert.throws(()=>ibClean({...v,efficiency:0}))
  assert.throws(()=>ibReview({...p,board:'ESP32'},v))
+}
+{
+ const p=mbDraft(defaults('CNC-002')),v=ibDefault(p)
+ const r=ibReview(p,v),pads=fabPads(r),before=JSON.stringify(r.parts)
+ const plan=fabPlace(r)
+ assert(plan.after<=plan.before)
+ assert.equal(JSON.stringify(r.parts),before)
+ v.placements=[{ref:'C1',x:r.parts.find(t=>t.ref==='C1').x,y:r.parts.find(t=>t.ref==='C1').y}]
+ assert(!fabPlace(ibReview(p,v)).changes.some(t=>t.ref==='C1'))
+ for(const layers of [2,4]){
+  const c=fabClean({...fabDefaults,layers,planes:true})
+  const m=fabCompare(pads,v.width,v.height,c,false)
+  assert.equal(m.gaps,0)
+  assert(m.route.paths.length)
+  const files=fabFiles(r,c,m)
+  const pcb=files['Integrated.kicad_pcb']
+  assert(pcb.includes('(segment '))
+  assert.equal(pcb.includes('In1.Cu'),layers===4)
+  assert(pcb.includes('(zone '))
+  assert.deepEqual(ibClean({...v,routing:c}).routing,c)
+  const broken=copperAudit(pads,fabJobs(pads).map(j=>j.net),{paths:[],vias:[]},c.gap)
+  assert(broken.open.includes('GND'))
+ }
+ assert(fabWidth(fabDefaults,true)>fabWidth(fabDefaults))
+ assert(fabWidth({...fabDefaults,amps:2})>fabWidth(fabDefaults))
+ for(const x of [{foil:0},{amps:-1},{layers:3},{gap:NaN},{power:.2},{rise:0}])assert.throws(()=>fabClean({...fabDefaults,...x}))
+ const crossing={paths:['A','B'].map((net,i)=>({net,width:.3,layer:'F.Cu',xy:i?[[1,0],[1,2]]:[[0,1],[2,1]]})),vias:[]}
+ assert(copperAudit([],[],crossing,.2).issues.length)
+ crossing.paths[1].layer='B.Cu'
+ assert(!copperAudit([],[],crossing,.2).issues.length)
 }
 console.log('OK')
 `)

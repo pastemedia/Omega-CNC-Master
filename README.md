@@ -1,12 +1,25 @@
-# Omega CNC Studio | 5.5.0 · Offline planning
+# Omega CNC Studio | 5.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.5.0 · Integrated CNC Motherboard Engineering Studio
+## New in 5.6.0 · Advanced PCB Routing and Manufacturing Preparation Studio
+
+Open **Board studio → Integrated motherboard → PCB routing** on an ATmega328P DIP-28 or PIC16F887 DIP-40 study. Resolve board conflicts before routing. The original integrated design remains available as an unrouted export.
+
+1. Choose two or four copper layers. Enter signal width, power width, minimum clearance, design current, copper thickness and allowable temperature rise. The IPC-2221 empirical estimate compares inner and outer widths for one entered current. Separately check shared rail current, voltage drop, copper temperature, vias, returns and actual stack-up.
+2. Optionally propose GND and VCC areas. The ZIP includes unfilled KiCad zone outlines on the back and front faces or inner layers 1 and 2. Isolated input designs require manually defined boundaries and omit zones. Refill zones and check connectivity, spacing and return paths in KiCad.
+3. **Optimize placement** tries equal-size body swaps within each functional group to reduce the sum of net bounding-box half-perimeters. Manual positions stay fixed. Compare the result with **Undo**. A shorter estimate cannot guarantee better routing.
+4. **Route board** searches a 0.5 mm grid using orthogonal tracks and 0.8 mm through vias with 0.4 mm drills. Compare local-first and power-first orders. A failed local trial triggers another order prioritizing the open nets. Results rank spacing findings, open nets, failed branches and length with a 5 mm penalty per via. Rule edits invalidate previous results and rerun an active study. **Stop** cancels the background search.
+5. Inspect a layer or net, then open **Net connectivity**. An independent geometry pass groups connected pads and checks spacing before zone fill. Open nets may remain. A spacing failure excludes trial copper from the KiCad export.
+6. **Export routing ZIP** saves the trial, a printable Preparation.html report, the SVG preview, drill and placement review tables, layer and net lengths, settings and connectivity evidence. Open Integrated.kicad_pro after extracting all files. **Keep settings & placement** returns to the integrated draft. Use motherboard draft, apply design and save the project. Export the routing ZIP separately to retain the exact copper trial.
+
+All exports are engineering studies. Generic symbols and footprints, isolation, electrical performance, mechanical fit, stack-up and final manufacturing checks require independent verification. Do not fabricate or connect the trial.
+
+## 5.5.0 · Integrated CNC Motherboard Engineering Studio
 
 Open **Board studio → Integrated motherboard**. Choose Uno R3 or Nano Classic for a bare ATmega328P DIP-28 study, or PIC for PIC16F887 DIP-40. The controller profile supplies logical pin names. Verify the actual package and firmware separately. Other targets retain the module workflow.
 

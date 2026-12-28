@@ -59,6 +59,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/boardstudio.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/customboard.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/integrated.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/fabrication.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fresh.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
@@ -156,7 +157,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 5.5.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 5.6.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -170,9 +171,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v5.5.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 5.5.0 — Offline planning" \
-            --notes "Integrated DIP motherboard studies, regulator and isolation checks, serial and SPI interfaces, editable placement and KiCad review exports. Back up projects before upgrading. Use 5.5 or later to retain integrated studies. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v5.5.0 --dir check
+          gh release create v5.6.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 5.6.0 — Offline planning" \
+            --notes "Integrated board routing with two or four layers, copper spacing checks, plane studies and manufacturing preparation reports. Back up projects before upgrading. Use 5.6 or later to retain routing preferences. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v5.6.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

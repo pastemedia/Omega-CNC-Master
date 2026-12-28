@@ -21,7 +21,7 @@ function ibDefault(p){
   field:24,vf:1.2,resistor:4700,wattage:.25,ctr:50,ledMax:10,pull:10000,clock:p.board==='PIC'?8:16,cap:22,placements:[]}
 }
 function ibClean(v){
- const out={}
+ const out=v?.routing===undefined?{}:{routing:fabClean(v.routing)}
  for(const [k,choices] of Object.entries(ibOptions)){
   if(!choices.includes(v?.[k]))throw Error('Check '+k+' selection.')
   out[k]=v[k]
@@ -239,7 +239,7 @@ function ibStudio(p,accept){
  const v=structuredClone(p.boardStudio.integrated||ibDefault(p))
  const sections=['Processor & buses','Power','Inputs & drives','Footprints']
  let selected='U1',trace='X_STEP',page=0,r,drag=null
- box.innerHTML='<div class="cbTop"><div><small>INTEGRATED MOTHERBOARD &nbsp; / &nbsp; DESIGN STUDY</small><h2>'+chipProfiles[p.board][0]+' · '+freshPackages[p.board]+' · '+p.axes+' axes</h2></div><div class="row"><button id="ibClose">Cancel</button><button id="ibZip">Study ZIP</button><button id="ibUse">Use motherboard draft</button></div></div>'+
+ box.innerHTML='<div class="cbTop"><div><small>INTEGRATED MOTHERBOARD &nbsp; / &nbsp; DESIGN STUDY</small><h2>'+chipProfiles[p.board][0]+' · '+freshPackages[p.board]+' · '+p.axes+' axes</h2></div><div class="row"><button id="ibRoute">PCB routing</button><button id="ibClose">Cancel</button><button id="ibZip">Study ZIP</button><button id="ibUse">Use motherboard draft</button></div></div>'+
  '<div class="row" id="ibTabs"></div><div class="ibGrid"><div class="panel"><div id="ibFields"></div><p id="ibMessage" role="status"></p></div>'+
  '<div class="panel"><div class="spread"><strong id="ibSize"></strong><label>Highlight net <select id="ibNet"></select></label></div><div id="ibBoard"></div><small>Drag a body to move it. Dashed lines show logical connections. All footprints are provisional.</small><div id="ibMetrics"></div></div></div>'+
  '<div id="ibResults" class="panel" role="status"></div><p>'+ibScope+' Update driver types and pulse timing in Board studio under Modules.</p>'
@@ -303,14 +303,17 @@ function ibStudio(p,accept){
     el('X').value=body.x;el('Y').value=body.y
    }
    el('Results').innerHTML='<h3>'+r.errors.length+' conflicts · '+r.notes.length+' review notes</h3>'+r.errors.map(x=>'<p class="mbError">'+esc(x)+'</p>').join('')+'<ul>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
-   el('Use').disabled=!!r.errors.length;el('Zip').disabled=false
+   el('Route').disabled=el('Use').disabled=!!r.errors.length;el('Zip').disabled=false
    el('Zip').textContent=r.errors.length?'Findings ZIP':'Study ZIP'
   }catch(e){
    el('Message').textContent=e.message;el('Results').textContent='Resolve invalid input before exporting.'
    el('Board').innerHTML=el('Metrics').innerHTML=''
-   el('Use').disabled=el('Zip').disabled=true
+   el('Route').disabled=el('Use').disabled=el('Zip').disabled=true
   }
  }
+ el('Route').onclick=()=>safe(()=>fabStudio(p,r,next=>{
+  Object.assign(v,next);panel();review()
+ }))
  el('Close').onclick=close
  el('Net').onchange=e=>{trace=e.target.value;review()}
  const board=el('Board')

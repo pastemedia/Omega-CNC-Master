@@ -112,8 +112,8 @@ function motherCopper(r){
  return lines.join('\n')
 }
 // Rebuild electrical islands from exported geometry independently of search success.
-function motherAudit(pads,nets,route,r){
- const objects=[],issues=[],rows=[],power=[],probe=[]
+function copperAudit(pads,nets,route,minimum=.2){
+ const objects=[],issues=[],rows=[],power=[]
  const add=(ref,net,a,b,radius,layer='',square=false)=>{
   const obj={ref,net,a,b,radius,layer,square}
   obj.parent=obj
@@ -124,7 +124,7 @@ function motherAudit(pads,nets,route,r){
  let length=0
  for(const path of route.paths)for(let i=1;i<path.xy.length;i++){
   const a=path.xy[i-1],b=path.xy[i]
-  add('track',path.net,a,b,.125,path.layer)
+  add('track',path.net,a,b,(path.width??.25)/2,path.layer)
   length+=Math.hypot(a[0]-b[0],a[1]-b[1])
  }
  function root(a){while(a.parent!==a)a=a.parent;return a}
@@ -145,7 +145,7 @@ function motherAudit(pads,nets,route,r){
    if(gap<=1e-8)root(a).parent=root(b)
   }else{
    minGap=Math.min(minGap,gap)
-   if(gap<.2-1e-8)issues.push(a.net+' and '+b.net+' violate the 0.2 mm copper screen.')
+   if(gap<minimum-1e-8)issues.push(a.net+' and '+b.net+' violate the '+minimum+' mm copper screen.')
   }
  }
  const open=[]
@@ -157,7 +157,11 @@ function motherAudit(pads,nets,route,r){
   if(count!==1){open.push(net);issues.push(net+' has '+count+' separate pad groups.')}
   if(net==='VCC'||net==='GND')power.push(row)
  }
- const bypass=[]
+ return {issues:[...new Set(issues)],rows,open,power,minGap,length}
+}
+function motherAudit(pads,nets,route,r){
+ const {issues,rows,open,power,minGap,length}=copperAudit(pads,nets,route)
+ const bypass=[],probe=[]
  const lookup=ref=>pads.find(a=>a.ref===ref)
  const avr=r.pins.length===28
  for(const [i,pin] of (avr?[7,20]:[11,32]).entries()){
