@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -828,5 +828,43 @@ assert.equal(changed28.grblSetup.rows[0].accel,45)
 assert(restoreReview({...project27,revision:'R4'},backup28).blocks.includes('Different revision'))
 assert(restoreReview({...project27,firmware:''},backup28).blocks.includes('Missing firmware'))
 assert.throws(()=>restoreReview(project27,{...backup28,hardware:{}}))
+for(const t of library){
+ const blocks=labRecipe(t.id),demo=labProgram(t.id,blocks),sim=labRun(demo)
+ assert.equal(sim.count,2,t.id)
+ assert.equal(sim.reason,'')
+ assert.equal(labRun(labProgram(t.id,labFromSequence(defaults(t.id)))).reason,'')
+ const audit=labAudit(demo)
+ assert(audit.total>=32&&audit.total===audit.stopped)
+}
+const id29='PKG-007',example29=labRecipe(id29),program29=labProgram(id29,example29),run29=labRun(program29)
+assert.equal(run29.trace.filter(v=>v.op==='Fold').length,2)
+const glue29=run29.trace.filter(v=>v.op==='Glue')[1]
+for(const fault of ['Guard opened','Stop requested','Jam','Opposite level']){
+ const stop=labRun(program29,{step:glue29.step,fault})
+ assert.equal(stop.count,1)
+ assert.equal(stop.elapsed,glue29.start)
+ assert.equal(stop.trace.at(-1).output,'')
+ assert.equal(stop.trace.at(-1).block,glue29.block)
+ assert(stop.reason)
+}
+const wait29={...labBlock('Wait for sensor'),ms:500,timeout:500}
+const simulate29=rows=>labRun(labProgram(id29,rows))
+assert.equal(simulate29([wait29]).reason,'')
+assert.equal(simulate29([{...wait29,ms:501}]).elapsed,500)
+assert(simulate29([{...wait29,ms:501}]).reason)
+assert(simulate29([{...wait29,observed:false}]).reason)
+const conditional29=['Repeat','If sensor','Repeat','Count','End repeat','End if','End repeat'].map(op=>labBlock(op))
+assert.equal(simulate29(conditional29).count,4)
+conditional29[1].expected=false
+assert.equal(simulate29(conditional29).count,0)
+assert.equal(labRun(labProgram(id29,conditional29),{step:2,fault:'Opposite level'}).count,2)
+for(const ops of [['Fold','End if'],['Repeat','If sensor','End repeat'],['If sensor'],['Print']])assert.throws(()=>simulate29(ops.map(op=>labBlock(op))))
+assert.throws(()=>simulate29([{...labBlock('Repeat'),times:1000},labBlock('Count'),labBlock('End repeat')]))
+assert.throws(()=>simulate29([{...wait29,timeout:0}]))
+assert.throws(()=>simulate29([{...wait29,sensor:'<html>'}]))
+const project29=validate({...defaults(id29),cycleLab:example29})
+assert.deepEqual(archiveProjects(projectArchive([{p:project29}]))[0].cycleLab,example29)
+assert.deepEqual(compileCycle(project29),compileCycle(defaults(id29)))
+assert(reviewProject(project29).rows.some(r=>r.name==='Cycle lab'&&r.status==='Checked'))
 console.log('OK')
 `)

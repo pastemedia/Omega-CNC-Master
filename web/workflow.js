@@ -83,6 +83,11 @@ function reviewProject(p){
   if(events.some(x=>x.fault||x.op==='Stop'))throw Error('Stop or timeout in the virtual sequence')
   return events.length+' simulated events · '+events.at(-1).elapsed+' ms programmed waits'
  })
+ if(p.cycleLab)test('Cycle lab',23,()=>{
+  const r=labRun(labProgram(p.id,p.cycleLab))
+  if(r.reason)throw Error('Virtual stop at block '+r.trace.at(-1).block+' · '+r.reason)
+  return r.trace.length+' events · '+r.elapsed+' ms · '+r.count+' counted in simulation'
+ })
  if(p.line)test('Production line',19,()=>lineSummary(linePlan(p.line)))
  if(p.finish){
   test('Finishing setup',18,()=>{
@@ -315,6 +320,9 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Build a virtual cycle','Open Cycle lab. Choose the machine example or copy Sequence. Select a block and insert another after it. Pair Repeat with End repeat and If sensor with End if. Each block has independent simulated readings. Apply cycle and save the project.'],
+ ['Trace a sensor timeout','Choose Wait for sensor. Enter response time and timeout in milliseconds. A response at the deadline counts. Change the simulated level or delay the response past the deadline to stop. Use the trace slider to review the last successful event.'],
+ ['Inject a cycle fault','Choose an event number and guard, stop, jam or opposite level. Test all interlocks checks reachable baseline actions and waits at entry. Export Cycle JSON to keep the selected run and sweep. Trace CSV contains only the selected run. No safety functions are tested on hardware.'],
  ['Build controller settings','In Firmware builder adjust the axis rates, acceleration and direction after completing Axis setup. Review pulse rates and download the parameter CSV. Apply configuration and save the project. No firmware is installed.'],
  ['Compare a parameter backup','Use Back up parameters to capture a machine definition. Compare backup lists differences against your draft. Review the identity fields and download a restored setup copy separately. Job geometry, calibration and PLC logic stay outside the backup.'],
  ['Diagnose recorded limits','Check the I/O map and record the idle and triggered logic levels for each limit from prior observations. Compare the state with the expected active level. Export Diagnostic JSON before leaving or editing the map.'],
@@ -386,13 +394,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 2.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 2.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 2.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const el=$('#saveState')

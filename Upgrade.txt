@@ -1,5 +1,9 @@
-Omega CNC Studio 2.8.0
+Omega CNC Studio 2.9.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 2.9 or later to retain Cycle lab blocks. Apply cycle before saving.
+Save a separate Cycle JSON report for temporary faults and sweep results.
+The lab uses virtual inputs and leaves the CAM sequence unchanged.
 
 Use 2.8 for the firmware builder and machine backup comparison.
 Download temporary input diagnostics before leaving the tab. Keep your

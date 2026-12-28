@@ -1,10 +1,20 @@
-# Omega CNC Studio | 2.8.0 · Offline planning
+# Omega CNC Studio | 2.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v2.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 2.9.0 · Cycle lab
+
+1. Open **Cycle lab** on a catalog machine. Start with its two-pass example or **Copy sequence**. Copying takes a snapshot of the operations, repeat count, delay and sensor settings. New action durations and input names are illustrative. The original CAM sequence and PLC logic stay unchanged.
+2. Select a block to edit its input, duration, response time or repeat count. Insert after the selected block, move, duplicate or remove it. Match Repeat and If sensor with the corresponding end blocks. Limits are 60 blocks and 1,000 executed events.
+3. Compare the required and simulated levels. An action with a missing permit stops before its virtual output turns on. A wait times out when its level differs or its response exceeds the deadline. A failed condition skips the enclosed branch. All readings are per block and repeat on subsequent passes.
+4. Select a trace event or use the slider. Inject a guard, jam, stop or opposite level by **event number** to target one pass. **Test all interlocks** runs four separate faults at each completed action and wait on the baseline path. It excludes skipped branches and any blocks past a stop.
+5. Export **Cycle JSON** for the current run and any fault sweep, or **Trace CSV** for the current trace. **Apply cycle** and **Save project** retain the blocks. Fault injections and sweep results are temporary. Project review checks the saved baseline.
+
+The lab is an offline discrete-event study. Inputs are sampled at block entry, without mid-action interrupts, real sensors, safety-rated interlocks or equipment control. Timings are training assumptions.
 
 ## New in 2.8.0 · Firmware builder and parameter backups
 
@@ -199,7 +209,7 @@ This release covers offline planning and simulation. Install Edge WebView2 for t
 
 ## Changes in RC2
 
-Use **Manual** in the header to search 64 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
+Use **Manual** in the header to search 67 offline tutorials or download a text copy. The editor shows whether a project is new, saved or has unsaved changes. See [Engineering assessment](READINESS.md) for audit findings, test boundaries and outstanding hardware work.
 
 **Equipment record → Equipment presets** stores machine identity, board revision, firmware, drives, travel, feed ceiling and manual reference locally. Only projects with the same template ID offer a saved preset. Applying a preset checks the sheet envelope and current contour feed. It leaves project geometry, controller assignments and CAM post unchanged. Verify the selected physical machine independently. Applied fields are saved with the project. The separate local preset list is excluded from backups.
 

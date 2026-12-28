@@ -55,6 +55,7 @@ function validate(p){
  if(p.boardReview!==undefined)r.boardReview=checkedNotes(p.boardReview)
  if(p.layoutPlan!==undefined)r.layoutPlan=cleanLayout(p.layoutPlan)
  if(p.serviceLog!==undefined)r.serviceLog=cleanLog(p.serviceLog)
+ if(p.cycleLab!==undefined)r.cycleLab=labProgram(p.id,p.cycleLab).blocks
  if(p.programBlocks!==undefined)r.programBlocks=cleanBlocks(r,p.programBlocks)
  if(p.grblSetup!==undefined&&r.board===unoTarget&&r.axes===3&&mill(r))r.grblSetup=cleanSetup(p.grblSetup)
  if(r.model&&!refs.some(([id,n])=>id===r.id&&n===r.model))throw Error('Unknown model')
