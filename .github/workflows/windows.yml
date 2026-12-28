@@ -39,18 +39,27 @@ jobs:
           avr-ld -m avr5 -Ttext=0 -o dist/switch.elf dist/switch.o
           avr-objcopy -O binary -j .text dist/switch.elf dist/switch.bin
           node tools/check-switch.cjs dist/switch.bin
+          OMEGA_AVR=dist node test.cjs
+          for source in dist/home*.S; do
+            base="${source%.S}"
+            avr-as -mmcu=atmega328p -o "$base.o" "$source"
+            avr-ld -m avr5 -Ttext=0 -o "$base.elf" "$base.o"
+            avr-objcopy -O binary -j .text "$base.elf" "$base.bin"
+            cmp "$base.bin" "$base.expected"
+          done
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/homing.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/smoke.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cell.py
 
-      - name: Load 3.2.0 for browser profile migration checks
+      - name: Load 3.3.0 for browser profile migration checks
         uses: actions/checkout@v4
         with:
-          ref: 7b1973827c31219b8ee17d5588560d4ffbae8b89
+          ref: 3ca505f30000608c2232e56a036f22b7f0ed22cb
           path: previous-rc
           persist-credentials: false
           sparse-checkout: Omega.html
           sparse-checkout-cone-mode: false
-      - name: Check 3.2.0 projects, drafts, backups and CAD exchange
+      - name: Check 3.3.0 projects, drafts, backups and CAD exchange
         run: OMEGA_CHROME="$(command -v google-chrome)" python tools/upgrade.py previous-rc/Omega.html
 
   windows:
@@ -118,7 +127,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 3.3.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 3.4.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -132,9 +141,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v3.3.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 3.3.0 — Offline planning" \
-            --notes "Visual station builder, virtual PLC networks, transfer timing, fault playback and board review. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
-          gh release download v3.3.0 --dir check
+          gh release create v3.4.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 3.4.0 — Offline planning" \
+            --notes "Controller wizard, virtual homing checks and an isolated ATmega328P limit indicator compiler. Drafts only. Do not fabricate or connect. Use dedicated isolated blank fixtures only. No motion firmware installation. Bench capture is receive-only and opening a port may reset the device. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. No commissioned machine control or certified hardware."
+          gh release download v3.4.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

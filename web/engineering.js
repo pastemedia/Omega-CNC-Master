@@ -93,6 +93,7 @@ function engineeringFiles(project,levels={},fault=null){
   catch(e){omitted.push(name+' · '+e.message)}
  }
  files['Project.ocnc']=json({version:7,project:p})
+ if(p.homing&&Object.hasOwn(platforms,p.board))include('Homing.json',()=>homeFiles(p)['Homing.json'])
  if(p.cell)include('Station-trace.json',()=>cellReport(p))
  include('Motion-review.json',()=>rigReport(rigPlan(p,p.rig,levels,fault)))
  files['Station.svg']=sceneSVG(layout,sceneFrame(p,run,run.trace.length))
@@ -120,7 +121,7 @@ function engineeringFiles(project,levels={},fault=null){
    include('Connectors.csv',()=>carrierBOM(checkedDesign(p)))
   }
  }else omitted.push('Controller and harness files · choose a supported microcontroller.')
- files['README.txt']=['Omega CNC Studio 3.3.0 · '+p.id+' · '+p.name,
+ files['README.txt']=['Omega CNC Studio 3.4.0 · '+p.id+' · '+p.name,
  'Open Project.ocnc to resume. Includes saved project records and notes. Keep private.',
  'Training only. No machine control, firmware installation or fabrication authorization.',
  'Station.svg is a virtual diagram. Cycle.json includes temporary panel inputs and any stop scenario.',

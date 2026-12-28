@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0]
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -970,5 +970,63 @@ const scan33=newScan()
 Object.assign(scan33.bits,{I0:true,I1:true,I4:true,I5:true})
 scanPLC(cellLogic(c33),scan33)
 assert(plcCoils.every(k=>!scan33.bits[k]))
+for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(const limitType of switchTypes){
+ const p={...defaults('CNC-002'),board,axes,limitType}
+ p.homing=homeDefaults(p)
+ assert.deepEqual(validate(p).homing,p.homing)
+ const result=homeReview(p)
+ assert.equal(result.issues.length,0)
+ for(const runs of result.tests){
+  assert.equal(runs[0].trace.at(-1).position,-8)
+  assert.equal(runs[0].trace.at(-1).ms,6400)
+  assert(runs[0].complete&&runs.slice(1).every(run=>!run.complete))
+ }
+ assert(!homeFiles(p)['Indicator.hex'])
+ if(![unoTarget,'Nano Classic · ATmega328P'].includes(board)){
+  assert.throws(()=>limitBuild(p))
+  continue
+ }
+ // Exercise all three AVR input registers and every input combination.
+ if(board===unoTarget){
+  const limits=['D2','D9','A0','A1','A2'].slice(0,axes)
+  p.ioMap=design(p).pool.filter(k=>!limits.includes(k)).slice(0,2*axes+1).concat(limits)
+ }
+ const pins=design(p).axes.map(a=>design(p).map[a+'_LIMIT'])
+ const build=limitBuild(p),bytes=[]
+ imageReview(board,new TextEncoder().encode(build.hex),(_,data)=>bytes.push(...data))
+ if(process.env.OMEGA_AVR&&board===unoTarget){
+  const file=process.env.OMEGA_AVR+'/home'+axes+switchTypes.indexOf(limitType)
+  fs.writeFileSync(file+'.S',build.asm)
+  fs.writeFileSync(file+'.expected',Buffer.from(bytes))
+ }
+ const op=at=>bytes[2*at]+256*bytes[2*at+1]
+ assert.equal(op(0),0x9a25)
+ for(let mask=0;mask<1<<axes;mask++){
+  let pc=1,led=null
+  for(let step=0;step<30;step++){
+   const word=op(pc++)
+   if((word&0xf000)===0xc000)pc+=(word<<20)>>20
+   else if(word===0x982d||word===0x9a2d)led=word===0x9a2d
+   else{
+    const address=word>>3&31,bit=word&7
+    const pin=({3:'D'+(8+bit),6:'A'+bit,9:'D'+bit})[address]
+    assert(pins.includes(pin))
+    assert([0x99,0x9b].includes(word>>8))
+    if(!!(mask&(1<<pins.indexOf(pin)))===(word>>8===0x9b))pc++
+   }
+   if(pc===1)break
+  }
+  assert.equal(pc,1)
+  assert.equal(led,limitType==='Normally closed'?mask!==0:mask!==(1<<axes)-1)
+ }
+}
+{
+ const p=defaults('CNC-002')
+ p.homing=homeDefaults(p)
+ p.homing[1].budget=1
+ assert.throws(()=>limitBuild(p),/budget/)
+ p.homing[1].latch=400
+ assert.throws(()=>validate(p),/slower/)
+}
 console.log('OK')
 `)

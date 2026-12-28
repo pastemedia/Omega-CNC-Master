@@ -1,5 +1,9 @@
-Omega CNC Studio 3.3.0
+Omega CNC Studio 3.4.0
 Windows 10/11 x64 - offline planning and simulation
+
+Use 3.4 or later to preserve virtual homing settings. Board or axis
+count changes reset the homing exercise. Save a copy before edits.
+The optional ATmega328P indicator is for an isolated blank fixture.
 
 Use 3.3 or later to retain Machine builder stations. Older projects
 start with an unsaved example. Save a copy before copying networks

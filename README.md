@@ -1,12 +1,20 @@
-# Omega CNC Studio | 3.3.0 · Offline planning
+# Omega CNC Studio | 3.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v3.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 3.3.0 · Machine builder
+## New in 3.4.0 · Controller wizard
+
+Choose a controller board in **Electronics & firmware**, then open **Controller wizard**. The nine supported profiles share the existing J1 harness, drive and switch settings. Choose a pin to swap connections on editable profiles. For the standard AVR GRBL map use Restore profile pins. Change drive and contact in Axis setup when a motion worksheet is applied.
+
+Each axis has its own virtual switch distance, direction, seek speed, latch speed, clearance and search budget. Try an active input at startup, absent contact, failed release, missed latch or a stop during seek. Positions are relative to the starting point. The simulation assumes instantaneous transitions and constant speed and does not write homing registers. **Apply setup** and save before leaving. Changing drive type or contact resets component prices. Recheck the electrical ratings, chip and motherboard reviews.
+
+**Review ZIP** includes the harness, serial simulation sketch, setup notes and virtual traces. On Uno R3 and Nano Classic only, **Compile indicator ZIP** also builds ATmega328P assembly and Intel HEX for an isolated blank test fixture. The reset entry is at zero. Use external bias on every input. The only output is PB5 for a current-limited LED indicating any active input. There is no debounce or safety logic. Keep all machine loads disconnected. A read-back comparison checks exact supplied addresses and bytes, including extra data. It cannot identify the physical part. No programmer transport, fuse editing or motion firmware is included.
+
+## 3.3.0 · Machine builder
 
 Open **Machine builder** in any project. Start with the template operations, then add, remove or reorder stations. Each of two to four stations has a sensor, an actuator, a transfer motor and a selection input. Drag the components on the 2D diagram or enter their coordinates. The numbered tabs set processing order independently of placement. Resolve overlaps and duplicate tags before applying.
 

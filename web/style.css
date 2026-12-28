@@ -262,3 +262,19 @@ dialog:has(#axisStudy){width:min(820px,95%)}
 #ceMap g{cursor:grab}
 #ceStatus{display:block;margin:12px 0;color:#125c58}
 @media(max-width:1050px){.cellGrid{grid-template-columns:1fr}}
+
+.hwGrid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin:12px 0}
+.hwGrid .panel{min-width:0}
+.hwGrid .fields,#hwPins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hwGrid :is(input,select){min-width:0;padding:8px;width:100%}
+#hwPins label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;background:#edf4f6;border-radius:6px;padding:5px 8px;font-size:12px}
+#hwPins select{width:44%;padding:6px}
+#hwTrace table{margin-top:14px;width:100%;font-variant-numeric:tabular-nums}
+#hwResult{background:#e3f5ef;padding:12px;border-radius:8px;color:#105847}
+#hwResult.hwWarn{background:#fff0d6;color:#883705}
+#hwBench[hidden],#hwFile[hidden]{display:none}
+@media(max-width:1040px){.hwGrid{grid-template-columns:1fr}}
+#hwPins label.hwSelected{background:#d5f3ee;color:#075f58;box-shadow:inset 3px 0 #078879}
+#hwTrace :is(th,td){text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+#hwTrace :is(th,td):first-child{text-align:left}
+#hwTrace tr:last-child td{background:#f1f6fa}
