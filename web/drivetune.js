@@ -12,7 +12,7 @@ const dvtFields={
 }
 function dvtDefault(p){
  const setup=p[axisMode(p)]
- return {rows:Array.from({length:p.axes},(_,i)=>{
+ return {bench:benchDefault(p.axes),rows:Array.from({length:p.axes},(_,i)=>{
   const a=setup?.rows[i],kind=dvtMotors[Math.max(0,driveTypes.indexOf(setup?.drive||p.driverType))]
   const travel=[p.travelX,p.travelY,p.travelZ][i]||100
   const base={kind,mechanism:'Screw',vertical:false,steps:200,micro:8,pulses:10000,counts:10000,lag:2,error:.25,
@@ -30,7 +30,7 @@ function dvtDefault(p){
 }
 function dvtClean(v){
  if(!Array.isArray(v?.rows)||v.rows.length<2||v.rows.length>5)throw Error('Use 2–5 linear drive rows.')
- return {rows:v.rows.map((a,i)=>{
+ return {bench:benchClean(v.bench,v.rows.length),rows:v.rows.map((a,i)=>{
   if(!dvtMotors.includes(a?.kind)||!['Belt','Screw'].includes(a.mechanism)||typeof a.vertical!=='boolean')throw Error('Check motor, orientation and transmission.')
   const row={kind:a.kind,mechanism:a.mechanism,vertical:a.vertical}
   for(const [k,[name,min,max,whole]] of Object.entries(dvtFields)){
@@ -88,7 +88,8 @@ function dvtRun(p,v,fault=-1){
   if(peak>a.error)warn('Following error exceeds limit.')
   return {name,ceiling,maxAccel,pitch,scale,rpm,hz,torque,resolution,peak,sample,feed:a.distance*speed*60,acceleration:a.distance*acc}
  })
- return {axes,total,ramp,issues}
+ const bench=benchRun(p,v,axes)
+ return {axes,total,ramp,bench,issues:[...issues,...bench.issues]}
 }
 const dvtNum=n=>n===null?'—':String(+n.toPrecision(6))
 function dvtCompare(p,v,fault){
@@ -104,19 +105,22 @@ function dvtFiles(p,v,run,fault){
   rows.push([t,axis.name,x.target,x.command,x.feedback??'',x.error??''])
  }
  return {
+  ...benchFiles(v,run),
   'Drives.json':JSON.stringify({format:'Omega drives 1',study:v},null,2),
   'Move.csv':csvTable(rows),
   'Comparison.csv':csvTable([['Feed setting %','Axis','Total s','Peak feed mm/min','Sampled peak error mm'],...dvtCompare(p,v,fault).flatMap(q=>q.run.axes.map(a=>[q.percent,a.name,q.run.total,a.feed,a.resolution?a.peak:'']))]),
   'Sizing.csv':csvTable([['Axis','mm per motor rev','Pulses/mm','Configured rpm','Configured Hz','Estimated N m','Move mm/min','Move mm/s^2','Encoder mm/count','Peak error mm'],...run.axes.map(a=>[a.name,a.pitch,a.scale,a.rpm,a.hz,a.torque,a.feed,a.acceleration,a.resolution??'',a.resolution?a.peak:''])]),
-  'Review.txt':['Virtual linear study only. No device settings written.','Encoder freeze · '+(fault<0?'None':'XYZAB'[fault]),'Move seconds · '+run.total,...run.issues,
+  'Review.txt':['Virtual drive study only. No device settings written.',benchScope,'Reference scaling assumes 0 to maximum Hz across the full signal range. Verify vendor parameters, motor cooling, braking and speed limits independently.',
+   'Encoder freeze · '+(fault<0?'None':'XYZAB'[fault]),'Move seconds · '+run.total,...run.issues,
    'Estimates use entered limits, opposing force, positive lift and rotor inertia. Check real torque curves, braking, friction, resonance and all safety limits independently.'].join('\n')
  }
 }
 function dvtView(){
  return `<section class="panel" id="dvtHome">
  <div class="spread"><h2>Motion drives</h2><div class="row"><button id="dvtReload">Reload project axes</button><button id="dvtImport">Import study</button><button id="dvtApply" class="primary">Apply study</button><button id="dvtZip">Export ZIP</button></div></div>
- <p>Offline sizing for linear axes · No controller settings change. Verify example values against the motor and driver datasheets.</p>
- <div id="dvtAxes" class="row"></div>
+ <p>Offline axis and spindle sizing · No controller settings change. Verify example values against the motor and driver datasheets.</p>
+ <div class="spread"><div id="dvtAxes" class="row"></div><div class="row"><button id="dvtMotion" class="primary">Axis sizing</button><button id="dvtBench">Motor &amp; VFD</button></div></div>
+ <div id="dvtStudy">${benchView()}</div><div id="dvtLinear">
  <div id="dvtDesk"><div>
  <h3>Motor and driver</h3><div class="dvtGrid">
  <label>Motor<select id="dvtKind"></select></label><label>Transmission<select id="dvtMechanism"><option>Screw</option><option>Belt</option></select></label>
@@ -134,7 +138,7 @@ function dvtView(){
  <p id="dvtExplain"></p></div></div>
  <div id="dvtTable"></div>
  <div id="dvtCompare"><h3>Feed comparison</h3><p id="dvtLimits"></p><div id="dvtTrials"></div></div>
- <p id="dvtInfo" role="status"></p>
+ </div><p id="dvtInfo" role="status"></p>
  <p>Set a stroke to zero to leave that axis stationary. Torque uses the configured acceleration, opposing load and motor inertia. Enter torque available at speed. Feedback models a fixed delay and encoder rounding. Confirm hardware limits, braking and vertical load retention independently.</p>
  </section>`
 }
@@ -143,6 +147,17 @@ function startDriveTune(){
  let draft=structuredClone(job.driveStudy||dvtDefault(job)),selected=0,run,timer
  const input=k=>root.querySelector('[data-dvt="'+k+'"]')
  const current=()=>draft.rows[selected]
+ const bench=benchBind(el,()=>draft,()=>selected,changed)
+ el('Motion').onclick=()=>switchView(false)
+ el('Bench').onclick=()=>switchView(true)
+ function switchView(active){
+  el('Study').hidden=!active
+  el('Linear').hidden=active
+  el('Bench').className=active?'primary':''
+  el('Motion').className=active?'':'primary'
+  render()
+ }
+ el('Study').hidden=true
  el('Kind').replaceChildren(...dvtMotors.map(k=>new Option(k,k)))
  el('Fields').innerHTML=[['Drive and feedback','steps micro pulses counts lag error rpm hz'],['Transmission and load','lead pitch teeth ratio eff mass force inertia torque'],['Test move','distance rate accel']].map(([name,fields])=>'<h3>'+name+'</h3><div class="dvtGrid">'+fields.split(' ').map(k=>{
   const [label,min,max,whole]=dvtFields[k]
@@ -169,6 +184,7 @@ function startDriveTune(){
   try{run=dvtRun(job,draft,fault)}
   catch(e){run=null;el('Status').textContent=e.message;el('Status').className='dvtAlert'}
   el('Zip').disabled=el('Apply').disabled=el('Test').hidden=el('Compare').hidden=!run
+  bench.draw(run,el('Status').textContent)
   if(!run){
    for(const k of ['Metrics','Table','Explain'])el(k).textContent=''
    return
@@ -196,6 +212,7 @@ function startDriveTune(){
  }
  function select(i){
   selected=i
+  bench.sync()
   const r=current()
   el('Kind').value=r.kind;el('Mechanism').value=r.mechanism;el('Vertical').value=+r.vertical
   for(const k of Object.keys(dvtFields))input(k).value=r[k]
@@ -211,14 +228,14 @@ function startDriveTune(){
   select(0)
  }
  function changed(){el('Info').textContent='Draft changed. Apply the study and save the project to keep it.';render()}
- for(const k of Object.keys(dvtFields))input(k).oninput=()=>{current()[k]=input(k).valueAsNumber;changed()}
+ for(const k of Object.keys(dvtFields))input(k).oninput=()=>{current()[k]=input(k).valueAsNumber;bench.clearTravel();changed()}
  for(const [k,prop] of [['Kind','kind'],['Mechanism','mechanism'],['Vertical','vertical']])el(k).onchange=()=>{
   if(Object.keys(dvtFields).some(n=>!input(n).validity.valid||!Number.isFinite(current()[n]))){
    el(k).value=k==='Vertical'?+current().vertical:current()[prop]
    el('Info').textContent='Correct the invalid axis settings before changing the drive type.'
    return
   }
-  current()[prop]=k==='Vertical'?el(k).value==='1':el(k).value;changed()
+  bench.clearTravel();current()[prop]=k==='Vertical'?el(k).value==='1':el(k).value;changed()
  }
  el('Seek').oninput=()=>{stop();position()}
  el('Fault').onchange=render

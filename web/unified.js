@@ -163,6 +163,7 @@ function buildFiles(project,extra={}){
  if(p.boardStudio)include('Board',()=>mbFiles(p))
  if(p.fwScript&&p.fwScript.targets.includes(p.board))include('Simulation',()=>fwFiles(p,p.fwScript))
  if(p.fresh)include('Fresh',()=>freshFiles(p,p.fresh))
+ if(p.driveStudy)include('Motion drives',()=>dvtFiles(p,p.driveStudy,dvtRun(p,p.driveStudy),-1))
  if(p.cabinet)include('Cabinet',()=>cabFiles(p,p.cabinet))
  if(p.rehearsal)include('Rehearsal',()=>fdrFiles(p,p.rehearsal,{}))
  if(p.pinBridge)include('Controller IO',()=>pbrFiles(p,p.pinBridge))
@@ -198,7 +199,7 @@ function buildFiles(project,extra={}){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.2.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.3.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

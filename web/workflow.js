@@ -387,6 +387,7 @@ const lessons=[
  ['Firmware parameters','Select GRBL, FluidNC or Marlin. Review the motor, gearing, feed limits, homing and switch settings for each axis. Use Save revision before changing a draft. Compare with a saved revision or a compatible diagnostics snapshot. Export the ZIP and review the generated fragments. Apply the draft and save the project to retain changes. The editor never sends settings to a controller.'],
  ['Controller diagnostics','Open a single device log or load a training example. Name the reported settings and choose Keep snapshot. Compare a later log or inspect another saved snapshot. Save the project and export a report. USB identifiers are hints. Opening a port may reset a board. Listen only on isolated fixtures with machinery disconnected.'],
  ['Commissioning suite','Review each phase and open a task to correct its settings. Add missing studies to prepare a virtual test. For the feeder demo, switch I0 and I1 on, step 500 ms, open X2.1 and step again. Compare field response with the PLC, panel and bus. Export the machine ZIP before saving. Record notes separately. No physical operation is authorized.'],
+ ['Motor and VFD','Open Motion drives. Select the motor and encoder in Axis sizing. Choose Motor & VFD to compare pulse formats and torque reserve. Pulse servo adds a step response model. Include spindle to compare nameplate limits and reference scaling. Enter independent readings, apply the study and save the project. No hardware settings change.'],
  ['Motion drives','Select an axis and set its motor, transmission, load and feed limits. Use decoded counts per motor revolution for encoder feedback. Scrub the move or freeze an encoder to inspect following error. Compare lower feeds, then export the study ZIP. Apply and save to keep the study. The simulation does not write to a drive.'],
  ['Machine I/O','Use Map project ladder to suggest a field map, or try the sheet feeder. Select a signal path to edit the interface, tag, load or drive assignment. Enable I0 and I1 and step 500 ms. Open X2.1 and step again. Compare the PLC request with the field response. Export the study before editing. Apply the map and save the project. Virtual signals only.'],
  ['Modbus studio','Select RTU or TCP and check the planned endpoint. Use zero-based register offsets. In the feeder demo enable I0 and I1, then poll five times to see Q0 turn on. Choose a simulated fault and poll again. Inspect a request and reply. Export the session before changing the map. Apply the map and save the project to retain settings. All exchanges are offline.'],
@@ -505,13 +506,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 8.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 8.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

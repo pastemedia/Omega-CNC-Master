@@ -1060,3 +1060,14 @@ dialog:has(#indHome){width:min(1140px,96%);max-height:96vh}
 .dcSheet{overflow:auto;max-height:780px}
 #cabCanvas .dcSheet svg{width:100%;height:auto;max-height:none;min-width:710px;touch-action:auto}
 .dcSheet + h3 + .cabTable{max-height:720px;margin-bottom:12px}
+.benchGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.benchGrid>div{min-width:0}
+#dvtBenchStatus{padding:10px 14px;background:#e6f5f1;color:#146b62;border-radius:8px}
+#dvtBenchStatus.dvtAlert{color:#903519;background:#fff0e6}
+.benchChart{background:#132f49;color:white;padding:14px;border-radius:10px;margin:12px 0}
+.benchChart svg{display:block;width:100%}
+#dvtStudy .asScroll{margin:10px 0}
+#dvtStudy input,#dvtStudy select{min-width:0}
+@media(max-width:1060px){.benchGrid{grid-template-columns:1fr}}
+#dvtStudy .spread label.row{display:flex;flex-direction:row;align-items:center;gap:6px}
+#dvtStudy input[type=checkbox]{width:auto}

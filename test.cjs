@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2586,6 +2586,44 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  for(const x of [{ways:7},{motorM:0},{fieldArea:3},{drop:NaN},{terminal:-1},{style:'invalid'}])assert.throws(()=>cabClean({...v,dc:{...v.dc,...x}}))
  delete p.fieldIO
  assert.equal(cabReview(p,v).dc.rails.length,1)
+}
+{
+ const p=defaults('CNC-002'),v=dvtDefault(p),s=v.bench.spindle
+ assert.deepEqual(dvtClean({rows:v.rows}),dvtClean(v))
+ s.enabled=true
+ v.rows[0].kind='Pulse servo'
+ let r=dvtRun(p,v)
+ assert.equal(r.bench.spindle.hz,200)
+ assert.equal(r.bench.spindle.ref,'5 V')
+ assert.equal(r.bench.spindle.up,5)
+ assert.equal(r.bench.spindle.down,7.5)
+ assert.ok(r.bench.motors[0].response.overshoot>4)
+ for(const damping of [.1,.7,1,1.5,2]){
+  const response=benchResponse({natural:30,damping})
+  assert.ok(response.settle>0&&Math.abs(response.samples.at(-1)[1]-100)<2)
+  assert.equal(response.overshoot===0,damping>=1)
+ }
+ s.reference='4–20 mA'
+ assert.equal(dvtRun(p,v).bench.spindle.ref,'12 mA')
+ s.measured=12240
+ assert.equal(dvtRun(p,v).bench.records.at(-1).at(-1),'Within tolerance')
+ s.measured=12241
+ assert.equal(dvtRun(p,v).bench.spindle.ref,'Withheld')
+ s.measured=null
+ s.target=1000
+ assert.ok(dvtRun(p,v).issues.some(x=>x.includes('frequency range')))
+ s.target=12000
+ s.poles=4
+ assert.equal(dvtRun(p,v).bench.spindle.ref,'Withheld')
+ s.poles=2
+ v.bench.axes[0].actual=-80
+ v.bench.axes[0].reserve=100
+ v.rows[0].torque=r.axes[0].torque
+ r=dvtRun(p,v)
+ assert.ok(r.issues.some(x=>x.includes('with reserve')))
+ assert.ok(r.issues.some(x=>x.includes('Observed travel')))
+ assert.ok(buildFiles(validate({...p,driveStudy:v}))['Motion drives/VFD worksheet.csv'])
+ for(const x of [{poles:3},{ratedHz:0},{maxHz:50},{measured:NaN},{reference:'unknown'}])assert.throws(()=>benchClean({...v.bench,spindle:{...s,...x}},3))
 }
 console.log('OK')
 `)

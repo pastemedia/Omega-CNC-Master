@@ -1,12 +1,23 @@
-# Omega CNC Studio | 8.2.0 · Offline planning
+# Omega CNC Studio | 8.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.2.0 · Electrical wiring and cabinet distribution
+## New in 8.3.0 · Motor, servo and VFD studies
+
+Open **Motion drives → Axis sizing**. Set each axis motor, feed, load, torque available at speed, pulse limit and transmission. For feedback use decoded encoder counts per motor revolution. Choose **Motor & VFD** to review the same study.
+
+- **Motor options** compares the three pulse formats at the same feed and gearing. Inactive formats use retained or example values. Check the pulse and encoder settings for each motor before comparing. Torque reserve increases the required torque displayed here. The original axis acceleration ceiling remains unreserved.
+- **Pulse servo** shows an ideal step response. Change natural frequency and damping to compare overshoot and approximate settling time. Use Axis sizing for the separate delayed and quantized feedback model. Neither model predicts actual stability or drive gains.
+- **Include spindle** enables a shared VFD worksheet. Enter motor poles, rated frequency and rpm, gearing, spindle speed limit, frequency range, target, ramp times and reference type. Verify the example ratings against the equipment. A flagged spindle check withholds the reference. The worksheet assumes the full signal range maps to zero through maximum frequency.
+- **Commissioning readings** compares independently obtained travel and tachometer readings with the entered targets. Blank readings stay unrecorded. Configuration edits clear the affected reading. Apply the study and save the project to retain it. Import Drives.json to transfer a study. Export ZIP includes motor options, torque reserve, observations and applicable servo traces and VFD settings.
+
+The studies do not issue hardware commands or generate vendor parameters. Verify torque curves, braking, guarding, limits and actual drive configuration independently.
+
+## 8.2.0 · Electrical wiring and cabinet distribution
 
 Open **Electrical cabinet → DC distribution**. Set the drive input current for each axis under the drive controls. Use DC input ratings from the equipment records. Motor phase currents have a different meaning. To include the separate 24 V field budget, apply a schedule in **Machine I/O** first. The panel identifies demo and project sources.
 
