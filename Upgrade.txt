@@ -1,6 +1,7 @@
-Omega CNC Studio 8.5.0
+Omega CNC Studio 8.6.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 8.6 or later for generated studio profiles and saved pin selections. Back up previous build ZIPs before applying a new pin map.
 Use 8.5 or later for first-start observations. Export First start ZIP before closing for session-only file comparisons. Retain original binaries separately.
 Use 8.4 or later for saved Modbus captures and serial snapshot origin. Earlier snapshots open with unknown origin. Export Diagnostics.json before downgrading.
 Use 8.3 or later to retain drive observations, servo studies and spindle worksheets. Older drive studies open with the spindle disabled and readings blank.

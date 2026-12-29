@@ -21,7 +21,9 @@ function bldClean(history){
    if(![flash,ram].every(n=>Number.isInteger(n)&&n>=0&&n<=5000000)||typeof crc!=='string'||!/^[a-f0-9]{8}$/.test(crc))throw Error('Invalid build measurements.')
    memory={flash,ram,crc}
   }
-  return {version,board,key,time,note,config,sequence,memory,evidence:bldEvidenceClean(b.evidence??['','',''])}
+  const pins=b.pins
+  if(pins!==undefined&&(!config.studio||!Array.isArray(pins)||![7,10,13,16].includes(pins.length)||new Set(pins).size!==pins.length||pins.some(n=>!platforms[board][2].includes(n))))throw Error('Invalid saved board pins.')
+  return {version,board,key,time,note,config,sequence,memory,...(pins?{pins:pins.slice()}:{}),evidence:bldEvidenceClean(b.evidence??['','',''])}
  })
 }
 function bldIssue(p,b){
@@ -93,11 +95,11 @@ function bldBundle(p,config,report,image,diagnostics,note,evidence){
  if(diagnostics.length)steps.push('Review '+diagnostics.length+' diagnostic messages in Diagnostics.csv.')
  return {...ebFiles(p,config),...bldHistoryFiles(p.buildHistory||[]),
   'Build-review.json':JSON.stringify(review,null,2),'Recovery.txt':steps.join('\n'),
-  'Diagnostics.csv':csvTable([['Line','Category','Action'],...diagnostics.map(([n,c,,action])=>[n,c,action])])}
+  'Diagnostics.csv':csvTable([['Log line','Current source','Category','Action'],...diagnostics.map(([n,c,line,action])=>[n,genLocation(recipe,line),c,action])])}
 }
 function bldView(){
  return `<section class="panel" id="bldHome">
- <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
+ <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldStudio" class="primary">Firmware studio</button><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
  <p>${bldScope}</p>
  <div id="bldBanner"></div><p id="bldMessage" role="status"></p>
  <div class="row"><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
@@ -121,14 +123,14 @@ function bldView(){
 }
 function startBuildManager(){
  const el=k=>$('#bld'+k),root=el('Home'),bridge=window.chrome?.webview
- let config,sequence,recipe,report,image,files={},generation=0,request='',timer
+ let stagedPins,config,sequence,recipe,report,image,files={},generation=0,request='',timer
  el('Evidence').innerHTML=bldEvidence.map((k,i)=>'<label>'+k+'<input id="bldRef'+i+'" maxlength="100" placeholder="Document ID or file name"></label>').join('')
  const evidence=()=>bldEvidence.map((k,i)=>el('Ref'+i).value)
  function restoreNotes(b){
   el('Note').value=b?.note||''
   bldEvidence.forEach((k,i)=>el('Ref'+i).value=b?.evidence[i]||'')
  }
- const project=()=>({...job,sequenceCore:sequence})
+ const project=()=>({...job,ioMap:stagedPins||job.ioMap,sequenceCore:sequence})
  const message=(s,bad=false)=>{el('Message').textContent=s;el('Message').className=bad?'bad':''}
  const versions=()=>job.buildHistory||[]
  const picked=()=>versions()[+el('Versions').value]
@@ -145,10 +147,13 @@ function startBuildManager(){
  }
  function diagnostics(){
   const rows=bldAnalyze(el('Log').value)
-  el('Errors').innerHTML=rows.length?assistTable(['Line','Category','Next check'],rows.slice(0,50).map(([n,c,,a])=>[n,c,a])):'<p>No recognized messages. Check the full build log.</p>'
+  el('Errors').innerHTML=rows.length?assistTable(['Log line','Current source','Category','Next check'],rows.slice(0,50).map(([n,c,line,a])=>[n,genLocation(recipe,line),c,a])):'<p>No recognized messages. Check the full build log.</p>'
   return rows
  }
- function preview(){el('Source').textContent=files[el('File').value]||''}
+ function preview(){
+  const data=files[el('File').value]
+  el('Source').textContent=data instanceof Uint8Array?data.length+' bytes · CRC32 '+ebCRC(data):data||''
+ }
  function render(){
   generation++;recipe=null;report=null;image=null;files={}
   el('Memory').textContent='Compile or load a matching ELF to measure memory.'
@@ -159,7 +164,7 @@ function startBuildManager(){
    const bundle=ebFiles(project(),r.config)
    recipe=r;files=bundle
    el('Banner').innerHTML=[['Board',job.board],['Target',r.mcu],['Source ID',r.key],['Toolchain',mtTool(job.board)+'-gcc']].map(([k,x])=>'<div>'+k+'<strong>'+esc(x)+'</strong></div>').join('')
-   message('Generated analysis project · '+r.v.steps.length+' sequence stages · '+r.v.period+' ms scan')
+   message((v.studio?'Firmware studio · '+job.id+' · '+(stagedPins?'Draft pin map · ':''):'Generated analysis project · ')+r.v.steps.length+' sequence stages · '+r.v.period+' ms scan')
    if(v.elf){
     report=ebInspect(r,Uint8Array.from(atob(v.elf),c=>c.charCodeAt(0)))
     el('Memory').innerHTML=[['Flash',r.flash,report.spare],['Static RAM',r.ram,report.free]].map(([label,total,left],i)=>
@@ -172,9 +177,10 @@ function startBuildManager(){
   el('Zip').disabled=el('Image').disabled=el('Elf').disabled=!recipe
   el('Apply').disabled=!recipe||report?.fit===false
   el('Keep').disabled=!recipe||versions().length>=8
-  compare()
+  diagnostics();compare()
  }
- function load(c,s){
+ function load(c,s,pins){
+  stagedPins=pins?.slice()
   config=structuredClone(c);sequence=structuredClone(s)
   el('Opt').value=c.opt;el('Boot').value=c.boot;el('Stack').value=c.stack
   el('Log').value='';diagnostics();render()
@@ -198,7 +204,7 @@ function startBuildManager(){
  function finish(){
   clearTimeout(timer);request=''
   el('Compile').disabled=!recipe||!bridge;el('Tools').disabled=!bridge||!ebTargets[job.board]
-  for(const k of ['Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
+  for(const k of ['Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
   el('Elf').disabled=el('Image').disabled=el('Zip').disabled=!recipe
   el('Keep').disabled=!recipe||versions().length>=8
   el('Apply').disabled=!recipe||report?.fit===false;compare()
@@ -221,7 +227,7 @@ function startBuildManager(){
   if(!bridge||request)return
   if(build){delete config.elf;el('Log').value='';diagnostics();render();if(!recipe)return}
   generation++;request=crypto.randomUUID()
-  for(const k of ['Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
+  for(const k of ['Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
   const payload=build?'avrbuild:'+JSON.stringify({id:request,mcu:recipe.mcu,opt:recipe.config.opt,source:recipe.source}):'build-tools:'+request
   if(build)message('Select the trusted local compiler. Waiting for build…')
   timer=setTimeout(()=>{finish();message('Tool request timed out. Check the compiler dialog.',true)},build?180000:15000)
@@ -254,16 +260,25 @@ function startBuildManager(){
  }
  el('Log').oninput=diagnostics;el('File').onchange=preview
  for(const k of ['Opt','Boot','Stack'])el(k).oninput=change
+ el('Studio').disabled=!Object.hasOwn(ebTargets,job.board)
+ el('Studio').onclick=()=>safe(()=>genStudio(project(),config,(next,seq,pins)=>{
+  restoreNotes()
+  load(next,seq,pins)
+ }))
  el('Reload').onclick=reload
  el('Default').onclick=()=>{restoreNotes();load(ebDefault(job),sequence)}
  el('Example').disabled=!ebTargets[job.board]
  el('Example').onclick=()=>{restoreNotes();load(ebDefault(job),scExample(job))}
  function save(p){job=validate(p);markDirty();menu();el('Keep').disabled=!recipe||versions().length>=8;message('Updated. Save the project to retain changes.')}
  el('Apply').onclick=()=>safe(()=>{
-  if(confirm('Replace the project sequence and embedded build settings with this draft?'))save({...job,sequenceCore:sequence,embedded:config})
+  if(confirm(stagedPins?'Apply the draft board pins, sequence and build profile? Recheck dependent wiring and commissioning records.':'Replace the project sequence and embedded build settings with this draft?')){
+   save({...project(),embedded:config})
+   stagedPins=undefined
+   message('Applied. Save the project to keep this build. Recheck wiring after pin changes.')
+  }
  })
  el('Keep').onclick=()=>safe(()=>{
-  const b={board:job.board,version:el('Name').value.trim(),note:el('Note').value,key:recipe.key,time:new Date().toISOString(),config:recipe.config,sequence,evidence:evidence(),
+  const b={board:job.board,version:el('Name').value.trim(),note:el('Note').value,key:recipe.key,time:new Date().toISOString(),config:recipe.config,sequence,...(config.studio?{pins:design(project()).pins}:{}),evidence:evidence(),
    memory:report?{flash:report.flash,ram:report.ram,crc:report.crc}:null}
   save({...job,buildHistory:bldClean([b,...versions()])})
   el('Name').value=''
@@ -271,7 +286,7 @@ function startBuildManager(){
  el('Versions').onchange=compare
  el('Load').onclick=()=>{
   const b=picked()
-  load(b.config,b.sequence);restoreNotes(b)
+  load(b.config,b.sequence,b.pins);restoreNotes(b)
   if(recipe&&recipe.key!==b.key)message('Project context changed. Regenerated source differs from the saved version.',true)
  }
  el('Remove').onclick=()=>safe(()=>{

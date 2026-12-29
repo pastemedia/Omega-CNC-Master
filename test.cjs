@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2683,6 +2683,48 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    demo.files.after[550]^=1
    assert.ok(firstFiles(p,a,demo.files)['Memory/Checks.csv'].includes('Mismatch'))
   }
+ }
+}
+{
+ const cp=require('node:child_process')
+ for(const t of library){
+  const p=setupMachineProject(wizardSeed(t.id)).p
+  const seq=genTemplate(p)
+  assert.deepEqual(seq,p.sequenceCore)
+  assert.ok(ebRecipe(p,{...p.embedded,studio:true}).source.includes('OMEGA_MACHINE_ID'))
+ }
+ const extended=Uint8Array.from({length:66000},(_,i)=>i%251)
+ assert.deepEqual(deployImage('Mega 2560',new TextEncoder().encode(genHex(extended))),extended)
+ for(const [i,board] of Object.keys(ebTargets).entries()){
+  const p=setupMachineProject({...wizardSeed('PKG-036'),board}).p
+  const c={...p.embedded,studio:true,inputs:5,outputs:9}
+  c.pinsIn.reverse();c.pinsOut.reverse()
+  const r=ebRecipe(p,c),f=ebFiles(p,c)
+  assert.equal(JSON.parse(f['Studio.json']).linked,false)
+  assert.ok(!f['build.elf']&&!f['Analysis.hex'])
+  assert.ok(f['Replay.c'].includes('omega_adapter'))
+  assert.notEqual(r.key,ebRecipe(p,p.embedded).key)
+  const pins=p.ioMap.slice()
+  ;[pins[0],pins[1]]=[pins[1],pins[0]]
+  assert.notEqual(r.key,ebRecipe({...p,ioMap:pins},c).key)
+  assert.throws(()=>ebRecipe({...p,ioMap:pins.fill(pins[0])},c))
+  const root=process.env.OMEGA_STUDIO||process.env.OMEGA_EMBED
+  if(!root)continue
+  const dir=root+'/studio'+i
+  fs.mkdirSync(dir,{recursive:true})
+  const run=(tool,...args)=>cp.execFileSync(tool,args,{cwd:dir,encoding:'utf8'})
+  for(const [name,data] of Object.entries(f))fs.writeFileSync(dir+'/'+name,data)
+  run('gcc','-std=c99','-Wall','-Werror','Replay.c','-o','replay')
+  assert.match(run('./replay'),/PASS 37 scenarios/)
+  if(!process.env.OMEGA_EMBED&&r.target)continue
+  run(mtTool(board)+'-gcc',...mtArguments(r))
+  const bytes=fs.readFileSync(dir+'/build.elf'),report=ebInspect(r,bytes)
+  assert.ok(report.fit)
+  assert.throws(()=>ebInspect(ebRecipe(p,{...c,inputs:7}),bytes))
+  const result=ebFiles(p,{...c,elf:bytes.toString('base64')})
+  const data=result[r.target?'Analysis.bin':'Analysis.hex']
+  assert.equal(ebCompare(r,report,data),report.image.length)
+  for(const [name,value] of Object.entries(result))fs.writeFileSync(dir+'/'+name,value)
  }
 }
 console.log('OK')

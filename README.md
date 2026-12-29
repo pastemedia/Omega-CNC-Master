@@ -1,12 +1,23 @@
-# Omega CNC Studio | 8.5.0 · Offline planning
+# Omega CNC Studio | 8.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.5.0 · Fresh chip and motherboard first start
+## New in 8.6.0 · Integrated CNC Firmware Generation and Compilation Studio
+
+Open **Build manager → Firmware studio** for Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W or ESP32. Try PKG-036 for a six-stage carton cutting example. This is a memory-backed controller simulation. Do not install the compiled analysis images on hardware.
+
+1. Start with the machine template, current sequence or applied machine stations. Edit stage names, input and output tags, hold and timeout, scan period, filtering, watchdog and cycles. Review the normal and fault scenarios before generating C.
+2. Check the board assignments. Fixed and locked pins cannot be edited here. The pin constants index the project's pin pool and appear in Board pins.csv. They describe the harness. Virtual I and Q banks remain independent of physical GPIO.
+3. Choose **Generate C project**, then check optimization and memory reserves. On Windows choose **Compile locally** and select a trusted target GCC executable. Alternatively, export the ZIP, follow Instructions.txt and import build.elf. The compiler is not bundled. GCC locations referencing build.c are mapped against the current source. Use logs from the same build.
+4. **Export build ZIP** includes the C source, station and pin tables, simulated scenario results and Replay.c. With a matching linked ELF within budget, the package also contains a derived Analysis.hex for AVR or Analysis.bin for other targets. Conversion is checked against the same ELF. Use a separately built image for independent comparison.
+5. To test the compiled adapter on a desktop, compile Replay.c alone using the host command in Test instructions.txt. The program checks output bits, state, stage and cycle against simulated vectors and exits on the first mismatch. This does not test a physical MCU.
+6. Choose **Apply build** to replace the project's pin map, sequence and build profile. Save the project and review dependent wiring records. Saved studio versions retain the pin selections. Preserve the ZIP for compiled artifacts.
+
+## 8.5.0 · Fresh chip and motherboard first start
 
 Open **Fresh chip → First start**. Review Target, Clock, Power and Bench in the chip study first. This offline worksheet records independent observations and compares local files. It cannot identify connected silicon, install firmware, change fuses or commission a machine.
 

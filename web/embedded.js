@@ -20,6 +20,10 @@ function ebClean(raw){
   return a.slice()
  }
  const v={board,boot,stack,opt,inputs,outputs,pinsIn:bank(raw.pinsIn),pinsOut:bank(raw.pinsOut)}
+ if(raw.studio!==undefined){
+  if(raw.studio!==true)throw Error('Invalid generation mode.')
+  v.studio=true
+ }
  if(mtChips[board])Object.assign(v,mtSettings(board,raw))
  if(raw.elf!==undefined){
   if(typeof raw.elf!=='string'||!raw.elf.length||raw.elf.length>90000||!/^[A-Za-z0-9+/]+={0,2}$/.test(raw.elf))throw Error('Invalid stored ELF')
@@ -42,7 +46,7 @@ function ebRecipe(p,raw){
  const [mcu,ram,arch]=ebTargets[p.board],flash=mtChips[p.board]?.flash||imageTargets[p.board][1]
  const transform=(bits,from,to)=>bits.map((n,i)=>'    if ('+from+' & '+(1<<n)+'u) '+to+' |= '+(1<<i)+'u;').join('\n')
  const inverse=config.pinsOut.map((_,i)=>config.pinsOut.indexOf(i))
- let code=scSource(v)+`
+ let code=(config.studio?genDefinitions(p,profile):'')+scSource(v)+`
 /* Simulated hardware abstraction. Port values live in RAM only. */
 typedef struct { uint8_t input, guard, stop; uint16_t elapsed; } Sample;
 volatile Sample omega_sample;
@@ -151,12 +155,15 @@ function ebFiles(p,raw){
    'Memory windows in Peripherals.json are analysis budgets. The scan model assumes nominal clocks. UART packets use 8N1 with no framing overhead beyond start and stop bits.',
    'Telemetry.csv contains simulated six-byte payloads. Faults are injected at the first stage. No physical signals are sampled. The build identifier only checks for stale settings.'].join('\n')
  }
+ let inspected
  if(raw.elf){
   const bytes=Uint8Array.from(atob(raw.elf),c=>c.charCodeAt(0))
-  const {image,...report}=ebInspect(r,bytes)
+  inspected=ebInspect(r,bytes)
+  const {image,...report}=inspected
   files['build.elf']=bytes
   files['Memory.json']=JSON.stringify(report,null,2)
  }
+ if(v.studio)Object.assign(files,genFiles(p,r,inspected))
  return files
 }
 function ebView(){

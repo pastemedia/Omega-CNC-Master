@@ -1,6 +1,12 @@
-# Omega CNC Studio 8.5.0 engineering assessment
+# Omega CNC Studio 8.6.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Firmware studio
+
+The editor validates assignments and timing before C generation. Machine identifiers become numeric constants. Station names never enter generated C. Versions retain their draft pin map. Source IDs detect stale builds and cannot authenticate a compiler or file.
+
+The regression suite generates each catalog sequence and exercises the seven target profiles. In Linux CI, host GCC compiles Replay.c with reordered, inverted signal banks, then the target toolchains link analysis ELF files. Tests compare extracted images against the ELF and check stale settings, invalid mappings and HEX extended addresses. The browser workflow checks editing, diagnostics, artifact export and persistence. Review independent hardware startup, GPIO, interrupt timing, driver behavior and safety separately.
 
 ## First start
 
@@ -287,7 +293,7 @@ All 225 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 8.5.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 8.6.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

@@ -1104,3 +1104,19 @@ dialog:has(#fsHome){width:min(1140px,96%);max-height:95vh}
 #fsHome summary{cursor:pointer;color:#086b61}
 @media(max-width:930px){.fsGrid{grid-template-columns:1fr}}
 #fsChecks td.fsMismatch{color:#982f0b;background:#ffede0;font-weight:700}#fsHome #fsFiles [hidden]{display:none}
+dialog:has(#genHome){width:min(1180px,97%);max-height:95vh}
+#genHome{padding:10px 10px 0}
+#genHome h3,#genHome p{margin:9px 0}
+.genHeader{display:flex;justify-content:space-between;align-items:center;background:#132e46;color:#e1f7fc;padding:13px 18px;border-radius:10px}
+.genHeader small,#genStats{color:#78e2d7}
+.genLayout{display:grid;grid-template-columns:1.85fr 1fr;gap:22px}
+.genLayout>div,.genLayout label,.genLayout input,.genLayout select{min-width:0}
+#genHome .bldFields{grid-template-columns:repeat(4,1fr)}
+#genPins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.genStep{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.2fr 36px;gap:6px;margin:7px 0;font-size:12px;align-items:center}
+.genStep button{justify-content:center}
+#genStatus{margin:10px 0;padding:12px;background:#e0f6ef;color:#136958;border-radius:8px}
+#genStatus.bad{background:#fff1e7;color:#9a3f10}
+#genHome summary{color:#116957;cursor:pointer}
+#genTests{max-height:230px;overflow:auto}
+@media(max-width:1040px){.genLayout{grid-template-columns:1fr}}

@@ -383,6 +383,7 @@ const lessons=[
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
+ ['Firmware studio','In Build manager choose Firmware studio. Load a machine template or station program, edit timing and review the board pins and simulated faults. Generate C, compile locally with a trusted target GCC or import a matching ELF. Export the ZIP and run Replay.c separately on a desktop. Apply the build and save to retain changes. Do not flash simulation files.'],
  ['Build manager','Apply a sequence or use the example. Choose optimization and memory reserves. Detect tools in Windows and select a trusted compiler, or export the generated source. Load a matching ELF and compare program bytes with HEX or BIN. Save a version and export the build ZIP. Keep recovery references separately. Simulation artifacts must never be flashed.'],
  ['Firmware parameters','Select GRBL, FluidNC or Marlin. Review the motor, gearing, feed limits, homing and switch settings for each axis. Use Save revision before changing a draft. Compare with a saved revision or a compatible diagnostics snapshot. Export the ZIP and review the generated fragments. Apply the draft and save the project to retain changes. The editor never sends settings to a controller.'],
  ['Device comparison','In Controller diagnostics keep two named snapshots. Compare the readback against the baseline and applied GRBL or Marlin parameters. For Modbus use an applied map and paste paired hexadecimal request > reply lines. Keep and save records. Verify identity independently. Export comparison ZIP before service review.'],
@@ -508,13 +509,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 8.5.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 8.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.5.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
