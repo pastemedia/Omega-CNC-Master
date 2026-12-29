@@ -44,6 +44,7 @@ function bxReview(raw){
 }
 function bxSwap(p,key,pin){
  const keys=signals(p),index=keys.indexOf(key),other=p.ioMap.indexOf(pin)
+ if(rbPins(p).includes(pin))throw Error(pin+' is assigned to a relay output.')
  if(index<0||!platforms[p.board][2].includes(pin))throw Error('Select a valid pin and signal.')
  const map=p.ioMap.slice()
  if(other!==-1)map[other]=map[index]

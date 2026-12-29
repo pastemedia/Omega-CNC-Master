@@ -1,6 +1,7 @@
-Omega CNC Studio 10.3.0
+Omega CNC Studio 10.4.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 10.4. Older releases may discard relay settings and field spacing. Keep the routing ZIP, confirm assigned pins and repeat board reviews.
 Back up before using 10.3. Older versions may drop the optional limit board. Save the project and export the separate KiCad study before downgrading.
 Back up before using 10.2. Verification observations and memory files are temporary. Export the report before closing. Store raw backup pairs securely.
 Back up before using 10.1. Program controller creates a new project. Save existing work first. Keep the setup ZIP for startup and replay records.

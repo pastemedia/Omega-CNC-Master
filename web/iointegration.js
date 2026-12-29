@@ -38,6 +38,7 @@ function ioReplay(recipe,csv){
 }
 function ioChannels(p,recipe,pins){
  const d=design(p),used=new Set([...d.pins,...(p.boardStudio?.reserved||[])])
+ for(const pin of rbPins(p))used.add(pin)
  if(p.boardStudio?.integrated)for(const port of ibPorts(p,p.boardStudio.integrated))for(const pin of port.pins)used.add(pin)
  const avoid={
   [unoTarget]:['D11','D12'],'Nano Classic · ATmega328P':['D11','D12'],'Mega 2560':['D50','D51','D52','D53'],

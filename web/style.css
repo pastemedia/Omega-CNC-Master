@@ -1416,3 +1416,7 @@ dialog:has(#vxHome){width:min(1020px,95vw);max-height:92vh}
 #lfArt svg{width:100%;max-height:370px;touch-action:none;user-select:none}
 #lfCopy{margin-top:12px}
 @media(max-width:850px){.lfGrid{grid-template-columns:1fr}}
+.rbRow{padding:10px 12px;background:#f0f6fa;border-radius:9px;margin:10px 0}
+#ibRelayTable{margin-top:14px}
+#rbTraces{margin:10px 0}
+#ibRelayTable svg{width:100%;max-height:245px}

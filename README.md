@@ -1,10 +1,21 @@
-# Omega CNC Studio | 10.3.0 · Offline planning
+# Omega CNC Studio | 10.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 10.4.0 · Integrated controller and PCB routing
+
+Open **Board studio → Integrated motherboard** with an Uno, Nano Classic or PIC DIP study. Confirm the motion interface, logic supply and motor load first.
+
+1. Under **Inputs & drives**, choose dry contacts or optocouplers. Confirm the module settings against the intended interface.
+2. Under **Relay outputs**, add up to four external 5 V DC coil channels when pins are available. Choose a free GPIO, set coil current and pickup requirements, and review switch ratings. Select **Show K1** or another channel to trace its net. These are independent hardware studies with no GPIO commands or relay contact wiring.
+3. Under **Power**, enter base 5 V demand excluding the added channels. Omega includes their current in the regulator and bus budgets. Check placement under **Footprints**.
+4. Choose **PCB routing**. Isolated input studies have a projected field-to-logic gap setting. Compare routing orders to include an outputs-first trial. Inspect opens, vias, spacing and the field boundary before export.
+5. Extract the routing ZIP and open **Integrated.kicad_pro** with its project libraries. Review the channel diagrams, Relay outputs.csv, Field separation.csv when applicable, and preparation report. Production studio carries the same parts and routing evidence forward.
+6. Keep settings, use the motherboard draft, apply the board and save. Changed pin assignments clear the compiled image. Rebuild and repeat engineering reviews.
 
 ## New in 10.3.0 · Motherboard and electrical engineering
 

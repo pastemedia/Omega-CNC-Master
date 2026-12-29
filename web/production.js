@@ -46,6 +46,7 @@ function prodClean(raw){
 }
 function prodKey(r,c,m){
  const data=[r.v.width,r.v.height,r.parts.map(t=>[t.ref,t.value,t.pads]),c,m.route.paths,m.route.vias]
+ if(r.v.relays?.rows.length)data.push(r.v.relays)
  return ebCRC(new TextEncoder().encode(JSON.stringify(data)))
 }
 function prodPanel(r,v){

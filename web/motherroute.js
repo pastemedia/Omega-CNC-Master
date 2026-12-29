@@ -112,10 +112,15 @@ function motherCopper(r){
  return lines.join('\n')
 }
 // Rebuild electrical islands from exported geometry independently of search success.
-function copperAudit(pads,nets,route,minimum=.2){
+function copperAudit(pads,nets,route,minimum=.2,fieldGap=0){
+ const fieldNet=net=>/^[XYZAB]_(FIELD|LED|RETURN)$/.test(net)
+ let fieldMin=null
+ const fieldFindings=new Map()
  const objects=[],issues=[],rows=[],power=[]
  const add=(ref,net,a,b,radius,layer='',square=false)=>{
-  const obj={ref,net,a,b,radius,layer,square}
+  const obj={ref,net,a,b,radius,layer,square,field:fieldGap>0&&fieldNet(net)}
+  obj.left=Math.min(a[0],b[0])-radius;obj.right=Math.max(a[0],b[0])+radius
+  obj.top=Math.min(a[1],b[1])-radius;obj.bottom=Math.max(a[1],b[1])+radius
   obj.parent=obj
   objects.push(obj)
  }
@@ -139,8 +144,20 @@ function copperAudit(pads,nets,route,minimum=.2){
  let minGap=Infinity
  for(const [i,a] of objects.entries())for(let j=0;j<i;j++){
   const b=objects[j]
-  if(a.layer&&b.layer&&a.layer!==b.layer)continue
+  const separate=a.field!==b.field
+  if(!separate&&a.layer&&b.layer&&a.layer!==b.layer)continue
+  // Skip distant pairs only when they cannot change connectivity, minima or findings.
+  const bound=Math.max(1e-8,minimum,minGap,separate?Math.max(fieldGap,fieldMin??Infinity):0)
+  if(a.left-b.right>bound||b.left-a.right>bound||a.top-b.bottom>bound||b.top-a.bottom>bound)continue
   const gap=clearance(a,b)
+  if(separate){
+   fieldMin=Math.min(fieldMin??Infinity,gap)
+   if(gap<fieldGap-1e-8){
+    const [f,l]=a.field?[a,b]:[b,a],key=f.net+' / '+l.net
+    if(!fieldFindings.has(key)||fieldFindings.get(key)[2]>gap)fieldFindings.set(key,[f.net,l.net,gap,f.ref,l.ref])
+   }
+   if(a.layer&&b.layer&&a.layer!==b.layer)continue
+  }
   if(a.net===b.net){
    if(gap<=1e-8)root(a).parent=root(b)
   }else{
@@ -157,7 +174,9 @@ function copperAudit(pads,nets,route,minimum=.2){
   if(count!==1){open.push(net);issues.push(net+' has '+count+' separate pad groups.')}
   if(net==='VCC'||net==='GND')power.push(row)
  }
- return {issues:[...new Set(issues)],rows,open,power,minGap,length}
+ const fieldRows=[...fieldFindings.values()]
+ for(const [field,logic] of fieldRows)issues.push(field+' and '+logic+' violate the '+fieldGap+' mm projected field gap.')
+ return {issues:[...new Set(issues)],rows,open,power,minGap,length,fieldMin,fieldRows}
 }
 function motherAudit(pads,nets,route,r){
  const {issues,rows,open,power,minGap,length}=copperAudit(pads,nets,route)

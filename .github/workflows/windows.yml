@@ -76,6 +76,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/customboard.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/integrated.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fabrication.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/relayboard.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/production.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/deployment.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/connectivity.py
@@ -217,7 +218,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 10.3.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 10.4.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -231,9 +232,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v10.3.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 10.3.0 — Offline planning" \
-            --notes "Motherboard designer adds dry-contact limit board studies with per-axis filters, slot placement, timing checks, logic power estimates and routed KiCad drafts. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v10.3.0 --dir check
+          gh release create v10.4.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 10.4.0 — Offline planning" \
+            --notes "Integrated DIP controller studies now include low-voltage relay channels, pin conflicts, supply checks, outputs-first PCB routing and projected field spacing. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v10.4.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

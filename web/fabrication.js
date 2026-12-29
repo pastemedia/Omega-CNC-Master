@@ -8,6 +8,11 @@ function fabClean(raw){
   if(!Number.isFinite(raw[k])||raw[k]<lo||raw[k]>hi||fmt(raw[k])!==raw[k])throw Error(k+' must be '+lo+'–'+hi+' with up to three decimals.')
   out[k]=raw[k]
  }
+ if(raw.fieldGap!==undefined){
+  const n=raw.fieldGap
+  if(!Number.isFinite(n)||n<out.gap||n>4||fmt(n)!==n)throw Error('Field gap must be at least the copper clearance and at most 4 mm.')
+  out.fieldGap=n
+ }
  if(out.power<out.signal)throw Error('Power width must be at least the signal width.')
  return out
 }
@@ -20,7 +25,7 @@ function fabPads(r){
  return r.parts.flatMap(t=>t.pads.map((a,i)=>({net:a.name,ref:a.ref,x:a.x,y:a.y,square:i===0})))
 }
 function fabLayers(c){return c.layers===4?['F.Cu','In1.Cu','In2.Cu','B.Cu']:['F.Cu','B.Cu']}
-function fabRail(net){return /^(GND|VCC|VMOT|[XYZAB]_[12][AB])$/.test(net)}
+function fabRail(net){return /^(GND|VCC|VMOT|COIL_[1-4]|[XYZAB]_[12][AB])$/.test(net)}
 function fabJobs(pads){
  const groups=new Map()
  for(const p of pads){
@@ -54,14 +59,20 @@ function fabRoute(pads,width,height,c,order='Local first',priority=[]){
  const jobs=fabJobs(pads),paths=[],vias=[],opens=[]
  const ids=new Map(jobs.map((j,i)=>[j.net,i+1]))
  const guard=c.gap+.035
+ // Project the field boundary through the entire stack. Opposite domains cannot cross on other layers.
+ const fieldNet=net=>/^[XYZAB]_(FIELD|LED|RETURN)$/.test(net)
+ const fieldGap=c.fieldGap&&pads.some(a=>fieldNet(a.net))?c.fieldGap:0
+ const exclude=fieldGap?[new Uint8Array(N),new Uint8Array(N)]:null
  function block(a,i,id){a[i]=a[i]&&a[i]!==id?-1:id}
- function reserve(x,y,radius,id,layer=-1,square=false,drill=false){
-  const center=cell(x,y),range=Math.ceil((radius+guard+Math.max(c.power/2,.45))*2)+1
+ function reserve(x,y,radius,id,layer=-1,square=false,drill=false,net=''){
+  const center=cell(x,y),range=Math.ceil((radius+Math.max(guard,fieldGap)+Math.max(c.power/2,.45))*2)+1
+  const opposite=exclude?.[fieldNet(net)?0:1]
   for(let dy=-range;dy<=range;dy++)for(let dx=-range;dx<=range;dx++){
    const j=center+dy*w+dx
    if(j<0||j>=N)continue
    const ax=Math.abs(j%w/2-x),ay=Math.abs(Math.floor(j/w)/2-y)
    const gap=square?Math.hypot(Math.max(0,ax-radius),Math.max(0,ay-radius)):Math.hypot(ax,ay)-radius
+   if(opposite&&gap<fieldGap+Math.max(.4,c.power/2)+.08)opposite[j]=1
    if(gap<guard+.4||drill&&gap<.65)noVia[j]=1
    for(let l=layer<0?0:layer;l<(layer<0?L:layer+1);l++){
     if(gap<guard+c.signal/2)block(mask[0],j+l*N,id)
@@ -76,11 +87,12 @@ function fabRoute(pads,width,height,c,order='Local first',priority=[]){
    for(let l=0;l<L;l++)mask[0][j+l*N]=mask[1][j+l*N]=-1
   }
  }
- for(const a of pads)reserve(a.x,a.y,.9,ids.get(a.net)||-1,-1,a.square,true)
+ for(const a of pads)reserve(a.x,a.y,.9,ids.get(a.net)||-1,-1,a.square,true,a.net)
  jobs.sort((a,b)=>Number(priority.includes(b.net))-Number(priority.includes(a.net))||
   (order==='Power first'?Number(b.rail)-Number(a.rail):0)||a.span-b.span)
  let pass=0
  for(const {net,rail,tasks} of jobs){
+  const forbidden=exclude?.[Number(fieldNet(net))]
   const id=ids.get(net),blocked=mask[+rail],width=rail?c.power:c.signal
   for(const {a,b} of tasks){
    pass++
@@ -88,7 +100,7 @@ function fabRoute(pads,width,height,c,order='Local first',priority=[]){
    const queue=[]
    let end=-1
    function visit(i,from,g){
-    if((blocked[i]&&blocked[i]!==id)||(stamp[i]===pass&&cost[i]<=g))return
+    if(forbidden?.[i%N]||(blocked[i]&&blocked[i]!==id)||(stamp[i]===pass&&cost[i]<=g))return
     cost[i]=g;parent[i]=from;stamp[i]=pass
     const f=g+10*(Math.abs(i%w-gx)+Math.abs(Math.floor(i%N/w)-gy))
     ;(queue[f]??=[]).push(i)
@@ -116,14 +128,14 @@ function fabRoute(pads,width,height,c,order='Local first',priority=[]){
    let points=[]
    for(const [k,i] of line.entries()){
     const layer=Math.floor(i/N),[x,y]=xy(i),jump=Math.abs(i-line[k+1])>=N
-    reserve(x,y,width/2,id,layer)
+    reserve(x,y,width/2,id,layer,false,false,net)
     if(!k||k===line.length-1||i-line[k-1]!==line[k+1]-i)points.push([x,y])
     if(jump||k===line.length-1){
      if(points.length>1)paths.push({net,width,layer:layers[layer],xy:points})
      points=[]
     }
     if(jump){
-     reserve(x,y,.4,id,-1,false,true)
+     reserve(x,y,.4,id,-1,false,true,net)
      vias.push({net,at:[x,y]})
     }
    }
@@ -134,7 +146,7 @@ function fabRoute(pads,width,height,c,order='Local first',priority=[]){
 function fabTrial(pads,width,height,c,order,priority=[]){
  const route=fabRoute(pads,width,height,c,order,priority)
  const names=fabJobs(pads).map(j=>j.net)
- const audit=copperAudit(pads,names,route,c.gap)
+ const audit=copperAudit(pads,names,route,c.gap,c.fieldGap)
  const gaps=audit.issues.length-audit.open.length
  return {route,audit,gaps,score:[gaps,audit.open.length,route.opens.length,audit.length+route.vias.length*5]}
 }
@@ -142,6 +154,8 @@ function fabCompare(pads,width,height,c,compare){
  const trials=[fabTrial(pads,width,height,c,'Local first')]
  if(compare){
   const failed=trials[0].audit.open
+  const interfaces=fabJobs(pads).map(j=>j.net).filter(n=>/^(RELAY_|COIL_|GATE_)/.test(n))
+  if(interfaces.length)trials.push(fabTrial(pads,width,height,c,'Outputs first',interfaces))
   trials.push(fabTrial(pads,width,height,c,'Power first'))
   if(failed.length)trials.push(fabTrial(pads,width,height,c,'Retry opens',failed))
  }
@@ -226,6 +240,7 @@ function fabArt(r,c,m,layer='All',focus='All'){
 function fabNotes(r,c,m){
  const issues=[...m.audit.issues,...r.errors,...r.notes]
  if(m.route.opens.length)issues.push(m.route.opens.length+' search branches failed. Review the independent connectivity results.')
+ if(r.power.isolated)issues.push(m.audit.fieldMin==null?'Projected field separation not assessed.':'Minimum projected field separation '+fmt(m.audit.fieldMin)+' mm. Verify insulation, slots and creepage independently.')
  const inner=m.route.paths.some(p=>p.layer.startsWith('In')&&fabRail(p.net))
  if(c.power<fabWidth(c,inner))issues.push('Power width below the estimated '+(inner?'inner':'outer')+' layer requirement at the entered current.')
  if(r.power.total!=null&&c.amps<r.power.total)issues.push('Entered current is below combined DC demand. Check the shared supply path separately.')
@@ -234,7 +249,7 @@ function fabNotes(r,c,m){
  return issues
 }
 function fabFiles(r,c,m){
- const files=ibCad(r),a=m.audit,base=files['Integrated.kicad_pcb']
+ const files={...ibCad(r),...rbFiles(r)},a=m.audit,base=files['Integrated.kicad_pcb']
  const rows=m.trials
  const notes=fabNotes(r,c,m)
  const totals=new Map(fabLayers(c).map(layer=>[layer,[0,0]]))
@@ -264,6 +279,7 @@ function fabFiles(r,c,m){
  files['Preparation.html']='<!doctype html><html lang="en"><meta charset="utf-8"><title>Manufacturing preparation</title><style>body{font:14px/1.5 system-ui;color:#12324a;margin:3em auto;max-width:1000px}img,table{width:100%}th,td{padding:6px;text-align:left;border-bottom:1px solid #cedbe2}tr{break-inside:avoid}</style><h1>Manufacturing preparation</h1><strong>'+scope+'</strong><p>'+summary.join(' · ')+'</p><p>'+rules+'</p><img alt="Copper preview" src="Copper.svg"><h2>Routing trials</h2>'+assistTable(headers,rows)+'<h2>Layer lengths</h2>'+assistTable(columns,copper)+'<h2>Review items</h2><ul>'+notes.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><h2>Net check</h2>'+assistTable(nets,a.rows)+'</html>'
  files['Layer-totals.csv']=csvTable([columns,...copper])
  files['Net-lengths.csv']=csvTable([['Layer','Net','Width mm','Drawn mm'],...[...byNet.values()]])
+ if(a.fieldMin!=null)files['Field separation.csv']=csvTable([['Target mm','Minimum projected mm'],[c.fieldGap,fmt(a.fieldMin)],[],['Field net','Logic net','Gap mm','Field object','Logic object'],...a.fieldRows.map(([f,l,n,x,y])=>[f,l,fmt(n),x,y])])
  files['Trials.csv']=csvTable([headers,...rows])
  files['Connectivity.csv']=csvTable([nets,...a.rows])
  files['Drills.csv']=csvTable([['Type','Net','X mm','Y mm','Drill mm'],...fabPads(r).map(t=>[t.ref,t.net,t.x,t.y,.9]),...m.route.vias.map(t=>['Via',t.net,...t.at,.4])])
@@ -285,13 +301,14 @@ function fabStudio(project,initial,accept){
  const el=k=>$('#fab'+k)
  let production=initial.v.production
  let r=initial,c={...fabDefaults,...r.v.routing},result=null,worker=null,timer=null,auto=false
- if(r.power.isolated)c.planes=false
+ if(r.power.isolated){c.planes=false;c.fieldGap??=1}
  const field=(k,label)=>'<label>'+label+'<input type="number" step="any" data-rule="'+k+'" value="'+c[k]+'"></label>'
  box.innerHTML=`<div class="cbTop"><div><small>MANUFACTURING PREPARATION &nbsp; / &nbsp; DIP STUDY</small><h2>PCB routing</h2></div>
  <div class="row"><button id="fabProduction" disabled>Production studio</button><button id="fabCancel">Discard</button><button id="fabUse">Keep settings &amp; placement</button><button id="fabZip" disabled>Export routing ZIP</button></div></div>
  <div class="fabGrid"><div class="panel"><h3>Stack &amp; trace rules</h3>
  <label>Copper layers<select id="fabStack"><option value="2">2 · Outer faces</option><option value="4">4 · Outer + inner</option></select></label>
  <div class="cbFields">${field('signal','Signal · mm')+field('power','Power · mm')+field('gap','Clearance · mm')+field('amps','Design current · A')+field('foil','Copper · µm')+field('rise','Temp. rise · °C')}</div>
+ ${r.power.isolated?field('fieldGap','Field to logic · projected mm')+'<p>Across all layers. Illustrative gap only. Verify insulation independently.</p>':''}
  <p id="fabSizing"></p><label class="row"><input type="checkbox" id="fabPlanes">Propose GND and VCC zones</label><p id="fabZones"></p>
  <h3>Placement</h3><p id="fabScore"></p><div class="row"><button id="fabSwap">Optimize placement</button><button id="fabUndo" disabled>Undo</button></div>
  <hr><label class="row"><input type="checkbox" id="fabCompare" checked>Compare routing orders</label>
@@ -319,7 +336,7 @@ function fabStudio(project,initial,accept){
   el('Production').disabled=el('Zip').disabled=false
   const metric=(k,n)=>'<div>'+k+'<b>'+n+'</b></div>'
   el('Stats').innerHTML=metric('Open nets',a.open.length)+metric('Spacing findings',m.gaps)+metric('Minimum gap',fmt(a.minGap)+' mm')+metric('Through vias',m.route.vias.length)
-  el('Report').innerHTML='<h3>Routing trials</h3>'+assistTable(['Order','Spacing','Open nets','Vias','Track mm'],m.trials)+'<p>Ranked by spacing, open nets, search failures and length with a 5 mm penalty per via.</p><details><summary>Net connectivity · '+a.rows.length+' nets</summary>'+assistTable(['Net','Pads','Islands','Vias','Status'],a.rows)+'</details><h3>Manufacturing blocked</h3><ul>'+fabNotes(r,c,m).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'
+  el('Report').innerHTML=(a.fieldMin===null?'':'<h3>Field boundary</h3><p>'+fmt(a.fieldMin)+' mm minimum projected gap · '+c.fieldGap+' mm requested · '+a.fieldRows.length+' conflicts. Verify isolation independently.</p>')+'<h3>Routing trials</h3>'+assistTable(['Order','Spacing','Open nets','Vias','Track mm'],m.trials)+'<p>Ranked by spacing, open nets, search failures and length with a 5 mm penalty per via.</p><details><summary>Net connectivity · '+a.rows.length+' nets</summary>'+assistTable(['Net','Pads','Islands','Vias','Status'],a.rows)+'</details><h3>Manufacturing blocked</h3><ul>'+fabNotes(r,c,m).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'
   paint()
  }
  function run(){

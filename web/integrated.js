@@ -22,6 +22,7 @@ function ibDefault(p){
 }
 function ibClean(v){
  const out=v?.routing===undefined?{}:{routing:fabClean(v.routing)}
+ if(v?.relays!==undefined)out.relays=rbClean(v.relays)
  if(v?.production!==undefined)out.production=prodClean(v.production)
  for(const [k,choices] of Object.entries(ibOptions)){
   if(!choices.includes(v?.[k]))throw Error('Check '+k+' selection.')
@@ -51,12 +52,13 @@ function ibPorts(p,v){
 }
 function ibAllocate(p,v){
  const pins=ibPorts(p,v).flatMap(a=>a.pins).filter(n=>platforms[p.board][2].includes(n))
- const reserved=[...new Set([...p.boardStudio.reserved,...pins])]
- return mbAllocate({...p,boardStudio:{...p.boardStudio,reserved}})
+ const reserved=[...new Set([...p.boardStudio.reserved,...pins,...(v.relays?.rows||[]).map(t=>t.pin).filter(pin=>platforms[p.board][2].includes(pin))])]
+ return mbAllocate({...p,boardStudio:{...p.boardStudio,integrated:undefined,reserved}})
 }
 function ibPower(p,v){
  const issues=[],linear=v.regulator==='Linear regulator'
- const factor=1+v.reserve/100,required=v.load*factor,watts=5*required
+ const relays=rbReview(p,v)
+ const factor=1+v.reserve/100,required=(v.load+relays.amps)*factor,watts=5*required
  const input=linear?required:watts/(v.efficiency/100)/v.vin
  const loss=linear?(v.vin-5)*required:watts*(100/v.efficiency-1)
  const total=p.carrier.motor>0?input+p.carrier.motor*factor:null
@@ -75,12 +77,15 @@ function ibPower(p,v){
   if(heat>v.wattage)issues.push('Input resistor exceeds its power rating.')
   if(sink<5/v.pull)issues.push('Minimum CTR cannot sink the assumed collector pull-up current.')
  }
- return {issues,required,watts,input,total,loss:loss<0?null:loss,isolated,led,heat,sink}
+ return {issues,relays,required,watts,input,total,loss:loss<0?null:loss,isolated,led,heat,sink}
 }
 function ibReview(p,raw){
  if(!ibSupported(p))throw Error('Select Uno, Nano Classic or PIC for an onboard DIP study.')
  const v=ibClean(raw),d=design(p),pic=p.board==='PIC',pins=freshPins(p,d),ports=ibPorts(p,v)
  const power=ibPower(p,v),errors=[...d.issues],notes=[],parts=[],assigned=new Map()
+ errors.push(...power.relays.errors)
+ for(const row of power.relays.rows)assigned.set(row.pin,row.net)
+ if(power.relays.rows.length)notes.push(rbScope,'Verify coil energy, transient suppression, startup states, switch ratings, shared returns and actual GPIO assignments independently.')
  for(const issue of power.issues)(issue.startsWith('Reconcile')||issue.startsWith('Enter aggregate')?notes:errors).push(issue)
  if(p.boardStudio.logic!==null&&p.boardStudio.logic!==5)errors.push('DIP study requires a 5 V logic profile.')
  if(!pic&&v.clock>16)notes.push('Check oscillator and device speed grade above 16 MHz.')
@@ -145,6 +150,8 @@ function ibReview(p,raw){
   if((row.input==='Isolated input')!==power.isolated||row.input==='Level converter')notes.push(axis+' · reconcile input conditioning with Modules.')
   add('RP'+n,v.pull+' ohm',['VCC',limit])
  })
+ group='Outputs'
+ rbParts(power.relays,add,header)
  const nets=new Map()
  let x=5,y=5,tall=0
  for(const t of parts){
@@ -213,6 +220,9 @@ function ibCad(r){
  '(layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (44 "Edge.Cuts" user)) (setup (pad_to_mask_clearance 0))',
  ...nets.map(net),...headers.map(t=>pattern(t,false)),'(gr_rect (start 10 10) (end '+(10+r.v.width)+' '+(10+r.v.height)+') (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts")))'].join('\n')
  files['Integrated.kicad_sch']=omegaSchematic({headers},false).replace('(paper "A4")','(paper "A1")').replaceAll('"OmegaCarrier"','"Integrated"')
+ const ids=new Map(Array.from(files['Integrated.kicad_sch'].matchAll(/\(symbol \(lib_id "Omega:(\w+)"\)[^\n]*?\(uuid ([0-9a-f-]+)\)/g),m=>[m[1],m[2]]))
+ if(ids.size!==headers.length)throw Error('Check integrated schematic references.')
+ files['Integrated.kicad_pcb']=files['Integrated.kicad_pcb'].replace(/\(fp_text reference "(\w+)"/g,(token,ref)=>'(path "/'+ids.get(ref)+'") (sheetname "") (sheetfile "Integrated.kicad_sch") '+token)
  files['Integrated.kicad_pro']='{}'
  files['Omega.kicad_sym']=omegaSchematic({headers},true)
  files['fp-lib-table']='(fp_lib_table (version 7) (lib (name "Omega")(type "KiCad")(uri "${KIPRJMOD}/Omega.pretty")(options "")(descr "Study")))'
@@ -221,7 +231,7 @@ function ibCad(r){
 }
 function ibFiles(p,v){
  const r=ibReview(p,v),w=r.power
- return {...(r.errors.length?{}:ibCad(r)),
+ return {...rbFiles(r),...(r.errors.length?{}:ibCad(r)),
  'Readme.txt':[ibScope,'This DIP layout is independent of the signal carrier. All drawings use assumed pin orders. Verify regulator and StepStick-style sockets against exact parts. UART, USB bridge and SPI network connectors require external interfaces. No routed tracks, fabrication files or safety certification.',
  'Logic supply calculations assume 5 V. Motor load is aggregate DC draw from the carrier budget. The reserve applies once. Power and CTR results are nominal estimates.',
  r.errors.length?'CAD omitted. Resolve conflicts.':'Run KiCad ERC and DRC after replacing generic footprints and symbols.',...r.errors,...r.notes].join('\r\n'),
@@ -238,11 +248,11 @@ function ibBundle(p){
 function ibStudio(p,accept){
  const box=$('#ibStudio'),el=k=>$('#ib'+k),work=$('#mbWorkbench')
  const v=structuredClone(p.boardStudio.integrated||ibDefault(p))
- const sections=['Processor & buses','Power','Inputs & drives','Footprints']
+ const sections=['Processor & buses','Power','Inputs & drives','Footprints','Relay outputs']
  let selected='U1',trace='X_STEP',page=0,r,drag=null
  box.innerHTML='<div class="cbTop"><div><small>INTEGRATED MOTHERBOARD &nbsp; / &nbsp; DESIGN STUDY</small><h2>'+chipProfiles[p.board][0]+' · '+freshPackages[p.board]+' · '+p.axes+' axes</h2></div><div class="row"><button id="ibRoute">PCB routing</button><button id="ibClose">Cancel</button><button id="ibZip">Study ZIP</button><button id="ibUse">Use motherboard draft</button></div></div>'+
  '<div class="row" id="ibTabs"></div><div class="ibGrid"><div class="panel"><div id="ibFields"></div><p id="ibMessage" role="status"></p></div>'+
- '<div class="panel"><div class="spread"><strong id="ibSize"></strong><label>Highlight net <select id="ibNet"></select></label></div><div id="ibBoard"></div><small>Drag a body to move it. Dashed lines show logical connections. All footprints are provisional.</small><div id="ibMetrics"></div></div></div>'+
+ '<div class="panel"><div class="spread"><strong id="ibSize"></strong><label>Highlight net <select id="ibNet"></select></label></div><div id="ibBoard"></div><small>Drag a body to move it. Dashed lines show logical connections. All footprints are provisional.</small><div id="ibMetrics"></div><div id="ibRelayTable"></div></div></div>'+
  '<div id="ibResults" class="panel" role="status"></div><p>'+ibScope+' Update driver types and pulse timing in Board studio under Modules.</p>'
  function close(){box.hidden=true;box.innerHTML='';work.hidden=false}
  function field(k,label){
@@ -262,6 +272,7 @@ function ibStudio(p,accept){
   if(page===1)html='<h3>DC bus to 5 V</h3>'+field('regulator','Conversion')+fields('vin','maximum','drop','load','capacity','reserve',...(v.regulator==='Buck module'?['efficiency']:[]),'loss','busLimit')+'<p>Logic load includes peripherals. Combined DC demand uses the motor supply draw from Board studio. Verify example ratings against datasheets.</p>'
   if(page===2)html='<h3>Limit inputs</h3>'+field('input','Input stage')+(v.input==='Optocoupler'?fields('field','vf','resistor','wattage','ctr','ledMax','pull'):'<p>Dry contacts connect to logic ground.</p>'+field('pull'))+'<h3>Driver sockets</h3>'+assistTable(['Axis','Stage','Limit pin'],p.components.rows.map((a,i)=>['XYZAB'[i],a.part,design(p).map['XYZAB'[i]+'_LIMIT']]))+'<p>A4988 and DRV8825 use assumed 16-pin module sockets. External drives use signal headers.</p>'
   if(page===3)html='<h3>Board envelope</h3>'+fields('width','height','gap')+field('pitch','Field header pitch · mm')+'<label>Body<select id="ibPart"></select></label><div class="cbFields"><label>Left · mm<input type="number" step=".1" id="ibX"></label><label>Top · mm<input type="number" step=".1" id="ibY"></label></div><p id="ibBody"></p><button id="ibPack">Reset placement</button><p>Positions use the upper left of each assumed body. The dashed outline reserves 3 mm around the board edge.</p>'
+  if(page===4){rbPanel(p,v,el('Fields'),panel,review);return}
   el('Fields').innerHTML=html
   box.querySelectorAll('[data-ibfield]').forEach(a=>a.oninput=()=>{
    const k=a.dataset.ibfield
@@ -296,6 +307,21 @@ function ibStudio(p,accept){
    const metric=(title,n,suffix)=>'<div>'+title+'<b>'+(n===null?'Unknown':fmt(n)+' '+suffix)+'</b></div>'
    el('Metrics').innerHTML=metric('5 V demand',w.required,'A')+metric('Regulator loss',w.loss,'W')+metric('Combined bus',w.total,'A')+
     (w.isolated?metric('LED per axis',w.led*1000,'mA')+metric('Series resistor',w.heat,'W')+metric('Min collector',w.sink*1000,'mA'):'')
+   const b=w.relays
+   if(b.rows.length){
+    el('Metrics').innerHTML+=metric('Outputs at 5 V',b.amps*1000,'mA')+metric('Min gate voltage',b.gateV,'V')+metric('Gate peak per pin',b.peak,'mA')
+   }
+   el('RelayTable').innerHTML=page===4&&b.rows.length?assistTable(['Coil','Pin','Pad','MCU net','Coil V','FET mW'],b.rows.map(t=>['JK'+t.n,t.pin,t.pad??'—',t.net,fmt(t.coil),fmt(t.loss)])):''
+   if(page===4&&b.rows.length){
+    const t=b.rows.find(a=>[a.net,'COIL_'+a.n,'GATE_'+a.n].includes(trace))||b.rows[0]
+    el('RelayTable').insertAdjacentHTML('beforeend','<div class="row" id="rbTraces"></div>'+rbDiagram(b,t))
+    for(const a of b.rows){
+     const button=document.createElement('button')
+     button.textContent='Show K'+a.n;button.className=a===t?'primary':''
+     button.onclick=()=>{trace='COIL_'+a.n;review()}
+     $('#rbTraces').append(button)
+    }
+   }
    if(page===0)el('Ports').innerHTML=assistTable(['Interface','MCU pads'],ibPorts(p,v).map(t=>[t.value,t.pins.join(' · ')]))
    if(page===3){
     el('Part').replaceChildren(...r.parts.map(t=>new Option(t.ref+' · '+t.value,t.ref)))
@@ -308,7 +334,7 @@ function ibStudio(p,accept){
    el('Zip').textContent=r.errors.length?'Findings ZIP':'Study ZIP'
   }catch(e){
    el('Message').textContent=e.message;el('Results').textContent='Resolve invalid input before exporting.'
-   el('Board').innerHTML=el('Metrics').innerHTML=''
+   el('Board').innerHTML=el('RelayTable').innerHTML=el('Metrics').innerHTML=''
    el('Route').disabled=el('Use').disabled=el('Zip').disabled=true
   }
  }

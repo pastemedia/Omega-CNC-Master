@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3275,6 +3275,48 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   f.rows[0].slot=0
   assert.throws(()=>validate(p),/slot/)
  }
+}
+{
+ for(const board of [unoTarget,'Nano Classic · ATmega328P','PIC']){
+  const p=mbDraft({...defaults('CNC-002'),board,controller:'Unspecified'})
+  p.ioMap=mbAllocate(p)
+  const v=ibDefault(p)
+  v.relays=rbDefaults()
+  const pin=rbAvailable(p,v)[0]
+  v.relays.rows.push({pin,amps:70,pickup:3.75})
+  const r=ibReview(p,v)
+  assert.deepEqual(r.errors,[])
+  assert.ok(r.power.required>v.load*(1+v.reserve/100))
+  assert.equal(r.nets.get('RELAY_1').length,2)
+  assert.equal(r.nets.get('COIL_1').length,3)
+  assert.ok(fabRail('COIL_1'))
+  assert.equal(r.parts.find(t=>t.ref==='DF1').nets[0],'VCC')
+  assert.ok(ibFiles(p,v)['Relay outputs.csv'].includes(pin))
+  assert.ok(!ibAllocate(p,v).includes(pin))
+  const saved=structuredClone(p)
+  saved.boardStudio.integrated=v
+  assert.ok(!mbAllocate(saved).includes(pin))
+  assert.throws(()=>bxSwap(saved,'X_STEP',pin),/relay output/)
+  assert.ok(!rbAvailable({...p,ioStudy:{board,pins:[pin]}},ibDefault(p)).includes(pin))
+  assert.ok(ibFiles(p,v)['Relay 1.svg'].includes('JK1'))
+  assert.deepEqual(ibClean(v),v)
+  v.relays.rows[0].pin=p.ioMap[0]
+  assert.ok(ibReview(p,v).errors.some(t=>t.includes('conflicts')))
+  v.relays.rows[0].pin=pin
+  v.relays.rows[0].amps=900
+  assert.ok(ibReview(p,v).errors.some(t=>t.includes('Drain')))
+  assert.ok(!ibFiles(p,v)['Integrated.kicad_pcb'])
+  v.relays.rows[0].amps=NaN
+  assert.throws(()=>ibClean(v))
+ }
+ const route={vias:[],paths:[{net:'X_FIELD',layer:'F.Cu',xy:[[0,1],[3,1]]},{net:'VCC',layer:'B.Cu',xy:[[1,0],[1,3]]}]}
+ assert.equal(copperAudit([],[],route,.2,1).fieldRows.length,1)
+ assert.equal(copperAudit([],[],route,.2).issues.length,0)
+ assert.throws(()=>fabClean({...fabDefaults,fieldGap:.1}))
+ const c=fabClean({...fabDefaults,fieldGap:1})
+ const pads=[{ref:'A.1',net:'X_LED',x:4,y:4},{ref:'B.1',net:'X_LED',x:8,y:4},{ref:'C.1',net:'VCC',x:4,y:6.5}]
+ const t=fabCompare(pads,20,20,c,false)
+ assert.ok(t.gaps&&t.audit.fieldRows.length)
 }
 console.log('OK')
 `)

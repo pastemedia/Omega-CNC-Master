@@ -49,7 +49,8 @@ function mbAllocate(q){
  const s=mbClean(q.boardStudio),pool=platforms[q.board][2],keys=signals(q)
  if(s.board!==q.board||s.axes!==q.axes)throw Error('Reload the board design')
  const locks=new Map(s.locks.map(t=>[t.signal,t.pin]))
- const choices=keys.map(k=>pool.filter(pin=>!s.reserved.includes(pin)&&mbAllowed(q,k,pin)&&(!locks.has(k)||locks.get(k)===pin)))
+ const outputs=rbPins(q)
+ const choices=keys.map(k=>pool.filter(pin=>!outputs.includes(pin)&&!s.reserved.includes(pin)&&mbAllowed(q,k,pin)&&(!locks.has(k)||locks.get(k)===pin)))
  const taken=new Map()
  // Reassign earlier candidates only if no unused valid pin remains.
  function match(i,seen){
@@ -100,6 +101,7 @@ function mbInspect(p){
   const pin=d.map[key]
   if(!mbAllowed(p,key,pin))errors.push(key+' · '+pin+(mbInputOnly(p.board,pin)?' is input only, without internal pull-up. Verify an external interface or reassign.':' conflicts with the fixed map.'))
   if(p.board==='ESP32'&&['GPIO34','GPIO35','GPIO36','GPIO39'].includes(pin))warnings.push(pin+' requires a defined external bias. Check the input interface.')
+  if(rbPins(p).includes(pin))errors.push(key+' conflicts with a relay output on '+pin+'.')
   if(s.reserved.includes(pin))errors.push(key+' uses reserved '+pin+'.')
   if(s.locks.some(l=>l.signal===key&&l.pin!==pin))errors.push(key+' differs from the locked assignment.')
  }
@@ -391,6 +393,7 @@ function startBoardStudio(){
   const next=validate(draft)
   if(mbInspect(next).errors.length)throw Error('Resolve board conflicts first')
   if(base.board!==next.board&&!confirm('Change the project controller, replace pin assignments and reset the GRBL worksheet and homing exercise? Recheck previous board and chip reviews.'))return
+  if(next.embedded&&(base.board!==next.board||JSON.stringify(base.ioMap)!==JSON.stringify(next.ioMap)||JSON.stringify(rbPins(base))!==JSON.stringify(rbPins(next))))delete next.embedded.elf
   job=next;markDirty();editor();toast('Design applied. Save the project.')
  })
  render()

@@ -14,6 +14,7 @@ function pbrContext(p,source){
  const reserve=(pins,reason)=>{for(const pin of pins)if(pin&&!used.has(pin))used.set(pin,reason)}
  reserve(p.boardStudio?.reserved||[],'Board reservation')
  reserve((p.boardStudio?.locks||[]).map(r=>r.pin),'Board lock')
+ reserve(rbPins(p),'Relay output')
  if(p.boardStudio?.integrated)for(const port of ibPorts(p,p.boardStudio.integrated))reserve(port.pins,'Integrated port')
  reserve(p.ioStudy?.board===p.board?p.ioStudy.pins:[],'Sequence I/O')
  reserve(({[unoTarget]:['D11','D12'],'Nano Classic · ATmega328P':['D11','D12'],'Mega 2560':['D50','D51','D52','D53']})[p.board]||[],'Programming bus')
