@@ -63,6 +63,7 @@ function validate(p){
  if(p.controllerLink!==undefined)r.controllerLink=linkClean(p.controllerLink)
  if(p.deployment!==undefined)r.deployment=deployClean(p.deployment)
  if(p.engineering!==undefined)r.engineering=platformClean(p.engineering)
+ if(p.wizardSpec!==undefined)r.wizardSpec=wizardClean(p.wizardSpec)
  if(p.ioStudy!==undefined)r.ioStudy=ioClean(p.ioStudy)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)

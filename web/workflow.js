@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Machine setup wizard','Open the wizard in the library. Select a machine and controller, enter linear motion settings and review simulated firmware timing. Check pin assignments, export a setup ZIP and create the project. Confirm all example values independently before hardware work.'],
  ['Firmware diagnostics','Select the exact target. Load STM32 BIN, classic ESP32 BIN with a documented offset, or Pico UF2. Compare with a complete raw flash dump. Inspect individual addresses, then export the diagnostic report. Only bytes in the image are compared. A matching USB adapter does not identify the chip.'],
  ['MCU bring-up','On a disconnected AVR fixture, check USBasp and confirm the unit ID. Reading resets the target. Save the original private JSON. Inspect fuse and lock information. Compare a later capture for recovery, or load application HEX before comparing an update. Export the ZIP before saving. The project stores only a summary.'],
  ['Controller integration','Apply a sequence or create the training example. Review suggested pins against the schematic. Load one raw bank sample per scan from reset. Inspect the first differing output and the final state. Apply and save to retain the data. Export the desktop replay ZIP to compare the generated C logic. Never flash the study.'],
@@ -486,13 +487,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 6.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 6.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 6.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 6.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

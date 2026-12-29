@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2038,6 +2038,40 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.equal(row().state,'Outdated')
  }
  for(const id of ['1366:0101','0D28:0204','2E8A:0004'])assert.equal(usbReview('STM32',[{id,problem:0}],null,'').groups[0].route,'SWD')
+}
+{
+ for(const t of library){
+  const result=setupMachineProject(wizardSeed(t.id))
+  const p=validate(result.p)
+  assert.deepEqual(p.wizardSpec,result.p.wizardSpec)
+  assert.equal(new Set(p.ioMap).size,signals(p).length)
+  assert.deepEqual(result.rack.issues,[])
+  assert.equal(p.sequenceCore.steps.length,recipe(t.id).length)
+  plan(p)
+ }
+ for(const board of Object.keys(ebTargets)){
+  const result=setupMachineProject({...wizardSeed('CNC-002'),board,extra:4,cylinders:2})
+  const files=setupMachineFiles(result)
+  const p=validate(JSON.parse(files['Machine.ocnc']).project)
+  assert.equal(p.board,board)
+  assert.equal(Object.keys(p.expansion.nets).length,10)
+  assert(files['Firmware/build.c'].includes(result.recipeData.stamp))
+  assert(files['Commissioning.csv'].includes('Pending'))
+  if(board===unoTarget)assert.equal(axisExport(p).grbl.$100,200)
+ }
+ for(const board of Object.keys(ebTargets))for(const axes of [2,3,4,5]){
+  const config={...wizardSeed('PKG-007'),board,axes,rows:Array.from({length:axes},(_,i)=>wizardAxis(i))}
+  if(axes===5&&[unoTarget,'Nano Classic · ATmega328P','ESP32'].includes(board))assert.throws(()=>setupMachineProject(config),/usable pins/)
+  else assert.equal(setupMachineProject(config).p.ioMap.length,axes*3+1)
+ }
+ const v=wizardSeed('PKG-007')
+ assert.throws(()=>setupMachineProject({...v,width:0}))
+ assert.throws(()=>setupMachineProject({...v,part:'A4988',supply:40}))
+ assert.throws(()=>setupMachineProject({...v,cylinders:32,extra:32}))
+ v.rows[1].micro=3
+ assert.throws(()=>setupMachineProject(v),/microstep/)
+ v.rows[1].micro=8;v.rows[1].rate=100000
+ assert.throws(()=>setupMachineProject(v),/30 kHz/)
 }
 console.log('OK')
 `)

@@ -698,3 +698,23 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #dgBytes td,#dgBytes th{padding:8px 6px;text-align:center}
 #dgBytes .dgBad{background:#ffe5cf;color:#952b00;font-weight:700}
 #dgBytes .dgSelected{background:#184267;color:white}
+dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
+#swSteps,.swFields{display:grid;gap:12px;margin:16px 0}
+#swSteps{grid-template-columns:repeat(5,1fr)}
+#swSteps span{border-bottom:3px solid #d6e1ec;padding:10px;color:#53687f;font-weight:600}
+#swSteps .current{color:#087b70;border-color:currentColor;background:#e6f7f3}
+.swFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.swFields label{display:grid;gap:5px;min-width:0}
+.swFields select,.swFields input{width:100%;min-width:0}
+.swFields .asScroll{max-height:240px}
+.swInfo{margin:12px 0;padding:16px;background:#edf5fc;color:#1d4363;border-radius:10px;overflow-wrap:anywhere}
+.swInfo p{margin:6px 0 0}
+#swMotors td,#swMotors th{padding:6px 4px}
+#swMotors input[type=number]{width:100%;min-width:65px;padding:7px}
+#swMotors input[type=checkbox]{width:18px}
+#swRates{margin:16px 0}
+#swError{color:#a43712;font-weight:bold}
+#swHome summary{cursor:pointer;color:#8c4307;padding:10px 0}
+@media(max-width:700px){.swFields{grid-template-columns:1fr}#swSteps{grid-template-columns:1fr 1fr}}
+
+#swFirmware input{min-width:82px;width:100%}

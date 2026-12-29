@@ -1,12 +1,24 @@
-# Omega CNC Studio | 6.3.0 · Offline planning
+# Omega CNC Studio | 6.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.3.0 · Multi-Controller Firmware Engineering and Hardware Diagnostics Studio
+## New in 6.4.0 · Universal CNC Machine Configuration and Controller Programming Wizard
+
+Choose **Machine setup wizard** in the library. Start with any of the 201 catalog templates, including printing, signage, label converting and carton finishing. The wizard builds a new linear motion study. Template names describe workflows. Confirm the actual machine architecture, ratings and OEM requirements independently.
+
+1. **Machine** — Choose the industry and template. Enter the machine name and board revision. Changing templates resets the wizard.
+2. **Controller** — Choose one of seven board profiles, A4988 or DRV8825, contact type, supply, pulse width and auxiliary devices. The allocator checks fixed signal maps, input-only pins and selected reservations. Expansion terminals are conceptual. The wizard needs Mega 2560, STM32, RP2040 or Pico W for five linear channels.
+3. **Motors** — Set steps per revolution, microsteps, gearing, travel per output revolution, travel, feed, acceleration and direction. Check steps/mm, peak pulse rate and STEP low time. The model uses a 30 kHz planning ceiling per axis.
+4. **Firmware** — Edit the wait timeout and request duration of each virtual stage. Review the nominal cycle and fault simulations. The generated C project operates on simulated registers only. Virtual tags do not switch physical pins.
+5. **Review** — Inspect pin assignments and open findings. Download the ZIP for the project, controller JSON, pin and motion tables, stage schedule, firmware study and pending commissioning checklist. Create the project to open Engineering workspace and save it. **New setup from wizard** reuses original wizard values in a separate project. Later project edits are excluded.
+
+The generic XYZ router uses a GRBL worksheet with Uno R3 and a LinuxCNC host worksheet on other boards. Host motion settings and the embedded study are independent. Other templates use planning tables and, where applicable, simulation profiles. Defaults are illustrative. No live machine commands, firmware installation or safety approval are provided.
+
+## 6.3.0 · Multi-Controller Firmware Engineering and Hardware Diagnostics Studio
 
 Open **Firmware diagnostics** for a file-based review. On Windows, **Find USB interfaces** lists possible adapters and parent device errors without opening ports. Verify the actual board and probe independently. Additional USB model hints cover selected J-Link, DAPLink, Picoprobe, CP2105 and FT2232 interfaces.
 

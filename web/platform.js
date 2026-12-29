@@ -116,7 +116,7 @@ function platformFiles(p){
 let platformFocus=null
 function platformView(){
  return `<section id="pfHome" class="panel">
- <div class="spread"><h2>Engineering workspace</h2><button id="pfZip">Export engineering review</button></div>
+ <div class="spread"><h2>Engineering workspace</h2><div class="row"><button onclick="setupWizard(job.wizardSpec)">New setup from wizard</button><button id="pfZip">Export engineering review</button></div></div>
  <div id="pfSummary"></div>
  <div class="pfLayout"><div id="pfNav"></div><div id="pfTasks"></div></div>
  <div id="pfHistory"></div>
