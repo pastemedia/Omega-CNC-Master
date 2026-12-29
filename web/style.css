@@ -1315,3 +1315,17 @@ dialog:has(#cdHome){width:min(1240px,97%);max-height:96vh}
 #cdHome .cdSlot label{display:grid;grid-template-columns:1fr 1.2fr;align-items:center}
 #cdHome .cdSlot{align-items:center}
 @media(max-width:640px){#cdHome .cdSlot label,#cdHome .bxFields{grid-template-columns:1fr}}
+dialog:has(#hwHome){width:min(1250px,97%);max-height:96vh}
+#hwHome{padding:8px}
+.hwGrid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.hwGrid :is(div,label,input,select){min-width:0}
+.hwGrid .hwCheck{display:flex;flex-direction:row;gap:9px;align-items:center;margin:8px 0}
+.hwCheck input{width:auto;accent-color:#07796d}
+#hwHome table{font-size:13px;width:100%}
+#hwHome td{white-space:normal;overflow-wrap:anywhere;padding:8px}
+#hwHome tr:nth-child(odd){background:#ecf5f6}
+#hwStatus,#hwHex{padding:13px;border-radius:9px;background:#143c4c;color:#dcfaf7;overflow:auto}
+#hwIssues p{margin:7px 0;color:#8b3e14}
+#hwHome [hidden]{display:none!important}
+#hwHome summary{cursor:pointer;font-weight:600;margin:12px 0}
+@media(max-width:930px){.hwGrid{grid-template-columns:1fr}}

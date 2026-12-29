@@ -35,8 +35,7 @@ function bdAudit(p,raw,session={}){
  issues.push(...usb.findings)
  if(!inventory)issues.push('Windows USB and COM inventory pending.')
  else{
-  const type=[['ISP'],['UART','Mega','Uno'],['SWD','STM'],['UF2'],['UART']][plan.probe]||[]
-  const matches=usb.groups.filter(g=>type.includes(g.route))
+  const matches=usb.groups.filter(g=>hwCompatible(board,plan.probe,g.id))
   if(matches.length!==1||matches[0].count!==1||inventory.devices.some(x=>x.id===matches[0].id&&x.problem!==0))
    issues.push('Check interface selection, adapter count and Windows driver status.')
  }

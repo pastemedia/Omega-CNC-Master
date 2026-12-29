@@ -1,12 +1,20 @@
-# Omega CNC Studio | 9.5.0 · Offline planning
+# Omega CNC Studio | 9.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.5.0 · Fresh chip wizard
+## New in 9.6.0 · Hardware monitor
+
+Open **Build manager → Hardware monitor** on Windows. Enter a unit ID and choose the programmer. The monitor scans USB every three seconds while open. It lists recognized adapters and Windows driver issues. An adapter ID alone cannot identify the connected chip.
+
+**Instrument data** comes from an external logger. Use Follow CSV where available or Snapshot for a single file. The first line must be `utc,unit,volts,clock_MHz`. An illustrative row is `2026-01-01T12:00:00.000Z,BENCH-01,5.01,16`. Use increasing UTC timestamps with milliseconds, a matching unit, decimal volts and MHz. Enter documented min/max values. Samples more than 15 seconds old or dated in the future trigger review. The session keeps up to 10,000 readings, including excursions. Export before switching logs or units. Each file is limited to 1 MiB.
+
+**Read-only AVR inspection** requires one healthy USBasp, a trusted AVRDUDE installation and an isolated ATmega328P or ATmega2560 fixture. Disconnect all machinery, drivers and tools. ISP resets the chip. Confirm the fixture checklist, read twice and compare flash, EEPROM, fuses and lock bytes. Save each private capture individually if required. The session ZIP excludes raw dumps. Other programmers support identification of possible adapters and troubleshooting only.
+
+## 9.5.0 · Fresh chip wizard
 
 Open **Build manager**. Compile the generated analysis program locally with the matching GCC toolchain on Windows or import its ELF. Open **Fresh chip wizard**. Choose the target condition and interface, then record the unit, observed part or signature, reference voltage, hardware clock and boot reserve.
 

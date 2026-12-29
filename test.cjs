@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3026,6 +3026,26 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   captures.restored.record.time=captures.before.record.time
   assert(review().issues.some(x=>x.includes('times must increase')))
  }
+}
+{
+ const p=setupMachineProject(wizardSeed('PKG-036')).p
+ const now=Date.now(),utc=new Date(now).toISOString(),unit='BENCH-96',line=hwHeader+'\\n'+utc+','+unit+',5,16'
+ const samples=hwSamples(line,unit)
+ assert.equal(hwMerge(samples,samples).length,1)
+ assert.throws(()=>hwMerge(samples,[{...samples[0],volts:4}]))
+ assert.throws(()=>hwMerge(samples,[{...samples[0],t:now-1}]))
+ assert.equal(hwMerge(samples,[{...samples[0],t:now+1}]).length,2)
+ const dev={id:'16C0:05DC',problem:0}
+ const s={probe:0,unit,scanned:now,devices:[dev],checks:bdSignals.map(()=>true),caps:[],events:[],samples,watching:true,voltsMin:4.9,voltsMax:5.1,clockMin:15.9,clockMax:16.1}
+ const check=patch=>hwReview(p,{...s,...patch},now)
+ assert(check({}).canRead)
+ for(const delta of [{scanned:now-11000},{devices:[dev,dev]},{devices:[]},{devices:[{...dev,problem:28}]},{voltsMax:4.9},{clockMin:17},{logError:true},{plan:{board:p.board,unit:'OTHER',probe:0}},{checks:[false]},{samples:[{...samples[0],t:now-16000}]},{samples:[{...samples[0],t:now+1000}]}])assert(!check(delta).canRead)
+ for(const raw of [line.replace(unit,'OTHER'),line.replace('5,16','-1,16'),line.replace('5,16','5,NaN'),line+'\\n'+line.split('\\n')[1],hwHeader])assert.throws(()=>hwSamples(raw,unit))
+ assert(hwCompatible('STM32',7,'1366:0101'))
+ assert(hwCompatible('ESP32',7,'0403:6010'))
+ assert(!hwCompatible('Mega 2560',1,'2341:0043'))
+ assert(!hwCompatible('RP2040',7,'1366:0101'))
+ assert.equal(hwFiles(p,s)['Readings.csv'],line)
 }
 console.log('OK')
 `)
