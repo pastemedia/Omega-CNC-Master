@@ -1,12 +1,22 @@
-# Omega CNC Studio | 6.6.0 · Offline planning
+# Omega CNC Studio | 6.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.6.0 · Industrial HMI Designer and Machine Operator Control Panel Studio
+## New in 6.7.0 · Industrial Communication and CNC Controller Connectivity Studio
+
+Open **Modbus studio** in any machine project. This offline tool builds read requests, simulates device responses and checks pasted reply frames. It never opens a serial port or network connection.
+
+1. Choose **Sheet feeder demo** or **Project ladder**. Select RTU with RS-485 serial settings or TCP with an IPv4 address and port. Unit IDs range from 1 to 247. Apply each transport before switching to preserve its settings.
+2. Map up to 32 signals. FC01 reads coils and FC02 reads discrete inputs. FC03 reads holding registers and FC04 reads input registers. Enter a zero-based offset from 0 through 65535. Check the vendor manual for the correct table and numbering. Each table and offset pair must be unique.
+3. For the demo, switch on I0 and I1. Choose **Poll once** five times. Look for T0 at 500 ms and Q0 at 1. Switch I2 on and poll, then off and poll to simulate a passing sheet. Switch I3 on and poll to raise an alarm. Switch it off and poll before acknowledging. Acknowledging advances a scan and can resume virtual outputs.
+4. Select a simulated timeout, illegal address, wrong unit or damaged frame. Poll and inspect the exchange. **Decode reply** checks a complete hex response against the selected request. TCP transaction IDs must match. Read responses omit the requested address, so verify that separately.
+5. **Export session ZIP** includes Map.json, Addresses.csv, Exchanges.csv and PLC.csv. Map edits reset the session. **Import map** accepts the extracted Map.json. Choose **Apply map** and save the project. The project stores the map and settings only.
+
+## 6.6.0 · Industrial HMI Designer and Machine Operator Control Panel Studio
 
 Open **HMI designer** in any machine project. All controls operate offline on virtual signals.
 

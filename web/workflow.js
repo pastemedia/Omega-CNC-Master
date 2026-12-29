@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Modbus studio','Select RTU or TCP and check the planned endpoint. Use zero-based register offsets. In the feeder demo enable I0 and I1, then poll five times to see Q0 turn on. Choose a simulated fault and poll again. Inspect a request and reply. Export the session before changing the map. Apply the map and save the project to retain settings. All exchanges are offline.'],
  ['HMI designer','Select Sheet feeder demo and Use source template. Drag to swap tiles or use Move. Choose Run panel, enable Start request and Guard closed, then step four times. Press Sheet detected three times to finish a batch. Toggle Jam on and off, then acknowledge. Outputs can resume. Automation replay is read-only. Export Session ZIP before saving the layout or leaving. All signals are virtual.'],
  ['Automation studio','Choose a station, set scan timings and inspect the virtual batch. Select a fault in the results table and scrub through the sensor changes. Copy to PLC & HMI to edit the networks. Test the project ladder against the station, then save and export the trace. Use simulation files for training only.'],
  ['Machine setup wizard','Open the wizard in the library. Select a machine and controller, enter linear motion settings and review simulated firmware timing. Check pin assignments, export a setup ZIP and create the project. Confirm all example values independently before hardware work.'],
@@ -489,13 +490,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 6.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 6.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 6.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 6.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

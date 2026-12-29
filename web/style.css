@@ -771,3 +771,23 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #hmGrid button.hmLit[data-kind=push] strong:after{background:#90efd2}
 #hmGrid button.hmTrip strong,#hmGrid button.hmTrip small{color:white}
 #hmOperate button,#hmPages button{min-height:44px}
+.mdbFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#mdbDesk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:22px;margin-top:18px}
+#mdbBench{background:#edf4f8;padding:18px;border-radius:14px;min-width:0}
+#mdbBits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+#mdbBits button{min-height:44px;text-align:left;overflow-wrap:anywhere}
+#mdbBits [aria-pressed=true]{background:#116759;color:white}
+#mdbBits [aria-pressed=true]:after{content:' · ON'}
+#mdbFrame{background:#10273b;color:#a2ffdf;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#mdbRows input{width:90px}
+#mdbRows select{min-width:72px}
+#mdbBench .row,#mdbCheck{margin-top:10px}
+#mdbHome .mdbProblem{color:#a33221;font-weight:bold}
+@media(max-width:1000px){#mdbDesk{grid-template-columns:minmax(0,1fr)}}
+#mdbHome [hidden],#hmHome [hidden]{display:none!important}
+#mdbDesk table{width:100%;text-align:left;border-collapse:collapse}
+#mdbDesk td,#mdbDesk th{padding:5px;border-bottom:1px solid #dce6ec}
+#mdbDesk h3{margin:12px 0}
+#mdbRecent{overflow:auto}
+#mdbTip,#mdbStatus,#mdbGuide{margin:10px 0}
+#mdbRows select{width:100%}

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2126,6 +2126,26 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(d.pages[0].slots[1].tag,'I1')
  assert.throws(()=>hmiMove(d,0,0,12))
  assert.ok(hmiIssues({...p,rungs:[]},{...d,source:'project'}).some(s=>s.includes('no writer')))
+}
+{
+ const v=mdbDefaults(),p=defaults('CNC-002'),tcp={...v,mode:'TCP'}
+ assert.deepEqual(validate({...p,modbus:v}).modbus,v)
+ assert.equal(mdbHex(mdbRequest(v,0,{fc:3,offset:0})),'01 03 00 00 00 01 84 0A')
+ assert.equal(mdbHex(mdbRequest(tcp,0x1234,{fc:4,offset:65535})),'12 34 00 00 00 06 01 04 FF FF 00 01')
+ assert.equal(mdbDecode(v,1,{fc:3},[1,3,2,0,10,56,67]),10)
+ assert.throws(()=>mdbClean({...v,rows:[...v.rows,v.rows[0]]}))
+ for(const bad of [{unit:0},{port:65536},{serial:'COM0'},{host:'1.2.3.256'},{format:'8E2'},{rows:[]},{rows:[{fc:6,tag:'I0',offset:0}]}])assert.throws(()=>mdbClean({...v,...bad}))
+ const s=newScan()
+ s.values.C0=60000
+ for(const config of [v,tcp])for(const row of config.rows){
+  const good=mdbExchange(config,row,5,s,0)
+  assert.equal(good.value,row.tag==='C0'?60000:0)
+  for(let f=1;f<=4;f++)assert.equal(mdbExchange(config,row,5,s,f).value,null)
+ }
+ assert.throws(()=>mdbDecode(tcp,3,{fc:3},[0,2,0,0,0,5,1,3,2,0,1]),/Transaction/)
+ assert.throws(()=>mdbDecode(tcp,2,{fc:3},[0,2,0,0,0,5,1,4,2,0,1]),/Function/)
+ assert.throws(()=>mdbDecode(tcp,2,{fc:3},[0,2,0,0,0,5,1,3,1,0,1]),/data/)
+ assert.ok(platformReview({...p,modbus:v}).phases[3].tasks.some(t=>t.tab===50))
 }
 console.log('OK')
 `)

@@ -1,6 +1,12 @@
-# Omega CNC Studio 6.6.0 engineering assessment
+# Omega CNC Studio 6.7.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Modbus studio
+
+Offline single-point reads only. Each poll takes a 100 ms virtual PLC step and generates one exchange per mapped signal. Bit tables use the PLC bit, including the done flag for timers and counters. Word tables use unsigned 16-bit values, timer milliseconds or counts. The virtual responder shares the configured mapping. Injected faults affect responses only. No hardware timing, automatic discovery, writes, multi-register formats or live communications are implemented.
+
+The decoder checks RTU CRC or TCP transaction, protocol and length fields, then unit, function, byte count and data shape. These checks cannot certify device identity, wiring or the meaning of an address. Export retains up to 500 exchanges and 500 virtual scans. Pasted frames stay outside the export.
 
 ## HMI designer
 
@@ -165,7 +171,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 6.6.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 6.7.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 
