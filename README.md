@@ -1,12 +1,23 @@
-# Omega CNC Studio | 5.8.0 · Offline planning
+# Omega CNC Studio | 5.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.8.0 · CNC Firmware Programming and Controller Deployment Studio
+## New in 5.9.0 · Universal CNC Programmer and Hardware Connectivity Studio
+
+Open **Programmer hub** in a project. The Windows app reads present USB device IDs and parent status without opening a serial port. The browser edition supports examples, snapshots and logs.
+
+1. Disconnect machine wiring and keep the fixture isolated. Choose **Scan Windows USB** and **Set baseline**. Connect the isolated adapter and scan again. Look for a positive change next to its model.
+2. Inspect Windows errors and compare possible interfaces with the project. Check individual interfaces in Device Manager. A serial adapter cannot program a blank AVR by itself.
+3. Paste one programmer session or open a text log. The hub flags common communication, access, power and verification messages and compares recognized AVRDUDE signature lines with the project.
+4. Export a JSON report before leaving. For offline comparison, open the first inventory and choose **Compare snapshot** for the second. Import restores inventory only. New inventories clear the text log. Reports contain all listed USB model IDs, problem codes and parsed findings. They exclude USB serial numbers and raw log text.
+
+The 18 USB ID hints include USBasp, AVRISP mkII, Atmel-ICE, ST-LINK, PICkit, Raspberry Pi probes, bootloaders and serial bridges. A matching ID cannot prove which controller is attached. The hub runs no programmer commands. Existing isolated fixture programming restrictions still apply.
+
+## 5.8.0 · CNC Firmware Programming and Controller Deployment Studio
 
 Open **Firmware deployment** for Uno R3, Nano Classic or Mega 2560. This offline review compares files supplied by the operator. It cannot read or program a physical chip.
 

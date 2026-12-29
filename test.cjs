@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1906,6 +1906,25 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.throws(()=>hex(':020000000102FB\\n:020000000102FB\\n:00000001FF'),/Overlapping/)
   assert.throws(()=>hex(':020000000102F0\\n:00000001FF'),/checksum/)
  }
+}
+{
+ const probe={id:'16c0:05dc',problem:0,serial:'private'},fault={...probe,problem:28}
+ const r=usbReview(unoTarget,[probe,probe],[fault],'avrdude: Device signature = 0x1e950f')
+ assert.equal(r.groups[0].change,'+1')
+ assert.equal(r.groups[0].route,'ISP')
+ assert.equal(r.findings.length,0)
+ assert.equal(r.advice.length,1)
+ assert(!JSON.stringify(r).includes('private'))
+ assert.equal(usbReview('PIC',[fault],[probe],'').groups[0].change,'Status changed')
+ assert.equal(usbReview('PIC',[],[probe],'').groups[0].change,'-1')
+ assert.equal(usbReview('PIC',[probe],null,'').groups[0].route,'')
+ assert.equal(usbReview('ESP32',[{id:'10C4:EA60',problem:0}],null,'').groups[0].route,'UART')
+ assert.equal(usbReview('RP2040',[{id:'2E8A:0003',problem:0}],null,'').groups[0].route,'UF2')
+ assert.equal(usbDiagnostics(unoTarget,'Device signature = 0x1e950f\\nDevice signature = 0x1E9801').findings.length,2)
+ assert.equal(usbDiagnostics('STM32','No ST-LINK detected\\nAccess denied\\nverification failed').findings.length,3)
+ assert.throws(()=>usbDevices([{id:'<script>',problem:0}]))
+ assert.throws(()=>usbDevices([{...probe,problem:'0'}]))
+ assert.throws(()=>usbDiagnostics('ESP32','x'.repeat(32769)))
 }
 console.log('OK')
 `)

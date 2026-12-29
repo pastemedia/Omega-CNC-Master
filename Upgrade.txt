@@ -1,6 +1,7 @@
-Omega CNC Studio 5.8.0
+Omega CNC Studio 5.9.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 5.9 or later to compare Programmer hub snapshots. Export a report before leaving the hub.
 Use 5.8 or later to retain AVR deployment plans. Export the private review ZIP before leaving the tab. Project saves omit imported dumps.
 Use 5.7 or later for production plans and inspection history. Export each revision ZIP before changing the design.
 Use 5.6 or later to retain PCB routing preferences. Export the routing ZIP separately to preserve exact copper trials.

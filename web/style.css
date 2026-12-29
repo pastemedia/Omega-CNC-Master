@@ -656,3 +656,7 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #dpStatus{padding:12px;border-radius:8px;margin-bottom:12px}
 .dpHold{background:#fff4df;color:#784006}
 .dpMatch{background:#dcf7ec;color:#105738}
+#usbHub .lkGrid{margin:18px 0}
+#usLog{display:block;width:100%;margin:8px 0;font:13px/1.5 monospace}
+#usAdvice{padding:1px 12px;border-radius:8px}
+#usTable .asScroll{max-height:320px}
