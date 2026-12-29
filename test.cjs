@@ -1,10 +1,10 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
-assert.equal(library.length,201)
-assert.equal(new Set(library.map(t=>t.id)).size,201)
+assert.equal(library.length,225)
+assert.equal(new Set(library.map(t=>t.id)).size,225)
 const stats={}
 for(let t of library){
  const p=defaults(t.id),r=plan(p)
@@ -2537,6 +2537,25 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(files['Workspace/Project checks.csv']&&files['Workspace/Reviews.csv'])
  assert.deepEqual(JSON.parse(files['Machine.ocnc']).project.workspace,w)
  assert.ok(uwTrials(q).some(row=>row[0]===34))
+}
+{
+ assert.equal(Object.keys(indSpecs).length,24)
+ for(const id of Object.keys(indSpecs)){
+  const v=wizardSeed(id),rows=indCompare(v)
+  assert.equal(rows.length,7)
+  const match=rows.find(r=>r.board===v.board)
+  assert.ok(!match.error&&match.free>=0&&match.channels>0,id)
+  assert.ok(v.timing.some(t=>t.hold>200))
+ }
+ const v=wizardSeed('PKG-036'),data={format:'Omega machine preset 1',name:'Carton',spec:v}
+ const files=indFiles(data),list=indAdd([],JSON.parse(files['Preset.json']))
+ assert.deepEqual(list,[data])
+ assert.deepEqual(JSON.parse(files['Machine.ocnc']).project.wizardSpec,v)
+ assert.throws(()=>indAdd(list,{...data,name:' carton '}))
+ assert.throws(()=>indPreset({...data,format:'invalid'}))
+ assert.throws(()=>indPreset({...data,spec:{...v,part:'A4988',supply:40}}))
+ assert.ok(indCompare(wizardSeed('CNC-004')).find(r=>r.board===unoTarget).error)
+ assert.ok(indCompare({...v,supply:80}).every(r=>r.error))
 }
 console.log('OK')
 `)

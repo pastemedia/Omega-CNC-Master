@@ -1,14 +1,24 @@
-# Omega CNC Studio | 8.0.0 · Offline planning
+# Omega CNC Studio | 8.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.0.0 · Unified CNC Machine Engineering and Programming Platform
+## New in 8.1.0 · Machine profiles and controller library
 
-Choose **Start engineering** in the library to set up a new machine or **Unified workspace** in an existing project. Use **All tools** to return to the original editor. All 201 catalog templates use the same workspace, with tools filtered by project type and controller.
+Open **Machine profiles** in the library. Search by industry, name or ID. The 24 starred examples come first. Try PKG-036 for a microflute sample box, PRT-031 for an offset press or BND-031 for gatefold brochures. Each includes illustrative linear travel, tooling, sensor counts, cylinders, station timing and a process check.
+
+1. Choose a board and adjust the driver, nominal supply or sensors. Select a blocked board to see the reason. Expand the review notes before continuing. Spare pins exclude the setup allocation and reservations. Expansion signals use a separate conceptual rack.
+2. Use **Open setup wizard** to refine the axes, tool and sequence and create a new project. **Machine profiles** in the unified workspace starts from the original setup brief or template defaults. Later project edits and commissioning records stay with the project.
+3. Save up to 30 uniquely named presets on this device. Export each as JSON before changing computers or clearing storage. Import adds a preset without replacing an existing name. The setup ZIP includes Preset.json, Controller comparison.csv, Machine.ocnc, a controller worksheet and simulated firmware files.
+
+The comparison covers seven embedded study targets. A successful allocation does not certify electrical compatibility, machine safety or OEM firmware support. Verify all values independently. No machine is commissioned by this workflow.
+
+## 8.0.0 · Unified CNC Machine Engineering and Programming Platform
+
+Choose **Start engineering** in the library to set up a new machine or **Unified workspace** in an existing project. Use **All tools** to return to the original editor. All 225 catalog templates use the same workspace, with tools filtered by project type and controller.
 
 1. Pick **Full platform**, **Plan a job**, **Build a controller** or **Commission a machine**. The full route spans machine definition, design and CAM, board and wiring, firmware, PLC and automation, connections, motion and digital twin, and commissioning.
 2. Follow the suggested tool or search across available studios by name or topic. **Review findings** opens the source editor for an issue. Apply changes inside each studio before returning with **← Workspace**.
@@ -804,7 +814,7 @@ For CAD SVG import use plain paths, lines, rectangles, polygons, polylines, circ
 
 ## First steps
 
-Select **New project** to choose from 201 templates grouped by industry. Choose **Worked examples** to open any of the 20 bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
+Select **New project** to choose from 225 templates grouped by industry. Choose **Worked examples** to open any of the 20 bundled jobs without locating a file. For a first walkthrough choose the layered sign. Its dimensions, rates and prices are fictional. Check all values before relying on any estimate.
 
 The second screen asks for the settings relevant to the machine. Dimensions are in millimetres. Zero travel means unset. Changing controller or axis count resets custom pin and connector assignments. Review the setup, then choose **Create project**. A new project starts as an unsaved draft. Save it explicitly to include it in a library backup.
 
@@ -940,7 +950,7 @@ Posts require configured X/Y travel and a single operation layer. Non-cut layers
 
 ## Coverage
 
-The 201 catalog entries cover eight industries. 101 use shared geometric planners and 100 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
+The 225 catalog entries cover eight industries. 125 use shared geometric planners and 100 are job tickets. Category illustrations are representative. Stock sizes and materials are editable examples. Contour layouts can also mix rows. Area used refers to the first sheet, based on nominal geometry, excluding bleed and tool diameter. Open paths have no area. Contour previews show up to one sheet. Other sheet plans show full capacity. SVG exports are review drawings. No profiles are commissioned.
 
 Manufacturer references are for identification and preliminary sizing. Model dimensions are preliminary nominal limits. Manufacturer links are starting points for checking the exact machine. Verify the installed model and manual before relying on any dimension.
 

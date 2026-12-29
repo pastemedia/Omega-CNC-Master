@@ -14,13 +14,13 @@ const refs=[
 const byID=id=>library.find(t=>t.id===id)
 const types={guillotine:'Cut plan',fold:'Fold plan',book:'Book block',print:'Imposition',path:'Contour',box:'Carton net',sheet:'Sheet layout',reference:'Job ticket'}
 function kind({id,g,name}){
- if(/^PAP-00[123]$/.test(id))return 'guillotine'
- if(/^BND-00[1-6]$/.test(id))return 'fold'
- if(/^BND-01[345]$/.test(id))return 'book'
- if(/^PKG-00[134]$/.test(id))return 'box'
+ if(id==='PAP-027'||/^PAP-00[123]$/.test(id))return 'guillotine'
+ if(['BND-031','BND-032'].includes(id)||/^BND-00[1-6]$/.test(id))return 'fold'
+ if(['BND-033','BND-034'].includes(id)||/^BND-01[345]$/.test(id))return 'book'
+ if(['PKG-036','PKG-037'].includes(id)||/^PKG-00[134]$/.test(id))return 'box'
  if(g==='PRT'&&!/plate|numbering|coding|stamping|embellishment/i.test(name))return 'print'
- if(g==='CNC'||g==='LAS'||/plotter|cutter|print-and-cut/.test(name))return 'path'
- if(/slitter|trimmer|sheet cutting/.test(name))return 'sheet'
+ if(id!=='PAP-028'&&(g==='CNC'||g==='LAS'||/plotter|cutter|print-and-cut/.test(name)))return 'path'
+ if(id==='PAP-028'||/slitter|trimmer|sheet cutting/.test(name))return 'sheet'
  return 'reference'
 }
 const boards={'Uno R3 · ATmega328P':'AVR ISP / USBasp or serial bootloader','Nano Classic · ATmega328P':'AVR ISP / serial bootloader','Pico W':'USB UF2 / SWD','Mega 2560':'AVR ISP','ESP32':'UART / esptool','STM32':'SWD / ST-LINK','RP2040':'USB UF2 / SWD','PIC':'ICSP / PICkit','Teensy':'Teensy Loader','PLC / OEM':'Manufacturer engineering software'}

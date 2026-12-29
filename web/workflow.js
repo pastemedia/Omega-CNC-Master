@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Machine profiles','Search by name, industry or ID. Starred examples include suggested travel and timing. Select a board to inspect warnings, then open the setup wizard to create a new project. Save a named preset locally and export JSON for transfer. The workspace starts from the original setup brief or template defaults. Review actual machine limits independently.'],
  ['Unified workspace','Choose Start engineering in the library or Unified workspace in a project. Select a workflow and use the suggested action or tool search. Apply changes before returning. Run project checks, record stage reviews and save. Changed settings flag affected reviews. Export a handoff and open Handoff.html to see unavailable reports. Review notes never clear safety findings.'],
  ['Live monitor','On an isolated disconnected bench, refresh ports and verify the COM port and baud rate before listening. Opening a port can reset a device. The monitor sends no queries. Watch received position, feed, spindle and fault reports. Follow latest returns to the current sample. Export the ZIP before leaving and reopen Session.json for timed review.'],
  ['Deployment rehearsal','Confirm unit, part, clock, interface and reserve. Compare independent raw backups. Use Build manager for bench compilation, then compare a candidate, deployment readback and recovery readback. Export reports before leaving. The separate backup archive contains the original flash window only. No device operations are performed.'],
@@ -503,13 +504,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 8.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 8.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

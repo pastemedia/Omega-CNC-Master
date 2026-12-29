@@ -2,10 +2,10 @@
 const setupScope='Planning example only. Verify nameplate ratings, actual pin functions, guarding and motion independently. No hardware writes.'
 function wizardSeed(id){
  const t=byID(id),axes=({'CNC-002':3,'CNC-003':4,'CNC-004':5})[id]||2
- return {id,timing:recipe(id).map(()=>({hold:200,timeout:500})),asset:t.name,revision:'Study A',board:axes>3?'Mega 2560':unoTarget,axes,
+ return indSeed({id,timing:recipe(id).map(()=>({hold:200,timeout:500})),asset:t.name,revision:'Study A',board:axes>3?'Mega 2560':unoTarget,axes,
   part:'DRV8825',supply:24,width:5,contact:switchTypes[0],extra:0,cylinders:0,sensors:sensorCounts[1],
   head:t.g==='LAS'?'Laser module':id==='SIG-001'?'Knife':'No head',rpm:0,
-  rows:Array.from({length:axes},(_,i)=>wizardAxis(i))}
+  rows:Array.from({length:axes},(_,i)=>wizardAxis(i))})
 }
 function wizardAxisLimit(board){
  return [unoTarget,'Nano Classic · ATmega328P','ESP32'].includes(board)?4:5

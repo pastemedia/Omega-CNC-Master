@@ -300,7 +300,7 @@ with sync_playwright() as w:
  assert p.evaluate("job.rungs.length===7 && job.widgets[0].tag==='I1'")
  p.evaluate("dirty=false;browse()")
  click('New project')
- assert p.locator('#start option').count()==201
+ assert p.locator('#start option').count()==225
  p.locator('#family').select_option('PAP')
  p.locator('#start').select_option('PAP-001')
  click('Set up project')

@@ -1030,3 +1030,25 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #uwTrials button{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:960px){.uwGrid{grid-template-columns:minmax(0,1fr)}#uwStages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.uwHero{grid-template-columns:1fr}.uwIllustration{display:none}}
 @media(max-width:620px){#uwStages{grid-template-columns:1fr}}
+dialog:has(#indHome){width:min(1140px,96%);max-height:96vh}
+#indHome{padding:8px 12px 0}
+#indStatus:empty{display:none}
+.indBar,.indGrid{display:grid;gap:14px;align-items:end;margin:14px 0}
+.indBar{grid-template-columns:minmax(150px,1fr) repeat(4,auto)}
+.indGrid{grid-template-columns:32% 1fr;align-items:start;gap:22px}
+#indHome label,#indHome select,.indGrid>div{min-width:0}
+#indBrief{padding:17px;background:#eef5f6;border-radius:12px}
+#indBrief svg{display:block;width:100%;height:145px}
+#indBrief .fields{grid-template-columns:1fr 1fr}
+#indHome h3{margin:6px 0 10px}
+#indTable{overflow:auto}
+#indTable table{width:100%}
+#indHome .indBar:first-of-type{grid-template-columns:1fr 2fr 1fr auto auto}
+#indTable td,#indTable th{padding:4px 6px}
+#indTable small{display:block;margin:3px;color:#526579}
+#indTable button{font-size:13px;padding:5px 10px}
+#indTable [aria-pressed=true]{background:var(--teal);color:white}
+#indTable tr:has([aria-pressed=true]){background:#e8f7f3}
+#indHome summary{cursor:pointer;color:#086a62;padding:12px 0}
+#indStatus{color:#914108;font-weight:600}
+@media(max-width:960px){.indGrid,.indBar,#indHome .indBar:first-of-type{grid-template-columns:1fr 1fr}.indGrid{grid-template-columns:1fr}}
