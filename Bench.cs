@@ -78,6 +78,30 @@ internal sealed class Bench(Window window)
             core.PostWebMessageAsJson(System.Text.Json.JsonSerializer.Serialize(new {request,snapshot,error}));
         }
     }
+    // Fixed three-pulse PB5 fixture test. The page cannot supply executable bytes.
+    private const string FixtureHex = """
+:10000000259A33E02D9A00E010E022E001501040E4
+:100010002040E1F72D9800E010E022E00150104070
+:100020002040E1F73A9571F700E010E02AE0015036
+:0800300010402040E1F7E5CF8C
+:00000001FF
+""";
+
+    private static byte[] FixtureFlash()
+    {
+        var expected=Enumerable.Repeat((byte)255,32768).ToArray();
+        foreach(string row in FixtureHex.Split('\n')){
+            var line=Convert.FromHexString(row.Trim()[1..]);
+            if(line.Length!=line[0]+5 || line.Sum(b=>(int)b)%256!=0)
+                throw new IOException("Invalid internal fixture image.");
+            if(line[3]==0)Array.Copy(line,4,expected,(line[1]<<8)|line[2],line[0]);
+        }
+        return expected;
+    }
+    private static bool MatchesFixture(Func<string,byte[]> baseline,Func<string,byte[]> after)
+        =>after("before").SequenceEqual(FixtureFlash()) &&
+          new[]{"id","low","high","ext","lock","ee"}.All(key=>baseline(key).SequenceEqual(after(key)));
+
     public async void Handle(object sender,CoreWebView2WebMessageReceivedEventArgs e)
     {
         if(busy || e.Source!="https://omega.invalid/index.html")return;
@@ -86,15 +110,18 @@ internal sealed class Bench(Window window)
             await Capture((CoreWebView2)sender,msg,msg.StartsWith("mcu:2560:"));
             return;
         }
-        if(!msg.StartsWith("bench:"))return;
+        bool guided=System.Text.RegularExpressions.Regex.IsMatch(msg,@"^fixture-led:[0-9a-f-]{36}$");
+        if(!guided && !msg.StartsWith("bench:"))return;
+        object readback=null;
+        string result="Cancelled before programming.";
         string title=window.Title;
         busy=true;
         string dir=null;
         try
         {
             bool inspect=msg=="bench:inspect", switches=msg=="bench:switch";
-            int count=0;
-            if(!inspect && !switches && (!int.TryParse(msg[6..],out count) || count<1 || count>60))return;
+            int count=guided?3:0;
+            if(!guided && !inspect && !switches && (!int.TryParse(msg[6..],out count) || count<1 || count>60))return;
             var picker=new Microsoft.Win32.OpenFileDialog { Title="Choose trusted AVRDUDE executable for USBasp",Filter="AVRDUDE|avrdude.exe" };
             if(picker.ShowDialog(window)!=true)return;
             if(MessageBox.Show(window,"Connect ONLY a separate factory-new ATmega328P on a bench fixture. Disconnect all motors, tools and machine wiring. Confirm regulated supply and PB5 indicator resistor. Remove all switch wiring during ISP. Read signature, fuses, lock bits, flash and EEPROM?","Isolated bench check",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
@@ -114,17 +141,30 @@ internal sealed class Bench(Window window)
                 throw new IOException("Expected unlocked ATmega328P, factory fuses and fully erased flash and EEPROM. No write performed.");
             if(MessageBox.Show(window,$"Blank target detected. Write and verify the {test} test to this same chip? This erases flash. Do not unplug during the operation.","Program bench test",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             window.Title="Omega CNC Studio — Writing fixture test. Keep connected.";
-            string hex=System.Text.Json.JsonSerializer.Deserialize<string>(await ((CoreWebView2)sender).ExecuteScriptAsync(switches?"switchTestHex()":$"blink({count})"));
+            string hex=guided?FixtureHex+"\n":System.Text.Json.JsonSerializer.Deserialize<string>(await ((CoreWebView2)sender).ExecuteScriptAsync(switches?"switchTestHex()":$"blink({count})"));
             File.WriteAllText(Path.Combine(dir,"test.hex"),hex,System.Text.Encoding.ASCII);
             await Run(exe,dir,"-U","flash:w:test.hex:i","-U","flash:v:test.hex:i");
+            if(guided){
+                // A new directory prevents stale pre-write files from satisfying this read.
+                string post=Directory.CreateDirectory(Path.Combine(dir,"post")).FullName;
+                await ExecuteAvr(exe,post,false,SnapshotArgs);
+                byte[] After(string key)=>File.ReadAllBytes(Path.Combine(post,key+".bin"));
+                if(!MatchesFixture(Read,After))throw new IOException("Full readback mismatch. Keep the target isolated.");
+                readback=Snapshot(false,After);
+                result=null;
+            }
             MessageBox.Show(window,"AVRDUDE verified the fixture test. Power down before disconnecting ISP or fitting switches. No machine firmware installed.");
         }
-        catch(Exception ex){MessageBox.Show(ex.Message,"Bench operation stopped");}
+        catch(Exception ex){
+            result="Operation stopped. Target state unknown. Inspect before retrying.";
+            MessageBox.Show(ex.Message,"Bench operation stopped");
+        }
         finally
         {
             busy=false;
             window.Title=title;
-            if(dir!=null)try{Directory.Delete(dir,true);}catch(IOException){}catch(UnauthorizedAccessException){}
+            if(dir!=null)try{Directory.Delete(dir,true);}catch(Exception){MessageBox.Show(window,"Secure temporary files in "+dir,"Cleanup incomplete");}
+            if(guided)((CoreWebView2)sender).PostWebMessageAsJson(System.Text.Json.JsonSerializer.Serialize(new {request=msg,snapshot=readback,error=result}));
         }
     }
     private static (bool Factory,bool Erased) Inspect(Func<string,byte[]> Read)
@@ -151,6 +191,13 @@ internal sealed class Bench(Window window)
         };
         if(Inspect(Read)!=(true,true))return false;
         if(!SnapshotArgs.Contains("-n")||SnapshotArgs.Any(x=>x.Contains(":w:")))return false;
+        var programmed=FixtureFlash();
+        byte[] After(string key)=>key=="before"?programmed:Read(key);
+        if(!MatchesFixture(Read,After)||MatchesFixture(Read,Read))return false;
+        programmed[^1]=0;
+        if(MatchesFixture(Read,After))return false;
+        programmed[^1]=255;
+        if(MatchesFixture(Read,k=>k=="ee"?new byte[1024]:After(k)))return false;
         Snapshot(false,Read);
         Snapshot(true,k=>k switch {
             "id"=>new byte[]{0x1e,0x98,0x01},"before"=>new byte[262144],"ee"=>new byte[4096],_=>Read(k)

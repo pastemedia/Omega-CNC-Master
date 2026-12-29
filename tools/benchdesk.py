@@ -1,0 +1,105 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
+ p=b.new_page(viewport={'width':1400,'height':920})
+ errors=[]
+ def error(e):
+  errors.append(str(e));print('ERR',e)
+ p.on('pageerror',error)
+ p.on('console',lambda x:print(x.text[:160]) if x.type=='error' else None)
+ p.set_default_timeout(20000)
+ p.route('http://localhost/**',lambda r:r.fulfill(path='Omega.html',content_type='text/html'))
+ p.goto('http://localhost/',timeout=90000)
+ print(p.locator('body').inner_text()[:100])
+ def click(label):
+  button=p.get_by_text(label,exact=True).first
+  button.evaluate("b=>b.scrollIntoView({block:'center'})")
+  button.click()
+ import json,zipfile,base64
+ p.evaluate("edit('CNC-002')")
+ click('Build manager')
+ p.click('#bldHardware')
+ assert p.is_disabled('#bdScan')
+ p.locator('dialog').get_by_text('Close',exact=True).click()
+ p.evaluate("""()=>{
+ const events=new EventTarget()
+ window.requests=[]
+ events.postMessage=request=>requests.push(request)
+ window.chrome.webview=events
+ }""")
+ p.click('#bldHardware')
+ p.select_option('#bdPath','fixture')
+ for k,s in dict(unit='DEMO-91',identity='1E950F',clock='1',volts='5',Notes='Simulated fixture for software tests only').items():p.fill('#bd'+k,s)
+ for i in range(4):p.check('#bdCheck'+str(i))
+ p.click('#bdScan')
+ usb,serial=p.evaluate('requests.slice(-2)')
+ def reply(data):p.evaluate("data=>window.chrome.webview.dispatchEvent(new MessageEvent('message',{data}))",data)
+ reply(dict(request=usb,devices=[dict(id='16C0:05DC',problem=0)]))
+ reply(dict(token=serial.split(':')[-1],serialPorts=[],hints={}))
+ enc=lambda n:base64.b64encode(n).decode()
+ def send(data=b''):
+  reply(dict(request=p.evaluate("requests.at(-1)"),snapshot=dict(signature='1E950F',config=[98,217,255,255],flash=enc(data.ljust(32768,b'\xff')),eeprom=enc(b'\xff'*1024))))
+ def read(k,data=b''):
+  p.click('#bdRead'+k)
+  assert p.evaluate("requests.at(-1).startsWith('mcu:328p:')")
+  send(data)
+  p.wait_for_selector('#bdKeep'+k+':enabled')
+ read('a')
+ read('b',b'\x00')
+ assert p.is_disabled('#bdLED') and 'Application differs' in p.inner_text('#bdIssues')
+ read('b')
+ assert p.is_enabled('#bdLED')
+ with p.expect_download() as backup:p.click('#bdKeepb')
+ p.set_input_files('#bdFileb',backup.value.path())
+ p.locator('#bdStatus').filter(has_text='Verified file checksum').wait_for()
+ assert p.is_disabled('#bdLED')
+ read('b')
+ p.fill('#bdLog','Device signature = 0xffffff')
+ assert p.is_disabled('#bdLED')
+ p.fill('#bdLog','')
+ p.click('#bdLED')
+ reply(dict(request=p.evaluate("requests.at(-1)"),error="Cancelled before programming."))
+ assert p.is_disabled('#bdLED') and 'Cancelled' in p.inner_text('#bdStatus')
+ read('a')
+ read('b')
+ p.click('#bdLED')
+ assert p.evaluate("requests.at(-1).startsWith('fixture-led:')")
+ send(bytes(p.evaluate("Array.from(deployImage(unoTarget,new TextEncoder().encode(blink(3))))")))
+ p.wait_for_selector('#bdKeeppost:enabled')
+ assert 'Comparisons match' in p.inner_text('#bdIssues')
+ assert p.is_disabled('#bdLED')
+ if os.environ.get('BENCH_SCREEN'):
+  p.set_viewport_size({'width':1500,'height':1200})
+  p.locator('dialog').screenshot(path=os.environ['BENCH_SCREEN'])
+ with p.expect_download() as archive:p.click('#bdZip')
+ with zipfile.ZipFile(archive.value.path()) as z:
+  assert not z.testzip()
+  assert len(z.read('Captures.csv').splitlines())==4
+  assert b'Application readback' in z.read('Regions.csv')
+  assert all(not x.endswith('.bin') for x in z.namelist())
+ if os.environ.get('BENCH_ZIP'):archive.value.save_as(os.environ['BENCH_ZIP'])
+ p.click('#bdSave')
+ p.fill('#bdunit','OTHER')
+ assert p.is_disabled('#bdKeepa') and p.is_disabled('#bdLED')
+ p.locator('dialog').get_by_text('Close',exact=True).click()
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.benchDesk.plan.unit==='DEMO-91' && !('flash' in saved[0].p.benchDesk)")
+ p.evaluate("()=>{const q=setupMachineProject({...wizardSeed('PKG-036'),board:'STM32'}).p;edit(q.id,'',q)}")
+ click('Build manager')
+ p.click('#bldHardware')
+ for k,value in dict(unit='TEST-ST',identity='STM32F103C8',clock='8',volts='3.3').items():p.fill('#bd'+k,value)
+ before=b'Z'*65536
+ app=b'ABCD'
+ for k,blob in dict(before=before,again=before,app=app,after=app.ljust(65536,b'\xff'),restored=before).items():
+  p.set_input_files('#bdRaw'+k,dict(name=k+'.bin',mimeType='application/octet-stream',buffer=blob))
+ p.click('#bdCompare')
+ p.locator('#bdExternal').filter(has_text='Recovery').wait_for()
+ assert 'Mismatch' not in p.inner_text('#bdExternal')
+ p.set_input_files('#bdRawrestored',dict(name='different.bin',mimeType='application/octet-stream',buffer=b'X'*65536))
+ assert not p.inner_text('#bdExternal')
+ p.click('#bdCompare')
+ p.locator('#bdExternal').filter(has_text='Mismatch').wait_for()
+ assert not errors,errors
+ print('Controller setup passed with simulated bridge')

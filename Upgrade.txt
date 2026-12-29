@@ -1,6 +1,7 @@
-Omega CNC Studio 9.0.0
+Omega CNC Studio 9.1.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 9.1 or later to retain controller setup observations. Export AVR captures individually before leaving the setup window. The report contains no memory dumps. Repeat connection checks in each session.
 Back up custom ladder, HMI, build settings and compiled results before applying a 9.0 integrated project. Review the candidate in the engineering ZIP first. Earlier versions lack the combined simulation.
 Use 8.9 or later for modular assemblies. Keep an exported package before restaging changes. Save the assembly and the build separately within your project.
 Use 8.8 or later to preserve virtual sheet line geometry and wiring. Export the commissioning ZIP separately for the selected scenario and trace.

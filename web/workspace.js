@@ -45,7 +45,7 @@ const uwFields=[
  'boardStudio fresh cabinet components expansion carrier ioMap ports partCosts driverType limitType fieldIO pinBridge inputs outputs pins drives limits',
  'sequenceCore embedded fwParams buildHistory blockStudio fwScript ioStudy preparation',
  'sequence sensor repeat delay timeout rungs widgets plcTarget automation feedback hmi modbus cell line finish',
- 'controllerLink connectionDesk deployment rehearsal engineering',
+ 'controllerLink connectionDesk benchDesk deployment rehearsal engineering',
  'grblSetup linuxSetup motionLab digitalTwin twinLab lineBench assembly driveStudy guide rig homing',
  'maintenanceBook serviceLog acceptance hubNotes maintenance'
 ].map(s=>typeof s==='string'?s.split(' '):s)

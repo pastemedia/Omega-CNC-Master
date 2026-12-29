@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2837,6 +2837,44 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const bad=lpModel(p,[{...parts[0],limit:90}])
   assert.equal(bad.pass,false)
   assert.throws(()=>lpFiles(bad))
+ }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p=setupMachineProject({...wizardSeed('PKG-036'),board}).p
+  const v=bdDefault(p)
+  assert.ok(!bdAudit(p,v).write)
+  assert.deepEqual(validate({...p,benchDesk:v}).benchDesk,v)
+  assert.throws(()=>bdClean({...v,checks:[true]}))
+ }
+ const board=unoTarget,p={board,id:'TEST'}
+ const v={fixture:true,plan:{...fdrDefault(p),unit:'A1',identity:'1E950F',mode:'Fresh',volts:'5',clock:'1',reserve:0},checks:bdSignals.map(()=>true),notes:''}
+ const capture=n=>({record:{board,unit:'A1',signature:'1E950F',time:new Date(n).toISOString(),config:[98,217,255,255]},flash:new Uint8Array(32768).fill(255),eeprom:new Uint8Array(1024).fill(255)})
+ const inventory={ports:[],hints:{},devices:[{id:'16C0:05DC',problem:0}]}
+ const session={inventory,a:capture(1),b:capture(2),liveA:true,liveB:true}
+ assert.equal(bdAudit(p,v,session).write,true)
+ for(const change of [{liveA:false},{b:capture(1)},{inventory:null},{inventory:{...inventory,devices:inventory.devices.concat(inventory.devices)}},{log:'Device signature = 0xFFFFFF'}])assert.ok(!bdAudit(p,v,{...session,...change}).write)
+ for(const bank of ['flash','eeprom']){
+  const b=capture(2);b[bank][0]=0
+  assert.ok(!bdAudit(p,v,{...session,b}).write)
+ }
+ assert.ok(fs.readFileSync('Bench.cs','utf8').replaceAll(String.fromCharCode(13),'').includes(blink(3).trim()))
+ const candidate=deployImage(board,new TextEncoder().encode(blink(3))),post=capture(3)
+ post.flash.set(candidate)
+ assert.deepEqual(bdAudit(p,v,{...session,post,candidate}).issues,[])
+ post.flash[100]^=1
+ assert.ok(bdAudit(p,v,{...session,post,candidate}).issues.length)
+ assert.ok(!Object.keys(bdFiles(p,v,session)).some(k=>k.endsWith('.bin')))
+}
+{
+ for(const board of ['STM32','RP2040','Pico W','ESP32']){
+  const p={board,id:'Test'},example=fdrExample(p,0)
+  const v={...bdDefault(p),plan:example.v}
+  const session={external:example.files}
+  assert.ok(bdAudit(p,v,session).reports[0][1].checks.every(row=>row[4]==='Match'))
+  assert.ok(bdFiles(p,v,session)['Memory/Checks.csv'])
+  example.files.restored[0]^=1
+  assert.ok(bdAudit(p,v,session).issues.some(s=>s.includes('Recovery')))
  }
 }
 console.log('OK')

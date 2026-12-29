@@ -1215,3 +1215,26 @@ dialog:has(#amHome){width:min(1290px,97%);max-height:96vh}
 #lpReview.bad{color:#8a430e;background:#fff1df}
 #lpHome summary{cursor:pointer;margin:10px 0;font-weight:600}
 @media(max-width:840px){.lpColumns{grid-template-columns:1fr}}
+dialog:has(#bdHome){width:min(1280px,97%);max-height:96vh}
+#bdHome{padding:10px}
+.bdGrid{display:grid;grid-template-columns:1fr 1.34fr 1fr;gap:20px}
+.bdGrid>div,#bdHome :is(input,label,select,textarea){min-width:0}
+#bdHome [hidden]{display:none!important}
+#bdHome h3{margin:13px 0}
+#bdHome p{margin:10px 0}
+#bdFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#bdHome .bdCheck{display:flex;gap:9px;align-items:center;margin:10px 0}
+#bdHome .bdCheck input{width:auto;accent-color:#117768}
+.bdSlot{display:grid;grid-template-columns:minmax(85px,1fr) auto auto auto;align-items:center;gap:6px;margin:7px 0}
+.bdSlot button{padding:8px}
+#bdHome textarea{width:100%;height:66px}
+#bdHome table{width:100%;font-size:12px}
+#bdHome :is(th,td){padding:6px;text-align:left}
+#bdIssues,#bdStatus:not(:empty){border-radius:9px;background:#edf5fa;color:#164660;padding:12px;overflow-wrap:anywhere}
+#bdIssues ul{padding-left:16px;margin:0}
+#bdIssues li+li{margin-top:7px}
+#bdStatus{margin:10px 0}
+#bdLinks{display:grid;gap:7px;margin-top:14px}
+#bdLED{background:#813714;color:white}
+@media(max-width:1060px){.bdGrid{grid-template-columns:1fr 1.3fr}.bdGrid>div:last-child{grid-column:1/-1}}
+@media(max-width:710px){.bdGrid{grid-template-columns:1fr}}

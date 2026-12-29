@@ -1,12 +1,21 @@
-# Omega CNC Studio | 9.0.0 · Offline planning
+# Omega CNC Studio | 9.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.0.0 · Unified Industrial CNC Machine Design, Programming and Digital Twin Platform
+## New in 9.1.0 · Advanced CNC Controller Hardware Programming and Commissioning Studio
+
+Open **Build manager → Controller setup**. Enter a unit ID and observed target details. Review power, reset and pinout on an isolated fixture. **Scan Windows** enumerates USB and serial adapters without opening a port. VID/PID hints cannot establish the chip identity. Paste a programmer log from one session to diagnose connection and verification errors.
+
+- **AVR** — Use trusted AVRDUDE and USBasp on Windows to read an isolated ATmega328P or ATmega2560, or import sealed Omega AVR JSON files. Read twice. Compare flash, boot, EEPROM, fuses and locks. Use the readback slot to check recovery against the original, or select an application HEX to compare an external deployment. Signature and entry bytes alone cannot prove bootloader compatibility.
+- **Fresh-chip test** — On a 328P profile, choose the isolated blank fixture path only for a separate factory-new chip, with the machine completely disconnected. This profile uses a 5 V reference and the factory 1 MHz CPU clock, independent of the assembled board plan. Two matching live reads and a unique working USBasp are required. The Windows prompts repeat the factory check. Confirming programming erases flash and installs only the fixed three-pulse PB5 indicator test. Windows reads the full flash again and compares EEPROM and configuration with their original bytes. No user-selected image, bootloader, fuse or motion firmware can be written through this screen.
+- **STM32, RP2040, Pico W and ESP32** — Compare external programmer BIN files for repeatability, application size, reserved regions, deployment and restoration. ESP32 models a 1 MiB application window only. No direct programming on these targets.
+- **Parameters and evidence** — Open Firmware parameters for GRBL, Marlin or FluidNC drafts. Save each sealed AVR backup separately and protect it as private data. Report ZIP includes comparisons, adapter hints and applied parameter drafts. Raw dumps and session logs are excluded. Apply record saves observations and updates the board rehearsal plan outside fixture mode. Save the project separately. Connection confirmations must be repeated in every session.
+
+## 9.0.0 · Unified Industrial CNC Machine Design, Programming and Digital Twin Platform
 
 Open **Build manager → Machine workspace** on a supported firmware profile. The workspace starts from the applied assembly or the carton example. **Edit assembly** opens the component library. Drag modules into order, assign sensors, actuators and stroke limits, then choose **Machine workspace** to review the draft.
 
