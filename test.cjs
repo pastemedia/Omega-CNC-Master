@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3317,6 +3317,34 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  const pads=[{ref:'A.1',net:'X_LED',x:4,y:4},{ref:'B.1',net:'X_LED',x:8,y:4},{ref:'C.1',net:'VCC',x:4,y:6.5}]
  const t=fabCompare(pads,20,20,c,false)
  assert.ok(t.gaps&&t.audit.fieldRows.length)
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p=pc11Build({...wizardSeed('PAP-019'),board},{...pc11Default,repeat:2,vacuum:'Feed + press'},'PRESS-01'),r=pc11Run(p)
+  assert.equal(r.ok,true,r.summary)
+  assert.equal(r.runs[0].completed,2)
+  assert.equal(r.runs[6].peakZ,0)
+  assert.equal(r.runs[6].frames.at(-1).request,2)
+  for(const [i,q] of r.table.entries()){
+   const req=(i>>3)&7
+   const allow=i&128
+   assert.equal(q,!allow?0:req===1&&(i&1)?9:req===2&&(i&66)===66?10:req===4&&(i&4)?4:0)
+  }
+  const text=pc11Trace(r.runs[0])
+  assert.match(pc11Compare(r.runs[0],text.slice(0,-1)+'9'),/output/)
+  const a={who:'Test engineer',ref:'Lab-01',key:r.key,date:new Date().toISOString()}
+  p.proCell.captures.push({...a,id:0,text})
+  p.proCell.records.push({...a,id:3,pass:true})
+  const restored=validate(JSON.parse(JSON.stringify(p)))
+  assert.equal(pc11Review(restored,pc11Run(restored))[5][1],'Match')
+  assert.equal(pc11Review(restored,r).at(-1)[1],'Separate reviewer required')
+  assert.equal(pc11Files(restored)['Submitted-0.csv'],text)
+  restored.rungs[1].branches[0].splice(2,1)
+  assert.equal(pc11Run(restored).ok,false)
+  assert.equal(pc11Review(restored,pc11Run(restored))[5][1],'Stale')
+  assert.throws(()=>pc11Clean({...p.proCell,captures:[{...a,id:0,text:'invalid'}]}))
+ }
+ assert.throws(()=>pc11Spec({...pc11Default,exit:420}))
 }
 console.log('OK')
 `)

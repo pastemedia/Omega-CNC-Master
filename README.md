@@ -1,12 +1,28 @@
-# Omega CNC Studio | 10.4.0 · Offline planning
+# Omega CNC Studio | 11.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 10.4.0 · Integrated controller and PCB routing
+## New in 11.0.0 · Professional CNC Machine Engineering Platform
+
+**Professional builder** creates a new PAP-019 automatic creaser study. The library retains 225 profiles. This integrated workflow targets the creaser only.
+
+1. Set machine, revision, controller and unit ID. Set X feed lead, guide travel, press geometry, registration tolerance, speeds, sheet count and the vacuum stage. Delays round up to 10 ms. Check the travel and timing in **Station review**.
+2. Inspect the new project's controller setup, motherboard, field I/O, PLC, HMI and first-motion worksheets. The generic XYZ worksheet reserves three drive channels. The process simulation uses a belt and a spring-return pneumatic press, with a static guide. Resolve the actual drive and valve design separately.
+3. Select each fault and move the scan slider. I0–I2 are stock, mark and ejection readiness. I3–I5 mirror sequencer requests. I6 assumes an independent position sensor. I7 is a simulated permit. Q0–Q2 are gated process outputs and Q3 is the vacuum request. The embedded study generates requests only. The model has no real safety function.
+4. Export the engineering ZIP. In Station, read the CSV contract and review the model files. For an unchanged, passing design compile StationReplay.c alone with a desktop C99 compiler to replay the seven virtual cases. This checks sequencer output and PLC table lookup against modeled samples.
+5. In **Add a fixture trace or report**, select normal, guard or stop. Import an independent, isolated fixture log with integer masks and exact timestamps. A discrepancy reports the first differing field. Keep originals externally. Each record replaces its previous entry. Add controller, recovery, calibration and safety report references. Save the project and recheck after modifications.
+
+Evidence contains operator names and report IDs. Share projects and ZIP files only with authorized reviewers. A CRC detects changes and cannot authenticate a record. No status authorizes motion, flashing or production use.
+
+### Optional local signing
+
+Public Windows downloads remain unsigned. On a controlled Windows host, prepare a clean dist folder using the Windows workflow through the documentation and examples copy steps. Install Inno Setup 6 and put the Windows SDK signtool.exe on PATH. Run tools/sign-windows.ps1 with -Thumbprint for your CurrentUser code signing certificate and -TimestampServer for an HTTPS RFC 3161 service. It stages a copy under signed, signs the application before packaging, signs the installer and verifies both signatures and timestamps. Distribute only after successful completion and independent installation checks.
+
+## 10.4.0 · Integrated controller and PCB routing
 
 Open **Board studio → Integrated motherboard** with an Uno, Nano Classic or PIC DIP study. Confirm the motion interface, logic supply and motor load first.
 

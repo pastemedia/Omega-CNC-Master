@@ -24,7 +24,7 @@ function lbExample(board){
   name,input:i,out:i,hold:[200,100,300][i],timeout:500,logic:{...vlDefault(),kind:'Motor'}
  }))}
 }
-function lbRun(program,raw,fault=0,at=1){
+function lbRun(program,raw,fault=0,at=1,interlock=null){
  const v=scClean(program),c=lbClean(raw),m=scReset(),frames=[]
  if(!Number.isInteger(fault)||!lbFaults[fault]||!Number.isInteger(at)||at<1||at>4000)throw Error('Select a scenario and injection scan from 1 to 4000.')
  const [stock,mark,ready,feed,press,eject]=c.pins.map(n=>1<<n)
@@ -39,8 +39,10 @@ function lbRun(program,raw,fault=0,at=1){
   const request=scAdvance(v,m,inputs,f!==1,f===2,v.period)
   if(f===1||f===2||f===3&&request===feed||f===4&&aligned||
    f===5&&z>0&&request!==press||f===6&&(!aligned||request===feed))injected=true
+  const plc=interlock?.({inputs,request,aligned,permit:f!==1&&f!==2&&m.state<3})
   const belt=request===feed||request===eject
   if(m.state>=3)reason=scStates[m.state]
+  else if(plc&&(plc.mask&7)!==request)reason="Interlock"
   else if(request&&!(request&(feed|press|eject)))reason='Unmapped output'
   else if(belt&&z>0)reason='Collision · belt under lowered press'
   else if(request===press&&!aligned)reason='Collision · sheet out of register'
@@ -58,7 +60,7 @@ function lbRun(program,raw,fault=0,at=1){
    else if(m.cycle>count&&(!pressed||z||x<c.exit-eps||!ejected))reason='Incomplete transfer'
   }
   peakX=Math.max(peakX,x);peakZ=Math.max(peakZ,z)
-  frames.push({scan,time:scan*v.period,cycle,stage,state:m.state,inputs,request,q:reason?0:request,x:fmt(x),z:fmt(z),pressed,fault:f})
+  frames.push({scan,time:scan*v.period,cycle,stage,state:m.state,inputs,request,q:reason?0:request,x:fmt(x),z:fmt(z),pressed,fault:f,...(plc?{plcInputs:plc.inputs,outputs:reason?0:plc.mask}:{})})
   if(reason||m.state===2)break
  }
  if(!reason&&m.state!==2)reason='Scan budget exceeded'

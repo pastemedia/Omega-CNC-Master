@@ -67,6 +67,10 @@ function uxAudit(p){
   const r=lbFilterReview(p)
   return r.issues.length?['Review',r.issues.join(' · ')]:['Simulated',r.rows.length+' channels · '+fmt(r.load)+' mA closed']
  })
+ if(p.proCell)check(7,44,'Sheet station',()=>{
+  const r=pc11Run(p)
+  return [r.ok?'Simulated':'Review',r.summary]
+ })
  if(p.boardStudio?.fieldLoop)check(2,32,'Electrical study',()=>{
   const r=flReview(p,p.boardStudio.fieldLoop)
   return r.issues.length?['Review',r.issues.join(' · ')]:['Simulated','External optocoupler model · independent review required']
@@ -149,7 +153,7 @@ function uxDesk(open,canLeave,setMode){
   const list=el('List')
   data.forEach(row=>{
    const index=['Motherboard','Firmware build','PLC ladder','Automation cycle','First motion','Digital twin','Commissioning'].indexOf(row.name)
-   const b=button('',()=>launch(Math.max(index,0)))
+   const b=button('',()=>row.name==='Sheet station'?pc11Desk():launch(Math.max(index,0)))
    b.className='uxCheck';b.dataset.state=row.status
    b.innerHTML='<strong>'+esc(row.name)+'</strong><span>'+esc(row.status)+'</span>'+(advanced?'<small>'+esc(row.detail)+'</small>':'')
    b.title=row.detail;list.append(b)

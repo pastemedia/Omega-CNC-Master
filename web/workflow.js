@@ -364,6 +364,7 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Professional builder','Create a sheet creaser, enter the controller unit ID and adjust the three timed stages using travel and rates. Open Station review to scrub seven simulations. Compare isolated fixture CSV files using the Station folder in the handoff ZIP. Add independent test reports and save the project. Configuration changes require fresh evidence.'],
  ['Harness routing','Open Electrical cabinet and select Harness. Set duct width, trunk side, slack and tails. Trace individual leads. Use Continuity to review links and Cabinet ZIP for Assembly.html. External field runs are excluded.'],
  ['DC distribution','In Electrical cabinet enter the DC input current of each drive. Apply Machine I/O to include PS2. Open DC distribution and review the two supply budgets, terminal pairs, estimated leads and voltage drop. Apply the cabinet and save. Cabinet ZIP contains the branch study. Verify actual ratings, protection and safety independently.'],
  ['Electrical cabinet','Set device sizes and place devices on rails. Enter each drive DC input load. Check the supply and terminal assignments. Cabinet ZIP includes numbered labels and review findings. Apply and test in twin previews signal connections only. The drawings are not installation instructions.'],
@@ -527,13 +528,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 10.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 11.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 10.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 11.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
