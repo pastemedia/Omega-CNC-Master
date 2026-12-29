@@ -1,12 +1,24 @@
-# Omega CNC Studio | 8.9.0 · Offline planning
+# Omega CNC Studio | 9.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.9.0 · Advanced CNC Machine Component Library and Modular Machine Builder
+## New in 9.0.0 · Unified Industrial CNC Machine Design, Programming and Digital Twin Platform
+
+Open **Build manager → Machine workspace** on a supported firmware profile. The workspace starts from the applied assembly or the carton example. **Edit assembly** opens the component library. Drag modules into order, assign sensors, actuators and stroke limits, then choose **Machine workspace** to review the draft.
+
+1. Select a station on the canvas. Step through the sequence, play it or move the scan slider. The bars show displacement against the configured limit. Try **Conflicting sensors** to see input acceptance drop during a stroke.
+2. Toggle ready sensors in **Operator panel test**. The PLC grants a permission only when exactly one mapped input is active. The panel test runs independently of the automatic trace. Review the ladder contacts and HMI pages below the canvas.
+3. The PLC model samples every 100 ms. The sequence checks the current sensor and sampled permission every 10 ms. The simulator removes acceptance immediately on a missing or conflicting sensor. PLC permissions and timed firmware requests are separate logical banks.
+4. **Engineering ZIP** packages the candidate project, a printable report, component and wiring schedules, ladder and HMI definitions, controller source, test vectors and commissioning results. Run the desktop comparisons using Start here.txt. Resolve failed commissioning checks before exporting or applying.
+5. **Apply integrated project** replaces the assembly, ladder, widgets, panel, sequence and firmware profile together after confirmation. It uses the applied board profile or board defaults, clears the compiled result and replaces the Build manager draft. Back up custom logic and previous builds first. Save the project to keep changes.
+
+The PLC-to-firmware connection runs in the desktop simulator only. The motion model uses one workpiece and independent constant-speed strokes. Hardware timing, retraction, physical wiring, guarding, safety functions and production commissioning require independent engineering.
+
+## 8.9.0 · Advanced CNC Machine Component Library and Modular Machine Builder
 
 Open **Build manager → Modular builder** with a supported firmware profile. Load a carton, print, sign or folding preset. Pick from ten modules, from sheet feeders and conveyors to print carriages, rollers and stacker lifts. Click to append or drag onto a station to insert before it. Drag existing stations to reorder them or use the arrows.
 

@@ -49,14 +49,16 @@ function asmProgram(board,parts){
  }))})
 }
 const asmFaults=['Normal','Sensor absent','Sensor drops','Actuator jam','Stop request']
-function asmRun(parts,v,fault=0,target=0){
+function asmRun(parts,v,fault=0,target=0,interfaceScan=null){
  if(!Number.isInteger(target)||!parts[target]||!Number.isInteger(fault)||!asmFaults[fault])throw Error('Choose a module and a test.')
  const m=scReset(),frames=[],positions=parts.map(()=>0)
  let result='Scan limit',completed=0
  for(let scan=1;scan<=4000;scan++){
   const i=m.pc,s=parts[i],inject=i===target?fault:0,active=m.state===1
   const ready=i===0||positions[i-1]>=parts[i-1].travel*1000
-  const inputs=ready&&inject!==1&&!(active&&inject===2)?1<<s.input:0
+  const raw=ready&&inject!==1&&!(active&&inject===2)?1<<s.input:0
+  const bridge=interfaceScan?.(raw,i,scan,active)
+  const inputs=bridge?bridge.accepted:raw
   const stop=active&&inject===4
   const q=scAdvance(v,m,inputs,true,stop,v.period)
   // Integer micrometers avoid drift at scan boundaries.
@@ -68,7 +70,7 @@ function asmRun(parts,v,fault=0,target=0){
    if(positions[i]<s.travel*1000)end='Short stroke'
    else{completed++;if(m.state===2)end='Complete'}
   }
-  frames.push({scan,ms:scan*v.period,module:i+1,inputs,stop:+stop,pc:m.pc,cycle:m.cycle,controller:m.state,request:q,output:end?0:q,mm:positions[i]/1000,state:end||scStates[m.state]})
+  frames.push({scan,ms:scan*v.period,module:i+1,...bridge,inputs,stop:+stop,pc:m.pc,cycle:m.cycle,controller:m.state,request:q,output:end?0:q,mm:positions[i]/1000,state:end||scStates[m.state]})
   if(end){result=end;break}
  }
  return {result,completed,frames}
@@ -131,7 +133,7 @@ function asmFiles(p,raw,fault=0,target=0){
  }
  return files
 }
-function asmStudio(p,stage){
+function asmStudio(p,stage,workspace=false){
  if(!Object.hasOwn(ebTargets,p.board))throw Error('Choose a supported firmware target before assembling modules.')
  const keys=Object.keys(asmPresets)
  let parts=structuredClone(p.assembly||asmPresets[keys[0]].map(asmPart))
@@ -142,7 +144,7 @@ function asmStudio(p,stage){
  const labels={name:'Station name',drive:'Actuator',sensor:'Ready sensor',input:'Input',out:'Request',travel:'Stroke · mm',speed:'Speed · mm/s',limit:'Limit · mm'}
  show('Modular machine builder',`<div id="amHome">
  <div class="spread"><strong>${esc(p.id)} · ${esc(p.board)}</strong><div class="row">
- <button id="amSave">Apply assembly</button><button id="amZip">Export package</button><button id="amStage" class="primary">Stage sequence</button></div></div>
+ <button id="amWorkspace" class="primary">Machine workspace</button><button id="amSave">Apply assembly</button><button id="amZip">Export package</button><button id="amStage" class="primary">Stage sequence</button></div></div>
  <p>${asmScope}</p>
  <div class="amLayout"><div><h3>Component library</h3>
  <div class="row"><select id="amPreset" aria-label="Assembly preset">${options(keys)}</select><button id="amLoad">Load</button></div>
@@ -184,7 +186,7 @@ function asmStudio(p,stage){
    for(const k of ['Diagram','Live','Checks'])el(k).textContent=''
    el('End').disabled=el('Step').disabled=true
   }
-  for(const k of ['Play','Seek','Zip','Save'])el(k).disabled=!trace
+  for(const k of ["Workspace","Play","Seek","Zip","Save"])el(k).disabled=!trace
   el('Stage').disabled=!review?.pass
  }
  function add(type,at){
@@ -253,8 +255,10 @@ function asmStudio(p,stage){
   el('Play').textContent='Pause'
   timer=setInterval(()=>{index=Math.min(index+1,trace.frames.length-1);showFrame()},40)
  }
+ el("Workspace").onclick=()=>safe(()=>{pause();lpWorkspace(job,parts,selected,i=>{selected=i;edit()})})
  el('Save').onclick=()=>safe(()=>{job=validate({...job,assembly:parts});markDirty();toast('Assembly applied. Save the project to retain it.')})
  el('Stage').onclick=()=>safe(()=>{stage(review.v);modal.close()})
  el('Zip').onclick=()=>safe(()=>download('Modular-machine.zip',engineeringZip(asmFiles(p,parts,+el('Fault').value,selected)),'application/zip'))
  edit()
+ if(workspace)el("Workspace").click()
 }

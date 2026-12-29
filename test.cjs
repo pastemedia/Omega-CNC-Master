@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2814,6 +2814,30 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(!asmFiles(p,tight)['Sequence.c'])
  const custom=[{...parts[0],name:"A < B & C"}]
  assert.ok(asmFiles(p,custom)["Virtual wiring.svg"].includes("A &lt; B &amp; C"))
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p=setupMachineProject({...wizardSeed('PKG-036'),board}).p
+  const parts=Object.keys(asmCatalog).slice(0,8).map(asmPart)
+  parts.forEach((s,i)=>s.out=7-i)
+  const m=lpModel(p,parts)
+  assert.ok(m.pass)
+  assert.equal(m.checks.length,41)
+  assert.equal(m.hmi.pages.length,2)
+  assert.equal(m.table[1],128)
+  assert.equal(m.table[128],1)
+  assert.equal(m.table.filter(Boolean).length,8)
+  assert.equal(lpRun(m,5,2).result,'Lost input')
+  assert.equal(lpRun(m,2,3).frames.at(-1).output,0)
+  assert.equal(lpRun(m).completed,8)
+  const files=lpFiles(m)
+  assert.ok(files['Automation/Logic.st'].includes('SimM3'))
+  assert.equal(JSON.parse(files['Machine.ocnc']).project.hmi.pages.length,2)
+  assert.equal(files['Firmware/build.c'],m.recipe.source)
+  const bad=lpModel(p,[{...parts[0],limit:90}])
+  assert.equal(bad.pass,false)
+  assert.throws(()=>lpFiles(bad))
+ }
 }
 console.log('OK')
 `)

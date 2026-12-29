@@ -383,6 +383,7 @@ const lessons=[
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
+ ['Machine workspace','In Build manager open Machine workspace. Edit assembly, then return to review generated PLC permissions, HMI pages and the timed sequence. Select a station and try Conflicting sensors. Export Engineering ZIP before applying. Confirming replaces the ladder, panel, assembly, sequence and build profile and clears the compiled result. Save the project separately.'],
  ['Modular builder','In Build manager choose Modular builder. Load a preset or insert components by dragging them onto a station. Choose a sensor, actuator, speed and travel. Auto map assigns virtual channels in order. Test each station and export the package. Apply assembly stores the design. Stage sequence replaces the build draft. Apply the build and save the project.'],
  ['Virtual commissioning','In Build manager open Virtual commissioning. Play the sheet line example or select your build sequence. Map stock, alignment and eject readiness to distinct inputs. Set belt speed and press travel. Pause and choose a fault to inject at the current scan. Export the report ZIP and apply the model before saving. A blocked collision requires review even when expected.'],
  ['Visual logic','Open Build manager → Firmware studio → Visual logic. Drag blocks into sequence. Choose Branch to sample a selector at activation, Timer to dwell with outputs off or Motor for a timed virtual request. Repetitions can reuse a held trigger. Test Interlock lost with Next activation and Step. Choose Use program, apply the build settings and save the project.'],
@@ -512,13 +513,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 8.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 9.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 9.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

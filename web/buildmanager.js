@@ -99,7 +99,7 @@ function bldBundle(p,config,report,image,diagnostics,note,evidence){
 }
 function bldView(){
  return `<section class="panel" id="bldHome">
- <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldModules">Modular builder</button><button id="bldLine">Virtual commissioning</button><button id="bldStudio" class="primary">Firmware studio</button><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
+ <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldWorkspace" class="primary">Machine workspace</button><button id="bldModules">Modular builder</button><button id="bldLine">Virtual commissioning</button><button id="bldStudio" class="primary">Firmware studio</button><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
  <p>${bldScope}</p>
  <div id="bldBanner"></div><p id="bldMessage" role="status"></p>
  <div class="row"><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
@@ -204,7 +204,7 @@ function startBuildManager(){
  function finish(){
   clearTimeout(timer);request=''
   el('Compile').disabled=!recipe||!bridge;el('Tools').disabled=!bridge||!ebTargets[job.board]
-  for(const k of ["Modules","Line",'Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
+  for(const k of ["Workspace","Modules","Line",'Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
   el('Elf').disabled=el('Image').disabled=el('Zip').disabled=!recipe
   el('Keep').disabled=!recipe||versions().length>=8
   el('Apply').disabled=!recipe||report?.fit===false;compare()
@@ -227,7 +227,7 @@ function startBuildManager(){
   if(!bridge||request)return
   if(build){delete config.elf;el('Log').value='';diagnostics();render();if(!recipe)return}
   generation++;request=crypto.randomUUID()
-  for(const k of ["Modules","Line",'Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
+  for(const k of ["Workspace","Modules","Line",'Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
   const payload=build?'avrbuild:'+JSON.stringify({id:request,mcu:recipe.mcu,opt:recipe.config.opt,source:recipe.source}):'build-tools:'+request
   if(build)message('Select the trusted local compiler. Waiting for build…')
   timer=setTimeout(()=>{finish();message('Tool request timed out. Check the compiler dialog.',true)},build?180000:15000)
@@ -264,6 +264,7 @@ function startBuildManager(){
  const stageProgram=v=>{const next={...config,studio:true};delete next.elf;restoreNotes();load(next,v,stagedPins)}
  el("Line").onclick=()=>safe(()=>lbStudio(project(),stageProgram))
  el("Modules").onclick=()=>safe(()=>asmStudio(project(),stageProgram))
+ el("Workspace").onclick=()=>safe(()=>asmStudio(project(),stageProgram,true))
  el('Studio').onclick=()=>safe(()=>genStudio(project(),config,(next,seq,pins)=>{
   restoreNotes()
   load(next,seq,pins)
