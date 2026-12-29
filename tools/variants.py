@@ -88,3 +88,62 @@ with sync_playwright() as w:
  assert p.evaluate("saved[0].p.sequenceCore.steps[0].logic.count===2 && !!saved[0].p.embedded.elf")
  assert not errors,errors
  print('Multi-controller builds and checkpoint rollback passed')
+ p.evaluate("()=>edit(saved[0].p.id,'',saved[0].p)")
+ click('Build manager')
+ p.click('#bldChip')
+ p.fill('#cdunit','DEMO-95')
+ p.fill('#cdidentity','1E9801')
+ p.fill('#cdvolts','5')
+ p.fill('#cdclock','16')
+ p.select_option('#cdmode','Fresh')
+ p.select_option('#cdprobe','1')
+ assert p.is_disabled('#cdApply')
+ p.select_option('#cdprobe','0')
+ assert p.is_enabled('#cdApply')
+ p.fill('#cdexpectedFuses','abcd')
+ assert p.is_disabled('#cdApply')
+ p.fill('#cdexpectedFuses','ffd9ffff')
+ application=base64.b64decode(p.evaluate("""()=>{
+  const q=saved[0].p
+  const r=ebRecipe(q,q.embedded)
+  return btoa(String.fromCharCode(...ebInspect(r,Uint8Array.from(atob(q.embedded.elf),c=>c.charCodeAt(0))).image))
+ }"""))
+ def upload(k,name,data):
+  p.set_input_files('#cdFile'+k,dict(name=name,mimeType='application/octet-stream',buffer=data))
+ def readback(k,i,changed=False,invalid=False):
+  flash=b'\xff'*262144
+  if k=='after':flash=application+flash[len(application):-8192]+b'B'*8192
+  cap=dict(format='omega-avr-1',board='Mega 2560',unit='DEMO-95',time=f'2025-01-01T00:00:0{i}.000Z',signature='1E9801',config=[255,217,255,255],flash=enc(flash),eeprom=enc((b'0' if changed else b'\xff')+b'\xff'*4095))
+  cap['sha256']='invalid' if invalid else hashlib.sha256(json.dumps(cap,separators=(',',':')).encode()).hexdigest()
+  upload(k,k+'.json',json.dumps(cap).encode())
+ upload('app','application.bin',application)
+ upload('loader','loader.bin',b'B'*8192)
+ for i,k in enumerate(['before','again','after','restored']):readback(k,i)
+ p.locator('#cdStatus').filter(has_text='comparisons matched').wait_for()
+ readback('restored',3,True)
+ p.locator('#cdChecks').filter(has_text='EEPROM changed').wait_for()
+ readback('restored',3,False,True)
+ p.locator('#cdNotice').filter(has_text='checksum').wait_for()
+ assert 'Hold' in p.inner_text('#cdStatus')
+ readback('restored',3)
+ p.locator('#cdStatus').filter(has_text='comparisons matched').wait_for()
+ if os.environ.get('CHIP_SCREEN'):
+  p.set_viewport_size({'width':1490,'height':1480})
+  p.locator('dialog').screenshot(path=os.environ['CHIP_SCREEN'])
+ with p.expect_download() as review:p.click('#cdZip')
+ with zipfile.ZipFile(review.value.path()) as z:
+  assert str(len(application)).encode() in z.read('Checks.csv').splitlines()[1]
+  assert json.loads(z.read('Build.json'))['issues']==[]
+  assert z.read('Captures.csv').count(b'2025-01-01')==4
+  assert not any(enc(b'B'*512).rstrip('=').encode() in z.read(n) for n in z.namelist())
+ if os.environ.get('CHIP_ZIP'):review.value.save_as(os.environ['CHIP_ZIP'])
+ p.select_option('#cdreserve','4096')
+ assert 'Hold' in p.inner_text('#cdStatus')
+ p.click('#cdApply')
+ assert p.input_value('#bldBoot')=='4096'
+ assert 'Compile or load' in p.inner_text('#bldMemory')
+ click('Save project')
+ p.reload()
+ assert p.evaluate("saved[0].p.rehearsal.unit==='DEMO-95' && saved[0].p.rehearsal.expectedFuses==='FFD9FFFF' && !saved[0].p.embedded.elf")
+ assert not errors,errors
+ print('Chip wizard and recovery checks passed')

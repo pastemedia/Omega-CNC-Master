@@ -1,6 +1,7 @@
-Omega CNC Studio 9.4.0
+Omega CNC Studio 9.5.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 9.5. Older versions may reject JTAG plans or discard expected fuse values. Export the chip review separately. Recompile after changing the boot reserve.
 Save a backup before using 9.4. Older versions can discard electrical studies. Opening Electrical study adds sample values to the draft. Remove study discards them. Export a report before changing controllers.
 Back up the project before applying a 9.3 motherboard design. Rebuild firmware after edits. Export alternate controller studies separately and verify their pin assignments independently.
 Use 9.2 for multi-controller checkpoints. Preserve versioned ZIPs before changing boards or wiring. Review alternate studies separately before applying a build.

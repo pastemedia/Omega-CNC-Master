@@ -210,7 +210,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.4.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.5.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -224,9 +224,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v9.4.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 9.4.0 — Offline planning" \
-            --notes "Electrical study adds editable optocoupler circuits, supply and protection checks, seven fault cases and SPICE export for collector release timing. External limit circuits only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v9.4.0 --dir check
+          gh release create v9.5.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 9.5.0 — Offline planning" \
+            --notes "Fresh chip wizard connects target identification, build verification, AVR fuse checks, flash layout and recovery comparisons. Offline file analysis only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v9.5.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

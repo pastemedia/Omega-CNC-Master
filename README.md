@@ -1,12 +1,25 @@
-# Omega CNC Studio | 9.4.0 · Offline planning
+# Omega CNC Studio | 9.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.4.0 · Electrical study
+## New in 9.5.0 · Fresh chip wizard
+
+Open **Build manager**. Compile the generated analysis program locally with the matching GCC toolchain on Windows or import its ELF. Open **Fresh chip wizard**. Choose the target condition and interface, then record the unit, observed part or signature, reference voltage, hardware clock and boot reserve.
+
+For AVR, optionally enter the four expected low, high, extended and lock bytes as eight hex digits from an independent record. Use four timestamped MCU bring-up JSON captures from one unit. For other boards, provide four complete binary windows in the displayed size. Keep the originals separately.
+
+1. Compare the original backup with a second independent baseline.
+2. Load a separate application image for comparison with the inspected ELF. For a fresh AVR with boot space, provide a binary covering the whole boot section.
+3. Compare the deployment readback with the modeled layout and check recovery against the original.
+4. Export **Review ZIP** before changing the plan or closing. Apply the plan and build, then save the project. Changing boot space invalidates the ELF and requires recompilation.
+
+This is an offline comparison of supplied files. Generated programs use simulated signals. Never install these builds on hardware. The wizard cannot write flash, change fuses or restore a device.
+
+## 9.4.0 · Electrical study
 
 Open **Build manager → Motherboard designer → Electrical study**. Choose a 12 V or 24 V example and edit the component values for an external optocoupler circuit repeated on every limit input. The shared field supply feeds only the modeled LED loops. Budget sensor electronics separately. Use the actual maximum total capacitance and guaranteed component limits.
 

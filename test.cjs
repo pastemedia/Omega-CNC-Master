@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2993,6 +2993,38 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).boardStudio.fieldLoop,v)
   assert.equal(JSON.parse(flFiles(p,v)['Model.json']).contacts[0].pin,design(p).map.X_LIMIT)
   assert(!flPlot(flReview(p,{...v,leak:900})).includes('NaN'))
+ }
+}
+{
+ const base=setupMachineProject(wizardSeed('PKG-036')).p
+ for(const board of mvBoards){
+  const q=bxDraft(base,board),{v,files}=fdrExample(q,0)
+  const linked=fdrReview(q,v,{...files,linked:files.app})
+  assert.equal(linked.checks[0][1],files.app.length)
+  assert.deepEqual(cdPlan(q).board,board)
+  const d=fdrProfile(board)
+  if(!d.avr){
+   const probe=['ESP32','STM32'].includes(board)?7:3
+   const r=cdReview(q,{...v,probe},files)
+   assert.equal(r.issues.length,1,r.issues.join(', '))
+   assert(r.issues[0].includes('Compile'))
+   files.restored[12]^=1
+   assert(cdReview(q,v,files).issues.some(x=>x.includes('Recovery')))
+   assert.throws(()=>fdrClean({...v,expectedFuses:'FFFFFFFF'}))
+   continue
+  }
+  const captures={app:files.app,loader:files.loader}
+  for(const [i,k] of cdCaptures.entries()){
+   captures[k]={record:{board,unit:v.unit,time:'2025-01-01T00:00:0'+i+'.000Z',signature:d.part,config:[255,board==='Mega 2560'?217:223,255,255]},flash:files[k],eeprom:new Uint8Array(1024).fill(255)}
+  }
+  const review=()=>cdReview(q,v,captures)
+  assert(review().issues.some(x=>x.includes('Compile')))
+  assert(cdReview(q,{...v,expectedFuses:'00000000'},captures).issues.some(x=>x.includes('entered configuration')))
+  assert.throws(()=>cdReview(q,{...v,unit:'OTHER'},captures))
+  captures.after.record.config[2]=254
+  assert(review().issues.some(x=>x.includes('Fuses and lock changed')))
+  captures.restored.record.time=captures.before.record.time
+  assert(review().issues.some(x=>x.includes('times must increase')))
  }
 }
 console.log('OK')

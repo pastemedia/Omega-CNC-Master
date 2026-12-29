@@ -1,13 +1,13 @@
 // Programming paths describe interfaces, never commands or verified hardware.
-const probeChoices=['AVR ISP','AVR serial bootloader','SWD','RP2040 USB boot ROM','ESP UART boot ROM','PIC ICSP','Teensy Loader']
+const probeChoices=['AVR ISP','AVR serial bootloader','SWD','RP2040 USB boot ROM','ESP UART boot ROM','PIC ICSP','Teensy Loader','JTAG']
 const boardPaths={
  [unoTarget]:[[0,1],16,'ATmega328P'],
  'Nano Classic · ATmega328P':[[0,1],16,'ATmega328P'],
  'Mega 2560':[[0,1],16,'ATmega2560'],
  RP2040:[[2,3],12,'RP2040 with external QSPI flash'],
  'Pico W':[[2,3],12,'RP2040 with external QSPI flash'],
- ESP32:[[4],40,'ESP32-WROOM-32 module'],
- STM32:[[2],8,'STM32F103C8'],
+ ESP32:[[4,7],40,'ESP32-WROOM-32 module'],
+ STM32:[[2,7],8,'STM32F103C8'],
  PIC:[[5],null,'PIC16F887'],
  Teensy:[[6],null,'Teensy 4.1 assembly']
 }

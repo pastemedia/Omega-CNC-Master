@@ -1295,3 +1295,23 @@ dialog:has(#bxHome){width:min(1350px,97%);max-height:96vh}
 .flStats div{display:grid;gap:6px;background:#f1f5fa;padding:10px;border-radius:8px}
 #flOutput ul.bad{padding-left:28px}
 @media(max-width:900px){.flGrid{grid-template-columns:1fr}}
+.cdColumns{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}
+.cdColumns :is(div,label,input,select){min-width:0}
+.cdSlot{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px;margin:8px 0}
+.cdSlot[hidden]{display:none}
+.cdSlot input{padding:6px}
+#cdStatus,#cdMap{padding:12px;border-radius:8px;color:#dffbf8;background:#153e50}
+.cdBar{display:flex;height:12px;background:#ffc368;margin-bottom:9px}
+.cdBar i{background:#43d5b1}
+.cdBar b{background:#497587}
+#cdChecks p,#cdNotice{color:#99461f;margin:6px 0}
+#cdHome table{font-size:13px;width:100%}
+#cdHome td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){.cdColumns{grid-template-columns:1fr}}
+dialog:has(#cdHome){width:min(1240px,97%);max-height:96vh}
+#cdHome{padding:8px}
+#cdHome td{padding:7px 10px}
+#cdChecks tr:nth-child(odd),#cdInfo tr:nth-child(odd){background:#f0f6fa}
+#cdHome .cdSlot label{display:grid;grid-template-columns:1fr 1.2fr;align-items:center}
+#cdHome .cdSlot{align-items:center}
+@media(max-width:640px){#cdHome .cdSlot label,#cdHome .bxFields{grid-template-columns:1fr}}

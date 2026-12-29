@@ -22,7 +22,9 @@ function fdrClean(raw){
  if(!['Fresh','Update'].includes(mode)||!Number.isInteger(probe)||!probeChoices[probe]||!d.reserves.includes(reserve)||
     typeof unit!=='string'||!/^[A-Za-z0-9._-]{0,48}$/.test(unit)||typeof identity!=='string'||identity.length>64||/[\x00-\x1f]/.test(identity)||
     ![volts,clock].every(n=>typeof n==='string'&&n.length<16&&(!n||/^\d+(\.\d+)?$/.test(n))))throw Error('Check unit ID, interface, reserve, part, voltage and clock.')
- return {board,unit,mode,probe,reserve,identity:identity.trim(),volts,clock}
+ const expected=raw.expectedFuses
+ if(expected!==undefined&&(!d.avr||typeof expected!=='string'||!/^[0-9A-F]{8}$/.test(expected)))throw Error('Expected four fuse and lock bytes as eight hex digits.')
+ return {board,unit,mode,probe,reserve,identity:identity.trim(),volts,clock,...(expected===undefined?{}:{expectedFuses:expected})}
 }
 function fdrIssues(p,v){
  const d=fdrProfile(v.board),issues=[]
@@ -115,7 +117,7 @@ function fdrReview(p,raw,files){
   if(linked.length!==app.length){
    checks.push(['Linked build',size,'—',mcuHex(Math.min(linked.length,app.length)),'Length mismatch'])
    issues.push('Application length differs from the linked build.')
-  }else compare('Linked build',linked,app)
+  }else compare('Linked build',linked,app,0,size)
  }
  compare('Backup repeatability',before,again)
  compare('Application',expected,after,d.start,d.end)

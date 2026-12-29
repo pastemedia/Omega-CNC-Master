@@ -1,6 +1,12 @@
-# Omega CNC Studio 9.4.0 engineering assessment
+# Omega CNC Studio 9.5.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Fresh chip wizard
+
+Seven analysis profiles reuse the Build manager compiler and ELF inspector. JTAG on STM32 and ESP32 is a planning option subject to the exact device and exposed debug pins. The USB boot ROM profile assumes an assembled Pico. ESP32 covers an application window on an existing module. A programmer selection cannot establish physical access.
+
+The flash comparison assumes erased application padding. The original and recovery windows must match exactly. AVR records include checksum, signature, unit and timestamp checks. EEPROM, fuse and lock changes are reported as discrepancies. Raw windows have no provenance or chronology checks. Record independent backups and external recovery procedures. The review ZIP contains device identifiers, configuration, checksums and selected differences. Keep it private. No pass authorizes programming or machine operation.
 
 ## Electrical study
 
@@ -335,7 +341,7 @@ All 225 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 9.4.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 9.5.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 
