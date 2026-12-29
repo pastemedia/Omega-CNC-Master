@@ -1,6 +1,12 @@
-# Omega CNC Studio 8.7.0 engineering assessment
+# Omega CNC Studio 8.8.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Virtual sheet line
+
+The closed-loop example uses 10 ms scans. At 500 mm/s a 200 ms feed reaches X 100 mm. At 200 mm/s a 100 ms press reaches Z 20 mm. After return, 300 ms of ejection reaches X 250 mm. Tests cover seven firmware targets, repeated cycles, misregistration, axis overruns, wiring conflicts, early transfer, blocked requests and faults before and during travel. Chromium checks animation, the applied model, draft exchange, ZIP contents and project reload.
+
+Positions are end-of-scan values. Limit violations report the attempted position. A collision in the checks records a blocked request even if expected. Fault checks require a completed baseline. Sensors and protection are simulated. No inertia, stock deformation, contact forces, braking distance, real drives or machine certification.
 
 ## Visual logic
 
@@ -297,7 +303,7 @@ All 225 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 8.7.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 8.8.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

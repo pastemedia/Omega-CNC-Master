@@ -1,12 +1,23 @@
-# Omega CNC Studio | 8.7.0 · Offline planning
+# Omega CNC Studio | 8.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.7.0 · Advanced CNC Machine Logic and Visual Firmware Programming Studio
+## New in 8.8.0 · Advanced Virtual CNC Machine Commissioning and Digital Twin Studio
+
+Open **Build manager → Virtual commissioning** on a supported firmware target. Play the sheet line example, step through scans or scrub to a stage. The same sequence engine used by Visual logic reads modeled sensors before each scan. A feed request moves the sheet, the press descends and springs back, then the conveyor ejects the sheet. Each completed cycle loads a new sheet.
+
+- Choose **Build manager sequence** to test the current draft. Assign three distinct inputs and three distinct outputs. Other inputs stay low and unmapped output requests stop the model.
+- Try **Feeder jam** during feed or **Press stuck down** during the stroke. Choose **Jam + false registration** at scan 1 to see a press request blocked by the model. An expected collision still warrants controller review.
+- Change belt speed to 450 mm/s to miss the press window, or reduce X limit to 230 mm to catch an overrun. **Defaults** restores geometry and wiring.
+- **Export report ZIP** includes the model, sequence, selected trace, nine standard checks and a summary. **Apply model** retains geometry and wiring when you save the project. **Stage example** replaces the current build draft, clearing its compiled result. Apply the build separately to keep the example sequence.
+
+The sheet line uses constant speeds, instant stops, a single sheet reference point and idealized sensors. X is sheet travel and positive Z is downward press travel. Use the existing 3D commissioning view for gantry and fixture studies. Neither model authorizes live operation.
+
+## 8.7.0 · Advanced CNC Machine Logic and Visual Firmware Programming Studio
 
 Open **Build manager → Firmware studio → Visual logic**. Drag up to 16 stages into order or move them with the arrows. Each block waits for its trigger and optional high or low interlock to stay valid for the configured number of scans. Set 1–20 repetitions per block. The same held signal can qualify again without a new edge.
 

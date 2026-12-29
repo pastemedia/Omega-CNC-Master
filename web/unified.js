@@ -170,6 +170,7 @@ function buildFiles(project,extra={}){
  if(p.plcTarget!==undefined)include('PLC studio',()=>ipbFiles(p,p.automation||autoDefault(),p.plcTarget))
  if(p.feedback)include('Sensor cycles',()=>fbcFiles(p.feedback))
  if(p.twinLab)include('3D commissioning',()=>vtcFiles(p,p.twinLab))
+ if(p.lineBench&&p.sequenceCore)include("Sheet commissioning",()=>lbFiles(p,p.sequenceCore,p.lineBench,0,1))
  if(p.digitalTwin)include('Twin',()=>dtFiles(p,p.digitalTwin))
  if(p.embedded)include('Embedded',()=>ebFiles(p,p.embedded))
  include('Setup',()=>assistFiles(p,false))
@@ -199,7 +200,7 @@ function buildFiles(project,extra={}){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.7.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.8.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

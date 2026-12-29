@@ -1141,3 +1141,27 @@ dialog:has(#genHome){width:min(1180px,97%);max-height:95vh}
 #vlStatus.bad{background:#fff1e7;color:#9a3f10}
 @media(max-width:1060px){.vlGrid{grid-template-columns:1fr 1fr}.vlGrid>div:last-child{grid-column:1/-1}#vlWave svg{max-height:160px}}
 @media(max-width:680px){.vlGrid{grid-template-columns:1fr}}
+#lbHome{padding:10px}
+.lbLayout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(300px,1fr);gap:22px}
+.lbInputs,#lbFields,#lbPins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbInputs{grid-template-columns:1fr 1fr .55fr}
+#lbHome :is(input,select,label){min-width:0}
+#lbHome p{margin:9px 0}
+#lbView{margin-top:14px;background:#122e46;border-radius:12px 12px 0 0}
+#lbView svg{display:block;width:100%}
+#lbLive{background:#193e56;border-radius:0 0 12px 12px;padding:11px 14px;color:#bdfcf0;font:13px monospace}
+#lbSeek{width:100%;padding:0;accent-color:#108779}
+#lbSpeed{width:85px}
+#lbResult{background:#def7f1;color:#116155;padding:12px;border-radius:7px}
+#lbResult.bad{color:#8a430e;background:#fff1df}
+#lbTests{overflow:auto;max-height:245px}
+#lbTests table{width:100%;font-size:12px}
+#lbTests :is(th,td){padding:6px;text-align:left}
+#lbHome summary{cursor:pointer;font-weight:600}
+@media(max-width:1030px){.lbLayout{grid-template-columns:1fr}}
+dialog:has(#lbHome){width:min(1220px,97%);max-height:96vh}
+#lbHome>.spread{margin-bottom:12px}
+#lbHome h3{margin:14px 0}
+#lbHome .lbLayout h3:first-child{margin-top:5px}
+#lbHome #lbSpeed{width:94px;flex:none}
+@media(max-width:620px){.lbInputs{grid-template-columns:1fr}}

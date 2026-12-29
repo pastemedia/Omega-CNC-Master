@@ -82,6 +82,7 @@ function validate(p){
  if(p.ioStudy!==undefined)r.ioStudy=ioClean(p.ioStudy)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
+ if(p.lineBench!==undefined)r.lineBench=lbClean(p.lineBench)
  if(p.buildPlan!==undefined)r.buildPlan=cleanBuild(p.buildPlan)
  if(p.fresh!==undefined)r.fresh=freshClean(p.fresh)
  if(p.boardStudio!==undefined)r.boardStudio=mbClean(p.boardStudio)

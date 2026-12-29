@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2765,6 +2765,28 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const bytes=fs.readFileSync(dir+'/build.elf')
   assert.ok(ebInspect(r,bytes).fit)
   fs.writeFileSync(dir+'/Logic.ocnc',JSON.stringify({version:7,project:validate({...p,embedded:{...c,elf:bytes.toString('base64')}})},null,2))
+ }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const v=lbExample(board),c=lbDefault()
+  const r=lbRun(v,c)
+  assert.equal(r.reason,'Complete')
+  assert.equal(r.peakX,250)
+  assert.equal(r.peakZ,20)
+  assert.equal(r.completed,1)
+  assert.ok(lbChecks(v,c).every(t=>t[4]==='Expected'))
+  assert.equal(lbRun(v,{...c,limit:236}).reason,'X travel exceeded')
+  assert.equal(lbRun(v,{...c,zLimit:18}).reason,'Z travel exceeded')
+  assert.equal(lbRun(v,{...c,speed:450}).reason,'Timeout')
+  assert.ok(lbChecks(v,{...c,speed:450}).every(t=>t[4]==="Review"))
+  assert.equal(lbRun(v,c,1,12).frames.at(-1).q,0)
+  assert.equal(lbRun(v,c,2,999).injected,false)
+  assert.equal(lbRun({...v,repeat:3},c).completed,3)
+  assert.throws(()=>lbClean({...c,pins:[0,1,1,0,1,2]}))
+  assert.throws(()=>lbRun(v,{...c,rate:NaN}))
+  v.steps[2].input=0
+  assert.match(lbRun(v,c).reason,/Collision/)
  }
 }
 console.log('OK')

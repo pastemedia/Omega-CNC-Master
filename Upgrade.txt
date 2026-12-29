@@ -1,6 +1,7 @@
-Omega CNC Studio 8.7.0
+Omega CNC Studio 8.8.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 8.8 or later to preserve virtual sheet line geometry and wiring. Export the commissioning ZIP separately for the selected scenario and trace.
 Use 8.7 or later for visual logic. Older editors may discard conditions, interlocks and repeat counts. Keep a backup before editing.
 Use 8.6 or later for generated studio profiles and saved pin selections. Back up previous build ZIPs before applying a new pin map.
 Use 8.5 or later for first-start observations. Export First start ZIP before closing for session-only file comparisons. Retain original binaries separately.
