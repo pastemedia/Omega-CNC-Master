@@ -904,3 +904,20 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #bldErrors{max-height:200px;overflow:auto}
 #bldCompare,#bldResult{font-weight:600;overflow-wrap:anywhere}
 @media(max-width:1000px){#bldGrid{grid-template-columns:1fr}}
+
+#vtcDesk{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+#vtcScene{width:100%;display:block;touch-action:none;cursor:grab;border-radius:12px;background:#142738;margin:10px 0}
+#vtcScene:active{cursor:grabbing}
+#vtcSeek{width:100%;padding:0;margin:10px 0}
+#vtcSide{display:grid;gap:9px;align-content:start}
+#vtcSide input:not([type=checkbox]),#vtcSide select{width:100%;min-width:0}
+.vtcFields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#vtcStatus{padding:12px;background:#dbf6ef;color:#084f47;border-radius:8px;font-weight:600}
+#vtcStatus.vtcWarn{background:#fff1d5;color:#873c08}
+#vtcData,#vtcTests{overflow:auto}
+#vtcStop{background:#a32c34;color:white}
+#vtcClock,#vtcState,#vtcData{font-variant-numeric:tabular-nums}
+@media(max-width:980px){#vtcDesk{grid-template-columns:minmax(0,1fr)}}
+#vtcSpeed,#vtcFixture{width:auto}
+#vtcSide label.row{display:flex;align-items:center;gap:8px}
+#vtcDesk>div:first-child{min-width:0}

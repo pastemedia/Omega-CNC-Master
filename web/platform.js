@@ -5,7 +5,7 @@ const platformPhases=[
  ['Firmware',[28,39,34,35,45,55,56],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded','ioStudy']],
  ['Connection',[43,46,42,47,40,50,54],['deployment','controllerLink','usb','flash']],
  ['Setup & calibration',[17,31,36,18,19,12,26,48,49,52],['homing','rig','grblSetup','linuxSetup','guide','motionLab','digitalTwin','finish','line','cell','rungs','widgets']],
- ['Commissioning',[29,30],['acceptance','maintenanceBook','serviceLog']]
+ ['Commissioning',[29,30,57],['acceptance','maintenanceBook','serviceLog']]
 ]
 function platformClean(v){
  const result={},valid=s=>typeof s==='string'&&/^[a-f0-9]{8}$/.test(s)
@@ -53,6 +53,12 @@ function platformReview(project){
  if(p.fieldIO){
   const report=fioReview(p,p.fieldIO)
   add(51,'Machine I/O',report.issues.length?'Review':'Recorded',report.issues[0]||p.fieldIO.rows.length+' virtual channels · '+report.load+' mA')
+ }
+ if(p.twinLab){
+  try{
+   const r=vtcRun(p,p.twinLab)
+   add(57,'3D commissioning',r.reason||r.issues.length?'Review':'Simulated',r.reason||r.issues[0]||r.frames.length+' virtual scans')
+  }catch(e){add(57,'3D commissioning','Review',e.message)}
  }
  if(p.buildHistory?.length){
   const b=p.buildHistory[0],issue=bldIssue(p,b)
@@ -123,7 +129,7 @@ function platformReview(project){
  const phases=[]
  for(const [index,[name,tabs,fields]] of platformPhases.entries()){
   const tasks=rows.filter(r=>tabs.includes(r.tab)).sort((a,b)=>tabs.indexOf(a.tab)-tabs.indexOf(b.tab))
-  const codes=fields.map(k=>platformHash([k,k==='embedded'&&p.buildHistory?[p.embedded,p.buildHistory]:k==='firmware'&&p.fwParams?[p.firmware,p.fwParams]:k==='motionLab'&&p.driveStudy?[p.motionLab,p.driveStudy]:k==='ioMap'&&p.fieldIO?[p.ioMap,p.fieldIO]:k==='controllerLink'&&p.connectionDesk?[p.controllerLink,p.modbus,p.connectionDesk]:k==='controllerLink'&&p.modbus?[p.controllerLink,p.modbus]:k==='widgets'&&p.hmi?[p.widgets,p.hmi]:k==='rungs'&&p.automation?[p.rungs,p.automation]:k==='flash'&&saved.mcu?[saved.flash,saved.mcu]:index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
+  const codes=fields.map(k=>platformHash([k,k==='acceptance'&&p.twinLab?[p.acceptance,p.twinLab]:k==='embedded'&&p.buildHistory?[p.embedded,p.buildHistory]:k==='firmware'&&p.fwParams?[p.firmware,p.fwParams]:k==='motionLab'&&p.driveStudy?[p.motionLab,p.driveStudy]:k==='ioMap'&&p.fieldIO?[p.ioMap,p.fieldIO]:k==='controllerLink'&&p.connectionDesk?[p.controllerLink,p.modbus,p.connectionDesk]:k==='controllerLink'&&p.modbus?[p.controllerLink,p.modbus]:k==='widgets'&&p.hmi?[p.widgets,p.hmi]:k==='rungs'&&p.automation?[p.rungs,p.automation]:k==='flash'&&saved.mcu?[saved.flash,saved.mcu]:index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
   const key=codes.join('')
   const labels={motionLab:p.driveStudy?'Motion and drives':'Motion lab',controllerLink:p.modbus?'Controller link and Modbus':'Controller link',widgets:p.hmi?'HMI screens':'Widgets',rungs:'PLC networks and automation',ioStudy:'Controller integration',usb:'USB review',flash:saved.mcu?'Flash comparison and MCU review':'Flash comparison',ioMap:p.fieldIO?'Controller and field I/O':'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
   const changes=saved.base?fields.filter((k,i)=>codes[i]!==saved.base.keys[index].slice(i*8,i*8+8)).map(k=>labels[k]||k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g,c=>' '+c.toLowerCase())):[]

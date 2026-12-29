@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2328,6 +2328,31 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(bldAnalyze('region RAM overflowed by 256 bytes')[0][1],'Memory overflow')
  assert.ok(platformReview({...p,buildHistory:[b]}).phases[2].tasks.some(t=>t.tab===56))
  assert.ok(buildFiles({...p,buildHistory:[b]})['Build history/Versions.json'])
+}
+{
+ for(const item of library){
+  const machine=defaults(item.id)
+  vtcModel(machine,vtcClean(vtcDefault(machine)))
+ }
+ const p=defaults('CNC-002'),v=vtcDefault(p),r=vtcRun(p,v)
+ assert.deepEqual(validate({...p,twinLab:v}).twinLab,v)
+ assert.equal(r.reason,'')
+ assert.ok(vtcChecks(p,v).every(t=>t[3]==='Expected'))
+ const thin={...v,x:4,y:4,w:.01,d:1,h:1,radius:.01}
+ assert.ok(Math.abs(vtcContact([0,4,0],[10,4,0],thin)-.399)<1e-9)
+ assert.equal(vtcContact([0,4,2],[10,4,2],thin),null)
+ assert.ok(Math.abs(vtcContact([10,4,2],[0,4,0],thin)-.598)<1e-9)
+ const hit=vtcRun(p,{...v,x:0,y:0})
+ assert.ok(vtcChecks(p,{...v,x:0,y:0}).every(row=>row[3]==="Review"))
+ assert.ok(hit.contact);assert.equal(hit.frames.at(-1).enabled,false);assert.deepEqual(hit.frames.at(-1).outputs,[])
+ assert.throws(()=>vtcRun(p,{...v,w:0}))
+ assert.throws(()=>vtcRun(p,{...v,x:r.travel[0]}))
+ assert.throws(()=>vtcRun(p,{...v,axis:p.axes}))
+ assert.throws(()=>vtcRun(p,{...v,source:'Program'}))
+ assert.ok(buildFiles({...p,twinLab:v})['3D commissioning/Trace.csv'])
+ const q=setupMachineProject(wizardSeed('CNC-002')).p
+ assert.ok(vtcFirmware(q).length)
+ assert.equal(vtcRun(q,{...vtcDefault(q),point:100*33/(vtcRun(q,vtcDefault(q)).frames.length-1),fault:2}).frames.length,34)
 }
 console.log('OK')
 `)

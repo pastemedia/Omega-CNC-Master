@@ -58,7 +58,7 @@ function dtRun(m,index=0,fault=0,at=0){
  if(!Number.isInteger(index)||!v.rows[index]||!Number.isInteger(fault)||!dtFaults[fault]||!Number.isInteger(at)||at<0)throw Error('Choose an axis, event and scan')
  if(!plan&&fault>=8)throw Error('Stock and mark require a controller program.')
  const source=plan?mlRun(plan).frames:dtStroke(m,index)
- if(at>=source.length)throw Error('Select an earlier event scan.')
+ if(at>=(plan?.total??source.length))throw Error('Select an earlier event scan.')
  // Replay the applied ladder with a dropped contact from the selected scan.
  const plc=plan?newScan():null,frames=[]
  const state=v.rows.map(()=>({steps:0,rotor:0,count:0,residual:0,dir:1}))

@@ -1,12 +1,23 @@
-# Omega CNC Studio | 7.3.0 · Offline planning
+# Omega CNC Studio | 7.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.3.0 · Advanced CNC Firmware Build, Compilation and Deployment Manager
+## New in 7.4.0 · 3D digital twin and virtual commissioning
+
+Open **3D commissioning** from the machine editor. Choose **Gantry exercise** or replay an applied controller program. Drag to orbit, scrub the timeline or step through 100 ms scans. Compare commanded motion, motor position, encoder feedback, PLC inputs and outputs.
+
+1. Start with **Normal cycle**. Review wiring and travel warnings. During playback **Simulate E-stop** requests a virtual stop on the next scan.
+2. Set a fixture corner, size and tool half-width in millimetres. **Place on path** creates a collision example. Reset with **Defaults**.
+3. Choose an axis and injection percentage. **Run all scenarios** compares the baseline and ten faults. A blocked baseline or wiring issue flags the suite for review. A sensor or motor fault may have no effect after its last use.
+4. **Export report ZIP** saves the scene, trace, results and any separate firmware sequence tests. Import Scene.json to reuse settings on the current machine. **Apply scene** and save the project to include the study in the machine package.
+
+The generic XYZ gantry draws a square tool envelope and one rectangular fixture. Rotary axes appear in telemetry. Machine-specific geometry, real stopping distances and physical safety validation remain outside the model.
+
+## 7.3.0 · Advanced CNC Firmware Build, Compilation and Deployment Manager
 
 Open **Build manager** to manage generated bench programs. The profiles cover Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W and ESP32. No hardware programming or machine operation is performed.
 
