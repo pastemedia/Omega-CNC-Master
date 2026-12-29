@@ -1,6 +1,7 @@
-Omega CNC Studio 6.2.0
+Omega CNC Studio 6.3.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 6.3 or later for multi-controller firmware comparisons. Export reports separately and retain source files securely.
 Use 6.2 or later for MCU summaries. Export private captures separately before saving or leaving the view.
 Use 6.1 or later to retain controller integration studies. Save a private copy before sharing sample traces.
 Use 6.0 or later to retain engineering checkpoints and bench summaries. Save separate backups before opening projects in older versions.

@@ -3,7 +3,7 @@ const platformPhases=[
  ['Machine',[3,0,14],['id','model','make','machineModel','revision','intent','board','controller','travelX','travelY','travelZ','maxFeed','axes','layoutPlan']],
  ['Electronics',[2,32,38,37,15,16],['pins','ioMap','inputs','outputs','drives','limits','driverType','limitType','boardStudio','components','carrier','fresh','cabinet','expansion','boardReview','preparation']],
  ['Firmware',[28,39,34,35,45],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded','ioStudy']],
- ['Connection',[43,46,42,40],['deployment','controllerLink','usb','flash']],
+ ['Connection',[43,46,42,47,40],['deployment','controllerLink','usb','flash']],
  ['Setup & calibration',[17,31,36,18,19,12,26],['homing','rig','grblSetup','linuxSetup','guide','motionLab','digitalTwin','finish','line','cell','rungs','widgets']],
  ['Commissioning',[29,30],['acceptance','maintenanceBook','serviceLog']]
 ]
@@ -66,11 +66,11 @@ function platformReview(project){
   for(const [kind,tab,name,hint] of [
    ['usb',43,'Programmer inventory','Scan Windows USB and record the review on an isolated fixture.'],
    ['mcu',46,'MCU bring-up','Capture the isolated controller and inspect the boot configuration.'],
-   ['flash',42,'Flash comparison','Compare full flash dumps and record the result.']
+   ['flash',mtChips[p.board]?47:42,'Flash comparison','Compare full flash dumps and record the result.']
   ]){
-   if(kind!=='usb'&&!deploySizes(p.board).length)continue
+   if(kind!=='usb'&&!deploySizes(p.board).length&&!(kind==='flash'&&mtChips[p.board]))continue
    const r=saved[kind]
-   if(!r)add(tab,name,'Pending',hint)
+   if(!r)add(tab,name,'Pending',tab===47?'Check the target firmware image against a full flash dump.':hint)
    else if(r.key!==platformKey(p,kind))add(tab,name,'Outdated','Configuration changed. Repeat the review. '+r.detail)
    else add(tab,name,r.issue?'Review':'Recorded',r.time.slice(0,10)+' · '+r.detail)
   }

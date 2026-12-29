@@ -1,12 +1,29 @@
-# Omega CNC Studio | 6.2.0 · Offline planning
+# Omega CNC Studio | 6.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.2.0 · Advanced MCU Programming, Firmware Deployment and Machine Bring-Up Studio
+## New in 6.3.0 · Multi-Controller Firmware Engineering and Hardware Diagnostics Studio
+
+Open **Firmware diagnostics** for a file-based review. On Windows, **Find USB interfaces** lists possible adapters and parent device errors without opening ports. Verify the actual board and probe independently. Additional USB model hints cover selected J-Link, DAPLink, Picoprobe, CP2105 and FT2232 interfaces.
+
+| Profile | Firmware input | Checks |
+|---|---|---|
+| STM32F103C8 | BIN starting at 0x08000000 | 64 KiB flash window, initial stack in 20 KiB SRAM, Thumb reset destination |
+| ESP32 classic | Single plaintext ESP BIN and documented partition offset | Segment lengths, load overlap, entry point, XOR checksum, optional appended SHA-256 |
+| RP2040 Pico and Pico W | Contiguous 256-byte payload UF2 blocks from 0x10000000 | Family, addresses, block numbering, boot2 CRC, stack and reset vector |
+
+1. Select the profile and firmware. ESP32 offsets accept decimal or 0x-prefixed hex and must be aligned to 4 KiB. Use the actual partition table.
+2. Load an independent raw BIN dump starting at flash offset zero. Supply 65,536 bytes for the C8, 2,097,152 bytes for Pico, or the ESP32 capacity declared in the image header (1–16 MiB). Only the supplied firmware range is compared.
+3. Inspect the first mismatch or enter a flash address. The 16-byte viewer uses absolute addresses on ARM and flash offsets on ESP32. Each differing region lists its first difference and whether the compared dump range contains only FF.
+4. Export a ZIP containing the JSON report, SHA-256 hashes, difference CSV and review notes. Reports include differing byte values. Keep them private. Record the result in **Engineering workspace → Connection** when the project profile matches. Full files stay outside the project.
+
+The checks assess structure and byte agreement. They cannot establish authenticity or hardware safety. Encrypted dumps, signed trailers, merged ESP binaries, alternate boot layouts and sparse UF2 files are outside this workflow. No new read, erase or programming commands are sent to a chip.
+
+## 6.2.0 · Advanced MCU Programming, Firmware Deployment and Machine Bring-Up Studio
 
 Open **MCU bring-up** for Uno R3, Nano Classic (ATmega328P) or Mega 2560 (ATmega2560). The Windows app can request a read through a trusted local AVRDUDE installation and USBasp. Browser users can import saved backups. No new erase, program, fuse or restore commands are included.
 
@@ -58,7 +75,7 @@ Open **Programmer hub** in a project. The Windows app reads present USB device I
 3. Paste one programmer session or open a text log. The hub flags common communication, access, power and verification messages and compares recognized AVRDUDE signature lines with the project.
 4. Export a JSON report before leaving. For offline comparison, open the first inventory and choose **Compare snapshot** for the second. Import restores inventory only. New inventories clear the text log. Reports contain all listed USB model IDs, problem codes and parsed findings. They exclude USB serial numbers and raw log text.
 
-The 18 USB ID hints include USBasp, AVRISP mkII, Atmel-ICE, ST-LINK, PICkit, Raspberry Pi probes, bootloaders and serial bridges. A matching ID cannot prove which controller is attached. The hub runs no programmer commands. Existing isolated fixture programming restrictions still apply.
+USB ID hints include USBasp, AVRISP mkII, Atmel-ICE, ST-LINK, PICkit, Raspberry Pi probes, bootloaders and serial bridges. A matching ID cannot prove which controller is attached. The hub runs no programmer commands. Existing isolated fixture programming restrictions still apply.
 
 ## 5.8.0 · CNC Firmware Programming and Controller Deployment Studio
 

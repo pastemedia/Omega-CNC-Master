@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2017,6 +2017,27 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   b.record.config[1]=222
   assert.equal(review().rows[3][3],1)
  }
+}
+{
+ assert.equal(diagBootCRC(new TextEncoder().encode('123456789')),0x0376e6e7)
+ const bin=new Uint8Array(1024),d=new DataView(bin.buffer)
+ d.setUint32(0,0x20005000,true);d.setUint32(4,0x08000101,true)
+ assert.equal(diagArm('STM32',bin).capacity,65536)
+ d.setUint32(4,0x08000100,true)
+ assert.throws(()=>diagArm('STM32',bin),/Thumb/)
+ d.setUint32(0,0x20006000,true)
+ assert.throws(()=>diagArm('STM32',bin),/stack/)
+ assert.throws(()=>diagArm('RP2040',bin),/UF2/)
+ for(const board of Object.keys(diagProfiles)){
+  const p={...defaults('CNC-002'),board}
+  const row=()=>platformReview(p).phases[3].tasks.find(x=>x.tab===47)
+  assert.equal(row().state,'Pending')
+  p.engineering={flash:{time:'2026-02-01T00:00:00.000Z',issue:false,key:platformKey(p,'flash'),detail:'Image compared'}}
+  assert.equal(row().state,'Recorded')
+  p.revision='New'
+  assert.equal(row().state,'Outdated')
+ }
+ for(const id of ['1366:0101','0D28:0204','2E8A:0004'])assert.equal(usbReview('STM32',[{id,problem:0}],null,'').groups[0].route,'SWD')
 }
 console.log('OK')
 `)

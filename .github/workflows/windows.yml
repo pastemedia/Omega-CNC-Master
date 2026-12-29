@@ -70,6 +70,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/platform_flow.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/iointegration.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/mcustudio.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/diagnostics.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fresh.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
@@ -167,7 +168,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 6.2.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 6.3.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -181,9 +182,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v6.2.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 6.2.0 — Offline planning" \
-            --notes "Read-only AVR bring-up for ATmega328P and ATmega2560 using USBasp and a trusted AVRDUDE installation. Private flash and EEPROM backups, boot configuration review and recovery comparison. ISP resets the target. Export backups before saving. Physical probes unverified. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v6.2.0 --dir check
+          gh release create v6.3.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 6.3.0 — Offline planning" \
+            --notes "File diagnostics for STM32F103C8, classic ESP32, Pico and Pico W. Compare flash dumps, inspect addresses, review USB interfaces and export reports. No new chip transport or device writes. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v6.3.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
