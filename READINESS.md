@@ -1,6 +1,12 @@
-# Omega CNC Studio 7.9.0 engineering assessment
+# Omega CNC Studio 8.0.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Unified workspace
+
+The workspace combines engineering and project reviews. Findings are grouped by editor and filtered by the selected route. The suggested action prioritizes holds, outdated records and review items. Route selection changes navigation only. Export includes every applicable stage.
+
+A stage record stores a note, a timestamp and checksums of selected project settings and dependencies. A changed checksum asks for renewed review. These checksums cannot authenticate evidence. Progress counts current review notes independently of pending issues. Unapplied editor drafts, live captures and external files remain outside the workspace checks. The handoff uses the saved project data in memory, including applied changes. Simulation reports and the CAM sheet drawing do not authorize fabrication, installation or machine operation.
 
 ## Live controller monitor
 
@@ -251,7 +257,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 7.9.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 8.0.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

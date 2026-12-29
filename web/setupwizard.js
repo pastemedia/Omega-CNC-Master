@@ -105,7 +105,7 @@ function setupMachineFiles(result){
    'The expansion schedule is conceptual. No bus or physical tool control is implemented.',...checks].join('\n'),
   ...Object.fromEntries(Object.entries(ebFiles(p,p.embedded)).map(([name,data])=>['Firmware/'+name,data]))}
 }
-function setupWizard(seed){
+function setupWizard(seed,unified=false){
  let draft=seed?wizardClean(seed):wizardSeed('CNC-002'),step=0
  const titles=['Machine','Controller','Motors','Firmware','Review']
  const el=k=>$('#sw'+k)
@@ -208,7 +208,7 @@ function setupWizard(seed){
     if(step<4){step++;draw();return}
     if(dirty&&!confirm('Discard unsaved edits and open this new setup?'))return
     if(dirty)clearDraft()
-    modal.close();edit(result.p.id,'',result.p);markDirty();tab=44;editor();scrollTo(0,0)
+    modal.close();edit(result.p.id,'',result.p);if(unified)job.workspace=uwDefault();markDirty();if(unified)uwOpen();else{tab=44;editor();scrollTo(0,0)}
    }catch(e){el('Error').textContent=e.message}
   }
   modal.scrollTop=0

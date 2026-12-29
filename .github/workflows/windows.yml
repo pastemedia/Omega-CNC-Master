@@ -108,6 +108,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/pinbridge.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/rehearsal.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/monitor.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/workspace.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
           for source in dist/home*.S; do
             base="${source%.S}"
@@ -196,7 +197,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.9.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 8.0.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -210,9 +211,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v7.9.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 7.9.0 — Offline planning" \
-            --notes "Live monitor adds receive-only Windows serial sessions, USB adapter hints, controller status graphs, alarm review and exportable session logs. No controller queries or writes. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v7.9.0 --dir check
+          gh release create v8.0.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 8.0.0 — Offline planning" \
+            --notes "Unified engineering workspace with four guided workflows, tool search, linked project checks, change-aware stage reviews and expanded handoff reports. Back up projects before upgrading. Older versions may discard review notes. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v8.0.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

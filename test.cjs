@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2510,6 +2510,33 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>lcmReview(p,[[2,'a'],[1,'b']]))
  assert.throws(()=>lcmClean([[0,'a'.repeat(32769)]]))
  assert.deepEqual(JSON.parse(lcmFiles(p,chunks,'Test')['Session.json']).chunks,chunks)
+}
+{
+ assert.deepEqual(uwAreas.flatMap(a=>a[2]).sort((a,b)=>a-b),Array.from({length:63},(_,i)=>i))
+ for(const t of library){
+  const p=defaults(t.id),r=uwReview(p)
+  assert.ok(r.next&&r.areas.every(a=>a.tools.length))
+  assert.equal(r.areas[1].tools.some(tool=>tool.tab===8),kind(t)==='path')
+ }
+ const p=setupMachineProject(wizardSeed('CNC-002')).p,w=uwDefault()
+ const report=uwReview(p)
+ w.marks=report.areas.map(a=>({time:new Date().toISOString(),keys:a.keys,note:'Review'}))
+ const q=validate({...p,workspace:w})
+ assert.equal(uwReview(q).count,8)
+ const r=uwReview({...q,feed:q.feed+1})
+ assert.equal(r.count,6)
+ assert.deepEqual(r.areas[7].changed,['Design & CAM'])
+ const update=uwReview({...q,rungs:feedDemo().rungs})
+ assert.deepEqual(update.areas[6].changed,['PLC & automation'])
+ assert.equal(update.areas[3].changed.length,0)
+ assert.equal(uwReview({...q,workspace:{...w,route:1}}).route.length,3)
+ assert.throws(()=>validate({...p,workspace:{...w,route:1,area:2}}))
+ assert.throws(()=>uwClean({...w,marks:[null]}))
+ const files=buildFiles(q)
+ assert.ok(files['Job/Sheet preview.svg'].includes('<path'))
+ assert.ok(files['Workspace/Project checks.csv']&&files['Workspace/Reviews.csv'])
+ assert.deepEqual(JSON.parse(files['Machine.ocnc']).project.workspace,w)
+ assert.ok(uwTrials(q).some(row=>row[0]===34))
 }
 console.log('OK')
 `)

@@ -1,12 +1,24 @@
-# Omega CNC Studio | 7.9.0 · Offline planning
+# Omega CNC Studio | 8.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.9.0 · Live controller diagnostics
+## New in 8.0.0 · Unified CNC Machine Engineering and Programming Platform
+
+Choose **Start engineering** in the library to set up a new machine or **Unified workspace** in an existing project. Use **All tools** to return to the original editor. All 201 catalog templates use the same workspace, with tools filtered by project type and controller.
+
+1. Pick **Full platform**, **Plan a job**, **Build a controller** or **Commission a machine**. The full route spans machine definition, design and CAM, board and wiring, firmware, PLC and automation, connections, motion and digital twin, and commissioning.
+2. Follow the suggested tool or search across available studios by name or topic. **Review findings** opens the source editor for an issue. Apply changes inside each studio before returning with **← Workspace**.
+3. Use **Run project checks** to run relevant planning and simulation checks against applied data. The results link back to the tools. A successful simulation does not establish physical readiness.
+4. Enter a note and choose **Record review** to remember the stage settings. Changes to the stage or its dependencies flag the review as changed. The progress count tracks current notes. Open engineering findings remain visible.
+5. Save the project to resume your route. **Export handoff ZIP** includes the project, review notes, tool status, simulation results, job metrics and available engineering reports. Contour jobs also include a selected-sheet preview and CAM summary when simulation succeeds. Open Handoff.html to inspect omissions.
+
+Projects retain the existing .ocnc format. Keep a backup before upgrading. Older editors may discard workspace notes when saving.
+
+## 7.9.0 · Live controller diagnostics
 
 Open **Live monitor** in the Windows app. Use **Example** or **Open log** for offline review. The monitor only receives ASCII traffic. Opening a port can reset a board. Use a disconnected bench fixture with all motors, tools and machine wiring isolated.
 
