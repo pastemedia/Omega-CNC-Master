@@ -1,10 +1,20 @@
-# Omega CNC Studio | 10.2.0 · Offline planning
+# Omega CNC Studio | 10.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 10.3.0 · Motherboard and electrical engineering
+
+Open **Build manager → Motherboard designer → Limit board** to add a separate two-layer input board to a controller study. The board supports two to five dry-contact channels. The MCU, motor drivers, isolation and safety circuits remain external.
+
+1. In the carrier view choose your processor, pin assignments, drivers and sensors. Use **Dry contact** and **Board pull-up** for this passive study. If an axis uses a driven sensor or another interface, the filter export contains a review and withholds KiCad files.
+2. In **Limit board** select a channel, adjust its resistors, capacitance, leakage and time limit, then drag columns or choose a physical slot. The axis retains its MCU pin and circuit values. Enter base logic demand excluding this board, supply capacity and reserve.
+3. Review high and low levels, threshold crossing delays, discharge current, power findings and the estimated total demand. Check the assumptions in READINESS.md.
+4. Download **Filter board ZIP** for the independent study. Extract the archive and open Limits.kicad_pro with its local libraries. Check the schematic, routing, component values and connector map. With KiCad 9 installed, run `python tools/check-limits.py path/to/extracted/folder` to check ERC, DRC, schematic parity and Parts.csv.
+5. Choose **Use design** and save to retain the study. The motherboard and handoff ZIPs include it under Board/Limit board. Applying a design clears the compiled image.
 
 ## New in 10.2.0 · Firmware and hardware verification
 

@@ -1,6 +1,14 @@
-# Omega CNC Studio 10.2.0 engineering assessment
+# Omega CNC Studio 10.3.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Passive limit board
+
+A separate passive board models dry contacts to ground. Each channel has an external pull-up, a capacitor to ground and a series resistor to the switch. It assumes the nominal logic rail, no additional MCU pull-up, an ideal switch, constant leakage to ground and no external field voltage. The isolated field loop is an alternative study.
+
+Release uses maximum pull-up resistance and capacitance, starting at zero with leakage reducing the final high. Closure starts at the rail and conservatively combines the largest closed divider voltage with the slowest parallel RC time constant. The capacitance ceiling covers the entered delay budget only. No switch bounce, cable parasitics, clamps, EMC, contact wear, thermal derating, safety integrity or firmware latency is simulated. Closed demand includes a leakage allowance. Peak current is the initial capacitor discharge estimate. Supply reserve applies to the base demand plus all channels.
+
+The schematic uses generic two-pin symbols. Placement and copper are trial geometry with generic through-hole pads. ERC and DRC cannot validate a physical part, connector orientation, actual board stackup or electrical safety. Do not fabricate or connect these studies.
 
 ## Firmware and hardware verification
 
@@ -385,7 +393,7 @@ All 225 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 10.2.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 10.3.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

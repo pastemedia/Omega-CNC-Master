@@ -82,11 +82,14 @@ function virtualSketch(p){
   '  }','}',''].join('\n')
 }
 function carrierPCB(p,library=false){
- const d=checkedDesign(p),nets=d.headers[0].nets
+ const d=checkedDesign(p)
+ return omegaPCB(d,d.headers[0].nets,library)
+}
+function omegaPCB(d,nets,library){
  const net=n=>'(net '+(nets.indexOf(n)+1)+' "/'+n+'")'
  const footprints=[
  ...(d.carrier?.holes||carrierHoles).map(([x,y])=>'(footprint "Omega:Mount_3.2mm" (layer "F.Cu") (at '+x+' '+y+') (attr exclude_from_pos_files exclude_from_bom) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))'),
- ...d.headers.map(h=>'(footprint "'+carrierFootprint(h)+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at 0 -3) (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*carrierPattern(h).pitch)+' 0':'0 '+fmt(i*carrierPattern(h).pitch))+') (size 1.8 1.8) (drill '+carrierPattern(h).drill+') (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
+ ...d.headers.map(h=>'(footprint "'+(h.footprint||carrierFootprint(h))+'" (layer "F.Cu") (at '+h.x+' '+h.y+') (attr through_hole) (fp_text reference "'+h.ref+'" (at '+(h.labelAt||'0 -3')+') (layer "F.SilkS") (effects (font (size 1 1)))) (fp_text value "'+h.value+'" (at 0 -5) (layer "F.SilkS") hide (effects (font (size 1 1)))) '+h.nets.map((n,i)=>'(pad "'+(i+1)+'" thru_hole '+(i?'circle':'rect')+' (at '+(h.across?fmt(i*(h.pitch??carrierPattern(h).pitch))+' 0':'0 '+fmt(i*(h.pitch??carrierPattern(h).pitch)))+') (size 1.8 1.8) (drill '+carrierPattern(h).drill+') (layers "*.Cu" "*.Mask") '+net(n)+')').join('\n')+')'),
  ]
  if(library){
   const files={}

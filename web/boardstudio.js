@@ -16,7 +16,7 @@ function mbClean(s){
   return {x:t.x,y:t.y}
  })
  for(const n of [s.logic,s.high,s.threshold])if(n!==null&&(!Number.isFinite(n)||n<=0||n>60))throw Error('Enter positive logic ratings up to 60 V')
- return {...(s.fieldLoop===undefined?{}:{fieldLoop:flClean(s.fieldLoop)}),...(s.integrated===undefined?{}:{integrated:ibClean(s.integrated)}),...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
+ return {...(s.filterBoard===undefined?{}:{filterBoard:lbFilterClean(s.filterBoard,s.axes)}),...(s.fieldLoop===undefined?{}:{fieldLoop:flClean(s.fieldLoop)}),...(s.integrated===undefined?{}:{integrated:ibClean(s.integrated)}),...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
 }
 function mbDraft(p,board=p.board){
  const changed=p.board!==board
@@ -114,6 +114,7 @@ function mbInspect(p){
   const study=ibReview(p,s.integrated)
   warnings.push(...[...study.errors,...study.notes].map(x=>'Integrated · '+x))
  }
+ if(s.filterBoard&&!errors.length)warnings.push(...lbFilterReview(p,s.filterBoard).issues.map(x=>'Limit board · '+x))
  warnings.push(...cbWarnings(p))
  const power=carrierBudget(p,p.carrier)
  for(const r of power)if(r.status!=='Within entered budget')warnings.push(r.rail+' · '+r.status)
@@ -198,7 +199,8 @@ function mbFiles(p){
  const r=mbInspect(p)
  if(r.errors.length)throw Error(r.errors[0])
  const d=checkedDesign(p)
- return {...ibBundle(p),...pcbPackage(p,r),...cbSheet(p),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
+ const filter=p.boardStudio.filterBoard?Object.fromEntries(Object.entries(lbFilterFiles(p)).map(([name,data])=>['Limit board/'+name,data])):{}
+ return {...filter,...ibBundle(p),...pcbPackage(p,r),...cbSheet(p),'Architecture.svg':mbSchematic(p),'Carrier.svg':carrierDrawing(d),'System-BOM.csv':mbBOM(p),
   'Placement.csv':csvTable([['Ref','Pad 1 X mm','Pad 1 Y mm','Direction','Pitch mm','Pad count'],...d.headers.map(h=>[h.ref,fmt(h.x-5),fmt(h.y-5),h.across?'Right':'Down',carrierPattern(h).pitch,h.nets.length])]),
   'Connector-BOM.csv':carrierBOM(d),'Pinout.csv':connectorTable(p),
   'Carrier.kicad_pcb':carrierPCB(p),'Carrier.kicad_sch':carrierSchematic(p),

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3250,6 +3250,30 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.ok(output['Differences.csv'].includes(mcuHex(27)))
   assert.ok(!output['Review.json'].includes('build.c:4: error'))
   assert.ok(Object.values(output).every(s=>typeof s==='string'&&s.length<10000))
+ }
+}
+{
+ for(let axes=2;axes<=5;axes++){
+  const v=wizardSeed('PKG-036')
+  const p=setupMachineProject({...v,axes,rows:Array.from({length:axes},(_,i)=>wizardAxis(i))}).p
+  const f=p.boardStudio.filterBoard=lbFilterDefaults(axes)
+  f.rows[0].slot=axes-1;f.rows[axes-1].slot=0
+  const r=lbFilterReview(validate(p)),layout=lbFilterLayout(r)
+  assert.equal(layout.headers.length,5*axes+1)
+  assert.equal(layout.nets.length,axes*2+2)
+  assert.equal(layout.headers[1].ref,'R'+(axes*2-1))
+  assert.ok(layout.tracks.every(t=>layout.nets.includes(t.net)))
+  assert.ok(Math.abs(r.load-axes*(5000/(5170*.95)+.005))<1e-9)
+  assert.ok(r.rows.every(a=>a.rise>a.fall&&a.rise<1000))
+  assert.ok(lbFilterFiles(p)['Limits.kicad_pcb'])
+  f.rows[0].leakage=1000
+  assert.equal(lbFilterReview(p).rows[0].rise,null)
+  f.rows[0].series=10000
+  assert.equal(lbFilterReview(p).rows[0].fall,null)
+  p.components.rows[0].sensor='PNP sensor'
+  assert.ok(!lbFilterFiles(p)['Limits.kicad_pcb'])
+  f.rows[0].slot=0
+  assert.throws(()=>validate(p),/slot/)
  }
 }
 console.log('OK')

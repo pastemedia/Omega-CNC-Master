@@ -97,6 +97,7 @@ function bxFiles(raw){
  out['Start here.txt']=[p.board+' · '+r.part+' · '+recipe.key,bldScope,
  'Signal carrier only. The MCU, drivers, power circuitry and sensor interfaces are external. Do not fabricate or connect.',
  'Open Board/Carrier.kicad_pro for placement or Board/Study.kicad_pro for the routing trial. Check ERC, DRC, open connections, pin numbering, footprints and clearances independently.',
+ ...(p.boardStudio.filterBoard?['Review Board/Limit board/Review.txt before opening the separate passive input study.']:[]),
  'Harness coordinates measure pad centers from the top-left board corner. ENABLE and GND are shared.',
  'In Firmware compile gcc -std=c99 -Wall -Werror Verify.c -o verify and run the desktop replay. Carrier.h checks controller pin indices against the generated source. Sequence requests remain virtual.',
  ...warnings].join('\n')
@@ -113,8 +114,8 @@ function bxStudio(base,accept){
  let q=bxDraft(base,start),axis=0,role='STEP',header=1,drag=null,review=null
  show('Motherboard designer',`<section id="bxHome">
  <div class="spread"><div><strong>${esc(base.id)} · ${base.axes} axes</strong><p>External driver and sensor study · No power routing or machine control. Do not fabricate or connect.</p></div>
- <div class="row"><button id="flToggle">Electrical study</button><button id="bxAuto">Auto assign pins</button><button id="bxApply">Use design</button><button class="primary" id="bxZip">KiCad + firmware ZIP</button></div></div>
- <div id="flPanel" hidden></div><div class="bxGrid"><div>
+ <div class="row"><button id="lfToggle">Limit board</button><button id="flToggle">Electrical study</button><button id="bxAuto">Auto assign pins</button><button id="bxApply">Use design</button><button class="primary" id="bxZip">KiCad + firmware ZIP</button></div></div>
+ <div id="lfPanel" hidden></div><div id="flPanel" hidden></div><div class="bxGrid"><div>
  ${field('Board','Processor and board',opts(mvBoards.map(b=>[b,chipProfiles[b][0]+' · '+b])))}
  <div class="spread"><h3>Signal carrier</h3><div class="row"><button id="bxArrange">Arrange</button><button id="bxRotate">Rotate</button></div></div>
  <div id="bxCanvas"></div><div id="bxPath"></div>
@@ -139,6 +140,7 @@ function bxStudio(base,accept){
  <div><h3>Design review</h3><div id="bxResult" role="status"></div><div id="bxPower"></div><div id="bxFindings"></div>
  <p>Changing a pin or contact swaps its current assignment. Alternative boards are separate studies with example wiring. Use the exported project to review them.</p>
  <p>Use design updates the current board and analysis firmware profile. Recompile after applying. Existing compiled output is cleared.</p></div></div></section>`)
+ const refreshFilter=lbFilterEditor(()=>q,inspect)
  const refreshLoop=flEditor(()=>q,inspect)
  const notify=msg=>el('Message').textContent=msg
  const slot=()=>header?(q.ports.length?q.ports[header-1]+1:header):0
@@ -163,6 +165,7 @@ function bxStudio(base,accept){
   }))
  }
  function inspect(){
+  refreshFilter()
   refreshLoop()
   review=null
   try{

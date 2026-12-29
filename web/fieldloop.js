@@ -135,6 +135,7 @@ function flEditor(get,inspect){
  function toggle(){
   panel.hidden=!panel.hidden
   document.querySelector('#bxHome .bxGrid').hidden=!panel.hidden
+  document.getElementById('lfToggle').disabled=!panel.hidden
   button.textContent=panel.hidden?'Electrical study':'Back to carrier'
   if(!panel.hidden){get().boardStudio.fieldLoop??=flDefaults();fill()}
   else inspect()

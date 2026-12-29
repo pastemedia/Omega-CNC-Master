@@ -63,6 +63,10 @@ function uxAudit(p){
   if(review.errors.length)throw Error(review.errors[0])
   return [review.warnings.length?'Review':'Checked',wires.length+' contacts · '+review.warnings.length+' notes'+(review.warnings.length?' · '+review.warnings[0]:'')]
  })
+ if(p.boardStudio?.filterBoard)check(2,32,'Limit board',()=>{
+  const r=lbFilterReview(p)
+  return r.issues.length?['Review',r.issues.join(' · ')]:['Simulated',r.rows.length+' channels · '+fmt(r.load)+' mA closed']
+ })
  if(p.boardStudio?.fieldLoop)check(2,32,'Electrical study',()=>{
   const r=flReview(p,p.boardStudio.fieldLoop)
   return r.issues.length?['Review',r.issues.join(' · ')]:['Simulated','External optocoupler model · independent review required']

@@ -383,6 +383,7 @@ const lessons=[
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
+ ['Limit board','In Build manager open Motherboard designer and choose Limit board. Select dry contacts with board pull-ups. Edit each filter, swap physical slots, and check logic levels, timing and power. Export the separate KiCad study for independent review. Use design and save to retain it. Never connect a driven field signal to this passive study.'],
  ['Verify build and hardware','Open Build manager and compile or import the primary ELF. Select Verify build and hardware to compare optimization profiles, controller observations and full memory captures. Choose the unit before importing evidence. Export the report before closing. Private backup pairs are unencrypted. This tool never reads or programs a device.'],
  ['Program controller','Create a new controller project from a machine brief. Check the board and motor settings, enter the target condition and programming interface, then build virtual stages. Test a missing input or stop at a selected stage. Download the setup ZIP and save the new project. The simulated requests do not control pins.'],
  ['Unified engineering workspace','Start engineering and select Guided for the next review or Advanced for all checks. Wiring previews axis pin changes and clears the compiled image on apply. Digital twin replays a scenario without changing the saved scene. Versions compares project fields and pin assignments. Save the project, export the handoff ZIP and check Handoff.html for omitted or outdated studies.'],
@@ -525,13 +526,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 10.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 10.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 10.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 10.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

@@ -1410,3 +1410,9 @@ dialog:has(#vxHome){width:min(1020px,95vw);max-height:92vh}
 #vxHome .swFields{grid-template-columns:repeat(auto-fit,minmax(225px,1fr))}
 #vxHome input{min-width:0;width:100%}
 #vxStatus.vxMismatch{background:#fff1e8;color:#843512;border-color:#bf4c20;font-weight:600}
+
+.lfGrid{display:grid;grid-template-columns:minmax(280px,1fr) 2fr;gap:24px;align-items:start}
+.lfGrid>div{min-width:0}
+#lfArt svg{width:100%;max-height:370px;touch-action:none;user-select:none}
+#lfCopy{margin-top:12px}
+@media(max-width:850px){.lfGrid{grid-template-columns:1fr}}
