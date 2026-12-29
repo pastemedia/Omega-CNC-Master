@@ -1,0 +1,91 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
+ p=b.new_page(has_touch=True,viewport={'width':1400,'height':920})
+ errors=[]
+ def error(e):
+  errors.append(str(e));print('ERR',e)
+ p.on('pageerror',error)
+ p.on('console',lambda x:print(x.text[:160]) if x.type=='error' else None)
+ p.set_default_timeout(20000)
+ p.route('http://localhost/**',lambda r:r.fulfill(path='Omega.html',content_type='text/html'))
+ p.goto('http://localhost/',timeout=90000)
+ print(p.locator('body').inner_text()[:100])
+ def click(label):
+  button=p.get_by_text(label,exact=True).first
+  button.evaluate("b=>b.scrollIntoView({block:'center'})")
+  button.click()
+ import json,zipfile
+ p.on('dialog',lambda d:d.accept())
+ p.evaluate("edit('CNC-002')")
+ click('HMI designer')
+ def tile(i):return p.locator('[data-hm-slot="%s"]'%i)
+ p.select_option('#hmSource','demo')
+ p.click('#hmTemplate')
+ tile(0).drag_to(tile(1))
+ assert 'I0' in tile(1).inner_text()
+ tile(1).click()
+ p.click('#hmMove')
+ tile(0).click()
+ assert 'I0' in tile(0).inner_text()
+ p.click('#hmMode')
+ tile(0).tap()
+ tile(1).click()
+ for i in range(4):p.click('#hmStep')
+ assert 'ON' in tile(4).inner_text()
+ tile(2).tap()
+ tile(2).press('Space')
+ assert '2 / 3' in tile(6).inner_text(),tile(6).inner_text()
+ tile(3).click()
+ assert 'OFF' in tile(4).inner_text() and p.is_disabled('#hmAck')
+ tile(3).click()
+ assert 'awaiting' in p.inner_text('#hmAlarm')
+ p.click('#hmAck')
+ assert 'Acknowledged' in p.inner_text('#hmHistory')
+ for i in range(5):p.click('#hmStep')
+ if os.environ.get('HMI_SCREEN'):
+  p.add_style_tag(content='header{position:static!important}')
+  p.locator('#hmHome').screenshot(path=os.environ['HMI_SCREEN'])
+ tile(2).click()
+ assert 'ON' in tile(5).inner_text() and 'OFF' in tile(4).inner_text()
+ with p.expect_download() as archive:p.click('#hmBundle')
+ if os.environ.get('HMI_ZIP'):archive.value.save_as(os.environ['HMI_ZIP'])
+ with zipfile.ZipFile(archive.value.path()) as z:
+  assert len(json.loads(z.read('Ladder.json'))['rungs'])==6
+  assert b'Acknowledged' in z.read('Alarms.csv')
+  assert len(z.read('Trace.csv').splitlines())>10
+  assert json.loads(z.read('Panel.json'))['layout']['source']=='demo'
+ tile(8).hover()
+ p.mouse.down()
+ p.evaluate("window.dispatchEvent(new Event('blur'))")
+ assert 'OFF' in tile(8).inner_text()
+ p.mouse.up()
+ p.click('#hmMode')
+ p.click('#hmAdd')
+ p.fill('#hmName','Batch totals')
+ p.press('#hmName','Tab')
+ p.select_option('#hmColumns','3')
+ p.select_option('#hmType','meter')
+ p.select_option('#hmTag','C0')
+ p.fill('#hmLabel','Pieces')
+ p.click('#hmPut')
+ with p.expect_download() as panel:p.click('#hmExport')
+ click('Save project')
+ assert p.evaluate("job.hmi.pages[1].slots[0].tag")=='C0'
+ p.select_option('#hmSource','station')
+ p.click('#hmTemplate')
+ p.click('#hmMode')
+ p.select_option('#hmCase','1')
+ p.press('#hmSeek','End')
+ assert tile(4).is_disabled() and 'inhibited' in p.inner_text('#hmAlarm')
+ with p.expect_download() as replay:p.click('#hmBundle')
+ with zipfile.ZipFile(replay.value.path()) as z:
+  assert b'C0 count' in z.read('Trace.csv') and b'Raised' in z.read('Alarms.csv')
+ p.click('#hmMode')
+ with p.expect_file_chooser() as picker:p.click('#hmImport')
+ picker.value.set_files(dict(name='Panel.json',mimeType='application/json',buffer=panel.value.path().read_bytes()))
+ click('Batch totals')
+ assert 'Pieces' in tile(0).inner_text() and p.input_value('#hmColumns')=='3'
+ assert not errors,errors
+ print('HMI designer passed')

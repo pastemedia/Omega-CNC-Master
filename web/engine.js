@@ -65,6 +65,7 @@ function validate(p){
  if(p.engineering!==undefined)r.engineering=platformClean(p.engineering)
  if(p.wizardSpec!==undefined)r.wizardSpec=wizardClean(p.wizardSpec)
  if(p.automation!==undefined)r.automation=autoClean(p.automation)
+ if(p.hmi!==undefined)r.hmi=hmiClean(p.hmi)
  if(p.ioStudy!==undefined)r.ioStudy=ioClean(p.ioStudy)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)

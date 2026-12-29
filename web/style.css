@@ -736,3 +736,38 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #auRungs .auOn td{background:#d9f4eb;color:#0a5649}
 #auTests .auFail td{background:#fff1d6}
 #auTests button{border:0;padding:3px 0;background:none;color:#066a62;text-decoration:underline}
+#hmHome [hidden]{display:none}
+.hmToolbar,#hmPages,#hmHome .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.hmToolbar label{display:flex;align-items:center;gap:12px}
+#hmLayout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+#hmDesign label,#hmOperate label{display:grid;gap:4px;margin:9px 0}
+#hmLayout>*{min-width:0}
+.hmConsole{background:#10273b;color:#e9f3fa;padding:18px;border-radius:14px;border:4px solid #243f56}
+#hmClock{font:12px monospace;color:#83ddd4}
+#hmPages button{background:#1a354e;border:1px solid #426079;color:#cfdfef;overflow-wrap:anywhere}
+#hmPages .hmActive{color:#12314a;background:#a7f0df}
+#hmGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#hmGrid.hmPortrait{grid-template-columns:repeat(3,minmax(0,1fr));max-width:570px;margin:auto}
+#hmGrid button{padding:12px;text-align:left;min-height:114px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;background:#1d3b55;border:1px solid #395d77;color:#eff9ff;border-radius:9px;white-space:normal;overflow-wrap:anywhere;user-select:none;touch-action:none;opacity:1}
+#hmGrid button:disabled{cursor:default}
+#hmGrid.hmEditing button{cursor:grab}
+#hmGrid.hmEditing button[aria-pressed=true]{outline:2px solid #ffbd63;outline-offset:-2px}
+#hmGrid button small{color:#b2c9dd;letter-spacing:.02em;font-size:11px}
+#hmGrid button strong{font:600 22px monospace;color:#b7cedd}
+#hmGrid button.hmLit{background:#105754;border-color:#4bc9ba}
+#hmGrid button.hmLit strong{color:#a2ffdf}
+#hmGrid button.hmTrip,#hmAlarm.hmTrip{background:#8b3029;color:white}
+#hmGrid button progress{width:100%;height:9px;accent-color:#5ce5bd}
+#hmAlarm{background:#0b1d30;padding:12px;border-radius:8px;margin-top:14px}
+#hmFeedback{color:#116759}
+#hmSeek{width:100%}
+@media(max-width:1100px){#hmLayout{grid-template-columns:1fr}}
+@media(max-width:680px){#hmGrid,#hmGrid.hmPortrait{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#hmGrid.hmRunning button:enabled{border:2px solid #98c5df;box-shadow:inset 0 -4px #0003;cursor:pointer}
+#hmGrid.hmRunning button:enabled:hover,#hmGrid button:focus-visible{outline:3px solid #ffbd63;outline-offset:1px}
+#hmGrid button[data-kind=toggle] strong:after,#hmGrid button[data-kind=push] strong:after{content:"";display:block;float:right;border-radius:20px;width:40px;height:22px;background:radial-gradient(circle at 11px center,#d2deeb 7px,transparent 8px),#0d2639}
+#hmGrid button.hmLit[data-kind=toggle] strong:after{background:radial-gradient(circle at 29px center,#073941 7px,transparent 8px),#90efd2}
+#hmGrid button[data-kind=push] strong:after{width:22px;box-shadow:0 0 0 2px #93bace}
+#hmGrid button.hmLit[data-kind=push] strong:after{background:#90efd2}
+#hmGrid button.hmTrip strong,#hmGrid button.hmTrip small{color:white}
+#hmOperate button,#hmPages button{min-height:44px}

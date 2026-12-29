@@ -1,12 +1,23 @@
-# Omega CNC Studio | 6.5.0 · Offline planning
+# Omega CNC Studio | 6.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.5.0 · Industrial CNC Automation and PLC Programming Studio
+## New in 6.6.0 · Industrial HMI Designer and Machine Operator Control Panel Studio
+
+Open **HMI designer** in any machine project. All controls operate offline on virtual signals.
+
+1. Select **Sheet feeder demo** and **Use source template**. Changing the source alone keeps existing bindings. Review each tag when switching ladders. The project template uses the project's HMI tiles or, if empty, its inputs and ladder outputs.
+2. Drag to swap controls or select **Move** followed by the destination. Choose a position, control type, virtual tag and label, then **Set control**. Use up to four screens of 12 positions. Landscape and portrait layouts adapt to narrow windows.
+3. Choose **Run panel**. Turn on **Start request** and **Guard closed**. Step four times to reach the 500 ms feeder delay. Press **Sheet detected** three times. Check the batch lamp and reset the count.
+4. Switch **Jam** on. Check that outputs turn off. Switch it off and acknowledge the cleared alarm. Outputs can resume. Input changes, including button releases, advance the simulation one 100 ms scan each. Play adds timed scans. Reset clears session state.
+5. Select **Automation replay** in edit mode and load its template to inspect a saved station or sample. Pick a normal or fault run and scrub the timeline. Inputs are read-only during replay.
+6. Export **Session ZIP** before saving or leaving. It includes the layout, ladder, trace and alarm records. Use **Export panel** to share just the layout. **Import panel** accepts the exported JSON or extracted Panel.json. Save the project to retain layout changes.
+
+## 6.5.0 · Industrial CNC Automation and PLC Programming Studio
 
 Open **Automation studio** in a project. Choose print registration, carton folding, label application or sheet stacking. Each preset models one conveyor and a spring-return pneumatic cylinder handling one item at a time. The PLC reads simulated sensors, evaluates its networks in order, then moves the virtual mechanism for the next scan.
 

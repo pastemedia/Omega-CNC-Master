@@ -1,6 +1,7 @@
-Omega CNC Studio 6.5.0
+Omega CNC Studio 6.6.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 6.6 or later to retain HMI designer layouts. Export the session ZIP before saving or leaving the panel.
 Use 6.5 or later to retain Automation studio settings. Save a copy before replacing an existing virtual ladder.
 Use 6.4 or later to keep original machine wizard settings. Keep a copy of the setup ZIP and save the project separately.
 Use 6.3 or later for multi-controller firmware comparisons. Export reports separately and retain source files securely.

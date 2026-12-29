@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2105,6 +2105,27 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>autoClean({...v,batch:0}))
  assert.throws(()=>autoClean({...v,feed:2.5}))
  assert.throws(()=>autoClean({...v,index:6}))
+}
+{
+ const p=defaults('PKG-007'),d=hmiTemplate(p,'demo')
+ assert.equal(d.pages[0].slots[2].type,'push')
+ assert.deepEqual(hmiIssues(p,d),[])
+ for(const source of Object.keys(hmiSources)){
+  const h=hmiTemplate(p,source)
+  assert.deepEqual(validate({...p,hmi:h}).hmi,h)
+ }
+ for(const patch of [{tag:'Q0'},{type:'meter'},{label:' '},{type:'constructor'}]){
+  const bad=structuredClone(d)
+  Object.assign(bad.pages[0].slots[0],patch)
+  assert.throws(()=>validate({...p,hmi:bad}))
+ }
+ assert.throws(()=>hmiClean({...d,pages:Array(5).fill(d.pages[0])}))
+ assert.throws(()=>hmiClean({...d,columns:5}))
+ const swapped=hmiMove(d,0,0,1)
+ assert.equal(swapped.pages[0].slots[1].tag,'I0')
+ assert.equal(d.pages[0].slots[1].tag,'I1')
+ assert.throws(()=>hmiMove(d,0,0,12))
+ assert.ok(hmiIssues({...p,rungs:[]},{...d,source:'project'}).some(s=>s.includes('no writer')))
 }
 console.log('OK')
 `)
