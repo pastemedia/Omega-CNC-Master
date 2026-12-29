@@ -1261,3 +1261,25 @@ dialog:has(#mvHome){width:min(1150px,97%);max-height:96vh}
 #mvSummaryBoard p{color:inherit}
 #mvBootBox{margin-top:12px}
 #mvHome [hidden]{display:none!important}
+dialog:has(#bxHome){width:min(1350px,97%);max-height:96vh}
+#bxHome{padding:8px}
+.bxGrid{display:grid;grid-template-columns:1.75fr 1.18fr .95fr;gap:20px;margin-top:10px}
+.bxGrid>div,#bxHome :is(input,label,select){min-width:0}
+.bxFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bxHome [hidden]{display:none!important}
+#bxHome p,#bxHome h3{margin:10px 0}
+#bxCanvas{touch-action:none;user-select:none}
+#bxCanvas [data-header]{cursor:grab}
+#bxPath,#bxResult,#bxMessage:not(:empty){padding:12px;background:#164058;color:#cff9f0;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+#bxSignals{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#bxSignals button{display:grid;gap:5px;justify-content:center;font-size:12px;padding:10px 3px}
+#bxSignals [aria-pressed=true]{background:#d3f4ec;color:#126459;border-color:#159682}
+#bxHome .bxLock{display:flex;flex-direction:row;align-items:center;gap:7px;margin:10px 0}
+#bxLock{width:auto;accent-color:#157469}
+#bxHome .bad,#bxResult.bad{color:#993d0b;background:#fff1dc;padding:9px;border-radius:6px}
+#bxHome summary{font-weight:600;cursor:pointer;margin:10px 0}
+#bxFindings{overflow:auto;max-height:350px}
+#bxFindings ul{padding-left:18px}
+#bxFindings li{margin-bottom:8px}
+@media(max-width:1100px){.bxGrid{grid-template-columns:1.3fr 1fr}.bxGrid>div:last-child{grid-column:1/-1}}
+@media(max-width:760px){.bxGrid{grid-template-columns:1fr}}

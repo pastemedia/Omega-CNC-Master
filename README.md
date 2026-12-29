@@ -1,12 +1,22 @@
-# Omega CNC Studio | 9.2.0 · Offline planning
+# Omega CNC Studio | 9.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.2.0 · Advanced CNC Firmware Generation and Multi-Controller Programming Studio
+## New in 9.3.0 · Motherboard designer
+
+Open **Build manager → Motherboard designer** or enter from Board studio. Select a controller, lock any fixed assignments and run automatic pin assignment. Pick an axis and signal to follow the connection from J1 to the drive header. Drag a connector to change placement. The highlighted lines show connectivity only.
+
+Enter the actual driver, sensor interface and supply specifications. Expand **Power and logic margins** to check the rail and shared ENABLE budgets. Resolve blocking findings and investigate all unknown ratings. Export alternate controllers as separate studies.
+
+The ZIP includes a project, harness list, wiring diagram, electrical review, matched KiCad projects and virtual firmware. Open the routed Study project in KiCad and run ERC and DRC with schematic parity enabled. From Firmware, compile `gcc -std=c99 -Wall -Werror Verify.c -o verify` and run the resulting desktop replay to check pin consistency.
+
+These connector boards assume external control electronics. Do not fabricate, wire or flash these studies.
+
+## 9.2.0 · Advanced CNC Firmware Generation and Multi-Controller Programming Studio
 
 Open **Build manager → Multi-controller studio**. Compare Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W and ESP32 from a single build draft, machine template or applied modular assembly.
 

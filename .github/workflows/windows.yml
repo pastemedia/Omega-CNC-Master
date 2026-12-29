@@ -111,6 +111,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/lineproject.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/benchdesk.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/variants.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/boardlink.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twinlab.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/feedback.py
@@ -209,7 +210,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.2.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.3.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -223,9 +224,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v9.2.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 9.2.0 — Offline planning" \
-            --notes "Multi-controller studio generates seven board studies, checks AVR boot settings, configures GCC recipes, compares memory budgets and stages versioned build checkpoints. Analysis only. Do not flash generated artifacts. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v9.2.0 --dir check
+          gh release create v9.3.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 9.3.0 — Offline planning" \
+            --notes "Motherboard designer links connector placement, controller pins, driver and sensor ratings, KiCad studies and firmware checks. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v9.3.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

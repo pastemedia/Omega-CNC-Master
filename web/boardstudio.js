@@ -209,7 +209,7 @@ function mbFiles(p){
    'Complete routing, electrical rules and design rule checks with a qualified engineer before a manufacturing review.',carrierSummary(p),...r.warnings].join('\r\n\r\n')}
 }
 function mbView(){
- return `<div id="ibStudio" hidden></div><div id="cbWizard" hidden></div><div id="mbWorkbench"><div class="spread"><h2>Board studio</h2><div class="row"><button id="mbIntegrated">Integrated motherboard</button><button id="mbCustom">Custom controller wizard</button><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
+ return `<div id="ibStudio" hidden></div><div id="cbWizard" hidden></div><div id="mbWorkbench"><div class="spread"><h2>Board studio</h2><div class="row"><button id="mbLink" class="primary">Motherboard designer</button><button id="mbIntegrated">Integrated motherboard</button><button id="mbCustom">Custom controller wizard</button><button id="mbZip">Engineering ZIP</button><button id="mbApply" class="primary">Apply design</button></div></div>
  <div class="mbGrid"><div class="panel"><label>Controller module<select id="mbBoard"></select></label><small>Each profile has a separate draft. Apply before leaving.</small><div class="row" id="mbTabs"></div><div id="mbEdit"></div></div>
  <div><div class="panel"><div class="spread"><h3 id="mbTitle"></h3><button id="mbReset">Arrange blocks</button></div>
  <div id="mbCanvas"></div><p id="mbHint"></p></div><div class="panel" id="mbStatus" role="status"></div></div></div>
@@ -221,6 +221,7 @@ function startBoardStudio(){
  const variants=new Map()
  const panels=['Modules','Pins','Power','PCB','Routing']
  const options=(list,v)=>list.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+ el("Link").onclick=()=>safe(()=>bxStudio(draft,next=>{draft=next;axis=selected=page=0;undoShift=null;render();toast("Board draft updated. Apply design and save the project.")}))
  el('Integrated').onclick=()=>safe(()=>{
   if(!ibSupported(draft))throw Error('Choose Uno, Nano Classic or PIC under Controller module for the DIP motherboard study.')
   ibStudio(validate(draft),next=>{

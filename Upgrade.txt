@@ -1,6 +1,7 @@
-Omega CNC Studio 9.2.0
+Omega CNC Studio 9.3.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up the project before applying a 9.3 motherboard design. Rebuild firmware after edits. Export alternate controller studies separately and verify their pin assignments independently.
 Use 9.2 for multi-controller checkpoints. Preserve versioned ZIPs before changing boards or wiring. Review alternate studies separately before applying a build.
 Use 9.1 or later to retain controller setup observations. Export AVR captures individually before leaving the setup window. The report contains no memory dumps. Repeat connection checks in each session.
 Back up custom ladder, HMI, build settings and compiled results before applying a 9.0 integrated project. Review the candidate in the engineering ZIP first. Earlier versions lack the combined simulation.

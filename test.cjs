@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2924,6 +2924,51 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  }
  assert.throws(()=>mvMake(p,c,unoTarget,0,{...mvDefaults(p,c,unoTarget),mode:'Fresh',probe:1}))
  assert.throws(()=>mvMake(p,c,'STM32',0,{...mvDefaults(p,c,'STM32'),boot:8192}))
+}
+{
+ const p=setupMachineProject(wizardSeed('PKG-036')).p
+ const old=JSON.stringify(p)
+ for(const [i,board] of mvBoards.entries()){
+  const q=bxDraft(p,board),r=bxReview(q)
+  assert.deepEqual(r.errors,[])
+  assert.equal(r.contacts.length,5*q.axes)
+  assert.equal(r.contacts.filter(c=>c.signal==='ENABLE').length,q.axes)
+  assert.equal(r.recipe.v.board,board)
+  assert.ok(!q.embedded.elf)
+  const files=bxFiles(q)
+  for(const name of ['Study','Carrier']){
+   const pcb=files['Board/'+name+'.kicad_pcb']
+   assert.equal(pcb.split('(path "/').length-1,q.axes+1)
+   assert.equal(pcb.split('(attr board_only').length-1,4)
+   assert.ok(files['Board/'+name+'.kicad_sch'].includes('(project "'+name+'"'))
+  }
+  if(process.env.OMEGA_EMBED||process.env.OMEGA_BX){
+   const dir=(process.env.OMEGA_EMBED||process.env.OMEGA_BX)+'/linked'+i
+   fs.mkdirSync(dir,{recursive:true})
+   for(const [k,value] of Object.entries(files)){
+    const path=dir+'/'+k
+    fs.mkdirSync(require('node:path').dirname(path),{recursive:true})
+    fs.writeFileSync(path,value)
+   }
+   const run=(...args)=>require('node:child_process').execFileSync(args[0],args.slice(1),{cwd:dir+'/Firmware',encoding:'utf8'})
+   run('gcc','-std=c99','-Wall','-Werror','Verify.c','-o','verify')
+   assert.match(run('./verify'),/PASS/)
+  }
+  q.carrier.logic=2;q.carrier.logicLimit=2
+  assert.ok(bxReview(q).errors.some(x=>x.includes('current budget')))
+  q.carrier.logicLimit=3
+  q.components.rows[0].input='Isolated input';q.components.rows[0].peak=10
+  assert.throws(()=>bxFiles(q))
+ }
+ assert.equal(old,JSON.stringify(p))
+ const q=bxDraft(p,p.board)
+ q.carrier.parts[1].order=[4,3,2,1,0]
+ assert.equal(bxReview(q).contacts[0].role,'GND')
+ const [a,b]=q.ioMap
+ assert.equal(bxSwap(q,'X_STEP',b)[1],a)
+ q.boardStudio.locks=[{signal:'X_STEP',pin:a}]
+ assert.throws(()=>bxSwap(q,'X_STEP',b))
+ assert.equal(mbAllocate(q)[0],a)
 }
 console.log('OK')
 `)
