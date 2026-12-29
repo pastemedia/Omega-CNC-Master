@@ -1,5 +1,5 @@
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
  p=b.new_page(viewport={'width':1400,'height':920})
@@ -46,7 +46,7 @@ with sync_playwright() as w:
  assert p.locator('#indSaved option').count()==1
  with p.expect_file_chooser() as picker:p.click('#indImport')
  picker.value.set_files(download.value.path())
- p.wait_for_function("document.querySelector('#indSaved').value==='Folding carton'")
+ expect(p.locator("#indSaved")).to_have_value("Folding carton")
  with p.expect_download() as archive:p.click('#indZip')
  with zipfile.ZipFile(archive.value.path()) as z:
   assert json.loads(z.read('Preset.json'))['spec']==json.loads(z.read('Machine.ocnc'))['project']['wizardSpec']
