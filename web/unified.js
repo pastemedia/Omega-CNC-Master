@@ -45,11 +45,11 @@ function buildReview(p){
    const r=freshReview(p,p.fresh)
    return inspect(r.issues,r.part+' · '+r.pkg)
   })
-  add(37,'Electrical cabinet','Place devices, route the harness and check drive ratings and continuity.',()=>{
+  add(37,'Electrical cabinet','Place devices, review DC distribution, route the harness and check continuity.',()=>{
    if(!p.cabinet)return
    if(p.cabinet.key!==cabKey(p))return ['Outdated','Reload the cabinet and review the current harness.']
    const r=cabReview(p,p.cabinet)
-   return [r.issues.length?'Review':'Recorded',r.wires.length+' signal leads · '+r.issues.length+' open findings']
+   return [r.issues.length?'Review':'Recorded',r.wires.length+' signal leads · '+r.dc.branches.length+' DC branches · '+r.issues.length+' open findings']
   })
   add(15,'Expansion & wiring','Check additional I/O and record the motherboard review.',()=>{
    const a=auditRack(p,p.expansion||emptyRack())
@@ -198,7 +198,7 @@ function buildFiles(project,extra={}){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.1.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 8.2.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

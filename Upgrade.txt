@@ -1,6 +1,7 @@
-Omega CNC Studio 8.1.0
+Omega CNC Studio 8.2.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 8.2 or later to preserve DC distribution settings. Older cabinets receive example ratings and run lengths for review. Check row order before comparing new exports.
 Use 8.1 or later for the 24 new machine IDs. Back up named presets separately as JSON. Existing projects keep their stored settings.
 Use 8.0 or later to preserve workspace routes and stage reviews. Back up projects before opening them with older versions. Existing .ocnc files remain supported.
 Use 7.9 or later to reopen Live monitor sessions. Export before leaving the view. Logs can contain controller identifiers.

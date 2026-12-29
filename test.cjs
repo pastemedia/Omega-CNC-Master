@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2556,6 +2556,36 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>indPreset({...data,spec:{...v,part:'A4988',supply:40}}))
  assert.ok(indCompare(wizardSeed('CNC-004')).find(r=>r.board===unoTarget).error)
  assert.ok(indCompare({...v,supply:80}).every(r=>r.error))
+}
+{
+ const p=validate({...defaults('CNC-002'),fieldIO:fioDefault()})
+ const v=cabDefault(p)
+ const old={...v}
+ delete old.dc
+ assert.deepEqual(cabClean(old),v)
+ assert.equal(cabReview(p,v).dc.rails[0].required,null)
+ for(const r of v.rows)r.amps=2
+ Object.assign(v.dc,{motorM:10,motorArea:1,ways:4})
+ const d=cabReview(p,v).dc
+ assert.equal(d.branches.length,10)
+ assert.equal(new Set(d.branches.map(b=>b.pair)).size,10)
+ assert.equal(d.branches[7].pair,'XF2.1')
+ assert.ok(Math.abs(d.branches[0].drop-0.7)<1e-8)
+ assert.equal(d.branches[0].status,'Within targets')
+ assert.equal(d.rails[1].state,'Within budget')
+ p.fieldIO.capacity=160
+ v.dc.terminal=1
+ v.dc.drop=2
+ const next=cabReview(p,v)
+ assert.ok(next.issues.some(x=>x.includes('PS2')))
+ assert.match(next.dc.branches[0].status,/Terminal rating exceeded.*Drop above/)
+ assert.ok(cabFiles(p,v)['Branches.csv'].includes('XF2.1'))
+ assert.ok(buildFiles(validate({...p,cabinet:v}))['Cabinet/Distribution.svg'])
+ p.fieldIO.rows[0].label='<unsafe>'
+ assert.ok(!dcDiagram(cabReview(p,v).dc).includes('<unsafe>'))
+ for(const x of [{ways:7},{motorM:0},{fieldArea:3},{drop:NaN},{terminal:-1},{style:'invalid'}])assert.throws(()=>cabClean({...v,dc:{...v.dc,...x}}))
+ delete p.fieldIO
+ assert.equal(cabReview(p,v).dc.rails.length,1)
 }
 console.log('OK')
 `)

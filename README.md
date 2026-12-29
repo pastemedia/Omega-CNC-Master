@@ -1,12 +1,22 @@
-# Omega CNC Studio | 8.1.0 · Offline planning
+# Omega CNC Studio | 8.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.1.0 · Machine profiles and controller library
+## New in 8.2.0 · Electrical wiring and cabinet distribution
+
+Open **Electrical cabinet → DC distribution**. Set the drive input current for each axis under the drive controls. Use DC input ratings from the equipment records. Motor phase currents have a different meaning. To include the separate 24 V field budget, apply a schedule in **Machine I/O** first. The panel identifies demo and project sources.
+
+- Compare PS1 motor demand and PS2 field demand with their own capacities, including the cabinet reserve. Missing drive loads keep the PS1 total unknown.
+- Select a terminal style, pairs per block, per-terminal rating and drop target. Enter one-way lengths and copper areas for drives and field devices. Check the diagram, branch schedule, lead estimates and design findings.
+- Choose **Apply cabinet** and save the project. **Cabinet ZIP** exports the draft. The unified handoff uses applied settings. Both include Distribution.svg, Branches.csv, DC leads.csv, DC budgets.csv, Distribution parts.csv and Distribution.json.
+
+XM and XF identify conceptual terminal pairs in schedule order. P and R mark the two estimated conductors. IO references the Machine I/O signal schedule. Regenerate reports after changing the schedule. The 24 V model treats each device current as a separate load equivalent, including devices whose actual supply topology differs. These estimates do not establish physical pin connections, block placement, cable suitability or protection requirements.
+
+## 8.1.0 · Machine profiles and controller library
 
 Open **Machine profiles** in the library. Search by industry, name or ID. The 24 starred examples come first. Try PKG-036 for a microflute sample box, PRT-031 for an offset press or BND-031 for gatefold brochures. Each includes illustrative linear travel, tooling, sensor counts, cylinders, station timing and a process check.
 

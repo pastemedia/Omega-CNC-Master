@@ -1052,3 +1052,11 @@ dialog:has(#indHome){width:min(1140px,96%);max-height:96vh}
 #indHome summary{cursor:pointer;color:#086a62;padding:12px 0}
 #indStatus{color:#914108;font-weight:600}
 @media(max-width:960px){.indGrid,.indBar,#indHome .indBar:first-of-type{grid-template-columns:1fr 1fr}.indGrid{grid-template-columns:1fr}}
+#cabRatings.fields{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+#cabRails{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#cabRails>div{background:#eff6f7;border-left:4px solid var(--teal);padding:10px;line-height:1.6;flex:1}
+#cabRails>div.bad{background:#fff3e9;border-color:#b75522}
+#cabDC summary{cursor:pointer;color:var(--teal)}
+.dcSheet{overflow:auto;max-height:780px}
+#cabCanvas .dcSheet svg{width:100%;height:auto;max-height:none;min-width:710px;touch-action:auto}
+.dcSheet + h3 + .cabTable{max-height:720px;margin-bottom:12px}
