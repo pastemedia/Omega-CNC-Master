@@ -16,7 +16,7 @@ function mbClean(s){
   return {x:t.x,y:t.y}
  })
  for(const n of [s.logic,s.high,s.threshold])if(n!==null&&(!Number.isFinite(n)||n<=0||n>60))throw Error('Enter positive logic ratings up to 60 V')
- return {...(s.integrated===undefined?{}:{integrated:ibClean(s.integrated)}),...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
+ return {...(s.fieldLoop===undefined?{}:{fieldLoop:flClean(s.fieldLoop)}),...(s.integrated===undefined?{}:{integrated:ibClean(s.integrated)}),...(s.custom===undefined?{}:{custom:cbClean(s.custom,s.axes)}),rules:pcbRules(s.rules),board:s.board,axes:s.axes,reserved:s.reserved.slice(),locks:s.locks.map(({signal,pin})=>({signal,pin})),logic:s.logic,high:s.high,threshold:s.threshold,positions}
 }
 function mbDraft(p,board=p.board){
  const changed=p.board!==board

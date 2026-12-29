@@ -72,12 +72,32 @@ with sync_playwright() as w:
  assert p.input_value('#bxX')!=x
  p.click('#bxArrange')
  p.locator('#bxHome summary').first.click()
+ p.click('#flToggle')
+ p.select_option('#flPreset','12 V · standard')
+ assert p.input_value('#fl_series')=='2200'
+ p.fill('#fl_series','0')
+ assert p.is_disabled('#flExport') and p.is_disabled('#bxApply')
+ p.select_option('#flPreset','24 V · standard')
+ p.fill('#fl_leak','900')
+ assert 'Unreachable' in p.inner_text('#flOutput')
+ p.fill('#fl_leak','5')
+ p.fill('#fl_window','20')
+ assert 'misses' in p.inner_text('#flOutput')
+ p.fill('#fl_window','60')
+ with p.expect_download() as report:p.click('#flExport')
+ with zipfile.ZipFile(report.value.path()) as z:
+  assert len(json.loads(z.read('Model.json'))['faults'])==7
+  assert b'F1' in z.read('Components.csv')
+  assert b'.meas tran t_rc' in z.read('Release.cir')
+ if os.environ.get('FIELD_ZIP'):report.value.save_as(os.environ['FIELD_ZIP'])
  if os.environ.get('BOARD_SCREEN'):
   p.set_viewport_size({'width':1530,'height':1150})
   p.locator('dialog').screenshot(path=os.environ['BOARD_SCREEN'])
+ p.click('#flToggle')
  with p.expect_download() as bundle:p.click('#bxZip')
  with zipfile.ZipFile(bundle.value.path()) as z:
   assert not z.testzip()
+  assert json.loads(z.read('Electrical/Model.json'))['v']['window']==60
   assert b'D35_X_STEP' in z.read('Board/Study.kicad_sch')
   assert b'D35_X_STEP' in z.read('Board/Study.kicad_pcb')
   assert b'OMEGA_X_STEP_PAD 2u' in z.read('Firmware/Carrier.h')
@@ -87,6 +107,6 @@ with sync_playwright() as w:
  p.click('#bxApply')
  click('Save project')
  p.reload()
- assert p.evaluate("saved[0].p.ioMap[0]==='D35' && saved[0].p.carrier.parts[1].order[1]===0 && saved[0].p.embedded.studio")
+ assert p.evaluate("saved[0].p.ioMap[0]==='D35' && saved[0].p.carrier.parts[1].order[1]===0 && saved[0].p.embedded.studio && saved[0].p.boardStudio.fieldLoop.window===60")
  assert not errors,errors
  print('Motherboard designer passed')

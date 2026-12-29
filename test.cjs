@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2969,6 +2969,31 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  q.boardStudio.locks=[{signal:'X_STEP',pin:a}]
  assert.throws(()=>bxSwap(q,'X_STEP',b))
  assert.equal(mbAllocate(q)[0],a)
+}
+{
+ const base=setupMachineProject(wizardSeed('PKG-036')).p
+ for(const board of mvBoards){
+  const p=bxDraft(base,board),v=flDefaults()
+  for(const a of p.components.rows){a.input='Isolated input';a.peak=design(p).volts}
+  const r=flReview(p,v)
+  assert.deepEqual(r.issues,[])
+  assert.equal(r.contacts.length,p.axes)
+  assert.equal(r.parts.length,p.axes*4+1)
+  assert(Math.abs(r.iMax-25400/4465)<1e-9)
+  assert(Math.abs(r.tau-10.5)<1e-9)
+  assert(Math.abs(r.top*(1-Math.exp(-(r.crossing-v.delay)/r.tau))-r.threshold)<1e-8)
+  for(const name of Object.keys(flPresets))assert(flReview(p,flDefaults(name)).crossing>0)
+  assert.equal(flReview(p,{...v,leak:900}).crossing,null)
+  for(const patch of [{window:1},{power:.01},{fuse:600},{capacity:1},{dc:12},{breaking:1},{ctr:1},{sat:4},{led:1},{fault:.01}]){
+   assert(flReview(p,{...v,...patch}).issues.length,JSON.stringify(patch))
+  }
+  for(const patch of [{vil:80},{low:2},{series:NaN},{pull:0},{delay:'2'}])assert.throws(()=>flClean({...v,...patch}))
+  assert(flSpice(r).includes('.meas tran t_rc'))
+  p.boardStudio.fieldLoop=v
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).boardStudio.fieldLoop,v)
+  assert.equal(JSON.parse(flFiles(p,v)['Model.json']).contacts[0].pin,design(p).map.X_LIMIT)
+  assert(!flPlot(flReview(p,{...v,leak:900})).includes('NaN'))
+ }
 }
 console.log('OK')
 `)

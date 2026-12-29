@@ -1,12 +1,20 @@
-# Omega CNC Studio | 9.3.0 · Offline planning
+# Omega CNC Studio | 9.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.3.0 · Motherboard designer
+## New in 9.4.0 · Electrical study
+
+Open **Build manager → Motherboard designer → Electrical study**. Choose a 12 V or 24 V example and edit the component values for an external optocoupler circuit repeated on every limit input. The shared field supply feeds only the modeled LED loops. Budget sensor electronics separately. Use the actual maximum total capacitance and guaranteed component limits.
+
+Review the release plot, threshold margins, current, heat and seven fault cases. Each axis is checked against the carrier pin map, interface type and MCU peak setting. The examples are hypothetical. Findings remain visible in exported studies. **Use design** and then save the project to retain the study.
+
+Download **Electrical report ZIP** for the component list, model, fault table, SVG plot, review and SPICE netlist. Run `ngspice -b Release.cir` to measure the passive rise from zero. Multiply t_rc in seconds by 1,000,000 and add the entered optical delay in microseconds to compare with VIH crossing. The combined KiCad and firmware ZIP also contains this report under Electrical. The external circuits are excluded from the carrier PCB.
+
+## 9.3.0 · Motherboard designer
 
 Open **Build manager → Motherboard designer** or enter from Board studio. Select a controller, lock any fixed assignments and run automatic pin assignment. Pick an axis and signal to follow the connection from J1 to the drive header. Drag a connector to change placement. The highlighted lines show connectivity only.
 

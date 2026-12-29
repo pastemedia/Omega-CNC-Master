@@ -85,6 +85,7 @@ function bxFiles(raw){
  }
  const board=bxBoardFiles(p)
  for(const [name,data] of Object.entries(board))out['Board/'+name]=data
+ if(p.boardStudio.fieldLoop)for(const [name,data] of Object.entries(flFiles(p,p.boardStudio.fieldLoop)))out['Electrical/'+name]=data
  const fw=ebFiles(p,p.embedded)
  for(const [name,data] of Object.entries(fw))out['Firmware/'+name]=data
  out['Firmware/Carrier.h']=header.join('\n')+'\n'
@@ -112,8 +113,8 @@ function bxStudio(base,accept){
  let q=bxDraft(base,start),axis=0,role='STEP',header=1,drag=null,review=null
  show('Motherboard designer',`<section id="bxHome">
  <div class="spread"><div><strong>${esc(base.id)} · ${base.axes} axes</strong><p>External driver and sensor study · No power routing or machine control. Do not fabricate or connect.</p></div>
- <div class="row"><button id="bxAuto">Auto assign pins</button><button id="bxApply">Use design</button><button class="primary" id="bxZip">KiCad + firmware ZIP</button></div></div>
- <div class="bxGrid"><div>
+ <div class="row"><button id="flToggle">Electrical study</button><button id="bxAuto">Auto assign pins</button><button id="bxApply">Use design</button><button class="primary" id="bxZip">KiCad + firmware ZIP</button></div></div>
+ <div id="flPanel" hidden></div><div class="bxGrid"><div>
  ${field('Board','Processor and board',opts(mvBoards.map(b=>[b,chipProfiles[b][0]+' · '+b])))}
  <div class="spread"><h3>Signal carrier</h3><div class="row"><button id="bxArrange">Arrange</button><button id="bxRotate">Rotate</button></div></div>
  <div id="bxCanvas"></div><div id="bxPath"></div>
@@ -138,6 +139,7 @@ function bxStudio(base,accept){
  <div><h3>Design review</h3><div id="bxResult" role="status"></div><div id="bxPower"></div><div id="bxFindings"></div>
  <p>Changing a pin or contact swaps its current assignment. Alternative boards are separate studies with example wiring. Use the exported project to review them.</p>
  <p>Use design updates the current board and analysis firmware profile. Recompile after applying. Existing compiled output is cleared.</p></div></div></section>`)
+ const refreshLoop=flEditor(()=>q,inspect)
  const notify=msg=>el('Message').textContent=msg
  const slot=()=>header?(q.ports.length?q.ports[header-1]+1:header):0
  const part=()=>q.carrier.parts[slot()]
@@ -161,6 +163,7 @@ function bxStudio(base,accept){
   }))
  }
  function inspect(){
+  refreshLoop()
   review=null
   try{
    const d=design(q)
@@ -171,7 +174,8 @@ function bxStudio(base,accept){
    el('Result').textContent=errors.length?errors.length+' blocking issues':r.part+' · '+recipe.key+' · '+d.keys.length+' signals · '+warnings.length+' notes'
    el('Power').innerHTML=r.power.map(a=>'<p><strong>'+a.rail+'</strong> · '+(a.required===null?'Load unknown':fmt(a.required)+' A required')+' · '+a.status+'</p>').join('')
    if(r.enable.total!=null)el('Power').innerHTML+='<p><strong>ENABLE</strong> · '+r.enable.total+' of '+r.enable.limit+' mA</p>'
-   el('Findings').innerHTML=errors.map(x=>'<p class="bad">'+esc(x)+'</p>').join('')+'<details open><summary>Review notes</summary><ul>'+warnings.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>'
+   const loop=q.boardStudio.fieldLoop?flReview(q,q.boardStudio.fieldLoop):null
+   el('Findings').innerHTML=(loop?'<p>Electrical study · '+loop.issues.length+' findings · Hold for engineering review.</p>':'')+errors.map(x=>'<p class="bad">'+esc(x)+'</p>').join('')+'<details open><summary>Review notes</summary><ul>'+warnings.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>'
   }catch(e){
    el('Canvas').replaceChildren();el('Signals').replaceChildren();el('Path').textContent='Check connector positions and ratings.'
    el('Result').textContent=e.message;el('Result').className='bad'

@@ -1283,3 +1283,15 @@ dialog:has(#bxHome){width:min(1350px,97%);max-height:96vh}
 #bxFindings li{margin-bottom:8px}
 @media(max-width:1100px){.bxGrid{grid-template-columns:1.3fr 1fr}.bxGrid>div:last-child{grid-column:1/-1}}
 @media(max-width:760px){.bxGrid{grid-template-columns:1fr}}
+#bxHome [hidden]{display:none!important}
+.flGrid{display:grid;grid-template-columns:2fr 3fr;gap:24px}
+.flGrid>div,.flGrid label,.flGrid input{min-width:0}
+.flGrid svg{display:block;width:100%}
+.flGrid table{font-size:13px;white-space:normal;width:100%}
+.flGrid td,.flGrid th{white-space:normal;overflow-wrap:anywhere}
+.flCircuit{background:#e4f6f2;color:#185752;padding:16px;border-radius:10px}
+.flCircuit div{border-block:1px dashed #53968d;padding:6px 0;font-weight:600}
+.flStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.flStats div{display:grid;gap:6px;background:#f1f5fa;padding:10px;border-radius:8px}
+#flOutput ul.bad{padding-left:28px}
+@media(max-width:900px){.flGrid{grid-template-columns:1fr}}
