@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2257,6 +2257,27 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(files['Handoff.html'].includes('Suite/Review.csv'))
  assert.ok(files['Field/Test.csv'].includes('OPEN'))
  assert.equal(JSON.parse(files['Machine.ocnc']).project.id,p.id)
+}
+{
+ const p=defaults('CNC-002'),report=cdxParse(p,cdxDemo),marlin=cdxParse(p,cdxMarlin)
+ assert.equal(report.family,'GRBL')
+ assert.ok(report.valid)
+ assert.equal(report.errors,1)
+ assert.equal(marlin.values['M92.Z'],400)
+ assert.equal(marlin.family,'Marlin')
+ assert.ok(marlin.valid)
+ const nl=String.fromCharCode(10)
+ assert.equal(cdxParse(p,'[MSG:INFO: FluidNC v3.7.1]'+nl+'$100=245').family,'FluidNC')
+ assert.equal(cdxParse(p,'grblHAL 1.1f'+nl+'$100=245').family,'grblHAL')
+ for(const t of [cdxDemo+nl+'$100=4',cdxDemo+nl+'$3=bad',cdxMarlin+nl+cdxDemo,cdxMarlin+nl+'M92 X1',cdxMarlin+nl+'M92 Zbad','$100=100'])assert.equal(cdxParse(p,t).valid,false)
+ assert.equal(cdxParse(p,'Resend: 13').resends,1)
+ const diff=cdxDiff({values:{$1:2,$2:3,$3:4}},{values:{$1:2,$2:1,$4:2}})
+ assert.deepEqual(diff.map(row=>row[4]),['Match','Changed','Added','Missing'])
+ assert.throws(()=>cdxClean({...cdxDefaults(),port:'x'}))
+ assert.throws(()=>cdxClean({...cdxDefaults(),history:[{}]}))
+ const hints={COM2:'VID 1A86 · PID 7523'},d={id:'1A86:7523',problem:28}
+ assert.ok(cdxPorts(['COM2'],hints,[d])[0][3].includes('Driver missing'))
+ assert.ok(cdxPorts(['COM2'],hints,[d,d])[0][3].includes('Multiple'))
 }
 console.log('OK')
 `)

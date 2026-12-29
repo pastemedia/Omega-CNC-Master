@@ -70,6 +70,7 @@ function validate(p){
  if(p.fieldIO!==undefined)r.fieldIO=fioClean(p.fieldIO)
  if(p.driveStudy!==undefined)r.driveStudy=dvtClean(p.driveStudy)
  if(p.hubNotes!==undefined)r.hubNotes=hubClean(p.hubNotes)
+ if(p.connectionDesk!==undefined)r.connectionDesk=cdxClean(p.connectionDesk)
  if(p.ioStudy!==undefined)r.ioStudy=ioClean(p.ioStudy)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)

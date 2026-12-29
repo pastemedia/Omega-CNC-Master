@@ -853,3 +853,21 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #hubTests{display:flex;flex-wrap:wrap;gap:12px}
 #hubTests div{flex:1 1 240px;border-left:4px solid #14847d;padding:12px;background:#edf4f8}
 #hubHome .asScroll th,#hubHome .asScroll td{text-align:left}
+#cdxHome .spread,#cdxHome p{margin:10px 0}
+#cdxTools,#cdxManage{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0}
+#cdxTools label,#cdxManage label{flex:1;min-width:135px}
+#cdxGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+#cdxGrid>div{min-width:0}
+#cdxText{width:100%;font:14px/1.5 monospace;background:#112d46;color:#d4f7f2;border-radius:10px;padding:14px;margin-bottom:9px}
+#cdxSummary{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px}
+#cdxSummary div{background:#e6f3f5;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+#cdxSummary strong{display:block;color:#105b59;font-size:18px}
+#cdxIssues p{padding:7px 10px;background:#fff3e1;border-left:3px solid #d89337}
+#cdxRows,#cdxFaults,#cdxPorts{max-height:350px;overflow:auto}
+#cdxHome table{width:100%;text-align:left}
+#cdxInfo,#cdxState{font-weight:bold;color:#08655b}
+@media(max-width:1000px){#cdxGrid{grid-template-columns:1fr}}
+#cdxHome label:has(#cdxChanges){display:flex;gap:8px;align-items:center}
+#cdxChanges{width:18px;height:18px;accent-color:#08655b}
+#cdxSource{overflow-wrap:anywhere}
+#cdxIssues{max-height:260px;overflow:auto}

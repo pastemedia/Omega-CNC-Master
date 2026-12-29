@@ -1,12 +1,22 @@
-# Omega CNC Studio | 7.0.0 · Offline planning
+# Omega CNC Studio | 7.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.0.0 · Unified CNC Machine Engineering and Commissioning Suite
+## New in 7.1.0 · Advanced CNC Controller Communication and Hardware Diagnostics Studio
+
+Open **Controller diagnostics** in a project. Start with **GRBL example** or **Marlin example**. All parsing, comparisons and reports work offline.
+
+1. In Windows, **Refresh USB and ports** compares enumerated COM ports and adapter hints with present USB parent devices. Review missing drivers, ambiguous adapters and changed ports independently. Select a port, baud and duration. **Remember profile** stores the selection in the project. Recheck identity before every session.
+2. **Listen** requests a confirmed receive-only capture on an isolated bench fixture. Opening a port can reset hardware. Disconnect all machinery, tools and motor wiring. No commands are sent. Silent boards may require an existing vendor log. Import or paste one session up to 32,768 characters or select **Applied log** to review the saved Controller link capture.
+3. The parser recognizes selected GRBL, grblHAL, FluidNC and Marlin banners. It extracts numeric dollar settings or Marlin M92, M201, M203, M204 and M205 fields. Check units and scope. Repeated parameters, conflicting banners and malformed settings can prevent a snapshot.
+4. Name a snapshot, choose **Keep snapshot**, then save the project. Store up to eight. Select a baseline and load a new log, or choose **Inspect saved values** and switch the comparison baseline. Filter to changed, added or missing settings. Use Controller link for detailed GRBL frame replay.
+5. **Export report ZIP** saves numeric backups, session findings, adapter hints and parameter comparisons. **Import archive** accepts the extracted Diagnostics.json and replaces the project's profile and snapshot history after confirmation. The commissioning ZIP includes the saved diagnostics archive.
+
+## 7.0.0 · Unified CNC Machine Engineering and Commissioning Suite
 
 Open **Commissioning suite** in a project or from Engineering workspace. All checks use applied settings and virtual signals. They do not authorize physical operation.
 
