@@ -1352,3 +1352,32 @@ dialog:has(#fmHome){width:min(1350px,97%);max-height:96vh}
 #fmHome summary{margin:12px 0;font-weight:600;cursor:pointer}
 @media(max-width:1050px){.fmGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:710px){.fmGrid{grid-template-columns:1fr}}
+dialog:has(#cyHome){width:min(1310px,97%);max-height:96vh}
+#cyHome{padding:8px}
+.cyGrid{display:grid;grid-template-columns:.95fr 1fr 1fr;gap:24px}
+#cyHome [hidden]{display:none!important}
+#cyHome :is(div,input,label,select){min-width:0}
+#cyTemplate{width:auto}
+#cyCards{display:grid;gap:7px;max-height:470px;overflow:auto;margin-bottom:10px}
+#cyCards button{text-align:left;display:grid;gap:4px;cursor:grab;border-left:4px solid #7c98ab}
+#cyCards [aria-pressed=true]{background:#dcf4ed;color:#105c55;border-color:#128479}
+#cyPalette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#cyPalette button{cursor:grab}
+#cyHome table{width:100%;font-size:13px;margin-top:10px}
+#cyHome td{padding:7px}
+#cyHome tr:nth-child(odd){background:#eef5f8}
+#cyIssues,#cyTests{max-height:210px;overflow:auto}
+#cyIssues p{color:#923716;margin:5px 0}
+#cyResult,.cySignal{background:#153e50;color:#dcfff7;padding:12px;border-radius:9px;margin:8px 0}
+.cySignal p{color:#eefffe;margin:6px 0}
+#cyMonitor progress,#cyTime{width:100%;accent-color:#128479;padding:0}
+#cyHome summary{cursor:pointer;font-weight:600;margin-top:12px}
+@media(max-width:1050px){.cyGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.cyGrid{grid-template-columns:1fr}}
+#cyTimeline{height:27px;display:flex;position:relative;margin-top:12px;background:#e2ebef;border-radius:4px;overflow:hidden}
+#cyTimeline button{border:0;border-radius:0;min-width:0;min-height:0;flex-basis:0;padding:0;background:#c6d6de}
+#cyTimeline button[data-state="1"]{background:#147e77}
+#cyTimeline button[data-state="2"]{background:#213e52}
+#cyTimeline button:hover,#cyTimeline button:focus{background:#eaac37}
+#cyTimeline:after{content:"";position:absolute;left:clamp(0px,var(--cursor),calc(100% - 3px));width:3px;background:#ffbb4e;top:0;bottom:0;pointer-events:none}
+#cyCards button{justify-items:start}

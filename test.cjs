@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3121,6 +3121,45 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(run.issues.some(x=>x.includes('laser request')))
  assert(fmFiles(p,v)['Outputs.csv'].includes('Off'))
  assert.throws(()=>fmClean({...v,tool:'Q9'}))
+}
+{
+ const p=setupMachineProject(wizardSeed('PKG-036')).p
+ for(let i=0;i<cyTemplates.length;i++){
+  const v=cySeed(p,i),r=cyRun(p,v)
+  assert.deepEqual(r.issues,[])
+  assert.equal(r.frames.at(-1).state,2)
+  assert.deepEqual(r.frames.at(-1).position,r.limits.map(n=>n/2))
+  assert.equal(r.frames.filter(f=>f.state===1&&f.pc===0).at(-1).position[0],r.limits[0]/2+3)
+  for(const [fault,state] of [[2,4],[3,5],[4,6],[5,7],[7,3],[8,7],[9,2]]){
+   const test=cyRun(p,v,fault,3)
+   assert.equal(test.frames.at(-1).state,state)
+   assert.equal(test.frames.at(-1).q,0)
+   if(fault===9)assert(test.frames.some(f=>f.q===32))
+  }
+  const q=cyProject({...p,embedded:{...p.embedded,elf:'stale'}},r)
+  assert(!q.embedded.elf)
+  assert.deepEqual(q.sequenceCore,r.v.program)
+  assert.deepEqual(validate(q).cycleStudio,r.v)
+  assert(cyFiles(p,r)['Replay/controller.c'])
+ }
+ const v=cySeed(p,3)
+ cyMove(v,0,2)
+ assert.deepEqual(v.actions[2].delta,[3,1,0])
+ assert.equal(v.program.steps[2].logic.kind,'Motor')
+ cyMove(v,2,0)
+ v.program.repeat=2
+ v.program.steps[0].logic.count=2
+ const result=cyRun(p,v)
+ assert.equal(result.frames.at(-1).position[0],p.travelX/2+6)
+ v.actions[1].stroke=999
+ const short=cyRun(p,v)
+ assert(short.issues.some(x=>x.includes('Cylinder stroke')))
+ assert.throws(()=>cyProject(p,short))
+ assert(!cyFiles(p,short)['Study.ocnc'])
+ v.actions[0].delta[0]=p.travelX
+ assert(cyRun(p,v).issues.some(x=>x.includes('outside known travel')))
+ v.program.steps[0].logic.gate=1
+ assert.throws(()=>cyClean(v))
 }
 console.log('OK')
 `)

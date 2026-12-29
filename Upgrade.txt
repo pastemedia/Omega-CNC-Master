@@ -1,6 +1,7 @@
-Omega CNC Studio 9.8.0
+Omega CNC Studio 9.9.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 9.9. Export the automation study before replacing a program. Older versions can discard action details. Applying a program invalidates the compiled build.
 Back up before using 9.8. Older versions can discard First motion worksheets. Keep a commissioning ZIP before reloading settings. Verify motor ratings and physical safety independently.
 Back up before using 9.7. Export the private baseline pair and recovery report separately. The interruption study and selected files are session-only. Import replacement studies as separate projects.
 Back up before using 9.6. The hardware monitor is session-only. Save each required private AVR capture and export the review before disconnecting the programmer or closing.

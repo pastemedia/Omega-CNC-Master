@@ -110,6 +110,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/linebench.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/modular.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/lineproject.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/cycleflow.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/benchdesk.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/hardwarewatch.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/variants.py
@@ -212,7 +213,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.8.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.9.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -226,9 +227,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v9.8.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 9.8.0 — Offline planning" \
-            --notes "First motion adds motor and transmission calculations, homing fault tests, virtual stroke playback, sensor checks, bidirectional calibration and virtual output planning. Offline only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v9.8.0 --dir check
+          gh release create v9.9.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 9.9.0 — Offline planning" \
+            --notes "Automation studio adds drag-and-drop cycle programming, six industry templates, coordinated virtual moves, fluid actuator estimates, fault injection and C replay tests. Virtual logic only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v9.9.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

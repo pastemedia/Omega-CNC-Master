@@ -198,16 +198,19 @@ int main(void) {
     }
 }
 `
-function scFiles(p,raw){
- const v=scClean(raw),profile=scTarget(p,v),tests=scChecks(v)
- if(tests.some(t=>!t.pass))throw Error('Resolve simulation failures before exporting')
+function scVectors(v,tests){
  const vectors=[]
  tests.forEach(t=>{
   for(const [j,f] of scTrace(v,scFaults.indexOf(t.scenario),t.stage-1).entries())
    vectors.push([+!j,f.inputs,f.guard,f.stop,f.dt,f.pc,f.cycle,f.state,f.q].join(' '))
  })
+ return vectors.join('\n')+'\n'
+}
+function scFiles(p,raw){
+ const v=scClean(raw),profile=scTarget(p,v),tests=scChecks(v)
+ if(tests.some(t=>!t.pass))throw Error('Resolve simulation failures before exporting')
  const json=x=>JSON.stringify(x,null,2)
- return {'controller.c':scSource(v),'verify.c':scHarness,'vectors.txt':vectors.join('\n')+'\n',
+ return {'controller.c':scSource(v),'verify.c':scHarness,'vectors.txt':scVectors(v,tests),
  'Sequence.json':json(v),'Target.json':json(profile),'Diagnostics.json':json(tests),
  'Stages.csv':csvTable([['Stage','Input','Output','Hold ms','Timeout ms','Type','Interlock','Count','Alternate'],...v.steps.map(s=>[s.name,'I'+s.input,s.logic?.kind==='Timer'?'Off':'Q'+s.out,s.hold,s.timeout,...vlLabel(s)])]),
  'README.txt':['Omega logical controller · '+profile.part,profile.scope,

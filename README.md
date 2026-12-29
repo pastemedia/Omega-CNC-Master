@@ -1,12 +1,24 @@
-# Omega CNC Studio | 9.8.0 · Offline planning
+# Omega CNC Studio | 9.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.8.0 · First motion and calibration
+## New in 9.9.0 · Automation studio
+
+Open **Automation studio** in Build manager or Commissioning suite. Load an offset printing, sign cutting, paper folding, carton packaging, stack cutting or book binding example. **Use project sequence** imports logical stages. Supply displacement values for imported motor steps.
+
+* Drag blocks onto the sequence or click to insert after the selected step. Reorder using drag or the arrow buttons. Set the trigger, optional interlock, active time, wait limit, step repeats and batch cycles.
+* Use a Move block for signed linear displacements. All axes finish together. Pneumatic and hydraulic blocks estimate extension time, force and swept volume. Timer stages keep requests off. A Branch selects one of two outputs at activation.
+* Select a step and a test scenario. Click the timeline or step through scans to see virtual inputs, requests, stop status, coordinates and cylinder displacement. Review automatic checks before applying.
+* Download **Study ZIP** for tables and traces. With no blocking findings, the ZIP includes the project and a C replay test. In Replay, compile with `gcc -std=c99 -Wall -Werror verify.c -o verify` and run `./verify < vectors.txt` on Linux or `verify.exe < vectors.txt` in Windows Command Prompt.
+* **Apply program** replaces the logical sequence and build settings and clears the compiled artifact. Save the project to retain the automation worksheet. Reimporting the logical sequence cannot reconstruct motion or cylinder annotations.
+
+All inputs and outputs are virtual. The C program models logic and timing only. It has no physical actuator or motion drivers.
+
+## 9.8.0 · First motion and calibration
 
 Choose **Create and test motion** on the final page of the machine setup wizard. For existing projects, open **Commissioning suite → First motion** or use Build manager.
 
