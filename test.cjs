@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3086,6 +3086,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert(!q.embedded.elf&&!q.benchDesk&&!q.buildHistory)
  }
  assert.equal(JSON.stringify(p),original)
+}
+{
+ for(const id of ['CNC-002','CNC-004','PKG-036','LAS-001','SIG-001']){
+  const p=setupMachineProject(wizardSeed(id)).p,v=fmSeed(p),r=fmRun(p,v)
+  assert.equal(r.cases.length,6*p.axes)
+  assert.equal(r.cases.filter(a=>a[2]==='Completed').length,p.axes)
+  assert.equal(r.axes[0].scale,200)
+  assert.equal(r.axes[0].frames.at(-1).position,12)
+  assert.deepEqual(validate({...p,firstMotion:v}).firstMotion,fmClean(v))
+  assert.throws(()=>fmRun({...p,revision:'changed'},v))
+ }
+ const p=setupMachineProject(wizardSeed('CNC-002')).p,v=fmSeed(p),a=v.drive.rows[0],o=v.observations[0]
+ assert.deepEqual(fmRun(p,v).issues,[])
+ Object.assign(o,{forward:9.9,back:9.9,direction:'As expected',idle:'Low',hit:'High',released:'Low'})
+ assert.equal(fmRun(p,v).axes[0].proposal,2000/9.9)
+ o.back=10.1
+ assert.equal(fmRun(p,v).axes[0].proposal,null)
+ o.hit='Low'
+ assert(fmRun(p,v).issues.some(x=>x.includes('Limit sequence')))
+ v.home[0].negative=false
+ a.kind='Pulse servo';a.mechanism='Belt';a.pulses=8000
+ const servo=fmRun(p,v).axes[0]
+ assert.equal(servo.scale,80)
+ assert.equal(servo.frames.at(-1).position,o.travel-12)
+ assert.equal(servo.dirLevel,'Low')
+ o.reverse=true
+ assert.equal(fmRun(p,v).axes[0].dirLevel,'High')
+ v.home[0].budget=5
+ assert(!fmRun(p,v).axes[0].normal.complete)
+ Object.assign(v,{head:'Laser module',tool:'Q1',aux:'Air assist',channel:'Q1',limit:100,target:101})
+ const run=fmRun(p,v)
+ assert(run.issues.some(x=>x.includes('share')))
+ assert(run.issues.some(x=>x.includes('laser request')))
+ assert(fmFiles(p,v)['Outputs.csv'].includes('Off'))
+ assert.throws(()=>fmClean({...v,tool:'Q9'}))
 }
 console.log('OK')
 `)

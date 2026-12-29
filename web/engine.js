@@ -92,6 +92,7 @@ function validate(p){
  if(p.acceptance!==undefined)r.acceptance=acClean(p.acceptance)
  if(p.fwScript!==undefined)r.fwScript=fwClean(p.fwScript)
  if(p.homing!==undefined)r.homing=cleanHome(r,p.homing)
+ if(p.firstMotion!==undefined)r.firstMotion=fmClean(p.firstMotion)
  if(p.cell!==undefined)r.cell=cleanCell(p.cell)
  if(p.rig!==undefined)r.rig=rigSettings(p.rig)
  if(p.diagram!==undefined)r.diagram=sceneLayout(r.cycleLab||labRecipe(r.id),p.diagram).parts

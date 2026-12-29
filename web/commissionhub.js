@@ -128,7 +128,7 @@ function hubFiles(p,r,frames){
 let hubResume=null
 function hubView(){
  return `<section class="panel" id="hubHome">
- <div class="spread"><h2>Commissioning suite</h2><div class="row"><button id="hubWizard">New machine wizard</button><button id="hubSeed">Add missing studies</button><button id="hubZip" class="primary">Export machine ZIP</button></div></div>
+ <div class="spread"><h2>Commissioning suite</h2><div class="row"><button id="hubMotion">First motion</button><button id="hubWizard">New machine wizard</button><button id="hubSeed">Add missing studies</button><button id="hubZip" class="primary">Export machine ZIP</button></div></div>
  <p>Offline engineering review · No physical control or safety approval. Exports contain the full project, applied studies and notes. Review before sharing.</p>
  <div id="hubAsset"></div>
  <div id="hubNav"></div>
@@ -212,6 +212,7 @@ function startCommissionHub(){
   job=validate({...job,hubNotes:notes});markDirty();drafts[index]=note
   r=hubReview(job);phase(index);el('Info').textContent=note?'Note recorded. Save the project.':'Note cleared.'
  })
+ el("Motion").onclick=()=>safe(()=>fmStudio(job))
  el('Wizard').onclick=()=>setupWizard(job.wizardSpec)
  el('Seed').onclick=()=>safe(()=>{
   const next=hubSeed(job)

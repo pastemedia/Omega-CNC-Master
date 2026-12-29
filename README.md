@@ -1,12 +1,22 @@
-# Omega CNC Studio | 9.7.0 · Offline planning
+# Omega CNC Studio | 9.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.7.0 · Recovery studio
+## New in 9.8.0 · First motion and calibration
+
+Choose **Create and test motion** on the final page of the machine setup wizard. For existing projects, open **Commissioning suite → First motion** or use Build manager.
+
+1. Select a linear axis, motor and transmission. Check the example ratings against the actual drive, mechanics and load. For a new study without a drive worksheet, the first test feed is capped at the project limit.
+2. Review the homing end, switch distance, seek budget and pull-off. Try each virtual fault. Use Play stroke for a scaled preview and the slider for individual samples. The displayed time is model time.
+3. Record the observed direction and idle, contact and released sensor levels. Enter forward and return distances as positive magnitudes in mm. Review differences before considering any proposed scale.
+4. Assign the virtual spindle, laser, knife or auxiliary requests. Outputs stay off. Download **Commissioning ZIP** for the study, calibration table, homing scenarios, stroke samples and output schedule.
+5. Choose **Keep study**, then save the project. The worksheet stays separate from the machine settings. Changes to the source configuration require reloading project values and repeating observations.
+
+## 9.7.0 · Recovery studio
 
 Open **Build manager** and save a version with a measured ELF. Select **Recovery studio → Target and files**. Identify the original unit, load two independent baselines and a separate application image, then add the deployment and recovery readbacks as they become available. A fresh AVR with reserved space also needs a complete boot image.
 

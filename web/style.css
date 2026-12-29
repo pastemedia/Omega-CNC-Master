@@ -1337,3 +1337,18 @@ dialog:has(#hwHome){width:min(1250px,97%);max-height:96vh}
 #rcStatus,#rcVersionInfo{padding:12px;border-radius:8px;background:#163e50;color:#dcfff6}
 #rcEvidence p,#rcMessage{color:#934317;margin:6px 0}
 #rcOutcome{font-weight:600;background:#fff1db;color:#713a0d;padding:10px;border-radius:7px}
+dialog:has(#fmHome){width:min(1350px,97%);max-height:96vh}
+#fmHome{padding:8px}
+.fmGrid{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:24px}
+.fmGrid :is(div,label,input,select){min-width:0}
+#fmHome [hidden]{display:none!important}
+#fmHome [aria-pressed=true]{background:#0a766d;color:white}
+#fmFrame{width:100%;accent-color:#0a766d;padding:0}
+#fmHome table{width:100%;font-size:13px;margin:10px 0}
+#fmHome td{padding:6px;white-space:normal}
+#fmHome tr:nth-child(odd){background:#edf5f6}
+#fmStatus,#fmCal{padding:12px;background:#164052;color:#e6fffc;border-radius:8px}
+#fmIssues p{color:#8a3c15;margin:8px 0}
+#fmHome summary{margin:12px 0;font-weight:600;cursor:pointer}
+@media(max-width:1050px){.fmGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:710px){.fmGrid{grid-template-columns:1fr}}

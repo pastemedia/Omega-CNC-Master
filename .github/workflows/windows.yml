@@ -91,6 +91,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/drivetune.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/drivebench.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/commissionhub.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/firstmotion.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/connectiondesk.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/devicecheck.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fwparams.py
@@ -211,7 +212,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.7.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.8.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -225,9 +226,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v9.7.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 9.7.0 — Offline planning" \
-            --notes "Recovery studio compares firmware versions and loader references, prepares private backup pairs, simulates interruptions and exports replacement controller studies. Offline only. Protect unencrypted backups. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v9.7.0 --dir check
+          gh release create v9.8.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 9.8.0 — Offline planning" \
+            --notes "First motion adds motor and transmission calculations, homing fault tests, virtual stroke playback, sensor checks, bidirectional calibration and virtual output planning. Offline only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v9.8.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

@@ -125,7 +125,7 @@ function setupWizard(seed,unified=false){
   const t=byID(draft.id)
   el('Home').innerHTML='<div id="swSteps">'+titles.map((name,i)=>'<span class="'+(step===i?'current':'')+'">'+(i+1)+' · '+name+'</span>').join('')+'</div>'+
    '<div id="swPage"></div><p id="swError" role="alert"></p><div class="spread"><button id="swPrev" '+(!step?'disabled':'')+'>Back</button><div class="row">'+
-   (step===4?'<button id="swZip">Download setup ZIP</button>':'')+'<button id="swNext" class="primary">'+(step===4?'Create project':'Continue →')+'</button></div></div>'
+   (step===4?'<button id="swMotion">Create and test motion</button><button id="swZip">Download setup ZIP</button>':'')+'<button id="swNext" class="primary">'+(step===4?'Create project':'Continue →')+'</button></div></div>'
   const page=el('Page')
   let result
   if(step===0){
@@ -193,6 +193,7 @@ function setupWizard(seed,unified=false){
     '<div><h3>Expansion · '+rack.rack.slots.length+' slots</h3>'+(rack.required.length?assistTable(['Function','Terminal'],rack.required.map(r=>[r.id,rack.rack.nets[r.id]])):'No additional channels requested.')+'</div></div>'+
     '<details><summary>'+checks.length+' engineering notes and pending checks</summary><ul>'+checks.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></details>'+
     '<p>'+setupScope+' The ZIP includes the project, motor and pin tables, simulated C firmware and a commissioning checklist.</p>'
+   el("Motion").onclick=()=>{el("Next").click();if(!modal.open&&job?.id===p.id)safe(()=>fmStudio(job))}
    el('Zip').onclick=()=>safe(()=>download(p.id+'-setup.zip',engineeringZip(setupMachineFiles(result)),'application/zip'))
   }
   el('Prev').onclick=()=>{if(step){step--;draw()}}

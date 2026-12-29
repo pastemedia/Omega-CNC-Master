@@ -383,6 +383,7 @@ const lessons=[
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
+ ['First motion and calibration','At the end of Machine setup wizard choose Create and test motion. For an existing project open First motion in Commissioning suite. Configure each linear axis and review virtual homing and first stroke. Enter observed direction, switch levels and positive forward and return distances. Check virtual tool assignments. Keep study and save the project. No controller settings change.'],
  ['Recovery studio','Save a measured version in Build manager. In Recovery studio open Target and files. Load two independent backups, the application and readbacks. Compare the reserved loader with a trusted reference. Export the private backups separately. Simulate interrupted writes and page recovery. Review replacement pins and recompile the new study independently. No controller writes occur.'],
  ['Hardware monitor','Open Build manager and choose Hardware monitor. Enter a unit and select the programmer. Review USB candidates and driver status. Follow a local CSV log or load a snapshot. Enter documented voltage and hardware clock limits. Confirm all fixture checks before reading an isolated AVR. ISP resets the chip. Save each private capture separately and export the report before disconnecting.'],
  ['Fresh chip wizard','In Build manager compile an analysis ELF or load a matching one. Open Fresh chip wizard, identify the target and compare two backups, the application, deployment and recovery records. AVR uses MCU bring-up JSON files. Use full binary windows for other controllers. Export Review ZIP before changing settings. Apply the plan and save. Recompile after reserve changes. No programming or erase is performed.'],
@@ -520,13 +521,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 9.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 9.8.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 9.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 9.8.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

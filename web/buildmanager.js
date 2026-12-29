@@ -102,7 +102,7 @@ function bldView(){
  <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldWorkspace" class="primary">Machine workspace</button><button id="bldModules">Modular builder</button><button id="bldLine">Virtual commissioning</button><button id="bldStudio" class="primary">Firmware studio</button><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
  <p>${bldScope}</p>
  <div id="bldBanner"></div><p id="bldMessage" role="status"></p>
- <div class="row"><button id="bldWatch">Hardware monitor</button><button id="bldRecovery">Recovery studio</button><button id="bldChip">Fresh chip wizard</button><button id="bldBoard">Motherboard designer</button><button id="bldVariants" class="primary">Multi-controller studio</button><button id="bldHardware" class="primary">Controller setup</button><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
+ <div class="row"><button id="bldMotion">First motion</button><button id="bldWatch">Hardware monitor</button><button id="bldRecovery">Recovery studio</button><button id="bldChip">Fresh chip wizard</button><button id="bldBoard">Motherboard designer</button><button id="bldVariants" class="primary">Multi-controller studio</button><button id="bldHardware" class="primary">Controller setup</button><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
  <div id="bldGrid"><div><h3>Source project</h3>
  <div class="bldFields"><label>Optimization<select id="bldOpt"><option value="s">Size · -Os</option><option value="2">Speed · -O2</option></select></label>
  <label>Boot reserve · B<input type="number" id="bldBoot" min="0"></label><label>Stack reserve · B<input type="number" id="bldStack" min="0"></label></div>
@@ -204,7 +204,7 @@ function startBuildManager(){
  function finish(){
   clearTimeout(timer);request=''
   el('Compile').disabled=!recipe||!bridge;el('Tools').disabled=!bridge||!ebTargets[job.board]
-  for(const k of ["Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
+  for(const k of ["Motion","Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
   el('Elf').disabled=el('Image').disabled=el('Zip').disabled=!recipe
   el('Keep').disabled=!recipe||versions().length>=8
   el('Apply').disabled=!recipe||report?.fit===false;compare()
@@ -227,7 +227,7 @@ function startBuildManager(){
   if(!bridge||request)return
   if(build){delete config.elf;el('Log').value='';diagnostics();render();if(!recipe)return}
   generation++;request=crypto.randomUUID()
-  for(const k of ["Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
+  for(const k of ["Motion","Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
   const payload=build?'avrbuild:'+JSON.stringify({id:request,mcu:recipe.mcu,opt:recipe.config.opt,source:recipe.source}):'build-tools:'+request
   if(build)message('Select the trusted local compiler. Waiting for build…')
   timer=setTimeout(()=>{finish();message('Tool request timed out. Check the compiler dialog.',true)},build?180000:15000)
@@ -267,6 +267,7 @@ function startBuildManager(){
  el("Workspace").onclick=()=>safe(()=>asmStudio(project(),stageProgram,true))
  el("Hardware").onclick=()=>safe(()=>bdStudio(job))
  el("Variants").onclick=()=>safe(()=>mvStudio(project(),config,(c,v,pins)=>{restoreNotes();load(c,v,pins)}))
+ el("Motion").onclick=()=>safe(()=>fmStudio(job))
  el("Watch").onclick=()=>safe(()=>hwStudio({...project(),embedded:config}))
  el("Recovery").onclick=el("Chip").onclick=e=>safe(()=>{
   if(!recipe)throw Error('Resolve build profile errors before opening the wizard.')
