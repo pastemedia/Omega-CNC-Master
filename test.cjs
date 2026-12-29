@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2309,6 +2309,25 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(platformReview({...p,fwParams:a}).phases[2].tasks.some(t=>t.tab===55))
  assert.ok(buildFiles({...p,fwParams:a})['Parameters/Parameters.json'])
  assert.throws(()=>fwpClean({...a,history:[{id:1}]}))
+}
+{
+ const p=setupMachineProject(wizardSeed('CNC-002')).p,r=ebRecipe(p,p.embedded)
+ const b={version:'v1.0',evidence:['','',''],board:p.board,key:r.key,sequence:p.sequenceCore,config:r.config,note:'Fixture study',time:new Date().toISOString(),memory:null}
+ assert.deepEqual(validate({...p,buildHistory:[b]}).buildHistory,[b])
+ assert.throws(()=>bldClean([b,b]))
+ assert.throws(()=>bldClean([{...b,version:'../test'}]))
+ assert.throws(()=>bldClean([{...b,board:'STM32'}]))
+ assert.ok(bldIssue(p,b).includes('No measured'))
+ const data=Uint8Array.of(1,2,3)
+ assert.equal(bldImage(r,data,'BIN',{image:data}).matched,true)
+ assert.throws(()=>bldImage(r,data,'BIN',{image:Uint8Array.of(1,2,4)}))
+ assert.throws(()=>bldImage(r,new Uint8Array(r.flash+1),'BIN',null))
+ assert.throws(()=>bldImage(r,data,'HEX',null))
+ assert.equal(bldAnalyze('build.c:40: error: failed')[0][1],'Compiler error')
+ assert.equal(bldAnalyze('fatal error: stdint.h: No such file or directory')[0][1],'Missing dependency')
+ assert.equal(bldAnalyze('region RAM overflowed by 256 bytes')[0][1],'Memory overflow')
+ assert.ok(platformReview({...p,buildHistory:[b]}).phases[2].tasks.some(t=>t.tab===56))
+ assert.ok(buildFiles({...p,buildHistory:[b]})['Build history/Versions.json'])
 }
 console.log('OK')
 `)

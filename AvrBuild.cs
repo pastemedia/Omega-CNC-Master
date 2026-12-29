@@ -18,6 +18,16 @@ internal sealed class AvrBuild(Window owner)
         if(args.Source!="https://omega.invalid/index.html")return;
         string msg;
         try { msg=args.TryGetWebMessageAsString(); } catch { return; }
+        // Inventory only. Never run a PATH candidate or disclose installation paths.
+        if(msg.StartsWith("build-tools:",StringComparison.Ordinal))
+        {
+            if(!Guid.TryParseExact(msg[12..],"D",out var token))return;
+            var tools=await Task.Run(DetectTools);
+            try { ((CoreWebView2)sender).PostWebMessageAsJson(JsonSerializer.Serialize(new {buildTools=token.ToString(),tools})); }
+            catch(InvalidOperationException) { }
+            catch(System.Runtime.InteropServices.COMException) { }
+            return;
+        }
         if(!msg.StartsWith("avrbuild:",StringComparison.Ordinal))return;
         var core=(CoreWebView2)sender;
         string id="";
@@ -47,6 +57,24 @@ internal sealed class AvrBuild(Window owner)
         }
         catch(Exception e){ Reply(null,e.Message); }
         finally{ if(acquired)Busy=false; }
+    }
+
+    internal static string[] DetectTools()
+    {
+        var found=new System.Collections.Generic.HashSet<string>();
+        var dirs=(Environment.GetEnvironmentVariable("PATH")??"").Split(Path.PathSeparator);
+        foreach(var entry in dirs)
+        {
+            var dir=entry.Trim().Trim('"');
+            if(dir.Length<3||!char.IsAsciiLetter(dir[0])||dir[1]!=':'||!Path.IsPathFullyQualified(dir))continue;
+            foreach(var prefix in new[]{"avr","arm-none-eabi","xtensa-esp32-elf"})
+                foreach(var suffix in new[]{"gcc","objcopy","size"})
+                {
+                    var name=prefix+"-"+suffix+".exe";
+                    if(File.Exists(Path.Combine(dir,name)))found.Add(name);
+                }
+        }
+        return [..found];
     }
 
     private static string Compiler(string mcu)=>mcu switch

@@ -88,6 +88,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/comms.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/assistant.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
+          OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/buildmanager.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
           for source in dist/home*.S; do
@@ -177,7 +178,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.2.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.3.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -191,9 +192,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v7.2.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 7.2.0 — Offline planning" \
-            --notes "Firmware parameters adds GRBL, FluidNC and Marlin configuration drafts, drive and homing checks, snapshot comparisons, version history and commissioning exports. Offline review only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v7.2.0 --dir check
+          gh release create v7.3.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 7.3.0 — Offline planning" \
+            --notes "Build manager adds generated source projects, Windows tool detection, local GCC compilation, ELF and image comparison, version history and recovery reports. Bench simulation only. Never flash the generated artifacts. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v7.3.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

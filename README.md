@@ -1,12 +1,22 @@
-# Omega CNC Studio | 7.2.0 · Offline planning
+# Omega CNC Studio | 7.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.2.0 · Advanced CNC Firmware Configuration and Controller Parameter Management Studio
+## New in 7.3.0 · Advanced CNC Firmware Build, Compilation and Deployment Manager
+
+Open **Build manager** to manage generated bench programs. The profiles cover Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W and ESP32. No hardware programming or machine operation is performed.
+
+1. Apply a project sequence or select **Use example sequence**. Select a compatible controller in the project. **New target profile** resets optimization, memory reserves and bank settings. **Target settings** opens the separate firmware build editor for the applied project.
+2. Inspect the generated C project, configuration, channel schedule and build instructions. On Windows, **Detect tools** checks PATH for the expected GCC, size and objcopy executable names without running them. **Compile locally** prompts you to select a trusted local compiler. Alternatively export the ZIP and compile the included analysis source externally.
+3. Import a matching Omega ELF up to 64 KiB. Review the linked program, static RAM and remaining reserves. Compare a contiguous zero-based AVR Intel HEX or a flat program BIN against the loaded ELF. Size checks alone cannot establish a match. Paste GCC and linker output for suggested checks.
+4. Give the study a unique version and record backup, recovery procedure and readback references. **Save version** keeps up to eight sequence and profile snapshots with measurements. **Load into editor** regenerates the source in the current project context. Check the source ID and rebuild. **Apply build** replaces the project sequence and embedded settings after confirmation. Save the project.
+5. **Export build ZIP** preserves source, build instructions, any accepted ELF, version history, comparison results, recovery notes and categorized diagnostics. **Import versions** accepts the extracted Versions.json. Inspect references for private data before sharing. Deployment review provides separate offline AVR backup and readback checks.
+
+## 7.2.0 · Advanced CNC Firmware Configuration and Controller Parameter Management Studio
 
 Open **Firmware parameters** in a project. This editor prepares offline configuration drafts. It never writes settings to a controller.
 
