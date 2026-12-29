@@ -1,12 +1,24 @@
-# Omega CNC Studio | 7.4.0 · Offline planning
+# Omega CNC Studio | 7.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.4.0 · 3D digital twin and virtual commissioning
+## New in 7.5.0 · Sensor feedback and automated cycles
+
+Open **Sensor cycles**. Start with sheet printing, carton finishing, label application, binding or stacking. If Automation Studio settings are applied, the initial recipe takes its batch size and timing from that station. Recipes are independent after applying.
+
+1. Set feed speed, registration mark position and width, stroke time and exit distance. Each scan lasts 50 ms. **Stable scans** sets the number of consecutive samples required for each transition.
+2. Add up to eight work steps. Choose an operation, edit its duration in scans and use the up arrow to reorder it. Feed, clamp, release and confirmed ejection surround the work automatically.
+3. Play a normal batch. Try a 5 mm mark at 100 mm/s with two stable scans. Only one sample sees the mark, so registration fails. Widen the mark and test again.
+4. Select a fault and use **Last scan** to inspect its inputs and outputs. **Test all cases** runs the baseline and twelve fault tests. Resolve baseline issues before reviewing the fault results.
+5. **Export checks ZIP** includes the selected trace, test matrix and Recipe.json. Import that file to reuse a recipe. **Apply recipe** and save the project to include the normal recipe in the machine package.
+
+This offline model uses virtual signals and ideal stops. No commands are sent to equipment.
+
+## 7.4.0 · 3D digital twin and virtual commissioning
 
 Open **3D commissioning** from the machine editor. Choose **Gantry exercise** or replay an applied controller program. Drag to orbit, scrub the timeline or step through 100 ms scans. Compare commanded motion, motor position, encoder feedback, PLC inputs and outputs.
 

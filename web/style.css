@@ -921,3 +921,16 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #vtcSpeed,#vtcFixture{width:auto}
 #vtcSide label.row{display:flex;align-items:center;gap:8px}
 #vtcDesk>div:first-child{min-width:0}
+
+#fbGrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:26px}
+#fbGrid select,#fbGrid input{min-width:0}
+#fbGrid .row select,#fbFault{width:auto}
+#fbGrid .vtcFields{margin:12px 0}
+.fbStep{display:grid;grid-template-columns:minmax(0,1fr) 70px 40px 40px;gap:6px;margin:6px 0}
+#fbResult{padding:12px;background:#dcf5ef;color:#084f47;font-weight:600;border-radius:8px;margin:12px 0}
+#fbResult.warn{background:#ffedd7;color:#873c08}
+#fbBits span{display:inline-block;padding:6px 10px;margin:0 6px 5px 0;background:#eef2f8;color:#41576b;border-radius:6px}
+#fbBits span.on{background:#116d66;color:white}
+#fbBits h4{margin:14px 0 8px}
+#fbSeek{width:100%;padding:0;margin:8px 0}
+@media(max-width:950px){#fbGrid{grid-template-columns:minmax(0,1fr)}}

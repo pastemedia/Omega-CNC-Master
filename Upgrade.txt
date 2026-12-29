@@ -1,6 +1,7 @@
-Omega CNC Studio 7.4.0
+Omega CNC Studio 7.5.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 7.5 or later to retain sensor recipes. Export the checks ZIP to reuse Recipe.json.
 Use 7.4 or later to retain 3D commissioning scenes. Export a report before changing machine geometry or controller settings.
 Use 7.3 or later to retain build history. Export each build ZIP before changing profiles or importing versions.
 Use 7.2 or later to retain firmware parameter drafts and revisions. Export the archive before replacing saved history.

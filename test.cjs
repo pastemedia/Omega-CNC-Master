@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2353,6 +2353,39 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  const q=setupMachineProject(wizardSeed('CNC-002')).p
  assert.ok(vtcFirmware(q).length)
  assert.equal(vtcRun(q,{...vtcDefault(q),point:100*33/(vtcRun(q,vtcDefault(q)).frames.length-1),fault:2}).frames.length,34)
+}
+{
+ for(let i=0;i<4;i++){
+  const v=fbcDefault(i,autoDefault(i)),r=fbcRun(v)
+  assert.equal(r.count,v.batch)
+  assert.ok(fbcTests(v).every(t=>t.pass))
+  assert.equal(r.frames.filter(f=>f.accepted).length,v.batch)
+  assert.equal(r.frames.filter(f=>f.phase==='Work').length,v.batch*v.steps.reduce((n,s)=>n+s.ticks,0))
+  for(const f of r.frames){
+   if(f.outputs.includes('Conveyor'))assert.ok(f.inputs.Home&&!f.outputs.includes('Clamp'))
+   if(f.step)assert.ok(f.inputs.Clamped&&f.inputs.Air&&f.inputs.Guard)
+  }
+ }
+ const interrupted=fbcRun(fbcDefault(),6)
+ assert.ok(interrupted.frames.at(-2).outputs.includes('Impression'))
+ assert.deepEqual(interrupted.frames.at(-1).outputs,[])
+ assert.ok(fbcTests(fbcDefault(4)).every(t=>t.pass))
+ const v=fbcDefault(),p=validate({...defaults('CNC-002'),feedback:v})
+ assert.deepEqual(p.feedback,v)
+ assert.ok(buildFiles(p)['Sensor cycles/Checks.csv'])
+ assert.equal(fbcRun({...v,width:5}).result,'Exit before ejection')
+ assert.equal(fbcRun({...v,width:5,filter:1}).count,3)
+ assert.equal(fbcRun({...v,out:500},2).result,'Registration timeout')
+ assert.ok(fbcTests({...v,timeout:2}).every(t=>!t.pass))
+ assert.throws(()=>fbcClean({...v,steps:[]}))
+ assert.throws(()=>fbcClean({...v,steps:[{op:0,ticks:-1}]}))
+ assert.throws(()=>fbcRun(v,-1))
+ assert.throws(()=>fbcClean({...v,speed:Infinity}))
+ for(let i=1;i<fbcCases.length;i++){
+  const r=fbcRun(v,i)
+  assert.equal(r.count,0)
+  assert.deepEqual(r.frames.at(-1).outputs,[])
+ }
 }
 console.log('OK')
 `)
