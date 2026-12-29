@@ -1,12 +1,24 @@
-# Omega CNC Studio | 7.5.0 · Offline planning
+# Omega CNC Studio | 7.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.5.0 · Sensor feedback and automated cycles
+## New in 7.6.0 · Industrial PLC programming and automation
+
+Open **PLC studio**. Choose a print registration, carton folding, label application or sheet stacking station and click **Load example**. **Project ladder** brings your existing networks into the station. Draft changes stay local until you apply them.
+
+1. Play the batch or step through 100 ms scans. Watch the pneumatic cylinder, sensor states and ladder contacts. **Function blocks** shows the same logic as AND, OR and inversion blocks.
+2. Select a tag and jump to its previous or next transition. Choose a fault and jump to the first alarm. Alarm latches suppress the final output coils.
+3. Click a contact to invert it. Adjust TON delays in multiples of 100 ms and CTU counts in whole pieces. Station timing defines the expected process independently of the ladder. Run all nine checks after a change.
+4. **Apply to project** replaces the ladder, HMI tiles and automation settings after confirmation. **Edit networks** applies and opens the full branch editor. Save your project to keep the changes.
+5. Choose Uno R3, Mega 2560, STM32F103 or ESP32 Xtensa and export the ZIP. Build.txt covers the C99 module and host replay. The archive also includes training Structured Text, Station.json, a tag map, scan trace and fault results. Import Station.json and select a target to reuse the logic.
+
+Each target uses the same virtual scan logic with a processor guard and compiler options. The module has no physical I/O, scheduler or flash image. Replay checks simulator agreement even when the ladder fails a station check.
+
+## 7.5.0 · Sensor feedback and automated cycles
 
 Open **Sensor cycles**. Start with sheet printing, carton finishing, label application, binding or stacking. If Automation Studio settings are applied, the initial recipe takes its batch size and timing from that station. Recipes are independent after applying.
 

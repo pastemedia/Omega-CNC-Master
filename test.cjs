@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2385,6 +2385,26 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const r=fbcRun(v,i)
   assert.equal(r.count,0)
   assert.deepEqual(r.frames.at(-1).outputs,[])
+ }
+}
+{
+ const v=autoDefault(),logic=autoLogic(v)
+ const r=autoRun(logic,v,0,true)
+ assert.ok(r.pass&&r.frames.some(f=>f.power.Q1[0].every(Boolean)))
+ assert.throws(()=>ipbSource(logic,-1))
+ assert.throws(()=>ipbFiles(logic,v,0,99))
+ const p=validate({...defaults('CNC-002'),...logic,automation:{...v,project:true},plcTarget:0})
+ assert.ok(buildFiles(p)['PLC studio/controller.c'])
+ assert.throws(()=>validate({...p,plcTarget:22}))
+ for(let i=0;i<4;i++){
+  const a=autoDefault(i),program=autoLogic(a),files=ipbFiles(program,a,i)
+  assert.ok(files['controller.c'].includes(ipbTargets[i][3]))
+  assert.ok(files['Build.txt'].includes('9 / 9'))
+  if(process.env.PLC_DIR){
+   const dir=process.env.PLC_DIR+'/plc'+i
+   fs.mkdirSync(dir,{recursive:true})
+   for(const key of ['controller.c','replay.c'])fs.writeFileSync(dir+'/'+key,files[key])
+  }
  }
 }
 console.log('OK')

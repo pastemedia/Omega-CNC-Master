@@ -57,7 +57,7 @@ function autoProgram(p,v){
  checkPLC(logic)
  return logic
 }
-function autoRun(logic,v,fault=0){
+function autoRun(logic,v,fault=0,debug=false){
  const s=newScan(),frames=[]
  const end=v.feed+v.exit
  let pos=0,rod=0,out=0,held=0,started=false,injected=false,alarm='',failure='',settle=0
@@ -92,6 +92,7 @@ function autoRun(logic,v,fault=0){
   if(alarms.length&&!alarm)alarm=alarms[0]
   const phase=alarm?'Alarm':b.Q2?'Complete':leaving?'Exit':!at?'Transfer':b.Q1?(extended?'Dwell':'Extend'):home?'Release':'Return'
   frames.push({scan:s.tick,ms:s.tick*100,pos,rod,out,phase,alarm,bits:{...b},values:{...s.values}})
+  if(debug)frames.at(-1).power={...s.power}
   if(failure)break
   if(alarm||b.Q2){
    if(++settle===3)break

@@ -934,3 +934,18 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #fbBits h4{margin:14px 0 8px}
 #fbSeek{width:100%;padding:0;margin:8px 0}
 @media(max-width:950px){#fbGrid{grid-template-columns:minmax(0,1fr)}}
+
+#ipGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+#ipHome .row select{width:auto}
+#ipHome details{margin:14px 0}
+#ipHome summary{cursor:pointer}
+.ipSettings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#ipStatus{padding:12px;background:#dbf6ef;color:#084f47;border-radius:8px;font-weight:600;margin:12px 0}
+#ipStatus.warn{background:#fff1d5;color:#873c08}
+#ipLogic{max-height:525px;overflow:auto;padding-right:8px}
+#ipLogic input{width:90px;padding:6px}
+#ipLogic .ipOn{background:#087369;color:white}
+#ipWave{margin:10px 0 5px}
+#ipSeek{width:100%;padding:0;margin:10px 0}
+#ipHome svg{display:block;width:100%}
+@media(max-width:980px){#ipGrid{grid-template-columns:minmax(0,1fr)}}

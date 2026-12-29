@@ -43,7 +43,15 @@ jobs:
           avr-ld -m avr5 -Ttext=0 -o dist/switch.elf dist/switch.o
           avr-objcopy -O binary -j .text dist/switch.elf dist/switch.bin
           node tools/check-switch.cjs dist/switch.bin
-          IO_TEST_DIR=dist/io OMEGA_AVR=dist OMEGA_CORE=dist OMEGA_EMBED=dist node test.cjs
+          PLC_DIR=dist IO_TEST_DIR=dist/io OMEGA_AVR=dist OMEGA_CORE=dist OMEGA_EMBED=dist node test.cjs
+          for i in 0 1 2 3; do
+            gcc -std=c99 -Wall -Werror "dist/plc$i/replay.c" -o dist/plc-check
+            dist/plc-check
+          done
+          avr-gcc -mmcu=atmega328p -std=c99 -Os -Wall -Werror -c dist/plc0/controller.c -o dist/plc0.o
+          avr-gcc -mmcu=atmega2560 -std=c99 -Os -Wall -Werror -c dist/plc1/controller.c -o dist/plc1.o
+          arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -std=c99 -Os -Wall -Werror -c dist/plc2/controller.c -o dist/plc2.o
+          xtensa-esp32-elf-gcc -std=c99 -Os -Wall -Werror -c dist/plc3/controller.c -o dist/plc3.o
           for source in dist/io/*/replay*.c; do
             gcc -std=c99 -Wall -Werror "$source" -o dist/io-check
             dist/io-check
@@ -92,6 +100,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twinlab.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/feedback.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/plcbench.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
           for source in dist/home*.S; do
             base="${source%.S}"
@@ -180,7 +189,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.5.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.6.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -194,9 +203,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v7.5.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 7.5.0 — Offline planning" \
-            --notes "Sensor cycles adds five no-code station presets, automatic feeding, mark detection, clamp feedback, programmable work steps and twelve virtual fault checks. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v7.5.0 --dir check
+          gh release create v7.6.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 7.6.0 — Offline planning" \
+            --notes "Industrial PLC studio adds a live ladder and block monitor, tag timelines, pneumatic station checks and C99 simulation modules for four targets. Back up projects before applying a station. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v7.6.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
