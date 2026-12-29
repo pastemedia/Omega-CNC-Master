@@ -1,6 +1,7 @@
-Omega CNC Studio 11.0.0
+Omega CNC Studio 11.1.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 11.1. New family studies require 11.1 or later. Save the project and handoff ZIP before switching families.
 Back up before using 11.0. Earlier releases may discard station designs and fixture records. Retain original reports and never connect virtual outputs to equipment.
 Back up before using 10.4. Older releases may discard relay settings and field spacing. Keep the routing ZIP, confirm assigned pins and repeat board reviews.
 Back up before using 10.3. Older versions may drop the optional limit board. Save the project and export the separate KiCad study before downgrading.

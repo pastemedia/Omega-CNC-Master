@@ -1,14 +1,33 @@
-# Omega CNC Studio | 11.0.0 · Offline planning
+# Omega CNC Studio | 11.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.0.0 · Professional CNC Machine Engineering Platform
+## New in 11.1.0 · Professional Machine Builder
 
-**Professional builder** creates a new PAP-019 automatic creaser study. The library retains 225 profiles. This integrated workflow targets the creaser only.
+Select **Professional builder → Machine family**. Choose a controller, give the machine a revision and unit ID, then enter stock, rates and process settings. The original automatic creaser is still available. Switching families loads a fresh form. Save your existing project first. **Revise as new** starts a separate study with empty bench records.
+
+| Study | Setup and results |
+| --- | --- |
+| PAP-001 programmable paper guillotine | Sheet and trim dimensions, stack height, clamp dwell, reference cuts and one representative knife cycle |
+| BND-001 buckle folder | Roll-fold panel count, tuck reduction, stop positions and delivery length |
+| BND-013 perfect binder | Page count, leaf caliper, adhesive and hinge allowances, spine, cover and nip dwell |
+| CNC-002 three-axis router | Rectangular centreline, diameter, depth per pass, spindle rating and retract |
+| LAS-001 CO₂ laser | Rectangular outside kerf offset, purge dwell and outline length |
+| PKG-001 digital packaging sample cutter | Carton width, height, depth and tab, score lines and cut perimeter |
+
+**Station review** displays stage timing, diagram and scan history. Try a stall, missing or lost feedback, false confirmation, guard opening and stop request. The additional six designs use four controller requests and a separate virtual PLC. I0–I3 mirror requests. I4 indicates current stage feedback, I5 represents independent confirmation, I6 holds the auxiliary window between adjacent stages and I7 is the process permit. Q0–Q3 represent gated requests and Q4 is the auxiliary. These tags do not map to physical pins.
+
+In **Export engineering ZIP → Station**, inspect Process.txt, Study.svg, Cycle.csv and Geometry.csv. Coordinates describe ideal local process distances, including separate registration and fold references. They are unsuitable for execution. The estimates omit dynamics, setup, head changes, positioning between paths and material effects. Run StationReplay.c on a desktop C99 compiler for regression testing. Keep original bench logs and qualified reviews separately.
+
+Each new family models one representative catalog machine. Check the exact OEM interface, mechanical limits and safety circuits independently. No physical outputs, laser power, heated glue control or production authorization are provided.
+
+## 11.0.0 · Professional CNC Machine Engineering Platform
+
+**Professional builder** creates a new PAP-019 automatic creaser study. The library retains 225 profiles. The steps below describe the original creaser.
 
 1. Set machine, revision, controller and unit ID. Set X feed lead, guide travel, press geometry, registration tolerance, speeds, sheet count and the vacuum stage. Delays round up to 10 ms. Check the travel and timing in **Station review**.
 2. Inspect the new project's controller setup, motherboard, field I/O, PLC, HMI and first-motion worksheets. The generic XYZ worksheet reserves three drive channels. The process simulation uses a belt and a spring-return pneumatic press, with a static guide. Resolve the actual drive and valve design separately.

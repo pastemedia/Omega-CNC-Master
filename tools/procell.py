@@ -57,3 +57,34 @@ with sync_playwright() as w:
  expect(p.locator('#pcRows')).to_contain_text('Match')
  assert not errors
  print('Station builder, fixture comparison and handoff passed')
+ for machine,field,action in [('PAP-001','stack','Knife down'),('BND-001','panels','Fold panels'),('BND-013','pages','Nip cover'),('CNC-002','rpm','Route profile'),('LAS-001','kerf','Trace outline'),('PKG-001','tab','Cut blank')]:
+  click('Revise as new')
+  p.select_option('#cwfamily',machine)
+  target=p.locator('#cw'+field)
+  saved=target.input_value()
+  target.fill('-1')
+  expect(p.locator('#pcCreate')).to_be_disabled()
+  target.fill(saved)
+  p.fill('#cwunit','FIXTURE-111')
+  p.click('#pcCreate')
+  expect(p.locator('#pcStages')).to_contain_text(action)
+  expect(p.locator('dialog')).to_contain_text('7/7 scenarios')
+  assert p.evaluate('job.proCell.records.length+job.proCell.captures.length')==0
+  p.select_option('#pcCase','6')
+  expect(p.locator('#pcStatus')).to_contain_text('Interlock')
+  if os.getenv('PF_SCREEN'):p.locator('dialog').screenshot(path=os.environ['PF_SCREEN']+machine+'.png')
+  with p.expect_download(timeout=60000) as archive:p.click('#pcExport')
+  with zipfile.ZipFile(archive.value.path()) as z:
+   data=json.loads(z.read('Machine.ocnc'))['project']
+   assert data['id']==machine
+   assert action in z.read('Station/Cycle.csv').decode()
+   assert z.read('Station/Geometry.csv') and z.read('Station/Study.svg')
+   assert p.evaluate('data=>pc11Run(validate(data)).ok',data)
+   with tempfile.TemporaryDirectory() as folder:
+    source=z.extract('Station/StationReplay.c',folder)
+    exe=str(pathlib.Path(folder)/'replay')
+    subprocess.run(['cc','-std=c99','-Wall','-Werror',source,'-o',exe],check=True)
+    subprocess.run([exe],check=True)
+  click('Station review')
+  print(machine,'design, scenarios, replay and handoff passed')
+ assert not errors
