@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3185,6 +3185,31 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  p.boardStudio.locks.push({signal:"X_STEP",pin:design(p).map.X_STEP})
  assert.throws(()=>uxSwap(p,"X_STEP","D35"),/locks/)
  assert.throws(()=>uwClean({...uwDefault(),mode:'invalid'}))
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const v={...wizardSeed('CNC-002'),board},p=setupMachineProject(v).p,c=cwSeed(p)
+  const r=cwCreate(v,c,cyFrom(p)),files=cwFiles(r)
+  assert.equal(r.p.preparation.build,r.recipeData.key)
+  assert.equal(r.p.fresh.start.peak,null)
+  assert.equal(r.p.fresh.start.isolated,0)
+  assert.equal(r.p.firstMotion.key,fmKey(r.p))
+  assert.deepEqual(r.p.sequenceCore,r.p.cycleStudio.program)
+  assert.deepEqual(r.p.rehearsal,r.chip.start.plan)
+  assert.equal(ebRecipe(validate(JSON.parse(files['Machine.ocnc']).project),r.p.embedded).key,r.recipeData.key)
+  for(const file of ['Fresh/Startup review.csv','Automation/Replay/controller.c','First motion/Calibration.csv','Wiring/X.svg','Workspace/Integration.csv'])assert.ok(files[file],file)
+  assert.throws(()=>cwCheck(p,{...c,identity:'wrong'}),/signature/)
+  for(const key of ['reference','clock','expected','voltage'])assert.throws(()=>cwCheck(p,{...c,plan:{...c.plan,[key]:'0'}}))
+ }
+ const v=wizardSeed('PKG-036'),p=setupMachineProject(v).p,c=cwSeed(p)
+ assert.throws(()=>cwCheck(p,{...c,plan:{...c.plan,probe:probeChoices[1]}}))
+ for(let i=0;i<cyTemplates.length;i++){
+  const cycle=cySeed(p,i)
+  const r=cwCreate(v,c,cycle)
+  assert.ok(r.run.checks.every(x=>x.pass))
+  cycle.actions[0].delta[0]=100000
+  assert.throws(()=>cwCreate(v,c,cycle),/feed|travel/)
+ }
 }
 console.log('OK')
 `)

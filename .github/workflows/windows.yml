@@ -84,6 +84,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/mcustudio.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/diagnostics.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/setupwizard.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/controllerwizard.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/automation.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/hmi.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/modbus.py
@@ -214,7 +215,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 10.0.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 10.1.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -228,9 +229,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v10.0.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 10.0.0 — Offline planning" \
-            --notes "Unified engineering workspace with guided reviews, pin mapping, digital twin replay, version comparisons and integrated handoff reports. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v10.0.0 --dir check
+          gh release create v10.1.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 10.1.0 — Offline planning" \
+            --notes "Program a virtual machine cycle and prepare a fresh controller study with target checks, fault previews, C replay tests and first-motion worksheets. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v10.1.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

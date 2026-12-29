@@ -1392,3 +1392,11 @@ dialog:has(#cyHome){width:min(1310px,97%);max-height:96vh}
 #uxDesk [data-state=Outdated],#uxDesk [data-state=Review]{border-top-color:#c25434}
 #uxScene,#uxSeek,#uxDiagram svg{width:100%;height:auto;margin-top:10px}
 @media(max-width:850px){.uxSplit,.uxSummary{grid-template-columns:1fr}}
+
+#swSteps.cwSteps{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.cwGrid{display:grid;grid-template-columns:minmax(170px,1fr) 2fr;gap:20px}
+#cwStages{display:grid;gap:5px;margin-bottom:12px;max-height:320px;overflow:auto}
+#cwStages button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+#cwStages [aria-pressed=true]{background:#135565;color:white}
+.cwGrid .swFields{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+@media(max-width:700px){.cwGrid{grid-template-columns:1fr}}

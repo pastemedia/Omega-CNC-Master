@@ -105,11 +105,13 @@ function setupMachineFiles(result){
    'The expansion schedule is conceptual. No bus or physical tool control is implemented.',...checks].join('\n'),
   ...Object.fromEntries(Object.entries(ebFiles(p,p.embedded)).map(([name,data])=>['Firmware/'+name,data]))}
 }
-function setupWizard(seed,unified=false){
+function setupWizard(seed,unified=false,advanced=false){
+ let target,cycle
+ const last=advanced?5:4
  let draft=seed?wizardClean(seed):wizardSeed('CNC-002'),step=0
- const titles=['Machine','Controller','Motors','Firmware','Review']
+ const titles=advanced?['Machine','Controller','Motors','Chip setup','Program','Review']:['Machine','Controller','Motors','Firmware','Review']
  const el=k=>$('#sw'+k)
- show('Machine setup wizard','<section id="swHome"></section>')
+ show(advanced?'Program a new controller':'Machine setup wizard','<section id="swHome"></section>')
  function field(k,label,values){
   const value=draft[k],type=typeof value==='number'?'number':'text'
   const opts=values?.map(entry=>{
@@ -123,9 +125,9 @@ function setupWizard(seed,unified=false){
  }
  function draw(){
   const t=byID(draft.id)
-  el('Home').innerHTML='<div id="swSteps">'+titles.map((name,i)=>'<span class="'+(step===i?'current':'')+'">'+(i+1)+' · '+name+'</span>').join('')+'</div>'+
+  el('Home').innerHTML='<div id="swSteps" class="'+(advanced?'cwSteps':'')+'">'+titles.map((name,i)=>'<span class="'+(step===i?'current':'')+'">'+(i+1)+' · '+name+'</span>').join('')+'</div>'+
    '<div id="swPage"></div><p id="swError" role="alert"></p><div class="spread"><button id="swPrev" '+(!step?'disabled':'')+'>Back</button><div class="row">'+
-   (step===4?'<button id="swMotion">Create and test motion</button><button id="swZip">Download setup ZIP</button>':'')+'<button id="swNext" class="primary">'+(step===4?'Create project':'Continue →')+'</button></div></div>'
+   (step===last?'<button id="swMotion">Create and test motion</button><button id="swZip">Download setup ZIP</button>':'')+'<button id="swNext" class="primary">'+(step===last?'Create project':'Continue →')+'</button></div></div>'
   const page=el('Page')
   let result
   if(step===0){
@@ -169,6 +171,14 @@ function setupWizard(seed,unified=false){
     draw()
    }
    rates()
+  }else if(advanced&&step===3){
+   const {p}=setupMachineProject(draft)
+   target??={...cwSeed(p),id:p.id,axes:p.axes}
+   cwTarget(page,p,target)
+  }else if(advanced&&step===4){
+   const {p}=setupMachineProject(draft)
+   cycle??=cyFrom(p)
+   cwProgram(page,p,cycle)
   }else if(step===3){
    page.innerHTML='<p>These virtual requests run in a simulation. Set timing in multiples of 10 ms. Timeout covers the wait for a stable input.</p><div class="asScroll"><table id="swFirmware"><thead><tr><th>Stage</th><th>Input</th><th>Request</th><th>Hold ms</th><th>Timeout ms</th></tr></thead><tbody>'+
     recipe(t.id).map((name,i)=>'<tr><th>'+esc(name)+'</th><td>I'+i+'</td><td>Q'+i+'</td>'+['hold','timeout'].map(k=>'<td><input type="number" step="10" data-stage="'+i+'" data-key="'+k+'" aria-label="'+esc(name)+' '+k+'" value="'+draft.timing[i][k]+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div><div id="swTest" class="swInfo"></div>'
@@ -186,27 +196,40 @@ function setupWizard(seed,unified=false){
    }
    simulate()
   }else{
-   result=setupMachineProject(draft)
+   result=advanced?cwCreate(draft,target,cycle):setupMachineProject(draft)
    const {p,review,rack,checks,recipeData}=result
    page.innerHTML='<div class="swInfo"><b>'+esc(p.machineModel)+' · '+esc(p.board)+'</b><p>'+p.axes+' axes · '+p.driverType+' · '+draft.part+' · '+(p.controller==='Unspecified'?'OEM review required':p.controller+' simulation')+'</p><p>Firmware study '+recipeData.key+' · '+p.sequenceCore.steps.length+' stages · '+p.sequenceCore.period+' ms scans</p></div>'+
     '<div class="swFields"><div><h3>Base signal proposals</h3>'+assistTable(['Axis','STEP','DIR','LIMIT'],design(p).axes.map(a=>[a,...['STEP','DIR','LIMIT'].map(k=>review.map[a+'_'+k])]))+'<p>Shared enable · '+review.map.ENABLE+'</p></div>'+
     '<div><h3>Expansion · '+rack.rack.slots.length+' slots</h3>'+(rack.required.length?assistTable(['Function','Terminal'],rack.required.map(r=>[r.id,rack.rack.nets[r.id]])):'No additional channels requested.')+'</div></div>'+
     '<details><summary>'+checks.length+' engineering notes and pending checks</summary><ul>'+checks.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></details>'+
     '<p>'+setupScope+' The ZIP includes the project, motor and pin tables, simulated C firmware and a commissioning checklist.</p>'
+   if(advanced){
+    const {chip,run}=result
+    page.insertAdjacentHTML('afterbegin','<div class="swInfo"><b>'+esc(chip.part)+' · '+esc(chip.v.plan.form)+' · '+esc(chip.v.plan.probe)+'</b><p>'+esc(chip.v.start.unit||'Unit ID pending')+' · '+p.embedded.boot+' bytes reserved · '+run.checks.length+' virtual checks passed · '+run.frames.at(-1).time+' ms batch</p><p>Review the pending observations in Fresh chip. No hardware has been programmed.</p></div>')
+    el('Next').textContent='Create and review setup'
+   }
    el("Motion").onclick=()=>{el("Next").click();if(!modal.open&&job?.id===p.id)safe(()=>fmStudio(job))}
-   el('Zip').onclick=()=>safe(()=>download(p.id+'-setup.zip',engineeringZip(setupMachineFiles(result)),'application/zip'))
+   el('Zip').onclick=()=>safe(()=>download(p.id+'-setup.zip',engineeringZip(advanced?cwFiles(result):setupMachineFiles(result)),'application/zip'))
   }
   el('Prev').onclick=()=>{if(step){step--;draw()}}
   el('Next').onclick=()=>{
    try{
     if(step===0&&(!draft.asset.trim()||!draft.revision.trim()))throw Error('Enter a machine name and board revision.')
+    if(advanced&&target&&(step===0&&draft.id!==target.id||step===1&&(draft.board!==target.board||draft.axes!==target.axes))){
+     if(!confirm('Change machine, board or axis count and reset the chip plan and program?'))return
+     target=cycle=undefined
+    }
     if(step===1){
      const test=wizardClean({...draft,timing:wizardSeed(t.id).timing,rows:draft.rows.map((r,i)=>wizardAxis(i))})
      setupMachineProject(test)
     }
     if(step===2)setupMachineProject({...draft,timing:wizardSeed(t.id).timing})
-    if(step===3)setupMachineProject(draft)
-    if(step<4){step++;draw();return}
+    if(step===3){
+     const {p}=setupMachineProject(draft)
+     if(advanced)cwCheck(p,target)
+    }
+    if(advanced&&step===4)cwCreate(draft,target,cycle)
+    if(step<last){step++;draw();return}
     if(dirty&&!confirm('Discard unsaved edits and open this new setup?'))return
     if(dirty)clearDraft()
     modal.close();edit(result.p.id,'',result.p);if(unified)job.workspace=uwDefault();markDirty();if(unified)uwOpen();else{tab=44;editor();scrollTo(0,0)}

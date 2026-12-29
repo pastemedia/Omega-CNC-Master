@@ -1,10 +1,21 @@
-# Omega CNC Studio | 10.0.0 · Offline planning
+# Omega CNC Studio | 10.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 10.1.0 · No-code programming and fresh controller setup
+
+Choose **Program controller** in the library or **New controller project** in the workspace. The latter copies the original machine brief into a new study. Existing project modifications and bench evidence stay with the original.
+
+1. Choose a machine, controller, tool, sensors and drivers. Check travel, step scaling, maximum rate and acceleration.
+2. In **Chip setup**, choose the target condition, programming interface and boot reserve. Check logic levels, reset and clock against the exact board documentation. Leave unknown unit IDs and observed identities blank.
+3. In **Program**, use the machine recipe or replace it with an industry example. Add, remove or reorder up to 16 stages. Configure virtual inputs, permits, requests, repeats, timers, branches, moves or cylinders. Choose a stage and preview a stop or missing input. The preview affects only that simulation.
+4. Review open findings. **Download setup ZIP** includes the project, simulated C, replay tests, pin diagrams, startup review, calibration sheets and cycle traces. **Create and review setup** opens the unified workspace. Save the project and use Automation in Advanced mode to edit its applied cycle.
+
+The seven controller profiles cover Uno R3, Nano Classic, Mega 2560, STM32F103C8, RP2040, Pico W and ESP32. Use assembled profiles for Pico W and ESP32. The virtual program runs on memory-backed signals. No flashing, device access or physical motion occurs in this wizard.
 
 ## New in 10.0.0 · Unified machine engineering workspace
 

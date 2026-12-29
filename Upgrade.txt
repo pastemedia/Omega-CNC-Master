@@ -1,6 +1,7 @@
-Omega CNC Studio 10.0.0
+Omega CNC Studio 10.1.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 10.1. Program controller creates a new project. Save existing work first. Keep the setup ZIP for startup and replay records.
 Back up before using 10.0. Recheck review notes for projects with automation or first-motion studies. Pin edits clear the current compiled image.
 Back up before using 9.9. Export the automation study before replacing a program. Older versions can discard action details. Applying a program invalidates the compiled build.
 Back up before using 9.8. Older versions can discard First motion worksheets. Keep a commissioning ZIP before reloading settings. Verify motor ratings and physical safety independently.
