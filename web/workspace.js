@@ -46,7 +46,7 @@ const uwFields=[
  'sequenceCore embedded fwParams buildHistory blockStudio fwScript ioStudy preparation',
  'sequence sensor repeat delay timeout rungs widgets plcTarget automation feedback hmi modbus cell line finish',
  'controllerLink connectionDesk deployment rehearsal engineering',
- 'grblSetup linuxSetup motionLab digitalTwin twinLab lineBench driveStudy guide rig homing',
+ 'grblSetup linuxSetup motionLab digitalTwin twinLab lineBench assembly driveStudy guide rig homing',
  'maintenanceBook serviceLog acceptance hubNotes maintenance'
 ].map(s=>typeof s==='string'?s.split(' '):s)
 function uwHashes(p){

@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2788,6 +2788,32 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   v.steps[2].input=0
   assert.match(lbRun(v,c).reason,/Collision/)
  }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  for(const types of Object.values(asmPresets)){
+   const parts=types.map(asmPart),r=asmReview(board,parts)
+   assert.ok(r.pass)
+   assert.equal(r.checks.length,parts.length*4+1)
+   assert.equal(r.baseline.completed,parts.length)
+   assert.equal(r.baseline.frames.at(-1).output,0)
+   assert.equal(asmFiles({board},parts)['Sequence.c'],scSource(r.v))
+  }
+ }
+ const p=setupMachineProject(wizardSeed('PKG-036')).p
+ const parts=Object.keys(asmCatalog).slice(0,8).map(asmPart)
+ assert.deepEqual(validate({...p,assembly:parts}).assembly,parts)
+ assert.equal(asmReview(p.board,parts).checks.length,33)
+ assert.throws(()=>asmClean([...parts,parts[0]]))
+ assert.throws(()=>asmClean([{...parts[0],type:'constructor'}]))
+ assert.throws(()=>asmClean([{...parts[0],speed:0}]))
+ assert.throws(()=>asmClean([{...parts[0],input:1},parts[1]]))
+ assert.throws(()=>asmClean([{...parts[0],out:1},parts[1]]))
+ const tight=[{...parts[0],travel:99,limit:99}]
+ assert.equal(asmReview(p.board,tight).baseline.result,'Overtravel')
+ assert.ok(!asmFiles(p,tight)['Sequence.c'])
+ const custom=[{...parts[0],name:"A < B & C"}]
+ assert.ok(asmFiles(p,custom)["Virtual wiring.svg"].includes("A &lt; B &amp; C"))
 }
 console.log('OK')
 `)

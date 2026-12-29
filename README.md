@@ -1,12 +1,23 @@
-# Omega CNC Studio | 8.8.0 · Offline planning
+# Omega CNC Studio | 8.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.8.0 · Advanced Virtual CNC Machine Commissioning and Digital Twin Studio
+## New in 8.9.0 · Advanced CNC Machine Component Library and Modular Machine Builder
+
+Open **Build manager → Modular builder** with a supported firmware profile. Load a carton, print, sign or folding preset. Pick from ten modules, from sheet feeders and conveyors to print carriages, rollers and stacker lifts. Click to append or drag onto a station to insert before it. Drag existing stations to reorder them or use the arrows.
+
+1. Select a station. Choose its ready sensor, actuator, travel, speed and travel limit. Changing an actuator also selects its logical interface. New modules take free I/Q channels. **Auto map** renumbers both banks in station order.
+2. Run the normal sequence or select a fault for one station. Step or scrub through scans. Each stroke rounds up to a whole scan. A 99 mm stroke at 500 mm/s takes 20 scans of 10 ms and reaches 100 mm. A 99 mm limit blocks staging.
+3. **Apply assembly** stores the design in the current project. **Stage sequence** replaces the build draft and clears the draft ELF. Select **Apply build** to retain the generated sequence, then save the project. Later edits to the assembly require staging again.
+4. **Export package** includes a logical signal diagram, component quantities, I/O list, assembly JSON, selected trace and automatic checks. Passing designs also include C source, a desktop verifier and test vectors. See Readme.txt in the package for replay instructions.
+
+The model represents independent constant-speed strokes and one workpiece. It assumes each ready signal stays high during the stroke. It omits retraction, physical addresses, component sizing and safety circuits. The C sequence has no displacement feedback. A simulated jam or overtravel is detected by the model only.
+
+## 8.8.0 · Advanced Virtual CNC Machine Commissioning and Digital Twin Studio
 
 Open **Build manager → Virtual commissioning** on a supported firmware target. Play the sheet line example, step through scans or scrub to a stage. The same sequence engine used by Visual logic reads modeled sensors before each scan. A feed request moves the sheet, the press descends and springs back, then the conveyor ejects the sheet. Each completed cycle loads a new sheet.
 
