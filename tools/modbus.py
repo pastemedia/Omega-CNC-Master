@@ -65,6 +65,7 @@ with sync_playwright() as w:
  assert p.input_value('#mdbMode')=='TCP'
  with p.expect_file_chooser() as picker:p.click('#mdbImport')
  picker.value.set_files(dict(name='Map.json',mimeType='application/json',buffer=data))
- p.wait_for_function("document.getElementById('mdbMode').value==='RTU'")
+ p.get_by_text('Imported draft. Apply the map before saving.',exact=True).wait_for()
+ assert p.input_value('#mdbMode')=='RTU'
  assert not errors,errors
  print('Modbus studio passed')
