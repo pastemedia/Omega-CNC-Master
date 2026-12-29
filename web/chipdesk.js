@@ -61,7 +61,7 @@ function cdReview(p,raw,records){
  }
  const r=fdrReview(p,v,files)
  if(!d.avr)extra.push('Raw windows carry no device identity or timestamp. Confirm independent reads, order and unit externally.')
- return {v,d,files,report,info,trail,extra,checks:[...r.checks,...rows],issues:[...new Set([...issues,...r.issues])],source:recipe.key}
+ return {v,d,files,report,info,trail,extra,expected:r.expected,checks:[...r.checks,...rows],issues:[...new Set([...issues,...r.issues])],source:recipe.key}
 }
 function cdFiles(p,v,records){
  const r=cdReview(p,v,records),bundle=fdrFiles(p,v,r.files)
@@ -89,7 +89,7 @@ async function cdRead(p,v,key,file){
  if(!length||file.size!==length)throw Error('Expected exactly '+length+' bytes.')
  return new Uint8Array(await file.arrayBuffer())
 }
-function cdStudio(p,apply){
+function cdStudio(p,apply,recovery=false){
  let v=cdPlan(p),records={},epoch=0
  const d=fdrProfile(p.board),el=k=>document.getElementById('cd'+k)
  const options=items=>items.map(([id,text])=>'<option value="'+id+'">'+esc(text)+'</option>').join('')
@@ -97,9 +97,9 @@ function cdStudio(p,apply){
  const slots=['before','again','app','loader','after','restored']
  const format=k=>k==='app'?(d.avr?'HEX / BIN':imageTargets[p.board]?.[0]==='UF2'?'UF2 / BIN':'BIN'):k==='loader'?'BIN':d.avr?'AVR JSON':'BIN'
  show('Fresh chip wizard',`<section id="cdHome"><div class="spread"><strong>${esc(p.board)} · ${d.scope}</strong>
- <div class="row"><button id="cdApply">Apply plan and build</button><button id="cdZip" class="primary">Review ZIP</button></div></div>
+ <div class="row"><button id="rcToggle">Recovery studio</button><button id="rcZip" class="primary" hidden>Recovery report ZIP</button><button id="cdApply">Apply plan and build</button><button id="cdZip" class="primary">Review ZIP</button></div></div>
  <p>${bldScope} Changing the plan clears selected files. Save the project after applying. Export the review before closing.</p>
- <div class="cdColumns"><div>
+ <div id="rcHome" hidden></div><div id="cdMain" class="cdColumns"><div>
  <h3>1 · Identify the target</h3><div class="bxFields">
  ${field('mode','Condition',[['Fresh','Fresh chip'],['Update','Existing board']])}
  ${field('probe','Programmer',d.paths.map(n=>[n,probeChoices[n]]))}
@@ -117,8 +117,10 @@ function cdStudio(p,apply){
  <div id="cdStatus" role="status"></div><div id="cdChecks"></div></div></div></section>`)
  const keys=['mode','probe','unit','identity','volts','clock','reserve']
  if(d.avr)keys.push('expectedFuses')
+ const updateRecovery=rcPanel(p,()=>({v,records}))
  const notice=text=>{el('Notice').textContent=text}
  function draw(){
+  updateRecovery()
   const layout=fdrLayout(v)
   el('Path').textContent=cdPaths[v.probe]
   el('Rowloader').hidden=!(v.mode==='Fresh'&&v.reserve)
@@ -181,4 +183,5 @@ function cdStudio(p,apply){
   apply(validate({...p,embedded,rehearsal:fdrClean(v)}));modal.close()
  })
  draw()
+ if(recovery)el('Home').querySelector('#rcToggle').click()
 }

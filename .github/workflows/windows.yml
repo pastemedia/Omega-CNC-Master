@@ -211,7 +211,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.6.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 9.7.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -225,9 +225,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v9.6.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 9.6.0 — Offline planning" \
-            --notes "Hardware monitor adds automatic USB discovery, programmer troubleshooting, external CSV instrument monitoring and paired read-only USBasp inspections. ISP resets the chip. Disconnect machinery before inspection. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v9.6.0 --dir check
+          gh release create v9.7.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 9.7.0 — Offline planning" \
+            --notes "Recovery studio compares firmware versions and loader references, prepares private backup pairs, simulates interruptions and exports replacement controller studies. Offline only. Protect unencrypted backups. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v9.7.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

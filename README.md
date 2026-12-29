@@ -1,12 +1,23 @@
-# Omega CNC Studio | 9.6.0 · Offline planning
+# Omega CNC Studio | 9.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.6.0 · Hardware monitor
+## New in 9.7.0 · Recovery studio
+
+Open **Build manager** and save a version with a measured ELF. Select **Recovery studio → Target and files**. Identify the original unit, load two independent baselines and a separate application image, then add the deployment and recovery readbacks as they become available. A fresh AVR with reserved space also needs a complete boot image.
+
+* Select **Recovery studio** to compare the build history with the current source, board and measured image. Compare the full reserved loader window with a trusted BIN reference.
+* Use **Save private backup pair** to package matching originals with a SHA-256 manifest. This ZIP is unencrypted. Protect it separately. The **Recovery report ZIP** contains checks, selected differences and simulation results without the full dumps.
+* Move the power-loss slider to interrupt a simulated write. Move the recovery slider to restore pages from the second baseline and see differences against the first.
+* Choose a replacement controller and a new unit ID to export a separate project and pin comparison. Review every connection and rebuild before repeating commissioning. Other machine settings come from a template.
+
+No firmware installation, erase or device recovery occurs. The simulated sequence cannot operate machinery.
+
+## 9.6.0 · Hardware monitor
 
 Open **Build manager → Hardware monitor** on Windows. Enter a unit ID and choose the programmer. The monitor scans USB every three seconds while open. It lists recognized adapters and Windows driver issues. An adapter ID alone cannot identify the connected chip.
 

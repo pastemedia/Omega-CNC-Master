@@ -90,7 +90,11 @@ with sync_playwright() as w:
  print('Multi-controller builds and checkpoint rollback passed')
  p.evaluate("()=>edit(saved[0].p.id,'',saved[0].p)")
  click('Build manager')
- p.click('#bldChip')
+ p.fill('#bldName','bench-97')
+ p.click('#bldKeep')
+ p.click('#bldRecovery')
+ assert p.is_visible('#rcHome')
+ p.click('#rcToggle')
  p.fill('#cdunit','DEMO-95')
  p.fill('#cdidentity','1E9801')
  p.fill('#cdvolts','5')
@@ -137,6 +141,52 @@ with sync_playwright() as w:
   assert z.read('Captures.csv').count(b'2025-01-01')==4
   assert not any(enc(b'B'*512).rstrip('=').encode() in z.read(n) for n in z.namelist())
  if os.environ.get('CHIP_ZIP'):review.value.save_as(os.environ['CHIP_ZIP'])
+ p.click('#rcToggle')
+ assert p.is_enabled('#rcBackup')
+ assert p.input_value('#rcVersion')=='bench-97'
+ def reference(value):
+  p.set_input_files('#rcReference',dict(name='reference.bin',mimeType='application/octet-stream',buffer=value*8192))
+ reference(b'X')
+ p.locator('#rcEvidence').filter(has_text='Loader differs').wait_for()
+ reference(b'B')
+ p.locator('#rcLoader').filter(has_text='Reference matched').wait_for()
+ assert 'evidence matched' in p.inner_text('#rcStatus')
+ p.fill('#rcCut',str(len(application)))
+ assert 'Boot' in p.inner_text('#rcAt')
+ p.fill('#rcRestore','1')
+ p.select_option('#rcBoard','STM32')
+ p.fill('#rcUnit','DEMO-95')
+ assert p.is_disabled('#rcExport')
+ p.fill('#rcUnit','REPLACEMENT-97')
+ assert p.is_enabled('#rcExport')
+ if os.environ.get('RECOVERY_SCREEN'):
+  p.set_viewport_size({'width':1430,'height':1340})
+  p.locator('dialog').screenshot(path=os.environ['RECOVERY_SCREEN'])
+ with p.expect_download() as pair:p.click('#rcBackup')
+ with zipfile.ZipFile(pair.value.path()) as z:
+  for line in z.read('SHA256SUMS.txt').decode().splitlines():
+   digest,name=line.split()
+   assert hashlib.sha256(z.read(name)).hexdigest()==digest
+   assert json.loads(z.read(name))['unit']=='DEMO-95'
+ with p.expect_download() as report:p.click('#rcZip')
+ with zipfile.ZipFile(report.value.path()) as z:
+  r=json.loads(z.read('Recovery.json'))
+  assert r['simulation']['remaining']['bytes']>0 and r['simulation']['region']=='Boot'
+  assert not r['issues'] and r['version']=='bench-97'
+  assert not any(b'/'*128 in z.read(n) for n in z.namelist())
+ if os.environ.get('RECOVERY_REPORT'):report.value.save_as(os.environ['RECOVERY_REPORT'])
+ with p.expect_download() as draft:p.click('#rcExport')
+ with zipfile.ZipFile(draft.value.path()) as z:
+  target=json.loads(z.read('Replacement.ocnc'))['project']
+  assert target['board']=='STM32' and target['rehearsal']['unit']=='REPLACEMENT-97'
+  assert not target['embedded'].get('elf') and not target.get('buildHistory')
+  assert p.evaluate("q=>validate(q).board",target)=='STM32'
+ p.click('#rcToggle')
+ readback('again',1,True)
+ p.locator('#cdChecks').filter(has_text='EEPROM changed').wait_for()
+ p.click('#rcToggle')
+ assert p.is_disabled('#rcBackup')
+ p.click('#rcToggle')
  p.select_option('#cdreserve','4096')
  assert 'Hold' in p.inner_text('#cdStatus')
  p.click('#cdApply')

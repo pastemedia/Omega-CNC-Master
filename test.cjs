@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3046,6 +3046,46 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(!hwCompatible('Mega 2560',1,'2341:0043'))
  assert(!hwCompatible('RP2040',7,'1366:0101'))
  assert.equal(hwFiles(p,s)['Readings.csv'],line)
+}
+{
+ const base=setupMachineProject(wizardSeed('PKG-036')).p
+ const p=bxDraft(base,base.board)
+ const {v,files}=fdrExample(p,0)
+ const d=fdrLayout(v),r={files,d,expected:files.after}
+ const length=files.app.length+files.loader.length,pages=d.capacity/d.page
+ assert.equal(rcBoot({...r,v},files.loader).problem,'')
+ assert.equal(rcBoot({...r,v:{...v,mode:'Update'},files:{before:files.after}},files.loader).problem,'')
+ assert(rcBoot({...r,v},new Uint8Array(v.reserve)).problem)
+ assert(rcBoot({...r,v},new Uint8Array(20)).problem)
+ assert.equal(rcInterrupt(r,0,0).interrupted.first,'0x00')
+ assert.equal(rcInterrupt(r,files.app.length,0).address,mcuHex(d.boot))
+ assert.equal(rcInterrupt(r,length,0).interrupted.bytes,0)
+ assert.equal(rcInterrupt(r,length,1).remaining.first,mcuHex(d.page))
+ assert.equal(rcInterrupt(r,length,pages).remaining.bytes,0)
+ assert.throws(()=>rcInterrupt(r,length+1,0))
+ assert.throws(()=>rcInterrupt(r,0,-1))
+ files.again[99]^=1
+ assert.equal(rcInterrupt(r,length,pages).remaining.first,mcuHex(99))
+ files.again[99]^=1
+ const records={app:files.app,loader:files.loader}
+ for(const [i,k] of cdCaptures.entries())records[k]={record:{board:p.board,unit:v.unit,time:'2025-01-01T00:00:0'+i+'.000Z',signature:d.part,config:[255,217,255,255]},flash:files[k],eeprom:new Uint8Array(4096).fill(255)}
+ assert.deepEqual(rcStudy(p,v,records).backup,[])
+ records.again.eeprom[0]=0
+ assert(rcStudy(p,v,records).backup.length)
+ records.again.eeprom[0]=255
+ records.again.record.config[3]=records.before.record.config[3]=254
+ assert(rcStudy(p,v,records).backup.length)
+ assert.throws(()=>rcReplace(p,v,p.board,v.unit))
+ const original=JSON.stringify(p)
+ for(const board of mvBoards){
+  const {q,pins}=rcReplace(p,v,board,'NEW-97')
+  assert.equal(q.rehearsal.unit,'NEW-97')
+  assert.equal(q.board,board)
+  assert.equal(pins.length,signals(p).length)
+  assert.deepEqual(q.sequenceCore.steps,p.sequenceCore.steps)
+  assert(!q.embedded.elf&&!q.benchDesk&&!q.buildHistory)
+ }
+ assert.equal(JSON.stringify(p),original)
 }
 console.log('OK')
 `)

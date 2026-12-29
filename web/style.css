@@ -1329,3 +1329,11 @@ dialog:has(#hwHome){width:min(1250px,97%);max-height:96vh}
 #hwHome [hidden]{display:none!important}
 #hwHome summary{cursor:pointer;font-weight:600;margin:12px 0}
 @media(max-width:930px){.hwGrid{grid-template-columns:1fr}}
+#cdHome [hidden]{display:none!important}
+#rcHome input[type=range]{width:100%;accent-color:#08776c;cursor:pointer;padding:0}
+#rcHome label{margin-bottom:12px}
+#rcHome summary{cursor:pointer;font-weight:600;margin:12px 0}
+#rcHome tr:nth-child(odd){background:#edf5f6}
+#rcStatus,#rcVersionInfo{padding:12px;border-radius:8px;background:#163e50;color:#dcfff6}
+#rcEvidence p,#rcMessage{color:#934317;margin:6px 0}
+#rcOutcome{font-weight:600;background:#fff1db;color:#713a0d;padding:10px;border-radius:7px}
