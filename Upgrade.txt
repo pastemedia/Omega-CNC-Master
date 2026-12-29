@@ -1,6 +1,7 @@
-Omega CNC Studio 7.1.0
+Omega CNC Studio 7.2.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 7.2 or later to retain firmware parameter drafts and revisions. Export the archive before replacing saved history.
 Use 7.1 or later for controller diagnostic profiles and parameter history. Export the archive before replacing or removing snapshots.
 Use 7.0 or later to retain commissioning phase notes. Export shared tests before saving or leaving the suite.
 Use 6.9 or later to retain motion drive studies. Export the study before reloading project axes.

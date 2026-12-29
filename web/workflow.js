@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Firmware parameters','Select GRBL, FluidNC or Marlin. Review the motor, gearing, feed limits, homing and switch settings for each axis. Use Save revision before changing a draft. Compare with a saved revision or a compatible diagnostics snapshot. Export the ZIP and review the generated fragments. Apply the draft and save the project to retain changes. The editor never sends settings to a controller.'],
  ['Controller diagnostics','Open a single device log or load a training example. Name the reported settings and choose Keep snapshot. Compare a later log or inspect another saved snapshot. Save the project and export a report. USB identifiers are hints. Opening a port may reset a board. Listen only on isolated fixtures with machinery disconnected.'],
  ['Commissioning suite','Review each phase and open a task to correct its settings. Add missing studies to prepare a virtual test. For the feeder demo, switch I0 and I1 on, step 500 ms, open X2.1 and step again. Compare field response with the PLC, panel and bus. Export the machine ZIP before saving. Record notes separately. No physical operation is authorized.'],
  ['Motion drives','Select an axis and set its motor, transmission, load and feed limits. Use decoded counts per motor revolution for encoder feedback. Scrub the move or freeze an encoder to inspect following error. Compare lower feeds, then export the study ZIP. Apply and save to keep the study. The simulation does not write to a drive.'],
@@ -494,13 +495,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 7.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 7.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 7.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 7.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

@@ -1,12 +1,28 @@
-# Omega CNC Studio | 7.1.0 · Offline planning
+# Omega CNC Studio | 7.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.1.0 · Advanced CNC Controller Communication and Hardware Diagnostics Studio
+## New in 7.2.0 · Advanced CNC Firmware Configuration and Controller Parameter Management Studio
+
+Open **Firmware parameters** in a project. This editor prepares offline configuration drafts. It never writes settings to a controller.
+
+1. Select GRBL 1.1 XYZ, FluidNC for 2–5 linear axes, or Marlin XYZ. **Reload project axes** starts from a compatible axis worksheet, wizard settings or examples. **Use motion drives** imports a matching drive study. Both reset the homing defaults. Check every value.
+2. Choose a stepper or pulse servo on each axis. Enter full steps and microsteps or command pulses per motor revolution. Set gearing, travel per output revolution, rates, acceleration, travel and directions. For a belt drive, use pulley teeth multiplied by pitch. Review the calculated pulses/mm and frequency.
+3. Set the home direction, homing speeds, pull-off, limit input polarity and requested protections. Correct errors before generating settings. Review warnings against your machine and drive documentation. Changes here leave existing controller worksheets untouched.
+4. **Save revision** stores a named copy and applies the draft to the project. Keep up to 12 revisions. Compare with project defaults, another revision, or compatible GRBL and Marlin snapshots from Controller diagnostics. Confirm units and firmware version. **Load revision** changes only the editor draft. Choose **Apply draft** and save the project to retain it.
+5. **Export ZIP** includes Parameters.json, Motion.csv, Comparison.csv for the selected reference, Review.txt and generated files when validation allows. **Import archive** accepts the extracted Parameters.json. Review and apply the imported draft and history. The commissioning package also includes the applied parameter study.
+
+| Template | Generated files | Scope |
+|---|---|---|
+| GRBL | GRBL-settings.txt | Decimal XYZ settings and direction masks for review |
+| FluidNC | FluidNC-axes.yaml | Axes fragment for integration into a verified board definition |
+| Marlin | Marlin-motion.txt and Marlin-Configuration.h.txt | Motion parameters in firmware units and selected configuration macros |
+
+## 7.1.0 · Advanced CNC Controller Communication and Hardware Diagnostics Studio
 
 Open **Controller diagnostics** in a project. Start with **GRBL example** or **Marlin example**. All parsing, comparisons and reports work offline.
 

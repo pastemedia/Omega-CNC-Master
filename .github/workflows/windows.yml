@@ -30,7 +30,7 @@ jobs:
           node tools/board.cjs dist
           g++ -Idist tools/virtual-test.cpp -o dist/test-controller
           dist/test-controller
-      - run: python -m pip install playwright==1.55.0
+      - run: python -m pip install playwright==1.55.0 PyYAML==6.0.2
       - name: Exercise CAD, transfers, storage and layer validation
         run: |
           sudo apt-get update -qq
@@ -79,6 +79,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/drivetune.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/commissionhub.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/connectiondesk.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/fwparams.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fresh.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
@@ -176,7 +177,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.1.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.2.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -190,9 +191,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v7.1.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 7.1.0 — Offline planning" \
-            --notes "Controller diagnostics adds USB and COM correlation, receive profiles, firmware banner analysis, numeric parameter history, change reports and commissioning archives. No controller writes. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v7.1.0 --dir check
+          gh release create v7.2.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 7.2.0 — Offline planning" \
+            --notes "Firmware parameters adds GRBL, FluidNC and Marlin configuration drafts, drive and homing checks, snapshot comparisons, version history and commissioning exports. Offline review only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v7.2.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

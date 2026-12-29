@@ -43,6 +43,10 @@ function hubReview(project){
   if(v&&v.board!==p.board)issue(2,tab,name,v.board+' differs from '+p.board+'.')
  }
  if(p.fwScript&&!p.fwScript.targets.includes(p.board))issue(2,28,'Firmware simulation','The board is absent from the target list.')
+ if(p.fwParams){
+  const review=fwpReview(p,p.fwParams.current)
+  for(const message of review.issues)issue(2,55,'Firmware parameters',message)
+ }
  if(p.driveStudy){
   const run=dvtRun(p,p.driveStudy),setup=p[axisMode(p)]
   for(const msg of run.issues)issue(4,52,'Motion drives',msg)
@@ -180,7 +184,7 @@ function startCommissionHub(){
   el('Asset').innerHTML='<div><small>'+esc(job.id)+' · '+esc(job.revision||'Draft')+'</small><h2>'+esc(job.machineModel||job.name)+'</h2></div><div>'+esc(job.board)+'<small>'+esc(job.controller)+' · '+job.axes+' axes</small></div><div>'+open+' open items<small>'+r.checks.length+' configuration findings</small></div>'
   el('Findings').replaceChildren(...r.checks.map(c=>button(c.name+' · '+c.detail,()=>go(c.tab))))
   if(!r.checks.length)el('Findings').textContent='No conflicts detected by the listed checks. Review the phase tasks separately.'
-  const studies=[['Board',32,job.boardStudio],['Sequence',34,job.sequenceCore],['Firmware',35,job.embedded],['Machine I/O',51,job.fieldIO],['Drives',52,job.driveStudy],['HMI',49,job.hmi],['Modbus',50,job.modbus],['Automation',48,job.automation],['Diagnostics',54,job.connectionDesk]]
+  const studies=[['Board',32,job.boardStudio],['Sequence',34,job.sequenceCore],['Firmware',35,job.embedded],['Machine I/O',51,job.fieldIO],['Drives',52,job.driveStudy],['HMI',49,job.hmi],['Modbus',50,job.modbus],['Automation',48,job.automation],['Diagnostics',54,job.connectionDesk],['Parameters',55,job.fwParams]]
   el('Studies').replaceChildren(...studies.map(([name,n,v])=>button(name+' · '+(v?'Applied':'Open'),()=>go(n))))
   const tests=[]
   if(job.sequenceCore){

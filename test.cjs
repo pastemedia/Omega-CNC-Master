@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2278,6 +2278,37 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  const hints={COM2:'VID 1A86 · PID 7523'},d={id:'1A86:7523',problem:28}
  assert.ok(cdxPorts(['COM2'],hints,[d])[0][3].includes('Driver missing'))
  assert.ok(cdxPorts(['COM2'],hints,[d,d])[0][3].includes('Multiple'))
+}
+{
+ const p=setupMachineProject(wizardSeed('CNC-002')).p,v=fwpConfig(fwpSeed(p)),a={next:1,current:v,history:[]}
+ assert.deepEqual(validate({...p,fwParams:a}).fwParams,a)
+ assert.deepEqual(fwpReview(p,v).issues,[])
+ assert.equal(fwpValues(v).$100,200)
+ assert.equal(fwpValues(v).$23,7)
+ assert.equal(fwpValues({...v,family:'Marlin'})['M203.X'],40)
+ const marlin={...v,family:'Marlin'}
+ assert.equal(cdxParse(p,'Marlin 2.1.2'+String.fromCharCode(10)+fwpGenerate(marlin)['Marlin-motion.txt']).values['M92.Z'],320)
+ assert.ok(fwpCompare(marlin,{family:'Marlin',values:{'M203.X':30}}).some(r=>r[3]==='Changed'))
+ assert.throws(()=>fwpCompare(marlin,{family:'GRBL',values:{}}))
+ assert.ok(fwpGenerate({...v,family:'FluidNC'})['FluidNC-axes.yaml'].includes('steps_per_mm: 320'))
+ for(const patch of [{micro:1.1},{motor:'Pulse servo'},{lead:0},{steps:1e12},{rate:NaN}]){
+  const bad=structuredClone(v)
+  Object.assign(bad.rows[0],patch)
+  assert.throws(()=>fwpConfig(bad))
+ }
+ for(const patch of [{home:false},{seek:9999},{pull:200},{feed:1000}]){
+  const bad={...v,...patch}
+  assert.ok(fwpReview(p,bad).errors.length)
+  assert.ok(!fwpFiles(p,{...a,current:bad})['GRBL-settings.txt'])
+ }
+ const changed=structuredClone(v)
+ changed.rows[1].reverse=true
+ changed.rows[0].steps=4000
+ assert.equal(fwpValues(changed).$3,2)
+ assert.ok(fwpReview(p,changed).errors.some(e=>e.includes('30 kHz')))
+ assert.ok(platformReview({...p,fwParams:a}).phases[2].tasks.some(t=>t.tab===55))
+ assert.ok(buildFiles({...p,fwParams:a})['Parameters/Parameters.json'])
+ assert.throws(()=>fwpClean({...a,history:[{id:1}]}))
 }
 console.log('OK')
 `)
