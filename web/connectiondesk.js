@@ -19,7 +19,7 @@ echo: M203 X200 Y200 Z5 E25
 echo: M201 X1000 Y1000 Z100 E500
 echo: M204 P500 R1000 T600`
 const cdxFamilies=['GRBL','grblHAL','FluidNC','Marlin']
-const cdxDefaults=()=>({port:'',hint:'',baud:115200,seconds:5,history:[]})
+const cdxDefaults=()=>({port:'',hint:'',baud:115200,seconds:5,history:[],reads:[]})
 function cdxClean(v){
  const safe=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\x00-\x1f]/.test(s)
  if(!v||!safe(v.port,7)||v.port&&!/^COM[1-9]\d{0,3}$/.test(v.port)||!safe(v.hint,60)||
@@ -32,9 +32,15 @@ function cdxClean(v){
   const pattern=b.family==='Marlin'?/^M(?:92|201|203|204|205)\.[A-Z]$/:/^\$(?:0|[1-9]\d{0,3})$/
   if(!pairs.length||pairs.length>512||pairs.some(([k,n])=>!pattern.test(k)||!Number.isFinite(n)||Math.abs(n)>1e9))throw Error('Invalid snapshot values.')
   const {name,key,board,time,family,version,example}=b
-  return {name:name.trim(),key,board,time,family,version,example,values:Object.fromEntries(pairs)}
+  const record={name:name.trim(),key,board,time,family,version,example,values:Object.fromEntries(pairs)}
+  if(b.serial!==undefined){
+   const s=b.serial
+   if(!safe(s?.port,7)||!/^COM[1-9]\d{0,3}$/.test(s.port)||!linkRates.includes(s.baud)||!safe(s.hint,60))throw Error('Invalid serial origin.')
+   record.serial={port:s.port,baud:s.baud,hint:s.hint}
+  }
+  return record
  })
- return {port:v.port,hint:v.hint,baud:v.baud,seconds:v.seconds,history}
+ return {port:v.port,hint:v.hint,baud:v.baud,seconds:v.seconds,history,reads:devBank(v.reads)}
 }
 function cdxParse(p,text){
  const log=linkParse(text),issues=new Set(usbDiagnostics(p.board,text).findings)
@@ -125,13 +131,15 @@ function cdxPorts(ports,hints,devices){
  })
 }
 function cdxArchive(v){
+ v=cdxClean(v)
  const files={'Diagnostics.json':JSON.stringify({format:'Omega diagnostics 1',profile:cdxClean(v)},null,2)}
+ v.reads.forEach((b,i)=>files['Modbus-'+(i+1)+'.csv']=csvTable([['Table','Offset','Tag','Value','Request','Reply'],...devPairs(b.map,b.text).map(x=>{const r=b.map.rows[x.index];return [mdbTables[r.fc],r.offset,r.tag,x.value,x.tx,x.rx]})]))
  v.history.forEach((b,i)=>files['Backup-'+(i+1)+'.csv']=csvTable([['Parameter','Value'],...Object.entries(b.values)]))
  return files
 }
 function cdxView(){
  return `<section class="panel" id="cdxHome">
- <div class="spread"><h2>Controller diagnostics</h2><button onclick="tab=62;editor()">Live monitor</button><div class="row"><button id="cdxImport">Import archive</button><button id="cdxZip" class="primary">Export report ZIP</button></div></div>
+ <div class="spread"><h2>Controller diagnostics</h2><button id="cdxDevice">Device comparison</button><button onclick="tab=62;editor()">Live monitor</button><div class="row"><button id="cdxImport">Import archive</button><button id="cdxZip" class="primary">Export report ZIP</button></div></div>
  <p>Receive only · Opening a port can reset the board. Use an isolated test fixture with motors, tools and machine wiring disconnected. USB identifiers are model hints only.</p>
  <div id="cdxTools"><label>COM port<select id="cdxPort"><option value="">Refresh to select</option></select></label>
  <label>Baud<select id="cdxRate"></select></label><label>Duration<select id="cdxTime"></select></label>
@@ -148,13 +156,13 @@ function cdxView(){
  <div id="cdxManage"><label>Backup name<input id="cdxName" maxlength="48" placeholder="Before service"></label><button id="cdxAdd" class="primary">Keep snapshot</button>
  <label>Compare session with<select id="cdxBase"></select></label><button id="cdxLoad">Inspect saved values</button><button id="cdxDelete">Remove</button></div>
  <p id="cdxInfo" role="status"></p><p id="cdxCompare"></p><div id="cdxRows"></div>
- <p>Keep up to eight snapshots per project. Save the project to retain changes. The ZIP includes the connection profile, saved parameters and session analysis. Raw log text stays out of this report. Backups cannot restore a controller.</p>
+ <p>Keep up to eight snapshots per project. Save the project to retain changes. The ZIP includes the connection profile, saved parameters and session analysis. Serial log text stays out of this report. Saved Modbus pairs include their bytes and endpoint. Backups cannot restore a controller.</p>
  </section>`
 }
 function startConnectionDesk(){
  const el=k=>$('#cdx'+k),root=el('Home'),bridge=window.chrome?.webview
  let profile=cdxClean(job.connectionDesk||cdxDefaults()),report,rows=[],source='',example=false,viewing=null
- let ports=[],hints={},devices=[],pending=null,timeout
+ let serial,ports=[],hints={},devices=[],pending=null,timeout
  const info=s=>el('Info').textContent=s
  const baseline=()=>profile.history[+el('Base').value]
  function save(next){
@@ -194,12 +202,12 @@ function startConnectionDesk(){
   el('Rows').innerHTML=show.length?assistTable(['Parameter','Function','Baseline','Session','Result'],show):''
  }
  function load(text,origin,training=false){
-  viewing=null;source=origin;example=training||[cdxDemo,cdxMarlin,linkSample].includes(text.trim())
+  serial=undefined;viewing=null;source=origin;example=training||[cdxDemo,cdxMarlin,linkSample].includes(text.trim())
   el('Text').value=text;info('');draw()
  }
  function status(msg){
   const busy=!!pending,port=el('Port').value
-  for(const k of ['Rate','Time','Port','Save','File','Text','Example','Marlin','Import','Load','Applied','Add','Delete','Zip'])el(k).disabled=busy
+  for(const k of ['Device','Rate','Time','Port','Save','File','Text','Example','Marlin','Import','Load','Applied','Add','Delete','Zip'])el(k).disabled=busy
   if(!busy){menu(+el('Base').value);draw()}
   el('Applied').disabled=busy||!job.controllerLink
   el('Scan').disabled=busy||!bridge
@@ -227,6 +235,7 @@ function startConnectionDesk(){
     if(data.port!==q.port||data.baud!==q.baud||data.seconds!==q.seconds)return finish('Unexpected capture details. Previous log retained.')
     if(!data.serialText?.trim())return finish('No data received. Check the baud rate and whether the device sends unsolicited reports. Previous log retained.')
     load(data.serialText,'Serial · '+q.port+' · '+q.baud+' baud · '+q.seconds+' s · '+new Date().toISOString())
+    serial={port:q.port,baud:q.baud,hint:hints[q.port]||''}
     return finish('Received '+data.serialText.length+' characters.')
    }
    if(!Array.isArray(data.serialPorts))return finish('Port inventory unavailable.')
@@ -253,6 +262,7 @@ function startConnectionDesk(){
    bridge.postMessage(['listen',port,q.baud,q.seconds,q.token].join(':'))
   }catch{finish('Windows bridge unavailable.')}
  }
+ el('Device').onclick=()=>deviceCheck(job,()=>profile,save)
  el('Scan').onclick=()=>request('')
  el('Listen').onclick=()=>request(el('Port').value)
  el('Port').onchange=()=>status('Verify the selected port and independent device identity before listening.')
@@ -263,7 +273,7 @@ function startConnectionDesk(){
  })
  el('Text').oninput=()=>{
   const t=el('Text').value
-  viewing=null;source='Pasted';example=!!t&&(example||[cdxDemo,cdxMarlin,linkSample].includes(t.trim()))
+  serial=undefined;viewing=null;source='Pasted';example=!!t&&(example||[cdxDemo,cdxMarlin,linkSample].includes(t.trim()))
   info('');draw()
  }
  el('Example').onclick=()=>load(cdxDemo,'GRBL',true)
@@ -272,7 +282,7 @@ function startConnectionDesk(){
  el('File').onclick=()=>pick('.txt,.log',s=>{if(root.isConnected&&!pending)load(s,'File')})
  el('Add').onclick=()=>safe(()=>{
   if(!report?.valid||!el('Name').value.trim())throw Error('Enter a name for an unambiguous parameter report.')
-  const entry={name:el('Name').value,key:linkKey(job),board:job.board,time:new Date().toISOString(),family:report.family,version:report.version,values:report.values,example}
+  const entry={name:el('Name').value,key:linkKey(job),board:job.board,time:new Date().toISOString(),family:report.family,version:report.version,values:report.values,example,serial}
   save({...profile,history:[entry,...profile.history]});menu();el('Name').value='';draw()
  })
  el('Load').onclick=()=>{

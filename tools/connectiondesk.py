@@ -54,6 +54,10 @@ with sync_playwright() as w:
  p.click('#cdxListen')
  p.wait_for_selector('#cdxAdd:enabled')
  assert 'Changed' in p.inner_text('#cdxRows')
+ p.fill('#cdxName','Serial metadata check')
+ p.click('#cdxAdd')
+ assert p.evaluate("job.connectionDesk.history[0].serial")==dict(port='COM7',baud=115200,hint='VID 1A86 · PID 7523')
+ p.click('#cdxDelete')
  p.check('#cdxChanges')
  # Keep the exported example explicitly marked as training after testing bridge reception.
  p.click('#cdxExample')

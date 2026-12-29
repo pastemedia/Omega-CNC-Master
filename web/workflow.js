@@ -385,6 +385,7 @@ const lessons=[
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
  ['Build manager','Apply a sequence or use the example. Choose optimization and memory reserves. Detect tools in Windows and select a trusted compiler, or export the generated source. Load a matching ELF and compare program bytes with HEX or BIN. Save a version and export the build ZIP. Keep recovery references separately. Simulation artifacts must never be flashed.'],
  ['Firmware parameters','Select GRBL, FluidNC or Marlin. Review the motor, gearing, feed limits, homing and switch settings for each axis. Use Save revision before changing a draft. Compare with a saved revision or a compatible diagnostics snapshot. Export the ZIP and review the generated fragments. Apply the draft and save the project to retain changes. The editor never sends settings to a controller.'],
+ ['Device comparison','In Controller diagnostics keep two named snapshots. Compare the readback against the baseline and applied GRBL or Marlin parameters. For Modbus use an applied map and paste paired hexadecimal request > reply lines. Keep and save records. Verify identity independently. Export comparison ZIP before service review.'],
  ['Controller diagnostics','Open a single device log or load a training example. Name the reported settings and choose Keep snapshot. Compare a later log or inspect another saved snapshot. Save the project and export a report. USB identifiers are hints. Opening a port may reset a board. Listen only on isolated fixtures with machinery disconnected.'],
  ['Commissioning suite','Review each phase and open a task to correct its settings. Add missing studies to prepare a virtual test. For the feeder demo, switch I0 and I1 on, step 500 ms, open X2.1 and step again. Compare field response with the PLC, panel and bus. Export the machine ZIP before saving. Record notes separately. No physical operation is authorized.'],
  ['Motor and VFD','Open Motion drives. Select the motor and encoder in Axis sizing. Choose Motor & VFD to compare pulse formats and torque reserve. Pulse servo adds a step response model. Include spindle to compare nameplate limits and reference scaling. Enter independent readings, apply the study and save the project. No hardware settings change.'],
@@ -506,13 +507,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 8.3.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 8.4.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.3.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 8.4.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

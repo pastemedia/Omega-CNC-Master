@@ -1,12 +1,22 @@
-# Omega CNC Studio | 8.3.0 · Offline planning
+# Omega CNC Studio | 8.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.3.0 · Motor, servo and VFD studies
+## New in 8.4.0 · Controller communication and programming review
+
+Open **Controller diagnostics → Device comparison**. The comparison uses saved evidence only. It does not transmit commands, change controller settings or authorize operation.
+
+1. In Controller diagnostics, keep a named snapshot before service and a second snapshot from a later readback. New receive-only serial snapshots retain the port, baud rate and available USB adapter hint. Pasted and imported logs have no verified serial origin. Opening a port can reset hardware. Only use an isolated bench fixture.
+2. Under **Firmware snapshots**, select Before and Readback. Since baseline describes what changed. Against plan compares the later reading with matching applied GRBL or Marlin firmware parameters. Marlin assumes millimetres and M203 in mm/s. FluidNC and grblHAL support snapshot differences only. Unobserved fields remain unknown.
+3. Use **Exceptions only** to focus on missing, changed and mismatched values. Export the ZIP for both snapshots, the full comparison and a programming review checklist. Preserve original vendor backups separately.
+4. For a Modbus study, first apply the endpoint and signal map in **Modbus studio**. Choose **Modbus captures** and paste one single-address request and reply per line with space-separated hexadecimal bytes and a > between frames. Load example generates illustrative pairs for that map. Keep up to eight named captures separately from the eight firmware snapshots. Recheck the pairing against the source log, especially for RTU.
+5. Save the project. Export report ZIP includes Diagnostics.json and decoded Modbus CSVs. Import archive replaces the diagnostic profile and both histories. Reports can contain private identifiers, endpoint settings and captured bytes.
+
+## 8.3.0 · Motor, servo and VFD studies
 
 Open **Motion drives → Axis sizing**. Set each axis motor, feed, load, torque available at speed, pulse limit and transmission. For feedback use decoded encoder counts per motor revolution. Choose **Motor & VFD** to review the same study.
 

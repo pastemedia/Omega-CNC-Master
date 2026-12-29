@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2624,6 +2624,40 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(r.issues.some(x=>x.includes('Observed travel')))
  assert.ok(buildFiles(validate({...p,driveStudy:v}))['Motion drives/VFD worksheet.csv'])
  for(const x of [{poles:3},{ratedHz:0},{maxHz:50},{measured:NaN},{reference:'unknown'}])assert.throws(()=>benchClean({...v.bench,spindle:{...s,...x}},3))
+}
+{
+ const p=setupMachineProject(wizardSeed('CNC-002')).p
+ p.fwParams={current:fwpSeed(p),next:1,history:[]}
+ const base={name:'first',key:linkKey(p),board:p.board,time:new Date(1000).toISOString(),family:'GRBL',version:'1.1h',example:false,values:{$100:10,$22:1}}
+ const next={...base,name:'second',time:new Date(2000).toISOString(),values:{$100:20,$101:0}}
+ const review=devReview(p,base,next)
+ assert.deepEqual(review.rows.find(x=>x[0]==='$100').slice(-2),['Changed','Differs'])
+ assert.deepEqual(review.rows.find(x=>x[0]==='$22').slice(-2),['Missing','Missing'])
+ assert.equal(review.rows.find(x=>x[0]==='$101')[3],0)
+ assert.equal(devReview(p,base,{...next,board:'different'}).rows.length,0)
+ assert.equal(devReview(p,{...base,serial:{hint:'A'}},{...next,serial:{hint:'B'}}).rows.length,0)
+ assert.throws(()=>cdxClean({...cdxDefaults(),history:[{...base,serial:{port:'bad'}}]}))
+ assert.equal(devReview(p,base,{...next,family:'Marlin'}).rows.length,0)
+ assert.deepEqual(cdxClean({...cdxDefaults(),reads:undefined}).reads,[])
+ const nl=String.fromCharCode(10)
+ for(const mode of ['TCP','RTU']){
+  const map=p.modbus={...mdbDefaults(),mode}
+  const text=devSample(map),line=text.split(nl)[0]
+  const a={...base,text,map},b={...next,text:line,map}
+  const profile=cdxClean({...cdxDefaults(),reads:[b,a]})
+  assert.equal(devPairs(map,text).length,7)
+  assert.throws(()=>devPairs(map,line+nl+line),/Duplicate/)
+  assert.throws(()=>devPairs(map,line.slice(0,-2)+'FF'))
+  assert.throws(()=>devPairs({...map,unit:2},line))
+  assert.throws(()=>devBank(Array(9).fill(a)))
+  assert.throws(()=>devBank([{...a,text:'00 > 02'}]))
+  assert.equal(devReview(p,a,b,true).rows.filter(x=>x[5]==='Missing').length,6)
+  assert.equal(devReview(p,a,{...b,map:{...map,unit:3}},true).rows.length,0)
+  assert.ok(devFiles(p,profile,true,1,0)['Device comparison.csv'].includes('Missing'))
+  const q=validate({...p,connectionDesk:profile})
+  assert.deepEqual(q.connectionDesk,profile)
+  assert.ok(buildFiles(q)['Diagnostics/Modbus-1.csv'])
+ }
 }
 console.log('OK')
 `)
