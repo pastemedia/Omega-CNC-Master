@@ -76,7 +76,7 @@ function boardView(p){
  return '<svg viewBox="134 116 118 83" style="width:100%;background:#17594f;border-radius:6px;margin-top:12px">'+lines+pads+'</svg>'
 }
 function diagnostics(){
- const checks=['Omega CNC Studio 9.9.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
+ const checks=['Omega CNC Studio 10.0.0',job.name,job.id,...reviewProject(job).rows.map(r=>r.status+' · '+r.name+' — '+r.detail),'Offline planning only. Verify settings independently.']
  if(draftProblem)checks.push(draftProblem)
  return '<div class="panel"><h2>Diagnostics</h2><pre>'+esc(checks.join('\n'))+'</pre><p>No live machine connected. Checks are limited to the configured model.</p><button id="report">Save report</button></div>'
 }
@@ -122,7 +122,12 @@ function showHistory(data){
    if(dirty&&!confirm('Replace unsaved changes?'))return
    const old=validate(JSON.parse(item.json));modal.close();edit(old.id,'',old);markDirty()
   })
-  $('#versions').append(b)
+  const details=document.createElement('details')
+  details.innerHTML='<summary>Compare changes</summary><pre></pre>'
+  details.ontoggle=()=>safe(()=>{
+   if(details.open)details.lastChild.textContent=uxCompare(validate(JSON.parse(item.json)),job).map(row=>row.join(' · ')).join('\n')||'No differences.'
+  })
+  $('#versions').append(b,details)
  }
 }
 if(typeof window!=='undefined'&&window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>showHistory(e.data))

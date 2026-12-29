@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3160,6 +3160,31 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert(cyRun(p,v).issues.some(x=>x.includes('outside known travel')))
  v.program.steps[0].logic.gate=1
  assert.throws(()=>cyClean(v))
+}
+{
+ let p=setupMachineProject(wizardSeed('PKG-036')).p
+ p=cyProject(p,cyRun(p,cySeed(p,3)))
+ p.boardStudio.fieldLoop=flDefaults()
+ p.motionLab=mlDefaults(p)
+ p.twinLab=vtcDefault(p)
+ p.firstMotion=fmSeed(p)
+ p=validate(p)
+ const checks=uxAudit(p), files=buildFiles(p)
+ for(const key of ['Workspace/Integration.csv','Automation/Replay/controller.c','First motion/Calibration.csv','Wiring/X.svg','Electrical/Release.cir'])assert.ok(files[key],key)
+ const q=validate({...p,sequenceCore:{...p.sequenceCore,repeat:2}})
+ assert.equal(uxAudit(q).find(x=>x.name==='Automation cycle').status,'Outdated')
+ assert.notEqual(uwHashes(p)[4],uwHashes(q)[4])
+ assert.ok(!buildFiles(q)['Automation/Replay/controller.c'])
+ assert.equal(vtcRun(p,{...p.twinLab,fault:2}).reason,"Stop request")
+ const m=uxSwap(p,'X_STEP','D35')
+ assert.equal(design(m).map.X_STEP,'D35')
+ assert.notEqual(design(p).map.X_STEP,'D35')
+ assert.ok(uxCompare(p,m).some(x=>x[1]==='ioMap · X_STEP'&&x[2].endsWith('→ D35')))
+ assert.equal(uxAudit(m).find(x=>x.name==="First motion").status,"Outdated")
+ assert.ok(!buildFiles(m)["First motion/Calibration.csv"])
+ p.boardStudio.locks.push({signal:"X_STEP",pin:design(p).map.X_STEP})
+ assert.throws(()=>uxSwap(p,"X_STEP","D35"),/locks/)
+ assert.throws(()=>uwClean({...uwDefault(),mode:'invalid'}))
 }
 console.log('OK')
 `)

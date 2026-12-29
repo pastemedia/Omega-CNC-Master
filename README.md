@@ -1,10 +1,19 @@
-# Omega CNC Studio | 9.9.0 · Offline planning
+# Omega CNC Studio | 10.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 10.0.0 · Unified machine engineering workspace
+
+Open **Start engineering** and select a machine. **Guided** suggests a review based on outdated, flagged and pending items. **Advanced** shows the evidence and direct links to the board, firmware, PLC, automation, first motion, twin and commissioning tools.
+
+1. Apply a motherboard design. In **Wiring**, select an axis and signal to trace its pin through the harness. Preview both assignments when swapping occupied pins. Applying a change clears the current compiled image. Recheck wiring and rebuild.
+2. In **Digital twin**, select a fault and use the slider to inspect the simulated position, drive and stop reason. Use **3D commissioning** to save a scene. Apply a shorter controller program for exercises beyond 3,000 scans.
+3. In **Versions**, compare the working copy with the last save, inspect firmware history or compare a saved version with the current machine. Restore creates an unsaved copy. Save after recording changes.
+4. **Export handoff ZIP** collects the project, integration checks, engineering reports and available studies. Extract it and open Handoff.html. Reconcile a divergent automation sequence and repeat outdated first-motion observations before relying on those reports.
 
 ## New in 9.9.0 · Automation studio
 

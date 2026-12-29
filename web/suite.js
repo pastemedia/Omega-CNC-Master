@@ -234,6 +234,7 @@ function suiteIndex(p,review,files){
  <p>Extract the entire archive. Open Machine.ocnc in Omega and choose Guided build. Example virtual tests are independent of physical hardware.</p>
  <h2>Operator notes</h2><blockquote>${esc(p.buildPlan?.notes||'None')}</blockquote>
  <h2>Unavailable reports</h2>${items([...omitted,...unavailable])}
+ <h2>Integration checks</h2>${items((review.integration||[]).map(t=>t.name+' · '+t.status+' — '+t.detail))}
  <h2 id="tasks">Build plan</h2><table><tr><th>Step</th><th>State</th><th>Review</th></tr>${rows.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.state)+'</td><td>'+esc(t.detail)+'</td></tr>').join('')}</table>
  <h2 id="issues">Diagnostics</h2>${items(findings.map(a=>(rows.find(t=>t.tab===a.tab)?.name||'Review')+' · '+a.message))}
  <h2 id="files">File index</h2><section>${Array.from(folders,([group,names])=>'<article><strong>'+esc(group)+'</strong>'+names.map(n=>'<a href="'+n.split('/').map(encodeURIComponent).join('/')+'">'+esc(n.slice(n.indexOf('/')+1))+'</a>').join('')+'</article>').join('')}</section></html>`

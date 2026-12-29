@@ -195,13 +195,25 @@ function buildFiles(project,extra={}){
  include('Service',()=>mtFiles(p))
  include('Dashboard',()=>suiteExport(p,rows))
  include('Workspace',()=>uwFiles(p))
+ const integration=uxAudit(p)
+ include('Workspace',()=>uxFiles(p,integration))
+ if(p.boardStudio&&p.carrier&&p.components)include('Wiring',()=>uxWiringFiles(p))
+ if(p.boardStudio?.fieldLoop)include('Electrical',()=>flFiles(p,p.boardStudio.fieldLoop))
+ if(p.firstMotion)include('First motion',()=>{
+  if(p.firstMotion.key!==fmKey(p))throw Error('First motion observations are outdated.')
+  return fmFiles(p,p.firstMotion)
+ })
+ if(p.cycleStudio)include('Automation',()=>{
+  if(JSON.stringify(p.cycleStudio.program)!==JSON.stringify(p.sequenceCore))throw Error('Reconcile the cycle with the firmware sequence.')
+  return cyFiles(p,cyRun(p,p.cycleStudio))
+ })
  include('Job',()=>uwJobFiles(p))
  const unavailable=[]
  include('Engineering',()=>engineeringFiles(p,{},null,unavailable))
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
- const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
+ const review={scope,rows,integration,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 9.9.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 10.0.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

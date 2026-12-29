@@ -23,7 +23,8 @@ function uwClean(raw){
     !Array.isArray(m.keys)||m.keys.length!==uwAreas[i][3].length+1||m.keys.some(k=>typeof k!=='string'||!/^[0-9a-f]{8}$/.test(k)))throw Error('Invalid workspace review record.')
   return {note:m.note.trim(),time:m.time,keys:m.keys.slice()}
  })
- return {route:raw.route,area:raw.area,marks}
+ if(raw.mode!==undefined&&!['Guided','Advanced'].includes(raw.mode))throw Error('Invalid workspace mode.')
+ return {route:raw.route,area:raw.area,marks,...(raw.mode?{mode:raw.mode}:{})}
 }
 function uwTools(p,i){
  const hw=!!platforms[p.board],path=kind(byID(p.id))==='path'
@@ -44,9 +45,9 @@ const uwFields=[
  'W H w h m gap q rotate shape material thickness feed outline paths points roles sheetIndex strategy camLayer order direction stepOver clearance plunge rapid tabCount tabWidth tabHeight keepX keepY keepW keepH operations batch stockSizes registration diameter side passDepth cutDepth tool stockCount grain gripper foldType shorten signature creep duplex glue allowance mediaCost setupCost rate minutes waste markup currency hatchPitch hatchAxis panels pages caliper depth tab bleed',
  'boardStudio fresh cabinet components expansion carrier ioMap ports partCosts driverType limitType fieldIO pinBridge inputs outputs pins drives limits',
  'sequenceCore embedded fwParams buildHistory blockStudio fwScript ioStudy preparation',
- 'sequence sensor repeat delay timeout rungs widgets plcTarget automation feedback hmi modbus cell line finish',
+ 'cycleStudio sequence sensor repeat delay timeout rungs widgets plcTarget automation feedback hmi modbus cell line finish',
  'controllerLink connectionDesk benchDesk deployment rehearsal engineering',
- 'grblSetup linuxSetup motionLab digitalTwin twinLab lineBench assembly driveStudy guide rig homing',
+ 'firstMotion grblSetup linuxSetup motionLab digitalTwin twinLab lineBench assembly driveStudy guide rig homing',
  'maintenanceBook serviceLog acceptance hubNotes maintenance'
 ].map(s=>typeof s==='string'?s.split(' '):s)
 function uwHashes(p){
@@ -56,6 +57,8 @@ function uwHashes(p){
   const i=uwFields.findIndex(fields=>fields.includes(k))
   buckets[Math.max(i,0)].push([k,p[k]])
  }
+ if(p.cycleStudio)buckets[4].push(['appliedSequence',p.sequenceCore])
+ if(p.firstMotion)buckets[6].push(['motionInputs',fmKey(p)])
  return buckets.map(platformHash)
 }
 function uwReview(project){
@@ -155,6 +158,7 @@ function uwView(){
  <p>${esc(job.board)} &nbsp; · &nbsp; ${job.axes} axes &nbsp; · &nbsp; ${esc(job.controller)} &nbsp; · &nbsp; ${esc(job.revision||'Draft')}</p>
  <div class="row"><button id="uwNext"></button><button id="uwRun">Run project checks</button><button onclick="indLibrary(job.wizardSpec||wizardSeed(job.id))">Machine profiles</button><button id="uwZip">Export handoff ZIP</button></div></div>
  <div class="uwIllustration">${machine(byID(job.id))}</div></div>
+ <div id="uxDesk" class="panel"></div>
  <div class="spread uwToolbar"><div class="row"><label>Workflow<select id="uwRoute">${uwRoutes.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>
  <label>Find a tool<input id="uwSearch" type="search" placeholder="Try ladder, CAM or chip"></label></div>
  <div class="row"><button id="uwFindings">Review findings</button><button id="uwClassic">All tools</button></div></div>
@@ -176,6 +180,7 @@ function startWorkspace(){
  }
  let w=report.w,findings=false
  const notes=new Map()
+ const canLeave=()=>![...notes].some(([i,n])=>n!==(w.marks[i]?.note||''))||confirm('Leave without recording your edited review note?')
  function persist(next){
   job=validate({...job,workspace:next});w=job.workspace;markDirty()
  }
@@ -186,8 +191,8 @@ function startWorkspace(){
  }
  function open(n){
   const area=report.areas.find(s=>s.tools.some(t=>t.tab===n))
-  if(!area)return
-  if([...notes].some(([i,n])=>n!==(w.marks[i]?.note||''))&&!confirm('Leave without recording your edited review note?'))return
+  if(!area)return toast('Tool unavailable for this machine profile.')
+  if(!canLeave())return
   if(!uwRoutes[w.route][1].includes(area.i)){
    if(!confirm('This tool is outside your current route. Switch to Full platform?'))return
    persist({...w,route:0,area:area.i})
@@ -265,5 +270,9 @@ function startWorkspace(){
   download(job.id+'-handoff.zip',engineeringZip(files),'application/zip')
   toast(review.omitted.length||review.unavailable.length?'Check Handoff.html for unavailable reports.':'Handoff prepared for review.')
  })
+ function modeChange(mode){
+  persist({...w,mode});report=uwReview(job);uxDesk(open,canLeave,modeChange);render()
+ }
+ uxDesk(open,canLeave,modeChange)
  render()
 }

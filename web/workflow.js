@@ -383,6 +383,7 @@ const lessons=[
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
+ ['Unified engineering workspace','Start engineering and select Guided for the next review or Advanced for all checks. Wiring previews axis pin changes and clears the compiled image on apply. Digital twin replays a scenario without changing the saved scene. Versions compares project fields and pin assignments. Save the project, export the handoff ZIP and check Handoff.html for omitted or outdated studies.'],
  ['Automation studio','Open Build manager or Commissioning suite. Load an industry template or use the project sequence. Click or drag blocks to create a cycle. Edit sensor conditions, repeated steps, movement and cylinder estimates. Select a fault and use the timeline to inspect virtual requests. Export the ZIP and save the project after applying. Physical actuation is outside this model.'],
  ['First motion and calibration','At the end of Machine setup wizard choose Create and test motion. For an existing project open First motion in Commissioning suite. Configure each linear axis and review virtual homing and first stroke. Enter observed direction, switch levels and positive forward and return distances. Check virtual tool assignments. Keep study and save the project. No controller settings change.'],
  ['Recovery studio','Save a measured version in Build manager. In Recovery studio open Target and files. Load two independent backups, the application and readbacks. Compare the reserved loader with a trusted reference. Export the private backups separately. Simulate interrupted writes and page recovery. Review replacement pins and recompile the new study independently. No controller writes occur.'],
@@ -522,13 +523,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 9.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 10.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 9.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 10.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')
