@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2405,6 +2405,50 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    fs.mkdirSync(dir,{recursive:true})
    for(const key of ['controller.c','replay.c'])fs.writeFileSync(dir+'/'+key,files[key])
   }
+ }
+}
+{
+ const p=defaults('CNC-002'),v=pbrDefault(p,'Example'),b=pbrReview(p,v)
+ assert.equal(b.pending,6)
+ assert.equal(b.issues.length,0)
+ for(const board of Object.keys(platforms)){
+  const q={...p,board,ioMap:[]},plan=pbrDefault(q,'Example')
+  assert.deepEqual(pbrReview(q,plan).issues,[])
+  assert.ok(pbrFiles(q,plan)['pin_plan.h'])
+ }
+ const q={...p,...feedDemo()}
+ assert.equal(pbrReview(q,pbrDefault(q,'Ladder')).issues.length,2)
+ const mega={...q,board:'Mega 2560',ioMap:[],fieldIO:fioFromLadder(q)}
+ const m=pbrDefault(mega,'Rack')
+ assert.equal(pbrReview(mega,m).issues.length,0)
+ const z=structuredClone(v)
+ z.rows[0].pin=z.rows[1].pin
+ assert.equal(pbrReview(p,z).issues.length,2)
+ assert.ok(!pbrFiles(p,z)['pin_plan.h'])
+ z.rows[0].pin='D2'
+ assert.match(pbrReview(p,z).issues[0],/Reserved/)
+ const esp={...p,board:'ESP32',ioMap:[]},e=pbrDefault(esp,'Example')
+ e.rows.at(-1).pin='GPIO39'
+ assert.ok(pbrReview(esp,e).issues.some(s=>s.includes('Input-only')))
+ const blocked={...p,boardStudio:{...mbDefaults(p),logic:3.3}}
+ assert.ok(!pbrFiles(blocked,pbrDefault(blocked,'Example'))['pin_plan.h'])
+ const changed=structuredClone(v)
+ changed.rows[0].low=true
+ assert.throws(()=>pbrImport(p,changed,pbrCSV(b)))
+ assert.throws(()=>pbrReview({...p,revision:'different'},v))
+ assert.throws(()=>pbrClean({...v,rows:[]}))
+ for(const r of changed.rows){r.idle=r.low?5:0;r.active=r.low?0:5}
+ const report=pbrReview(p,changed)
+ assert.equal(report.pending,0)
+ assert.deepEqual(report.issues,[])
+ assert.deepEqual(pbrImport(p,v,pbrCSV(b)),v)
+ assert.ok(buildFiles({...p,pinBridge:v})['Controller IO/pin_plan.h'])
+ changed.rows[2].active=24
+ assert.match(pbrReview(p,changed).issues[0],/overvoltage/)
+ assert.ok(!pbrFiles(p,changed)['controller.c'])
+ if(process.env.PLC_DIR){
+  const files=pbrFiles(p,report.v)
+  for(const k of ['pin_plan.h','controller.c','check.c'])fs.writeFileSync(process.env.PLC_DIR+'/'+k,files[k])
  }
 }
 console.log('OK')

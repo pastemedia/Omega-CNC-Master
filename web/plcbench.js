@@ -107,7 +107,7 @@ function ipbWave(frames,tag,edges){
 }
 function ipbView(){
  return `<section id="ipHome" class="panel">
- <div class="spread"><h2>Industrial PLC studio</h2><div class="row"><button id="ipRestore">Project ladder</button><button id="ipImport">Import station</button><button id="ipApply">Apply to project</button><button class="primary" id="ipZip">Export PLC ZIP</button></div></div>
+ <div class="spread"><h2>Industrial PLC studio</h2><div class="row"><button onclick="tab=60;editor()">Controller I/O</button><button id="ipRestore">Project ladder</button><button id="ipImport">Import station</button><button id="ipApply">Apply to project</button><button class="primary" id="ipZip">Export PLC ZIP</button></div></div>
  <p>Virtual station · 100 ms per scan · no physical I/O. The export contains source and a host replay test. Verify interlocks independently.</p>
  <div class="row"><select id="ipPreset" aria-label="PLC station">${autoPresets.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select>
  <button id="ipLoad">Load example</button><select id="ipTarget" aria-label="Controller module">${ipbTargets.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select>

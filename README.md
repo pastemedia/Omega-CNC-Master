@@ -1,12 +1,23 @@
-# Omega CNC Studio | 7.6.0 · Offline planning
+# Omega CNC Studio | 7.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.6.0 · Industrial PLC programming and automation
+## New in 7.7.0 · Controller firmware and physical I/O planning
+
+Open **Controller I/O**. Start with the six-channel simulated feeder, choose **Project ladder** to infer digital channels or use **Applied field rack** for the project devices and their current requirements. Select **New schedule** to allocate available pins. Review suggested interfaces against your actual design.
+
+1. Check each pin against the motion assignments, board reservations, sequence I/O and programming bus. Select an isolated logic interface and active polarity for each channel. Keep 24 V field signals isolated from GPIO.
+2. Download Readings.csv. Preserve the schedule identifier and row order. Enter previously recorded idle and active logic-side volts or leave unknown cells blank. Import the CSV to review levels. Example readings are treated as simulated.
+3. Apply and save to include the study in the project handoff. Changing hardware or ladder settings can invalidate a schedule. Create a new schedule and repeat the checks.
+4. Export the review ZIP. Mapping or voltage conflicts withhold source files. Pending readings are disclosed. For conflict-free digital plans, pin_plan.h translates memory buffers and check.c exercises all 256 byte patterns. The export includes training Structured Text and, for Uno R3, Mega 2560, STM32F103 and ESP32 Xtensa, the virtual C99 PLC module.
+
+The adapter has no GPIO driver, hardware connection or flash image. Analog channels require a separate converter study.
+
+## 7.6.0 · Industrial PLC programming and automation
 
 Open **PLC studio**. Choose a print registration, carton folding, label application or sheet stacking station and click **Load example**. **Project ladder** brings your existing networks into the station. Draft changes stay local until you apply them.
 

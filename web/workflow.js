@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Controller I/O','Choose a ladder or an applied project rack and create a schedule. Check pin assignments, isolation and active levels. Enter recorded idle and active volts or import the completed readings CSV. Resolve conflicts, export the review, apply and save. Example readings remain simulated. The adapter handles memory buffers only.'],
  ['PLC studio','Load a station or the project ladder. Compare ladder and block views, invert contacts, tune timer and counter presets, and follow tag transitions. Test nine cases. Apply replaces networks, automation settings and HMI tiles. Save the project. Export the C99 module and replay test for offline review only.'],
  ['Sensor cycles','Choose a station and load its preset. Adjust the feed speed and mark width so enough consecutive scans can see the mark. Add work steps and set durations in 50 ms scans. Play the batch, test all cases and select a fault to inspect its last scan. Export the checks ZIP. Apply the recipe and save the project. The model uses virtual inputs and ideal stops only.'],
  ['3D commissioning','Play the normal cycle and step through drive and PLC signals. Drag to orbit. Simulate E-stop requests a stop on the next scan. Use Place on path to demonstrate contact, then Defaults to restore the scene. Run all scenarios and inspect Review rows. Export the report or apply the scene and save. The single fixture check assumes straight segments and instantaneous stops. Verify actual machine safety independently.'],
@@ -499,13 +500,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 7.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 7.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 7.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 7.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

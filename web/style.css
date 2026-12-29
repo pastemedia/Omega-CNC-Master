@@ -949,3 +949,19 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #ipSeek{width:100%;padding:0;margin:10px 0}
 #ipHome svg{display:block;width:100%}
 @media(max-width:980px){#ipGrid{grid-template-columns:minmax(0,1fr)}}
+
+#pbHome .row select{width:auto}
+#pbStatus{padding:12px;margin:12px 0;background:#dbf6ef;color:#084f47;font-weight:600;border-radius:8px}
+#pbStatus:empty{display:none}
+#pbStatus.warn,#pbHome .badPin{background:#fff1d5;color:#873c08}
+#pbError,#pbIssues{color:#983d22}
+#pbMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:6px;margin-bottom:20px}
+#pbMap div{padding:8px 10px;border:1px solid #dce4ed;border-radius:8px;overflow-wrap:anywhere}
+#pbMap .assigned{background:#0c7067;color:white}
+#pbMap .reserved{background:#ecf1f7;color:#435c73}
+#pbMap small,.pbRow small{display:block;color:inherit;margin-top:3px}
+.pbRow{display:grid;grid-template-columns:1.6fr 1fr 1.25fr .8fr .7fr .7fr 1.2fr;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #dce4ed}
+.pbRow label,.pbRow input,.pbRow select{min-width:0;width:100%}
+.pbRow span{padding:7px;border-radius:6px;font-size:13px}
+.pbRow .goodPin{background:#dbf6ef;color:#084f47}
+@media(max-width:1100px){.pbRow{grid-template-columns:repeat(3,minmax(0,1fr))}.pbRow>div{grid-column:1/-1}}

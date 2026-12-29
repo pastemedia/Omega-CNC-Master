@@ -44,6 +44,10 @@ jobs:
           avr-objcopy -O binary -j .text dist/switch.elf dist/switch.bin
           node tools/check-switch.cjs dist/switch.bin
           PLC_DIR=dist IO_TEST_DIR=dist/io OMEGA_AVR=dist OMEGA_CORE=dist OMEGA_EMBED=dist node test.cjs
+          gcc -std=c99 -Wall -Werror -Idist tools/pinbridge-test.c -o dist/pinbridge-check
+          dist/pinbridge-check
+          gcc -std=c99 -Wall -Werror dist/check.c -o dist/level-check
+          dist/level-check
           for i in 0 1 2 3; do
             gcc -std=c99 -Wall -Werror "dist/plc$i/replay.c" -o dist/plc-check
             dist/plc-check
@@ -101,6 +105,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twinlab.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/feedback.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/plcbench.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/pinbridge.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/cabinet.py
           for source in dist/home*.S; do
             base="${source%.S}"
@@ -189,7 +194,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.6.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 7.7.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -203,9 +208,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v7.6.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 7.6.0 — Offline planning" \
-            --notes "Industrial PLC studio adds a live ladder and block monitor, tag timelines, pneumatic station checks and C99 simulation modules for four targets. Back up projects before applying a station. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v7.6.0 --dir check
+          gh release create v7.7.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 7.7.0 — Offline planning" \
+            --notes "Controller I/O adds digital pin allocation, field rack checks, logic-side voltage records and a host-tested firmware adapter. Back up schedules before changing board settings. Unsigned Windows x64. Requires Edge WebView2. Offline planning and simulation only. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v7.7.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
