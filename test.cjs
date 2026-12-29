@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -1427,6 +1427,23 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    assert(!ebInspect({...r,config:{...config,stack:r.ram-1}},bytes).fit)
    assert(!ebInspect({...r,config:{...config,boot:r.flash-1}},bytes).fit)
    const project=validate({...p,embedded:{...config,elf:bytes.toString('base64')}})
+   const other=vxRecipe(project,true)
+   write('alternate.c',other.source)
+   run(tool+'-gcc',...mtArguments(other).map(a=>a.replace('build.','alternate.')))
+   const alternate=fs.readFileSync(dir+'/alternate.elf')
+   const demo=fdrExample(project,0)
+   const evidence={v:demo.v,rail:demo.v.volts,frequency:demo.v.clock,isolated:1,reset:1,heartbeat:1}
+   const inputs={...demo.files,primary:bytes,alternate,app:report.image}
+   inputs.after=fdrReview(project,demo.v,inputs).expected
+   const dual=vxReview(project,evidence,inputs)
+   assert.ok(dual.builds.every(b=>b[7]==='Within budget'))
+   assert.ok(dual.checks.every(c=>c[4]==='Match'))
+   assert.deepEqual(dual.findings,[])
+   inputs.after[10]^=1
+   const changed=vxReview(project,evidence,inputs)
+   assert.equal(changed.checks[1][4],'Mismatch')
+   assert.equal(changed.pages[0][3],mcuHex(10))
+   assert.equal(vxReview(project,evidence,{...inputs,alternate:bytes}).builds[1][7],'Rejected')
    assert.equal(buildReview(project).find(t=>t.tab===35).state,'Recorded')
    assert(buildFiles(project)['Embedded/Memory.json'])
    write('Training.ocnc',JSON.stringify({version:7,project},null,2))
@@ -3209,6 +3226,30 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   assert.ok(r.run.checks.every(x=>x.pass))
   cycle.actions[0].delta[0]=100000
   assert.throws(()=>cwCreate(v,c,cycle),/feed|travel/)
+ }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p={...defaults('CNC-002'),board}
+  p.sequenceCore=scExample(p);p.embedded=ebDefault(p)
+  const e=vxSeed(p),demo=fdrExample(p,0)
+  e.v=demo.v
+  const report=vxReview(p,e,demo.files,'build.c:4: error: bad value')
+  assert.equal(report.pair,true)
+  assert.equal(report.builds[0][7],'Missing')
+  assert.equal(report.checks[1][4],'Pending')
+  assert.equal(report.diagnostics.length,1)
+  assert.notEqual(vxRecipe(p).key,vxRecipe(p,true).key)
+  const bad=vxReview(p,{...e,rail:'42'},fdrExample(p,1).files)
+  assert.equal(bad.pair,false)
+  assert.equal(bad.readings[0][4],'Review')
+  assert.equal(bad.pages[0][3],mcuHex(27))
+  assert.ok(bad.findings.length)
+  assert.ok(!vxReview(p,e,{...demo.files,before:new Uint8Array(2)}).pair)
+  const output=vxFiles(bad)
+  assert.ok(output['Differences.csv'].includes(mcuHex(27)))
+  assert.ok(!output['Review.json'].includes('build.c:4: error'))
+  assert.ok(Object.values(output).every(s=>typeof s==='string'&&s.length<10000))
  }
 }
 console.log('OK')

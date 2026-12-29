@@ -1,10 +1,20 @@
-# Omega CNC Studio | 10.1.0 · Offline planning
+# Omega CNC Studio | 10.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v10.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+
+## New in 10.2.0 · Firmware and hardware verification
+
+1. Open **Build manager**. Compile the generated simulation source locally in Windows with a trusted target GCC or load its matching ELF. Select **Verify build and hardware** to inspect the current draft.
+2. **Builds** compares the primary ELF with the opposite optimization profile, -Os or -O2. Compile it locally or export its source and import the alternate ELF. Compare flash and static RAM including reserved space. Review compiler messages before proceeding.
+3. **Controller** compares the recorded identity, programming interface and clock with the selected profile. Enter independent measurements from an isolated fixture. Changing the unit clears its identity, observations and loaded memory files.
+4. **Memory** accepts full binary captures for the displayed region. Compare two original backups, a readback and a recovery capture. Fresh layouts with reserved boot space require a separate boot region. The application comparison assumes erased padding. A matching pair can be saved privately with its unit ID. This archive is unencrypted.
+5. **Findings** lists missing evidence and discrepancies. Export the report before closing. It contains identifiers, measurements and differing byte values. Raw firmware, backups and compiler logs stay out of this report.
+
+This is an offline analysis workflow. There is no live device identification or flashing in this view. Never install the generated test programs on real equipment.
 
 ## New in 10.1.0 · No-code programming and fresh controller setup
 

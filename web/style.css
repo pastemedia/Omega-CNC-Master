@@ -1400,3 +1400,13 @@ dialog:has(#cyHome){width:min(1310px,97%);max-height:96vh}
 #cwStages [aria-pressed=true]{background:#135565;color:white}
 .cwGrid .swFields{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 @media(max-width:700px){.cwGrid{grid-template-columns:1fr}}
+
+dialog:has(#vxHome){width:min(1020px,95vw);max-height:92vh}
+#vxHome [hidden]{display:none}
+#vxHome p,#vxHome .row,#vxHome .asScroll{margin:12px 0}
+#vxTabs [aria-pressed=true]{background:#135565;color:white}
+#vxStatus{padding:11px 15px;background:#f0f5fa;border-left:4px solid #32618a;overflow-wrap:anywhere}
+#vxIssues li{margin:8px 0}
+#vxHome .swFields{grid-template-columns:repeat(auto-fit,minmax(225px,1fr))}
+#vxHome input{min-width:0;width:100%}
+#vxStatus.vxMismatch{background:#fff1e8;color:#843512;border-color:#bf4c20;font-weight:600}

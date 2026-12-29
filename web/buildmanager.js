@@ -102,7 +102,7 @@ function bldView(){
  <div class="spread"><h2>Build manager</h2><div class="row"><button id="bldWorkspace" class="primary">Machine workspace</button><button id="bldModules">Modular builder</button><button id="bldLine">Virtual commissioning</button><button id="bldStudio" class="primary">Firmware studio</button><button id="bldSequence">Sequence editor</button><button id="bldProfile">Target settings</button><button id="bldZip" class="primary">Export build ZIP</button></div></div>
  <p>${bldScope}</p>
  <div id="bldBanner"></div><p id="bldMessage" role="status"></p>
- <div class="row"><button id="bldCycle" class="primary">Automation studio</button><button id="bldMotion">First motion</button><button id="bldWatch">Hardware monitor</button><button id="bldRecovery">Recovery studio</button><button id="bldChip">Fresh chip wizard</button><button id="bldBoard">Motherboard designer</button><button id="bldVariants" class="primary">Multi-controller studio</button><button id="bldHardware" class="primary">Controller setup</button><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
+ <div class="row"><button id="bldVerify" class="primary">Verify build and hardware</button><button id="bldCycle" class="primary">Automation studio</button><button id="bldMotion">First motion</button><button id="bldWatch">Hardware monitor</button><button id="bldRecovery">Recovery studio</button><button id="bldChip">Fresh chip wizard</button><button id="bldBoard">Motherboard designer</button><button id="bldVariants" class="primary">Multi-controller studio</button><button id="bldHardware" class="primary">Controller setup</button><button id="bldReload">Reload applied build</button><button id="bldDefault">New target profile</button><button id="bldExample">Use example sequence</button></div>
  <div id="bldGrid"><div><h3>Source project</h3>
  <div class="bldFields"><label>Optimization<select id="bldOpt"><option value="s">Size · -Os</option><option value="2">Speed · -O2</option></select></label>
  <label>Boot reserve · B<input type="number" id="bldBoot" min="0"></label><label>Stack reserve · B<input type="number" id="bldStack" min="0"></label></div>
@@ -177,6 +177,7 @@ function startBuildManager(){
   el('Zip').disabled=el('Image').disabled=el('Elf').disabled=!recipe
   el('Apply').disabled=!recipe||report?.fit===false
   el('Keep').disabled=!recipe||versions().length>=8
+  el('Verify').disabled=!recipe||!!request
   diagnostics();compare()
  }
  function load(c,s,pins){
@@ -203,6 +204,7 @@ function startBuildManager(){
  }
  function finish(){
   clearTimeout(timer);request=''
+  el('Verify').disabled=!recipe
   el('Compile').disabled=!recipe||!bridge;el('Tools').disabled=!bridge||!ebTargets[job.board]
   for(const k of ["Cycle","Motion","Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Opt','Boot','Stack','Default','Reload','Example','Import','Versions'])el(k).disabled=false
   el('Elf').disabled=el('Image').disabled=el('Zip').disabled=!recipe
@@ -227,12 +229,16 @@ function startBuildManager(){
   if(!bridge||request)return
   if(build){delete config.elf;el('Log').value='';diagnostics();render();if(!recipe)return}
   generation++;request=crypto.randomUUID()
+  el('Verify').disabled=true
   for(const k of ["Cycle","Motion","Recovery","Watch","Chip","Board","Variants","Hardware","Workspace","Modules","Line",'Studio','Compile','Tools','Opt','Boot','Stack','Default','Reload','Example','Import','Versions','Load','Remove','Keep','Apply','Elf','Image','Zip'])el(k).disabled=true
   const payload=build?'avrbuild:'+JSON.stringify({id:request,mcu:recipe.mcu,opt:recipe.config.opt,source:recipe.source}):'build-tools:'+request
   if(build)message('Select the trusted local compiler. Waiting for build…')
   timer=setTimeout(()=>{finish();message('Tool request timed out. Check the compiler dialog.',true)},build?180000:15000)
   try{bridge.postMessage(payload)}catch(e){finish();message(e.message,true)}
  }
+ el('Verify').onclick=()=>safe(()=>{
+  if(!request&&recipe)vxDesk({...project(),embedded:config},el('Log').value)
+ })
  el('Tools').onclick=()=>send(false)
  el('Compile').onclick=()=>send(true)
  el('Tools').disabled=!bridge||!ebTargets[job.board]
