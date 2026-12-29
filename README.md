@@ -1,12 +1,22 @@
-# Omega CNC Studio | 8.4.0 · Offline planning
+# Omega CNC Studio | 8.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.4.0 · Controller communication and programming review
+## New in 8.5.0 · Fresh chip and motherboard first start
+
+Open **Fresh chip → First start**. Review Target, Clock, Power and Bench in the chip study first. This offline worksheet records independent observations and compares local files. It cannot identify connected silicon, install firmware, change fuses or commission a machine.
+
+1. Enter a unit ID, an observed AVR signature or the exact part name, and a build reference. The matching profiles list can include more than one board. Verify the exact package and revision separately. Select an interface, baseline and boot reserve from the applicable manufacturer records.
+2. **Fresh** expects an erased baseline and a separate raw boot section if space is reserved. **Update** compares the reserved section with the original. Check the layout against the applied build and rehearsal. A reserved range does not prove bootloader compatibility.
+3. Record the peak logic current and the results of output isolation, reset recovery and startup heartbeat checks. Check all findings and the startup checklist. Changing the unit, identity, build, programmer or memory layout clears loaded files and dependent observations. Changing target or clock plan fields in Fresh chip clears the first-start record.
+4. For supported targets, choose the original backup, repeat backup, application, any required boot image, deployment readback and recovery readback. Dumps must be exact-size raw binary files. Application formats depend on the target. Review missing evidence and the first differing offset for each region.
+5. **Export First start ZIP before closing** to keep the comparisons and startup review. The ZIP excludes original firmware and dump bytes. Keep trusted copies separately. Apply the study and save the project to retain observations. Reopening or exporting the saved project shows memory evidence as pending until files are loaded again.
+
+## 8.4.0 · Controller communication and programming review
 
 Open **Controller diagnostics → Device comparison**. The comparison uses saved evidence only. It does not transmit commands, change controller settings or authorize operation.
 

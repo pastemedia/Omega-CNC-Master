@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2657,6 +2657,32 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const q=validate({...p,connectionDesk:profile})
   assert.deepEqual(q.connectionDesk,profile)
   assert.ok(buildFiles(q)['Diagnostics/Modbus-1.csv'])
+ }
+}
+{
+ for(const board of Object.keys(chipProfiles)){
+  const p=validate({...defaults('CNC-002'),board,controller:'Unspecified'})
+  const v=freshDefault(p),x=firstDefault(p,v)
+  assert.equal(firstIdentify('1e:95:0f').length,2)
+  Object.assign(x,{unit:'Unit-1',identity:chipProfiles[board][2]||chipProfiles[board][0],build:'Study A',isolated:1,heartbeat:1,reset:1,peak:150})
+  Object.assign(v,{start:x,load:100,capacity:160})
+  const r=freshReview(p,v)
+  assert.ok(r.start.candidates.includes(board))
+  assert.ok(r.issues.some(s=>s.includes('Measured peak plus reserve')))
+  assert.deepEqual(validate({...p,fresh:v}).fresh,v)
+  assert.ok(firstFiles(p,r)['First start.csv'])
+  assert.throws(()=>firstClean({...x,reset:9}))
+  assert.throws(()=>firstClean({...x,unit:'Invalid id'}))
+  assert.throws(()=>firstClean({...x,reserve:-1}))
+  if(r.start.plan){
+   const demo=fdrExample(p,0)
+   Object.assign(x,{mode:demo.v.mode,reserve:demo.v.reserve})
+   const a=freshReview(p,v)
+   const files=firstFiles(p,a,demo.files)
+   assert.ok(files['Memory/Checks.csv'].includes('Match'))
+   demo.files.after[550]^=1
+   assert.ok(firstFiles(p,a,demo.files)['Memory/Checks.csv'].includes('Mismatch'))
+  }
  }
 }
 console.log('OK')

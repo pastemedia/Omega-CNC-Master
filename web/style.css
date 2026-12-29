@@ -1087,3 +1087,20 @@ dialog:has(#devHome){width:min(1120px,96%);max-height:95vh}
 #devHome .devSelect label.row{display:flex;flex-direction:row;align-items:center;gap:6px}
 #devHome input[type=checkbox]{width:auto}
 #devRows td.devFlag{color:#92410a;background:#fff5e7;font-weight:600}
+dialog:has(#fsHome){width:min(1140px,96%);max-height:95vh}
+#fsHome{padding:0 12px}
+.fsGrid,.fsFields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fsFields{gap:9px;margin-bottom:12px}
+.fsGrid>div,.fsGrid label,.fsGrid input,.fsGrid select{min-width:0}
+#fsHome h3{margin:10px 0}
+#fsIdentity{padding:13px 16px;line-height:1.65;background:#12334b;color:#e3f6fa;border-radius:10px}
+#fsIdentity strong{color:#6be7d2}
+.fsBar{display:flex;height:14px;border-radius:5px;overflow:hidden}
+.fsApplication{background:#168779}
+.fsBoot{background:#d98d2e;min-width:4px}
+#fsFiles label:not([hidden]){display:grid;grid-template-columns:36% 64%;align-items:center;margin:4px 0}
+#fsFiles input{padding:4px;width:100%}
+#fsStatus{margin:12px 0;padding:10px 14px;border-radius:8px;background:#fff1e1;color:#834118}
+#fsHome summary{cursor:pointer;color:#086b61}
+@media(max-width:930px){.fsGrid{grid-template-columns:1fr}}
+#fsChecks td.fsMismatch{color:#982f0b;background:#ffede0;font-weight:700}#fsHome #fsFiles [hidden]{display:none}

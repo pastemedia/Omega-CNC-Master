@@ -31,6 +31,7 @@ function freshClean(v){
   if(n!==null&&(!Number.isFinite(n)||n>max||n<0||!n&&!['reserve','stray','drop'].includes(k)))throw Error('Check '+label+' · maximum '+max)
   out[k]=n
  }
+ if(v.start!==undefined)out.start=firstClean(v.start)
  return out
 }
 function freshPins(p,d){
@@ -92,7 +93,9 @@ function freshReview(p,raw){
   return [name,target,value,error===null?'':fmt(error),state]
  })
  const cad=dip&&bare&&q.rail==='External regulated supply'&&q.reset==='External reset network'&&q.source==='Crystal'&&Number(q.voltage)===volts&&/^\d+(?:\.\d+)?$/.test(q.clock)&&Number(q.clock)>0&&Number(q.clock)<=1000&&v.pull&&v.bypass&&v.bulk
- return {v,pins,required,loss,cap,readings,issues:[...new Set(issues)],cad:!!cad,pkg:freshPackages[p.board],part:chipProfiles[p.board][0]}
+ const start=v.start?firstAudit(p,v,v.start):null
+ if(start)issues.push(...start.issues)
+ return {v,pins,required,loss,cap,readings,start,issues:[...new Set(issues)],cad:!!cad,pkg:freshPackages[p.board],part:chipProfiles[p.board][0]}
 }
 function freshCad(p,r,preview=false){
  const {pins,v}=r,headers=[],files={}
@@ -147,16 +150,16 @@ function freshCad(p,r,preview=false){
  return files
 }
 const freshCadNote='KiCad requires a fresh DIP-28 or DIP-40 target, external regulated profile supply, crystal frequency, external reset pull-up and bypass values. All footprints are placeholders. Motherboard is unrouted. Trial contains proposed tracks. Manufacturing remains blocked. J2 is a signal list with custom order. Check package, reset, programming isolation, oscillator, protection and analog pins independently.'
-function freshFiles(p,v){
+function freshFiles(p,v,files={}){
  const r=freshReview(p,v)
- return {...(r.pins[0].number?{'Package.svg':freshDiagram(r)}:{}),...(r.cad?freshCad(p,r):{}),'Study.json':JSON.stringify(r,null,2),
+ return {...(r.start?firstFiles(p,r,files):{}),...(r.pins[0].number?{'Package.svg':freshDiagram(r)}:{}),...(r.cad?freshCad(p,r):{}),'Study.json':JSON.stringify(r,null,2),
  'Pins.csv':csvTable([['Physical pin','Pad','Label','Signal','Programmer','Net'],...r.pins.map(a=>[a.number??'',a.pad,a.pin,a.signal,a.probe,a.net])]),
  'Measurements.csv':csvTable([['Reading','Target','Observed','Error %','Status'],...r.readings.map(row=>row.map(x=>x??''))]),
  'Readme.txt':[freshScope,freshCadNote,r.part+' · '+r.pkg,'Open findings',...r.issues].join('\r\n')}
 }
 function freshView(){
  return `<div class="spread"><h2>Fresh chip · ${esc(chipProfiles[job.board][0])}</h2><div class="row">
- <button id="fcReload">Reload project</button><button id="fcZip">Chip ZIP</button>
+ <button id="fcStart">First start</button><button id="fcReload">Reload project</button><button id="fcZip">Chip ZIP</button>
  <button id="fcSave" class="primary">Apply study</button><button id="fcTransfer">Apply and open chip setup</button></div></div>
  <p>${freshScope}</p><div class="mbGrid"><div class="panel"><div class="row" id="fcSteps"></div><div id="fcInputs"></div></div>
  <div><div class="panel"><h3 id="fcTitle"></h3><div id="fcStats"></div><div id="fcAlert" role="status"></div></div>
@@ -172,7 +175,7 @@ function startFresh(){
  'Enter observations from independent records. The clock reading must use the same reference point as the selected source. Tolerance is a screening preference. Applying to chip setup replaces its plan and resets its review stages.']
  const table=(head,rows)=>'<div class="cabTable"><table><thead><tr>'+head.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(a=>'<td>'+esc(a??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
  function review(){
-  const buttons=['Zip','Save','Transfer']
+  const buttons=['Start','Zip','Save','Transfer']
   buttons.forEach(k=>el(k).disabled=true)
   for(const k of ['Stats','Title','Pins','Routing'])el(k).textContent=''
   try{
@@ -180,7 +183,7 @@ function startFresh(){
    el('Title').textContent=r.pkg+' · '+(r.cad?'KiCad layout and routing trial':'Worksheet only')+' · '+r.issues.length+' findings'
    const metric=(x,u)=>x===null?'—':fmt(x)+' '+u
    el('Stats').innerHTML='<p>Demand with reserve · '+metric(r.required,'mA')+' &nbsp; Linear loss · '+metric(r.loss,'W')+' &nbsp; Crystal capacitor each · '+metric(r.cap,'pF')+'</p>'+
-    table(['Reading','Target','Observed','Error %','Assessment'],r.readings)
+    table(['Reading','Target','Observed','Error %','Assessment'],r.readings)+(r.start?'<p>First start · '+esc(r.start.x.unit||'Unit missing')+' · '+esc(r.start.x.build||'Build missing')+' · Reload memory evidence for comparison.</p>':'')
    el('Pins').innerHTML=(r.pins[0].number?freshDiagram(r):'')+table(['Pin','Pad','Label','Assignment','Programming'],r.pins.map(a=>[a.number,a.pad,a.pin,a.signal,a.probe]))
    if(r.cad){
     el('Routing').innerHTML='<div class="panel"><button class="primary" id="fcRun">Route motherboard</button><div id="fcTrial"></div></div>'
@@ -202,6 +205,7 @@ function startFresh(){
    const field=el('_'+k),obj=planLabels[k]?v.plan:v
    field.value=obj[k]??''
    field.oninput=()=>{
+    if(v.start&&obj===v.plan)delete v.start
     obj[k]=obj===v.plan?field.value:field.value===''&&!field.validity.badInput?null:field.valueAsNumber
     if(['form','source','clock','rail','voltage','reset','cl','stray','bypass','bulk','pull','input','load','drop'].includes(k)){v.railRead=null;v.freqRead=null}
     review()
@@ -209,6 +213,7 @@ function startFresh(){
   }
   review()
  }
+ el('Start').onclick=()=>safe(()=>firstPanel(p,v,next=>{v=next;apply(false)}))
  el('Reload').onclick=()=>{v=freshDefault(p);step=0;render()}
  el('Zip').onclick=()=>safe(()=>download('Chip-study.zip',engineeringZip(freshFiles(p,v)),'application/zip'))
  function apply(transfer){

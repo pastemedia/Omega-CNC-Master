@@ -95,6 +95,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/devicecheck.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fwparams.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/fresh.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/firststart.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/unified.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/suite.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencecore.py
@@ -201,7 +202,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 8.4.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 8.5.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -215,9 +216,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v8.4.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 8.4.0 — Offline planning" \
-            --notes "Device comparison for saved firmware snapshots, GRBL and Marlin plan checks, USB and serial origin, offline Modbus RTU and TCP read captures and programming review exports. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v8.4.0 --dir check
+          gh release create v8.5.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 8.5.0 — Offline planning" \
+            --notes "Fresh chip first-start review with unit records, signature matching, programmer and boot checks, startup observations and local memory comparisons. Export evidence before closing. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v8.5.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
