@@ -1,12 +1,24 @@
-# Omega CNC Studio | 9.1.0 · Offline planning
+# Omega CNC Studio | 9.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v9.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 9.1.0 · Advanced CNC Controller Hardware Programming and Commissioning Studio
+## New in 9.2.0 · Advanced CNC Firmware Generation and Multi-Controller Programming Studio
+
+Open **Build manager → Multi-controller studio**. Compare Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W and ESP32 from a single build draft, machine template or applied modular assembly.
+
+1. Select a board row to configure the chip state, programming interface, flash and stack reserves and compiler optimization. Checkboxes select exports independently. **Select compatible** excludes blocked profiles. Alternate boards get new example studies with their own clocks and pin maps. Verify all mechanics and wiring separately.
+2. For AVR, optionally select **Check AVR backup** and open a sealed JSON capture from Controller setup. Review reset selection, boot section size and chip identity. Only review metadata goes into the export. A matching layout cannot establish what a bootloader does. Clearing the check removes its evidence. Serial profiles require an existing bootloader. STM32 analysis currently links at the flash base.
+3. On Windows, **Detect compilers** checks executable names on PATH. **Compile locally** prompts for a trusted compiler for the selected target. You can also inspect a linked ELF produced from the same recipe. Only measured builds show actual linked flash and static RAM usage. The stack reserve is a planning allowance.
+4. Enter an archive version and select **Export selected**. Targets.csv indexes the package. Each target directory includes its own project, checkpoint, programmer notes, generated source and host replay. The project snapshot retains up to eight versions. Keep older archives separately.
+5. **Restore checkpoint** checks the machine, board, axis count, source ID and any stored ELF measurements before staging a build for review. Use **Apply build** and save separately. To inspect an alternate board or an earlier project context, open its Project.ocnc independently. Restore does not write a device.
+
+These are memory-backed firmware studies. No bootloader or production firmware is installed. The separate Controller setup fixture test remains limited to an isolated blank ATmega328P.
+
+## 9.1.0 · Advanced CNC Controller Hardware Programming and Commissioning Studio
 
 Open **Build manager → Controller setup**. Enter a unit ID and observed target details. Review power, reset and pinout on an isolated fixture. **Scan Windows** enumerates USB and serial adapters without opening a port. VID/PID hints cannot establish the chip identity. Paste a programmer log from one session to diagnose connection and verification errors.
 

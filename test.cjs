@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2876,6 +2876,54 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   example.files.restored[0]^=1
   assert.ok(bdAudit(p,v,session).issues.some(s=>s.includes('Recovery')))
  }
+}
+{
+ const p=setupMachineProject(wizardSeed('PKG-036')).p,c=p.embedded
+ p.assembly=asmPresets['Carton finishing'].map(asmPart)
+ p.sequenceCore.steps[0].logic={...vlDefault(),kind:'Motor',count:2}
+ const original=JSON.stringify(p)
+ const items=mvBoards.map(board=>{
+  const s=mvDefaults(p,c,board)
+  const m=mvMake(p,c,board,0,s)
+  assert.equal(m.recipe.v.steps[0].logic.count,2)
+  assert.equal(mvMake(p,c,board,1,s).project.board,board)
+  assert.equal(mvMake(p,c,board,2,s).recipe.v.steps.length,3)
+  assert.throws(()=>mvMake(p,c,board,0,{...s,probe:99}))
+  assert.throws(()=>mvMake(p,c,board,0,{...s,stack:999999}))
+  return m
+ })
+ assert.equal(JSON.stringify(p),original)
+ const root=process.env.OMEGA_STUDIO||process.env.OMEGA_EMBED
+ if(root)for(const [i,m] of items.entries()){
+  const r=m.recipe,dir=root+'/variant'+i
+  fs.mkdirSync(dir,{recursive:true})
+  const run=(tool,...args)=>require('node:child_process').execFileSync(tool,args,{cwd:dir,encoding:'utf8'})
+  const files=ebFiles(m.project,r.config)
+  for(const [name,data] of Object.entries(files))fs.writeFileSync(dir+'/'+name,data)
+  run('gcc','-std=c99','-Wall','-Werror','Replay.c','-o','replay')
+  assert.match(run('./replay'),/PASS/)
+  if(!process.env.OMEGA_EMBED&&r.target)continue
+  run(m.tool,...mtArguments(r))
+  const linked=mvAttach(m,fs.readFileSync(dir+'/build.elf'))
+  assert.ok(linked.report.fit)
+  const map=mvBundle([linked],'test')
+  const checkpoint=JSON.parse(Object.entries(map).find(([k])=>k.endsWith('Checkpoint.json'))[1])
+  assert.equal(mvRestore(m.project,checkpoint).config.elf,linked.project.embedded.elf)
+  checkpoint.build.memory.flash++
+  assert.throws(()=>mvRestore(m.project,checkpoint))
+ }
+ const bundle=mvBundle(items,'pilot-1')
+ assert.equal(Object.keys(bundle).filter(k=>k.endsWith('Project.ocnc')).length,7)
+ assert.throws(()=>mvBundle(items,'invalid name'))
+ for(const path of Object.keys(bundle).filter(k=>k.endsWith('Checkpoint.json'))){
+  const snapshot=JSON.parse(bundle[path.replace('Checkpoint.json','Project.ocnc')]).project
+  const data=JSON.parse(bundle[path])
+  assert.equal(mvRestore(snapshot,data).key,data.build.key)
+  assert.throws(()=>mvRestore({...snapshot,revision:'changed revision'},data))
+  assert.throws(()=>mvRestore(snapshot,{...data,elf:'AAAA'}))
+ }
+ assert.throws(()=>mvMake(p,c,unoTarget,0,{...mvDefaults(p,c,unoTarget),mode:'Fresh',probe:1}))
+ assert.throws(()=>mvMake(p,c,'STM32',0,{...mvDefaults(p,c,'STM32'),boot:8192}))
 }
 console.log('OK')
 `)
