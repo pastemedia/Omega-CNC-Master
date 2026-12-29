@@ -1,12 +1,24 @@
-# Omega CNC Studio | 5.9.0 · Offline planning
+# Omega CNC Studio | 6.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v5.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 5.9.0 · Universal CNC Programmer and Hardware Connectivity Studio
+## New in 6.0.0 · Unified CNC Machine Engineering and Programming Platform
+
+Open **Engineering workspace** in a project. The review groups applicable records under Machine, Electronics, Firmware, Connection, Setup & calibration and Commissioning. **Review next** prioritizes holds, outdated checks and findings. Open any item to inspect its source. Apply edits there and return through **Engineering workspace**.
+
+1. Set a checkpoint before a revision. Save the project. The workspace compares selected applied settings with that checkpoint and lists changed fields. Export the comparison before replacing the checkpoint.
+2. Inspect pin assignments and board studies, review the chip profile and apply the firmware sequence and embedded build where supported. Simulated tasks retain their own labels.
+3. On Windows, use **Record USB review** after a live scan. In AVR firmware deployment, **Record comparison** stores the unit plan and a summary after a full comparison. Save the project. Keep private dumps and full reports separately. A changed target can make a recorded summary outdated.
+4. Review motor settings, axis measurements, inspection records and service issues. Resolve physical safety issues independently with qualified personnel.
+5. Export the engineering ZIP for a JSON review, spreadsheet-compatible work list and handoff notes. Treat exported equipment details as private.
+
+This workflow does not authorize machine operation. Imported records are operator evidence. USB identification, simulation and matching flash bytes cannot establish safe wiring or behavior.
+
+## 5.9.0 · Universal CNC Programmer and Hardware Connectivity Studio
 
 Open **Programmer hub** in a project. The Windows app reads present USB device IDs and parent status without opening a serial port. The browser edition supports examples, snapshots and logs.
 

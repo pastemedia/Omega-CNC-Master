@@ -374,6 +374,7 @@ const lessons=[
  ['Choose a machine assembly','Select a router, laser, paper cutter, offset press, folder, folder-gluer or binder template. Open 3D assembly to see the assigned training mechanism. Other templates retain the shared rig.'],
  ['Position the station','Change Station X offset to shift the process unit along the bed. Stock Y offset moves the material lane across the belt. Confirm the placement in Top view, apply dimensions and save.'],
  ['Review material flow','Use Event inspection to find a processing action, then scrub the time slider. The sheet and mechanism follow Cycle lab timing. Finishing profiles check flat stock against the side rails and feed opening only.'],
+ ['Engineering workspace','Select Review next or choose a phase. Apply changes in the source tool, then return to Engineering workspace. Record USB reviews and flash comparisons separately. Set a checkpoint and save the project before a revision. Export the engineering review before replacing the checkpoint. Resolve holds independently.'],
  ['Programmer hub','Scan Windows USB on an isolated bench. Set a baseline, connect the adapter and rescan. Compare model counts and Windows problem codes. Paste one programmer log to check signatures and common faults. Export before leaving. To compare reports offline, open the first snapshot and compare the second.'],
  ['AVR deployment','Open Firmware deployment on Uno R3, Nano Classic or Mega 2560. Identify the unit first. Choose Fresh chip for erased flash, Application update for a replacement or Recovery to check a restored backup. Import the full backup, then the application if needed, then a separate readback. Inspect address differences and export a private ZIP before leaving. Never flash training builds.'],
  ['Production studio','Run Route board in PCB routing. Open Production studio to compare panel layouts and enter supplier quotes. Set the batch and revision before logging inspections. Export the ZIP for production review. Single-board plots require closed routes and no unfilled planes. Keep the plan and routing settings, then use the motherboard draft, apply design and save. Review plots and journal entries do not certify a board.'],
@@ -482,13 +483,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 5.9.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 6.0.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 5.9.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 6.0.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

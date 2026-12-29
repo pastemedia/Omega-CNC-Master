@@ -79,7 +79,7 @@ function deployView(){
  ${board==='Mega 2560'?'':'<button id="dpDemo">Use PB5 blink study</button>'}</div>
  <label>Independent readback · full BIN or HEX<input type="file" accept=".bin,.hex" id="dpReadback"></label>
  <small>Images clear when you leave. Keep the private ZIP secure. Flash excludes EEPROM, fuses and lock bits.</small></div>
- <div><h3>3 · Review evidence</h3><div id="dpStatus" aria-live="polite"></div><button class="primary" id="dpZip">Export private review ZIP</button></div></div>
+ <div><h3>3 · Review evidence</h3><div id="dpStatus" aria-live="polite"></div><button id="dpRecord">Record comparison</button><button class="primary" id="dpZip">Export private review ZIP</button></div></div>
  <p id="dpRule"></p><div id="dpResults"></div>
  <h3>Before commissioning</h3><p>Confirm board revision, supply, clock and fuse settings separately. Check the recovery copy and review reset behavior on an isolated fixture. Record safety and axis checks in Acceptance tests with a qualified technician.</p></section>`
 }
@@ -99,6 +99,7 @@ function startDeploy(){
  function render(){
   if(!root.isConnected)return
   report=null
+  el('Record').disabled=true
   el('Zip').disabled=true
   el('Results').innerHTML=''
   const restore=el('Mode').value==='restore'
@@ -117,6 +118,7 @@ function startDeploy(){
    el('Results').innerHTML=(summary.length?assistTable(['Image','Bytes','CRC32'],summary):'')+
     (bad.length?'<h3>Page mismatches · showing '+Math.min(12,bad.length)+' of '+bad.length+'</h3>'+assistTable(['Page start','Region','Different bytes','First difference'],bad.slice(0,12).map(x=>[address(x.at),x.region,x.count,address(x.first)])):'')
    report=r
+   el('Record').disabled=r.differences===null||!r.plan.unit||!!Object.keys(errors).length
    el('Zip').disabled=!images.backup||!!Object.keys(errors).length
   }catch(e){el('Status').className='dpHold';el('Status').textContent=e.message}
  }
@@ -171,6 +173,11 @@ function startDeploy(){
  el('Boot').oninput=el('Sig').oninput=render
  el('Save').onclick=()=>safe(()=>{
   job=validate({...job,deployment:plan()});markDirty();toast('Plan applied. Save the project. Images and results stay outside the plan.')
+ })
+ el('Record').onclick=()=>safe(()=>{
+  if(!report||el('Record').disabled)return
+  const label=report.plan.unit+' · '+(images.candidate?source:'Recovery')+' · '+report.differences+' differences · readback CRC32 '+ebCRC(images.readback)
+  platformRecord('flash',label,report.issues.length>0,report.plan)
  })
  el('Zip').onclick=async()=>{
   const button=el('Zip'),r=report,files={},hashes={}

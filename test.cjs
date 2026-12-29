@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1925,6 +1925,32 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>usbDevices([{id:'<script>',problem:0}]))
  assert.throws(()=>usbDevices([{...probe,problem:'0'}]))
  assert.throws(()=>usbDiagnostics('ESP32','x'.repeat(32769)))
+}
+{
+ for(const item of library){
+  const report=platformReview(defaults(item.id))
+  assert.equal(report.phases.length,6)
+  assert.equal(report.phases.flatMap(x=>x.tasks).filter(t=>t.name==='Equipment').length,1)
+ }
+ const p=defaults('CNC-002'),time='2026-01-01T00:00:00.000Z'
+ const evidence=k=>({key:platformKey(p,k),detail:'Bench-1',time,issue:false})
+ p.engineering={usb:evidence('usb'),flash:evidence('flash')}
+ const report=()=>platformReview(p),state=n=>report().phases.flatMap(x=>x.tasks).find(t=>t.tab===n).state
+ assert.equal(state(43),'Recorded')
+ p.engineering.base={note:'Rev A',keys:report().phases.map(t=>t.key),time}
+ assert.deepEqual(validate(p).engineering,p.engineering)
+ assert(!report().phases.some(t=>t.changed))
+ p.revision='Rev B'
+ assert.equal(state(43),'Outdated')
+ assert.equal(state(42),'Outdated')
+ assert.deepEqual(report().phases[0].changes,['Board revision'])
+ p.acceptance=acBlank(p);p.acceptance.checks[1]='Issue'
+ assert.equal(report().next.state,'Hold')
+ assert.equal(report().next.tab,29)
+ assert.throws(()=>platformClean({base:{time,note:'',keys:[]}}))
+ assert.throws(()=>platformClean({flash:{...evidence('flash'),issue:'no'}}))
+ assert(!platformReview({...defaults('CNC-002'),board:'PLC / OEM'}).phases[2].tasks.length)
+ assert(platformFiles(p)['Work list.csv'].includes('Hold'))
 }
 console.log('OK')
 `)

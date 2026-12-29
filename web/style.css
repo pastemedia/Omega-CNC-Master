@@ -660,3 +660,17 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #usLog{display:block;width:100%;margin:8px 0;font:13px/1.5 monospace}
 #usAdvice{padding:1px 12px;border-radius:8px}
 #usTable .asScroll{max-height:320px}
+#pfSummary{padding:16px;background:#eff5fb;border-radius:10px;margin:12px 0}
+#pfSummary p,.pfItem p{margin:6px 0 0;overflow-wrap:anywhere}
+.pfLayout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;margin:20px 0}
+#pfNav button{width:100%;display:block;text-align:left;margin:0 0 6px;padding:12px}
+#pfNav small{display:block;margin:6px 0 0 30px;font-weight:400}
+#pfNav [aria-pressed=true]{background:#17395b;color:white}
+#pfNav [aria-pressed=true] small{color:#d4edff}
+.pfItem{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #dce4ec}
+.pfItem small{padding:3px 7px;border-radius:6px}
+#pfNote{width:min(430px,100%)}
+@media(max-width:850px){.pfLayout{grid-template-columns:1fr}#pfNav{display:grid;grid-template-columns:1fr 1fr;gap:5px}}
+#pfTasks label{display:flex;align-items:center;gap:7px}
+#pfTasks .pfItem>div{min-width:0}
+#pfTasks .pfItem button{flex-shrink:0}

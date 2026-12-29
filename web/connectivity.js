@@ -82,7 +82,7 @@ function usbView(){
  return `<section id="usbHub" class="panel">
  <div class="spread"><h2>Programmer hub</h2><b>${esc(job.board)} · ${esc(boards[job.board])}</b></div>
  <p>Use an isolated fixture with all machine wiring disconnected. Windows scans USB parent devices without opening a port. A listed adapter cannot confirm the target or its wiring.</p>
- <div class="row"><button class="primary" id="usScan">Scan Windows USB</button><button id="usBase">Set baseline</button><button id="usExample">Try example</button><button id="usLoad">Open snapshot</button><button id="usCompare">Compare snapshot</button><button id="usExport">Export report</button></div>
+ <div class="row"><button class="primary" id="usScan">Scan Windows USB</button><button id="usBase">Set baseline</button><button id="usExample">Try example</button><button id="usLoad">Open snapshot</button><button id="usCompare">Compare snapshot</button><button id="usRecord">Record USB review</button><button id="usExport">Export report</button></div>
  <small>Scan or open the first inventory, then compare a second snapshot. A new inventory clears the log. Exports include IDs for all listed USB models.</small><p role="status" id="usState"></p>
  <div id="usTable"></div>
  <div class="lkGrid"><div><h3>Programmer output</h3>
@@ -100,6 +100,7 @@ function startUsb(){
   el('Scan').disabled=!bridge||!!request
   el('Compare').disabled=!source||source==='Simulated example'||!!request
   el('Base').disabled=source!=='Windows'||!!request
+  el('Record').disabled=source!=='Windows'||!!request
   el('Export').disabled=!!request||(!source&&!el('Log').value.trim())
   el('State').textContent=message||(source?source+' · '+stamp+' · '+devices.length+' USB devices'+(baseline?' · compared with baseline':''):bridge?'Scan before connecting the adapter, set a baseline, then connect and scan again.':'Live scans require the Windows app. Try an example, load a report or paste a log.')
   el('Table').innerHTML=groups.length?assistTable(['USB model','VID:PID','Present','Change','Possible route','Windows status'],groups.map(g=>[g.name,g.id,g.count,g.change,g.count&&g.route||'—',g.problems.join(' / ')||'Absent'])):''
@@ -156,6 +157,14 @@ function startUsb(){
   if(!root.isConnected)return
   usbDiagnostics(board,s)
   el('Log').value=s;render()
+ })
+ el('Record').onclick=()=>safe(()=>{
+  if(source!=='Windows'||request)return
+  const matches=report.groups.filter(g=>g.route&&g.count)
+  const count=matches.reduce((sum,g)=>sum+g.count,0)
+  const problems=report.current.filter(x=>x.problem!==0).length
+  const summary=count+(count===1?' possible device · '+matches[0].name:' possible devices')+' · '+problems+' status flags · '+report.findings.length+' log findings'
+  platformRecord('usb',summary,count!==1||problems>0||report.findings.length>0)
  })
  el('Export').onclick=()=>download('Omega-USB.json',JSON.stringify({format:'omega-usb-1',source,stamp,...report},null,2),'application/json')
  render()

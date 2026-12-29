@@ -1,0 +1,147 @@
+// Compare applied studies only. A checkpoint never acts as an approval.
+const platformPhases=[
+ ['Machine',[3,0,14],['id','model','make','machineModel','revision','intent','board','controller','travelX','travelY','travelZ','maxFeed','axes','layoutPlan']],
+ ['Electronics',[2,32,38,37,15,16],['pins','ioMap','inputs','outputs','drives','limits','driverType','limitType','boardStudio','components','carrier','fresh','cabinet','expansion','boardReview','preparation']],
+ ['Firmware',[28,39,34,35],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded']],
+ ['Connection',[43,42,40],['deployment','controllerLink','usb','flash']],
+ ['Setup & calibration',[17,31,36,18,19,12,26],['homing','rig','grblSetup','linuxSetup','guide','motionLab','digitalTwin','finish','line','cell','rungs','widgets']],
+ ['Commissioning',[29,30],['acceptance','maintenanceBook','serviceLog']]
+]
+function platformClean(v){
+ const result={},valid=s=>typeof s==='string'&&/^[a-f0-9]{8}$/.test(s)
+ const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))
+ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid engineering record.')
+ for(const k of ['usb','flash'])if(v[k]!==undefined){
+  const r=v[k]
+  if(!r||!date(r.time)||!valid(r.key)||typeof r.issue!=='boolean'||typeof r.detail!=='string'||!r.detail.trim()||r.detail.length>250)throw Error('Invalid bench summary.')
+  result[k]={key:r.key,time:r.time,issue:r.issue,detail:r.detail}
+ }
+ if(v.base!==undefined){
+  const b=v.base
+  if(!b||!date(b.time)||typeof b.note!=='string'||b.note.length>300||!Array.isArray(b.keys)||b.keys.length!==platformPhases.length||!b.keys.every((k,i)=>typeof k==='string'&&k.length===8*platformPhases[i][2].length&&/^[0-9a-f]+$/.test(k)))throw Error('Invalid engineering checkpoint.')
+  result.base={time:b.time,note:b.note,keys:b.keys.slice()}
+ }
+ return result
+}
+function platformHash(data){
+ return ebCRC(new TextEncoder().encode(JSON.stringify(data)))
+}
+function platformKey(p,kind){
+ return platformHash([p.id,p.machineModel,p.revision,p.board,p.controller,p.axes,p.ioMap,p.firmware,p.boardStudio,p.fresh,p.preparation,
+  ...(kind==='flash'?[p.deployment,p.sequence,p.embedded,p.sequenceCore,p.blockStudio]:[])])
+}
+function platformRecord(kind,detail,issue,plan){
+ const p=validate(plan?{...job,deployment:plan}:job)
+ const record={time:new Date().toISOString(),key:platformKey(p,kind),detail,issue}
+ job=validate({...p,engineering:{...p.engineering,[kind]:record}})
+ markDirty()
+ toast('Review added to Engineering workspace. Save the project to retain it.')
+}
+function platformReview(project){
+ const p=validate(project),rows=buildReview(p),saved=p.engineering||{},assistant=assistReport(p)
+ const hw=!!platforms[p.board]&&!p.finish
+ if(p.finish){
+  for(let i=rows.length-1;i>=0;i--)if(![3,18,19,26,30,29,12,2].includes(rows[i].tab))rows.splice(i,1)
+ }
+ function add(tab,name,state,detail){
+  rows.push({tab,name,state,detail,recorded:state==='Recorded'})
+ }
+ if(hw){
+  if(p.boardStudio?.integrated){
+   try{
+    const b=ibReview(p,p.boardStudio.integrated)
+    add(32,'Integrated motherboard',b.errors.length?'Review':'Recorded',b.errors[0]||b.parts.length+' parts · '+b.nets.length+' nets · study only')
+   }catch(e){add(32,'Integrated motherboard','Review',e.message)}
+  }
+  for(const [kind,tab,name,hint] of [
+   ['usb',43,'Programmer inventory','Scan Windows USB and record the review on an isolated fixture.'],
+   ['flash',42,'Flash comparison','Compare full flash dumps and record the result.']
+  ]){
+   if(kind==='flash'&&!deploySizes(p.board).length)continue
+   const r=saved[kind]
+   if(!r)add(tab,name,'Pending',hint)
+   else if(r.key!==platformKey(p,kind))add(tab,name,'Outdated','Configuration changed. Repeat the review. '+r.detail)
+   else add(tab,name,r.issue?'Review':'Recorded',r.time.slice(0,10)+' · '+r.detail)
+  }
+ }
+ const alerts=assistant.actions.filter(a=>a.level==='Hold'||a.level==='Review')
+ for(const alert of alerts){
+  if(!rows.some(r=>r.tab===alert.tab&&r.detail===alert.detail))
+   add(alert.tab,alert.title,alert.level,alert.detail)
+ }
+ for(const a of assistant.actions.filter(a=>a.tab===3&&a.level==='Missing'&&a.title!=='Equipment')){
+  const equipment=rows.find(r=>r.tab===3)
+  if(a.title==='Machine identity'){
+   if(equipment.recorded){equipment.state='Pending';equipment.recorded=false}
+   equipment.detail=equipment.detail.replace(/[.]?$/,' · ')+a.detail
+  }else add(3,a.title,'Pending',a.detail)
+ }
+ const phases=[]
+ for(const [index,[name,tabs,fields]] of platformPhases.entries()){
+  const tasks=rows.filter(r=>tabs.includes(r.tab)).sort((a,b)=>tabs.indexOf(a.tab)-tabs.indexOf(b.tab))
+  const codes=fields.map(k=>platformHash([k,index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
+  const key=codes.join('')
+  const labels={usb:'USB review',flash:'Flash comparison',ioMap:'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
+  const changes=saved.base?fields.filter((k,i)=>codes[i]!==saved.base.keys[index].slice(i*8,i*8+8)).map(k=>labels[k]||k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g,c=>' '+c.toLowerCase())):[]
+  const changed=!!saved.base&&saved.base.keys[index]!==key
+  const open=tasks.filter(r=>!r.recorded)
+  const status=['Hold','Outdated','Review','Pending','External'].find(s=>open.some(r=>r.state===s))||(tasks.length?'Documented':'Outside scope')
+  phases.push({name,index,key,changed,changes,status,tasks,open:open.length})
+ }
+ const active=phases.filter(s=>s.tasks.length)
+ const ordered=active.flatMap(s=>s.tasks.map(r=>({...r,phase:s.index})))
+ const next=['Hold','Outdated','Review','Pending','External'].map(state=>ordered.find(r=>r.state===state)).find(Boolean)
+ return {asset:p.machineModel||p.name,board:p.board,revision:p.revision,phases,next,base:saved.base,
+  open:ordered.filter(t=>!t.recorded).length,holds:ordered.filter(t=>t.state==='Hold').length,
+  scope:assistScope}
+}
+function platformFiles(p){
+ const r=platformReview(p),table=[['Phase','Settings changed since checkpoint','Task','State','Evidence or request']]
+ for(const s of r.phases)for(const t of s.tasks)table.push([s.name,r.base?s.changed?s.changes.join(', '):'No':'No checkpoint',t.name,t.state,t.detail])
+ return {'Engineering review.json':JSON.stringify(r,null,2),'Work list.csv':csvTable(table),
+  'Start here.txt':[r.asset,r.board,r.scope,r.next?'Next review · '+r.next.name+' — '+r.next.detail:'Review the records independently.',
+   'Simulations and supplied files do not prove physical performance. Checkpoint comparisons cover selected engineering fields only. Keep the project and private backup separately.'].join('\n')}
+}
+let platformFocus=null
+function platformView(){
+ return `<section id="pfHome" class="panel">
+ <div class="spread"><h2>Engineering workspace</h2><button id="pfZip">Export engineering review</button></div>
+ <div id="pfSummary"></div>
+ <div class="pfLayout"><div id="pfNav"></div><div id="pfTasks"></div></div>
+ <div id="pfHistory"></div>
+ <div class="row"><input id="pfNote" maxlength="300" aria-label="Checkpoint note" placeholder="Checkpoint note, e.g. Rev B wiring review"><button id="pfSave">Set checkpoint</button></div>
+ <p>Compare applied engineering settings with one saved checkpoint. A change calls for review of dependent studies. No checkpoint authorizes machine operation.</p></section>`
+}
+function startPlatform(){
+ const r=platformReview(job),el=k=>$('#pf'+k)
+ const phases=r.phases.filter(s=>s.tasks.length)
+ const changed=r.phases.filter(s=>s.changed)
+ const next=r.next
+ el('Summary').innerHTML='<div class="spread"><div><b>'+esc(r.asset)+' · '+esc(r.board)+'</b><p>'+r.open+' open items · '+r.holds+(r.holds===1?' hold':' holds')+' · '+(r.base?changed.length+(changed.length===1?' changed phase':' changed phases'):'No checkpoint')+'</p></div>'+
+  (next?'<button id="pfNext" class="primary">'+(r.holds?'Hold · ':'Review next · ')+esc(next.name)+' →</button>':'')+'</div>'
+ if(next)el('Next').onclick=()=>go(next.tab)
+ function go(n){platformFocus={id:job.id,phase:r.phases.find(s=>s.tasks.some(t=>t.tab===n))?.index};guidedMode=false;tab=n;editor();scrollTo(0,0)}
+ function select(index){
+  const s=r.phases[index]
+  el('Nav').innerHTML=phases.map((a,i)=>'<button data-phase="'+a.index+'" aria-pressed="'+(a.index===index)+'"><b>0'+(i+1)+'　'+a.name+'</b><small>'+a.status+' · '+a.open+' open'+(a.changed?' · Changed':'')+'</small></button>').join('')
+  for(const b of el('Nav').querySelectorAll('button'))b.onclick=()=>select(+b.dataset.phase)
+  el('Tasks').innerHTML='<div class="spread"><h3>'+s.name+'</h3><label><input type="checkbox" id="pfFilter"> Open only</label></div><div id="pfList"></div>'
+  function list(){
+   el('List').innerHTML=s.tasks.filter(t=>!el('Filter').checked||!t.recorded).map(t=>
+    '<div class="pfItem"><div><b>'+esc(t.name)+'</b> <small class="'+(t.recorded?'dpMatch':'dpHold')+'">'+esc(t.state)+'</small><p>'+esc(t.detail)+'</p></div><button data-tool="'+t.tab+'">Open →</button></div>').join('')||'<p>No open items in this phase.</p>'
+   for(const b of el('List').querySelectorAll('button'))b.onclick=()=>go(+b.dataset.tool)
+  }
+  el('Filter').onchange=list;list()
+ }
+ const resume=platformFocus?.id===job.id&&phases.find(s=>s.index===platformFocus.phase)
+ platformFocus=null
+ select(resume?.index??next?.phase??phases[0].index)
+ el('History').innerHTML=r.base?'<p><b>Checkpoint · '+esc(r.base.time.slice(0,16).replace('T',' '))+' UTC</b> '+esc(r.base.note)+'</p><p>Changed phases · '+(changed.map(s=>s.name+' ('+s.changes.join(', ')+')').join(' · ')||'None')+'</p>':''
+ el('Save').onclick=()=>safe(()=>{
+  if(r.base&&!confirm('Replace this checkpoint? Export the current review first if you need its comparison.'))return
+  const base={time:new Date().toISOString(),note:el('Note').value.trim(),keys:r.phases.map(s=>s.key)}
+  job=validate({...job,engineering:{...job.engineering,base}})
+  markDirty();editor();toast('Checkpoint set. Save the project to retain it.')
+ })
+ el('Zip').onclick=()=>safe(()=>download('Engineering-review.zip',engineeringZip(platformFiles(job)),'application/zip'))
+}
