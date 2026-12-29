@@ -1,6 +1,7 @@
-Omega CNC Studio 6.7.0
+Omega CNC Studio 6.8.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 6.8 or later to keep Machine I/O maps. Export the study before editing, saving or leaving.
 Use 6.7 or later to retain Modbus maps. Export the session before changing mappings, saving or leaving.
 Use 6.6 or later to retain HMI designer layouts. Export the session ZIP before saving or leaving the panel.
 Use 6.5 or later to retain Automation studio settings. Save a copy before replacing an existing virtual ladder.

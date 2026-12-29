@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2146,6 +2146,47 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>mdbDecode(tcp,2,{fc:3},[0,2,0,0,0,5,1,4,2,0,1]),/Function/)
  assert.throws(()=>mdbDecode(tcp,2,{fc:3},[0,2,0,0,0,5,1,3,1,0,1]),/data/)
  assert.ok(platformReview({...p,modbus:v}).phases[3].tasks.some(t=>t.tab===50))
+}
+{
+ const p=defaults('CNC-002'),v=fioDefault(),s=newScan()
+ const feeder={...p,...feedDemo()},generated=fioFromLadder(feeder)
+ assert.equal(generated.rows.length,8)
+ assert.equal(fioReview(feeder,generated).issues.length,0)
+ const drive=structuredClone(v)
+ drive.rows[4].axis='B'
+ assert.ok(fioReview(p,drive).issues.length)
+ drive.rows[4].axis='X'
+ assert.equal(fioReview(p,drive).issues.length,0)
+ assert.deepEqual(validate({...p,fieldIO:v}).fieldIO,v)
+ assert.equal(fioReview(p,v).issues.length,0)
+ for(const patch of [{channel:8},{tag:'M0'},{module:'__proto__'},{device:'constructor'},{label:''},{ma:-1},{level:101}]){
+  const bad=structuredClone(v)
+  Object.assign(bad.rows[0],patch)
+  assert.throws(()=>fioClean(bad))
+ }
+ for(const patch of [{channel:1},{module:fioModules.DI[1]},{tag:'I1'},{tag:'Q0'}]){
+  const bad=structuredClone(v)
+  Object.assign(bad.rows[0],patch)
+  assert.ok(fioReview(p,bad).issues.length)
+  assert.throws(()=>fioStep(p,bad,s,[],0))
+ }
+ assert.equal(s.tick,0)
+ assert.ok(fioReview(p,{...v,capacity:10,limit:10}).issues.length>=3)
+ const input=[100,100,0,49],sample=idx=>fioStep(p,v,s,input,idx)
+ for(let i=0;i<4;i++)sample(-1)
+ assert.equal(sample(-1)[6].signal,'5.0 V')
+ assert.deepEqual(sample(4)[4],{bit:true,signal:'OPEN'})
+ assert.equal(sample(1)[4].bit,false)
+ input[3]=50
+ assert.equal(sample(-1)[3].signal,'12.00 mA')
+ assert.ok(s.bits.A0)
+ assert.equal(sample(3)[3].signal,'OPEN')
+ assert.ok(s.bits.A0)
+ fioStep(p,v,s,input,3,true)
+ assert.ok(!s.bits.A0)
+ assert.ok(platformReview({...p,fieldIO:v}).phases[1].tasks.some(t=>t.tab===51))
+ v.rows[0].label='<test>'
+ assert.ok(fioFiles(p,v,null,[])['Terminals.svg'].includes('&lt;test&gt;'))
 }
 console.log('OK')
 `)

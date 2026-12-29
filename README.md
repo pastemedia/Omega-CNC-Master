@@ -1,12 +1,23 @@
-# Omega CNC Studio | 6.7.0 · Offline planning
+# Omega CNC Studio | 6.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.7.0 · Industrial Communication and CNC Controller Connectivity Studio
+## New in 6.8.0 · Advanced CNC Machine I/O Mapping and Electrical Integration Studio
+
+Open **Machine I/O** in a project. The field rack is a virtual 24 V study. It has eight digital inputs, eight digital outputs, four analog inputs and four analog outputs. No physical connection is made.
+
+1. Start with the sheet feeder or choose **Map project ladder** to suggest PNP sensors and relay coils for the project's I contacts, counter reset inputs and Q coils. Confirm each suggested device and example load. Changing the virtual PLC alone keeps the current assignments.
+2. Select a signal path to edit it. Match PNP devices with sinking inputs and NPN devices with sourcing inputs. Choose a digital output for a relay coil, valve, indicator or driver request. Associate a driver request or analog reference with an axis or an auxiliary drive. These are field-side roles. The separate **Axis driver reference** shows planned controller signals.
+3. Channels begin at zero. The first DI, DO, AI and AO terminals are X1.1, X2.1, X3.1 and X4.1 respectively. Resolve duplicate terminals, tag conflicts, current limits and incompatible interfaces before applying or testing.
+4. In the feeder demo, check **Start request** and **Guard feedback**. Choose **Step 500 ms**. Q0 requests the feed drive and the reference rises to 5 V. Open X2.1 and step again to see the missing field response while Q0 remains on.
+5. Raise the jam input to 50% (12 mA) and step. The alarm inhibits output requests. Lower the input, step and acknowledge. Virtual outputs may resume. Reset clears the session.
+6. Choose **Export study ZIP** before editing, saving or leaving. It includes a signal-path SVG, terminal CSV, review, last 500 scans, reusable Field-map.json and an axis reference for supported boards. **Import map** loads the extracted JSON as a draft. **Apply map** and save the project to keep the layout.
+
+## 6.7.0 · Industrial Communication and CNC Controller Connectivity Studio
 
 Open **Modbus studio** in any machine project. This offline tool builds read requests, simulates device responses and checks pasted reply frames. It never opens a serial port or network connection.
 

@@ -67,6 +67,7 @@ function validate(p){
  if(p.automation!==undefined)r.automation=autoClean(p.automation)
  if(p.hmi!==undefined)r.hmi=hmiClean(p.hmi)
  if(p.modbus!==undefined)r.modbus=mdbClean(p.modbus)
+ if(p.fieldIO!==undefined)r.fieldIO=fioClean(p.fieldIO)
  if(p.ioStudy!==undefined)r.ioStudy=ioClean(p.ioStudy)
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
