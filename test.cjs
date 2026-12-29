@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2072,6 +2072,39 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>setupMachineProject(v),/microstep/)
  v.rows[1].micro=8;v.rows[1].rate=100000
  assert.throws(()=>setupMachineProject(v),/30 kHz/)
+}
+{
+ for(let i=0;i<4;i++){
+  const v=autoDefault(i),logic=autoLogic(v)
+  assert(autoSuite({},v).every(t=>t.pass))
+  const p=validate({...defaults('PKG-007'),automation:{...v,project:true},...logic})
+  assert(autoSuite(p,p.automation).every(t=>t.pass))
+  assert.equal(platformReview(p).phases[4].tasks.find(t=>t.tab===48).state,'Simulated')
+  const run=autoRun(logic,v)
+  assert.equal(run.frames.at(-1).values.C0,v.batch)
+  assert(run.frames.every(f=>!f.bits.Q0||!f.bits.Q1&&f.bits.I3))
+  for(let n=1;n<autoCases.length;n++){
+   const r=autoRun(logic,v,n)
+   assert(r.frames.slice(-3).every(f=>f.alarm===autoExpected[n]&&!f.bits.Q0&&!f.bits.Q1))
+  }
+  const transient=autoRun(logic,v,1)
+  assert(transient.frames.at(-1).bits.I1&&transient.frames.at(-1).bits.A0)
+  assert(transient.history.some(row=>row[2]==='Condition cleared'))
+  const broken=structuredClone(logic)
+  broken.rungs.find(r=>r.out==='A2').branches.pop()
+  assert(!autoRun(broken,v,8).pass)
+  p.rungs.find(r=>r.out==='Q0').branches=[['I0']]
+  assert(!autoSuite(p,p.automation)[0].pass)
+  assert.equal(platformReview(p).phases[4].tasks.find(t=>t.tab===48).state,'Review')
+  assert(!autoSuite({},{...v,limit:1+1})[0].pass)
+ }
+ const v={...autoDefault(),batch:10,feed:20,exit:20,stroke:10,dwell:20,limit:20,belt:45}
+ const run=autoRun(autoLogic(v),v)
+ assert(run.pass&&run.frames.length>500)
+ assert.equal(autoFiles({},v,0)['Scan trace.csv'].split(String.fromCharCode(10)).length,run.frames.length+1)
+ assert.throws(()=>autoClean({...v,batch:0}))
+ assert.throws(()=>autoClean({...v,feed:2.5}))
+ assert.throws(()=>autoClean({...v,index:6}))
 }
 console.log('OK')
 `)

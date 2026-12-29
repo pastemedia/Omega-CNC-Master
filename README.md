@@ -1,12 +1,24 @@
-# Omega CNC Studio | 6.4.0 · Offline planning
+# Omega CNC Studio | 6.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.4.0 · Universal CNC Machine Configuration and Controller Programming Wizard
+## New in 6.5.0 · Industrial CNC Automation and PLC Programming Studio
+
+Open **Automation studio** in a project. Choose print registration, carton folding, label application or sheet stacking. Each preset models one conveyor and a spring-return pneumatic cylinder handling one item at a time. The PLC reads simulated sensors, evaluates its networks in order, then moves the virtual mechanism for the next scan.
+
+1. Choose **Generate from settings**. Set batch size, feed and exit travel, cylinder stroke, extended dwell and timeouts. A scan represents 100 ms. Short timeouts can trip the simulated station.
+2. Play the trace or inspect one scan at a time. Select a scenario in the results table. Compare alarm states, input contacts, timers and the exit counter. A fault passes when the expected alarm latches and output requests remain off. A pass applies to that simulation only.
+3. **Apply station** stores settings. **Copy to PLC & HMI** also installs the generated 13 networks and HMI labels in the virtual project, with confirmation before replacing existing networks or tiles. Save the project. Edit the ladder, return to Automation studio and select **Test project ladder** to test edits against the same mechanism.
+4. Use the station tag map when editing. Q0 is conveyor motion, Q1 extension, Q2 batch complete and C0 the rising-edge exit count. I0 is held on. Project logic supplies its own timer and counter presets. The model still checks the expected batch size and minimum dwell. Each scenario starts from reset.
+5. Export the ZIP for station JSON, virtual Structured Text, a tag map, the selected trace, alarm history and results for all nine scenarios. The engineering workspace recomputes the checks after a station is applied.
+
+This is an offline teaching model. It does not implement physical safety circuits, hydraulic or pneumatic dynamics, multi-item buffering or industrial PLC communication. Do not deploy the Structured Text study to equipment.
+
+## 6.4.0 · Universal CNC Machine Configuration and Controller Programming Wizard
 
 Choose **Machine setup wizard** in the library. Start with any of the 201 catalog templates, including printing, signage, label converting and carton finishing. The wizard builds a new linear motion study. Template names describe workflows. Confirm the actual machine architecture, ratings and OEM requirements independently.
 
