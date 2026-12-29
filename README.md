@@ -1,12 +1,24 @@
-# Omega CNC Studio | 6.1.0 · Offline planning
+# Omega CNC Studio | 6.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.1.0 · Advanced CNC Controller Programming and Hardware Integration
+## New in 6.2.0 · Advanced MCU Programming, Firmware Deployment and Machine Bring-Up Studio
+
+Open **MCU bring-up** for Uno R3, Nano Classic (ATmega328P) or Mega 2560 (ATmega2560). The Windows app can request a read through a trusted local AVRDUDE installation and USBasp. Browser users can import saved backups. No new erase, program, fuse or restore commands are included.
+
+1. Disconnect machinery, drives and tools. Use an isolated fixture, verify the board voltage and ISP wiring, then check the USBasp connection. ISP resets the device. Only inspect targets you are authorized to read.
+2. Enter a unique physical unit ID. Choose **Read USBasp** or **Open backup** under original memory. Check the signature, clock selection, boot section, reset destination and protection flags against the exact device documentation. Uno and Nano share a signature.
+3. Save the private JSON immediately. It contains raw flash, EEPROM and configuration bytes in cleartext or Base64. Keep a trusted copy securely. The SHA-256 check detects changes but cannot authenticate a source.
+4. For recovery comparison, supply a later read of the same unit. For an application update, first select the update mode and load contiguous Intel HEX starting at zero. The comparison expects FF padding through the application window and preserves the entire fuse-defined boot section, EEPROM, fuse and lock bytes. Any physical update or recovery is a separate operation.
+5. Inspect the first differing offset and values in each region. Export the private ZIP **before saving or navigating away**. It includes JSON captures, raw memory files, comparison details and the application HEX if supplied. **Record MCU review** stores a summary in Engineering workspace. Keep full captures separately.
+
+A matching readback does not establish a safe machine. Review timing, isolation, reset behavior, guard functions and commissioning evidence with qualified personnel. The existing factory-blank ATmega328P fixture tests remain separate.
+
+## 6.1.0 · Advanced CNC Controller Programming and Hardware Integration
 
 Open **Controller integration** on Uno R3, Nano Classic, Mega 2560, STM32, ESP32, RP2040 or Pico W. The project uses the applied sequence and the bank mapping and active levels from Firmware build. Without a saved build configuration it uses the board defaults.
 

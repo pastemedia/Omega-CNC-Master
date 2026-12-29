@@ -11,10 +11,11 @@ namespace Omega;
 internal sealed class Bench(Window window)
 {
     private bool busy;
-    private static async Task Run(string exe,string dir,params string[] operations)
+    private static Task Run(string exe,string dir,params string[] operations)=>ExecuteAvr(exe,dir,false,operations);
+    private static async Task ExecuteAvr(string exe,string dir,bool mega,string[] operations)
     {
         var info=new ProcessStartInfo(exe) { UseShellExecute=false, CreateNoWindow=true, WorkingDirectory=dir, RedirectStandardError=true, RedirectStandardOutput=true };
-        foreach(string option in new[]{"-c","usbasp","-p","m328p","-B","10"}.Concat(operations))
+        foreach(string option in new[]{"-c","usbasp","-p",mega?"m2560":"m328p","-B","10"}.Concat(operations))
             info.ArgumentList.Add(option);
         using var proc=Process.Start(info);
         var errors=proc.StandardError.ReadToEndAsync();
@@ -26,10 +27,65 @@ internal sealed class Bench(Window window)
         string text=await errors;
         if(proc.ExitCode!=0)throw new IOException("AVRDUDE failed. Stop and inspect the connection and chip state.\n"+text.Substring(Math.Max(0,text.Length-1000)));
     }
+    // Read-only path. Only the fixed target enum and a request ID cross the bridge.
+    private static readonly string[] SnapshotArgs = {
+        "-A","-n","-U","signature:r:id.bin:r","-U","lfuse:r:low.bin:r",
+        "-U","hfuse:r:high.bin:r","-U","efuse:r:ext.bin:r","-U","lock:r:lock.bin:r",
+        "-U","eeprom:r:ee.bin:r","-U","flash:r:before.bin:r"
+    };
+    private static object Snapshot(bool mega,Func<string,byte[]> read)
+    {
+        byte[] Field(string key,int length)
+        {
+            byte[] bytes=read(key);
+            if(bytes.Length!=length)throw new IOException("Incomplete "+key+" read. Discard the capture.");
+            return bytes;
+        }
+        var signature=Convert.ToHexString(Field("id",3));
+        if(signature!=(mega?"1E9801":"1E950F"))throw new IOException("Signature differs from the requested chip.");
+        var config=new[]{"low","high","ext","lock"}.Select(k=>(int)Field(k,1)[0]).ToArray();
+        return new { signature,config,flash=Field("before",mega?262144:32768),eeprom=Field("ee",mega?4096:1024) };
+    }
+    private async Task Capture(CoreWebView2 core,string request,bool mega)
+    {
+        var title=window.Title;
+        string dir=null;
+        object snapshot=null;
+        string error="Capture cancelled.";
+        busy=true;
+        try
+        {
+            var picker=new Microsoft.Win32.OpenFileDialog { Title="Choose trusted AVRDUDE for a USBasp read",Filter="AVRDUDE|avrdude.exe" };
+            if(picker.ShowDialog(window)!=true)return;
+            string chip=mega?"ATmega2560":"ATmega328P";
+            if(MessageBox.Show(window,$"Read {chip} on an isolated USBasp fixture? ISP resets the target. Disconnect machinery, drivers and tools first. Confirm the supply, signal levels and ISP wiring. Flash, EEPROM and configuration will be held in the editor until you leave. Only read hardware you are authorized to inspect.","Read controller memory",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+            dir=Directory.CreateTempSubdirectory("OmegaRead").FullName;
+            window.Title="Omega CNC Studio — Reading "+chip+". Keep connected.";
+            await ExecuteAvr(picker.FileName,dir,mega,SnapshotArgs);
+            snapshot=Snapshot(mega,k=>File.ReadAllBytes(Path.Combine(dir,k+".bin")));
+            error=null;
+        }
+        catch(Exception ex)
+        {
+            error="Read failed. Check the target, programmer, power and AVRDUDE version.";
+            MessageBox.Show(window,ex.Message,"Controller read stopped");
+        }
+        finally
+        {
+            if(dir!=null)try{Directory.Delete(dir,true);}catch(Exception){MessageBox.Show(window,"Private temporary data remains in "+dir+". Secure the folder.","Cleanup incomplete");}
+            window.Title=title;
+            busy=false;
+            core.PostWebMessageAsJson(System.Text.Json.JsonSerializer.Serialize(new {request,snapshot,error}));
+        }
+    }
     public async void Handle(object sender,CoreWebView2WebMessageReceivedEventArgs e)
     {
         if(busy || e.Source!="https://omega.invalid/index.html")return;
         string msg=e.TryGetWebMessageAsString();
+        if(System.Text.RegularExpressions.Regex.IsMatch(msg,@"^mcu:(328p|2560):[0-9a-f-]{36}$")){
+            await Capture((CoreWebView2)sender,msg,msg.StartsWith("mcu:2560:"));
+            return;
+        }
         if(!msg.StartsWith("bench:"))return;
         string title=window.Title;
         busy=true;
@@ -94,8 +150,15 @@ internal sealed class Bench(Window window)
             _=>throw new InvalidOperationException()
         };
         if(Inspect(Read)!=(true,true))return false;
+        if(!SnapshotArgs.Contains("-n")||SnapshotArgs.Any(x=>x.Contains(":w:")))return false;
+        Snapshot(false,Read);
+        Snapshot(true,k=>k switch {
+            "id"=>new byte[]{0x1e,0x98,0x01},"before"=>new byte[262144],"ee"=>new byte[4096],_=>Read(k)
+        });
+        try { Snapshot(true,Read);return false; } catch(IOException){}
         foreach(var field in new[]{"id","low","high","ext","lock","ee","before"})
         {
+            try { Snapshot(false,k=>k==field?Array.Empty<byte>():Read(k));return false; } catch(IOException){}
             if(Inspect(k=>k==field?Array.Empty<byte>():Read(k))==(true,true))return false;
             var changed=Read(field).ToArray();
             changed[changed.Length-1]=0;

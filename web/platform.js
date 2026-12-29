@@ -3,7 +3,7 @@ const platformPhases=[
  ['Machine',[3,0,14],['id','model','make','machineModel','revision','intent','board','controller','travelX','travelY','travelZ','maxFeed','axes','layoutPlan']],
  ['Electronics',[2,32,38,37,15,16],['pins','ioMap','inputs','outputs','drives','limits','driverType','limitType','boardStudio','components','carrier','fresh','cabinet','expansion','boardReview','preparation']],
  ['Firmware',[28,39,34,35,45],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded','ioStudy']],
- ['Connection',[43,42,40],['deployment','controllerLink','usb','flash']],
+ ['Connection',[43,46,42,40],['deployment','controllerLink','usb','flash']],
  ['Setup & calibration',[17,31,36,18,19,12,26],['homing','rig','grblSetup','linuxSetup','guide','motionLab','digitalTwin','finish','line','cell','rungs','widgets']],
  ['Commissioning',[29,30],['acceptance','maintenanceBook','serviceLog']]
 ]
@@ -11,7 +11,7 @@ function platformClean(v){
  const result={},valid=s=>typeof s==='string'&&/^[a-f0-9]{8}$/.test(s)
  const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))
  if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid engineering record.')
- for(const k of ['usb','flash'])if(v[k]!==undefined){
+ for(const k of ['usb','flash','mcu'])if(v[k]!==undefined){
   const r=v[k]
   if(!r||!date(r.time)||!valid(r.key)||typeof r.issue!=='boolean'||typeof r.detail!=='string'||!r.detail.trim()||r.detail.length>250)throw Error('Invalid bench summary.')
   result[k]={key:r.key,time:r.time,issue:r.issue,detail:r.detail}
@@ -28,7 +28,7 @@ function platformHash(data){
 }
 function platformKey(p,kind){
  return platformHash([p.id,p.machineModel,p.revision,p.board,p.controller,p.axes,p.ioMap,p.firmware,p.boardStudio,p.fresh,p.preparation,
-  ...(kind==='flash'?[p.deployment,p.sequence,p.embedded,p.sequenceCore,p.blockStudio]:[])])
+  ...(kind!=='usb'?[p.deployment,p.sequence,p.embedded,p.sequenceCore,p.blockStudio]:[])])
 }
 function platformRecord(kind,detail,issue,plan){
  const p=validate(plan?{...job,deployment:plan}:job)
@@ -65,9 +65,10 @@ function platformReview(project){
   }
   for(const [kind,tab,name,hint] of [
    ['usb',43,'Programmer inventory','Scan Windows USB and record the review on an isolated fixture.'],
+   ['mcu',46,'MCU bring-up','Capture the isolated controller and inspect the boot configuration.'],
    ['flash',42,'Flash comparison','Compare full flash dumps and record the result.']
   ]){
-   if(kind==='flash'&&!deploySizes(p.board).length)continue
+   if(kind!=='usb'&&!deploySizes(p.board).length)continue
    const r=saved[kind]
    if(!r)add(tab,name,'Pending',hint)
    else if(r.key!==platformKey(p,kind))add(tab,name,'Outdated','Configuration changed. Repeat the review. '+r.detail)
@@ -89,9 +90,9 @@ function platformReview(project){
  const phases=[]
  for(const [index,[name,tabs,fields]] of platformPhases.entries()){
   const tasks=rows.filter(r=>tabs.includes(r.tab)).sort((a,b)=>tabs.indexOf(a.tab)-tabs.indexOf(b.tab))
-  const codes=fields.map(k=>platformHash([k,index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
+  const codes=fields.map(k=>platformHash([k,k==='flash'&&saved.mcu?[saved.flash,saved.mcu]:index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
   const key=codes.join('')
-  const labels={ioStudy:'Controller integration',usb:'USB review',flash:'Flash comparison',ioMap:'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
+  const labels={ioStudy:'Controller integration',usb:'USB review',flash:saved.mcu?'Flash comparison and MCU review':'Flash comparison',ioMap:'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
   const changes=saved.base?fields.filter((k,i)=>codes[i]!==saved.base.keys[index].slice(i*8,i*8+8)).map(k=>labels[k]||k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g,c=>' '+c.toLowerCase())):[]
   const changed=!!saved.base&&saved.base.keys[index]!==key
   const open=tasks.filter(r=>!r.recorded)

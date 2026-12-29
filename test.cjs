@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1986,6 +1986,36 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
     fs.writeFileSync(dir+'/replay'+fault+'.c',study['replay.c'])
    }
   }
+ }
+}
+{
+ for(const board of [unoTarget,'Nano Classic · ATmega328P','Mega 2560']){
+  const p={...defaults('CNC-002'),board},mega=board==='Mega 2560'
+  const raw={format:mcuFormat,board,unit:'Lab01',time:'2026-01-01T00:00:00.000Z',signature:chipProfiles[board][2],config:[98,217,255,255],
+   flash:Buffer.alloc(mega?262144:32768,255).toString('base64'),eeprom:Buffer.alloc(mega?4096:1024,255).toString('base64')}
+  const read=(v={})=>mcuDecode(board,raw.unit,{...raw,...v})
+  const a=read(),b=read({time:'2026-01-02T00:00:00.000Z'})
+  assert.throws(()=>read({unit:'Other'}))
+  assert.throws(()=>read({signature:'000000'}))
+  assert.throws(()=>read({flash:raw.flash.slice(4)}))
+  assert.throws(()=>read({eeprom:''}))
+  assert.throws(()=>read({config:[0,1,2,256]}))
+  const review=()=>mcuReview(p,a,b)
+  assert.deepEqual(review().issues,[])
+  assert.equal(review().boot,mega?8192:4096)
+  assert(mcuReview(p,a,a).issues.length)
+  assert(mcuReview(p,read({config:[98,222,255,255]})).issues.some(x=>x.includes('boot entry')))
+  assert(mcuReview(p,read({config:[98,217,255,252]})).issues.some(x=>x.includes('protection')))
+  b.eeprom[21]=1
+  assert.equal(review().rows[2][4],'0x15')
+  b.eeprom[21]=255
+  b.flash.set([1,2])
+  assert.deepEqual(mcuReview(p,a,b,Uint8Array.of(1,2)).issues,[])
+  b.flash[review().start]=4
+  assert.equal(review().rows[1][3],1)
+  assert.throws(()=>mcuReview(p,a,b,new Uint8Array(a.flash.length)))
+  b.record.config[1]=222
+  assert.equal(review().rows[3][3],1)
  }
 }
 console.log('OK')
