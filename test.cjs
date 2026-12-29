@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -1951,6 +1951,42 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>platformClean({flash:{...evidence('flash'),issue:'no'}}))
  assert(!platformReview({...defaults('CNC-002'),board:'PLC / OEM'}).phases[2].tasks.length)
  assert(platformFiles(p)['Work list.csv'].includes('Hold'))
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p={...defaults('CNC-002'),board}
+  p.sequenceCore=scExample(p)
+  p.sequenceCore.steps=p.sequenceCore.steps.slice(0,2)
+  p.embedded={...ebDefault(p),inputs:165,outputs:90,pinsIn:[7,2,4,5,6,1,0,3],pinsOut:[4,5,2,6,1,3,7,0]}
+  const recipe=ebRecipe(p,p.embedded)
+  for(let fault=0;fault<7;fault++){
+   const frames=ioReplay(recipe,ioExample(recipe,fault))
+   assert(frames.every(f=>f.expected===f.output))
+   assert.equal(frames.at(-1).state,[2,3,4,5,6,7,2][fault])
+  }
+  const draft={board,key:ioKey(p),pins:ioSuggest(p,recipe),csv:ioExample(recipe),example:true}
+  const r=ioReview(p,draft)
+  assert.deepEqual(r.issues,[])
+  assert(r.channels.every(x=>!design(p).pins.includes(x.pin)))
+  assert.deepEqual(validate({...p,ioStudy:draft}).ioStudy,draft)
+  const state=q=>platformReview({...q,ioStudy:draft}).phases[2].tasks.find(t=>t.tab===45).state
+  assert.equal(state(p),'Simulated')
+  assert.equal(state({...p,revision:'updated'}),'Outdated')
+  const pins=draft.pins.slice()
+  pins[8]=pins[0]
+  assert(ioReview(p,{...draft,pins}).issues.length)
+  assert.throws(()=>ioSamples(ioHeader+'\\n0,0,1,0,1'))
+  assert.throws(()=>ioSamples(ioHeader+'\\n10,0,1,0,256'))
+  if(process.env.IO_TEST_DIR){
+   const dir=process.env.IO_TEST_DIR+'/'+recipe.key
+   fs.mkdirSync(dir,{recursive:true})
+   for(let fault=0;fault<=6;fault++){
+    const study=ioFiles(p,{...draft,csv:ioExample(recipe,fault)})
+    fs.writeFileSync(dir+'/build.c',study['build.c'])
+    fs.writeFileSync(dir+'/replay'+fault+'.c',study['replay.c'])
+   }
+  }
+ }
 }
 console.log('OK')
 `)

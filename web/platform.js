@@ -2,7 +2,7 @@
 const platformPhases=[
  ['Machine',[3,0,14],['id','model','make','machineModel','revision','intent','board','controller','travelX','travelY','travelZ','maxFeed','axes','layoutPlan']],
  ['Electronics',[2,32,38,37,15,16],['pins','ioMap','inputs','outputs','drives','limits','driverType','limitType','boardStudio','components','carrier','fresh','cabinet','expansion','boardReview','preparation']],
- ['Firmware',[28,39,34,35],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded']],
+ ['Firmware',[28,39,34,35,45],['firmware','sequence','fwScript','blockStudio','sequenceCore','embedded','ioStudy']],
  ['Connection',[43,42,40],['deployment','controllerLink','usb','flash']],
  ['Setup & calibration',[17,31,36,18,19,12,26],['homing','rig','grblSetup','linuxSetup','guide','motionLab','digitalTwin','finish','line','cell','rungs','widgets']],
  ['Commissioning',[29,30],['acceptance','maintenanceBook','serviceLog']]
@@ -47,6 +47,16 @@ function platformReview(project){
   rows.push({tab,name,state,detail,recorded:state==='Recorded'})
  }
  if(hw){
+  if(ebTargets[p.board]||p.ioStudy){
+   try{
+    if(!p.ioStudy)add(45,'Controller integration','Pending','Map sequence tags and compare sampled input and output banks.')
+    else if(!ebTargets[p.board]||p.ioStudy.board!==p.board||p.ioStudy.key!==ioKey(p))add(45,'Controller integration','Outdated','Controller configuration changed. Review the pin plan and repeat the comparison.')
+    else{
+     const r=ioReview(p,p.ioStudy)
+     add(45,'Controller integration',r.issues.length?'Review':r.example?'Simulated':'Recorded',r.issues[0]||r.frames.length+' samples · '+r.channels.length+' mapped channels')
+    }
+   }catch(e){add(45,'Controller integration','Review',e.message)}
+  }
   if(p.boardStudio?.integrated){
    try{
     const b=ibReview(p,p.boardStudio.integrated)
@@ -81,7 +91,7 @@ function platformReview(project){
   const tasks=rows.filter(r=>tabs.includes(r.tab)).sort((a,b)=>tabs.indexOf(a.tab)-tabs.indexOf(b.tab))
   const codes=fields.map(k=>platformHash([k,index===3&&['usb','flash'].includes(k)?saved[k]:p[k]]))
   const key=codes.join('')
-  const labels={usb:'USB review',flash:'Flash comparison',ioMap:'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
+  const labels={ioStudy:'Controller integration',usb:'USB review',flash:'Flash comparison',ioMap:'I/O map',fwScript:'Firmware script',embedded:'Embedded build',guide:'Axis calibration',acceptance:'Inspection record',revision:'Board revision'}
   const changes=saved.base?fields.filter((k,i)=>codes[i]!==saved.base.keys[index].slice(i*8,i*8+8)).map(k=>labels[k]||k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g,c=>' '+c.toLowerCase())):[]
   const changed=!!saved.base&&saved.base.keys[index]!==key
   const open=tasks.filter(r=>!r.recorded)

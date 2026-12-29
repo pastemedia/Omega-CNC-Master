@@ -1,12 +1,31 @@
-# Omega CNC Studio | 6.0.0 · Offline planning
+# Omega CNC Studio | 6.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.0.0 · Unified CNC Machine Engineering and Programming Platform
+## New in 6.1.0 · Advanced CNC Controller Programming and Hardware Integration
+
+Open **Controller integration** on Uno R3, Nano Classic, Mega 2560, STM32, ESP32, RP2040 or Pico W. The project uses the applied sequence and the bank mapping and active levels from Firmware build. Without a saved build configuration it uses the board defaults.
+
+1. Apply a sequence or choose **Create training sequence**. Suggest pins and inspect each input and output. Suggestions exclude assigned machine signals, board reservations, integrated communication ports and selected programming pins. Check the exact schematic and voltage levels independently.
+2. Generate a normal or fault example. For an external comparison, load an unquoted CSV with the exact header below. Supply one row per scan starting from a reset state. Use decimal milliseconds since the preceding sample (1–65535), raw input byte, guard closed flag, stop requested flag and raw output byte sampled after the scan. Both flags are 0 or 1. Use 1–4010 rows and up to 125,000 characters.
+
+```csv
+dt_ms,input,guard,stop,output
+10,1,1,0,0
+10,1,1,0,1
+```
+
+3. Review timing, terminal state and differing output bits. A fault may match the expected logic exactly and still require review. The model counts samples for hold and timeout periods and uses elapsed time for the overdue check.
+4. Choose **Apply integration study** and save the project. Samples are stored with the project. Inspect the summary in **Engineering workspace → Firmware**. After a revision, review the new pin proposals before reusing old samples.
+5. Export the C replay ZIP. Compile only `replay.c` on a desktop with `gcc -std=c99 -Wall -Werror replay.c -o replay`. Exit codes 0, 1 and 2 indicate agreement, an observed bank mismatch and a model disagreement respectively. Review the other findings in `Review.json` separately.
+
+The proposed pins are documentation only. The C model uses RAM and has no physical GPIO driver. The tool does not sample a live controller, establish chip identity, change fuses or program a target.
+
+## 6.0.0 · Unified CNC Machine Engineering and Programming Platform
 
 Open **Engineering workspace** in a project. The review groups applicable records under Machine, Electronics, Firmware, Connection, Setup & calibration and Commissioning. **Review next** prioritizes holds, outdated checks and findings. Open any item to inspect its source. Apply edits there and return through **Engineering workspace**.
 

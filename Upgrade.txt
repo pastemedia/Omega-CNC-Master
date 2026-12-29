@@ -1,6 +1,7 @@
-Omega CNC Studio 6.0.0
+Omega CNC Studio 6.1.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 6.1 or later to retain controller integration studies. Save a private copy before sharing sample traces.
 Use 6.0 or later to retain engineering checkpoints and bench summaries. Save separate backups before opening projects in older versions.
 Use 5.9 or later to compare Programmer hub snapshots. Export a report before leaving the hub.
 Use 5.8 or later to retain AVR deployment plans. Export the private review ZIP before leaving the tab. Project saves omit imported dumps.

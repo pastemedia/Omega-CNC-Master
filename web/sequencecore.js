@@ -56,16 +56,10 @@ function scTarget(p,raw){
   scope:'Virtual I0–I7 and Q0–Q7 have no physical assignments. Timer clock, divisor and width are illustrative. Verify the exact part, oscillator, peripheral and toolchain independently.'}
 }
 // Faults are injected on the first cycle. Terminal scans hold all outputs off.
-function scTrace(v,fault=0,at=0){
- const frames=[]
- let pc=0,cycle=0,state=0,good=0,age=0,time=0
- for(let n=0;n<4010;n++){
-  const s=v.steps[pc],target=pc===at&&!cycle,active=state===1
-  const inject=target?fault:0
-  const present=inject!==1&&!(inject===5&&active)&&!(inject===6&&!active&&age===(v.stable===1?0:1))
-  const inputs=present?1<<s.input:0,guard=!(inject===2&&active),stop=inject===3&&active
-  const dt=inject===4&&active?v.watch+1:v.period
-  time+=dt
+function scReset(){return {pc:0,cycle:0,state:0,good:0,age:0}}
+function scAdvance(v,m,inputs,guard,stop,dt){
+  let {pc,cycle,state,good,age}=m
+  const s=v.steps[pc],active=state===1,present=!!(inputs&(1<<s.input))
   let q=0
   if(state<2){
    if(stop)state=5
@@ -87,6 +81,22 @@ function scTrace(v,fault=0,at=0){
     else if(age>=s.timeout/v.period)state=3
    }
   }
+  Object.assign(m,{pc,cycle,state,good,age})
+  return q
+}
+function scTrace(v,fault=0,at=0){
+ const m=scReset()
+ const frames=[]
+ let pc=0,cycle=0,state=0,age=0,time=0
+ for(let n=0;n<4010;n++){
+  const s=v.steps[pc],target=pc===at&&!cycle,active=state===1
+  const inject=target?fault:0
+  const present=inject!==1&&!(inject===5&&active)&&!(inject===6&&!active&&age===(v.stable===1?0:1))
+  const inputs=present?1<<s.input:0,guard=!(inject===2&&active),stop=inject===3&&active
+  const dt=inject===4&&active?v.watch+1:v.period
+  time+=dt
+  const q=scAdvance(v,m,inputs,guard,stop,dt)
+  ;({pc,cycle,state,age}=m)
   frames.push({time,dt,inputs,guard:+guard,stop:+stop,pc,cycle,state,q})
   if(state>=2&&frames.at(-2)?.state===state)return frames
  }

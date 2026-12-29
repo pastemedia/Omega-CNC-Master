@@ -674,3 +674,11 @@ dialog:has(#suWizard),dialog:has(#suSim){width:min(810px,94vw)}
 #pfTasks label{display:flex;align-items:center;gap:7px}
 #pfTasks .pfItem>div{min-width:0}
 #pfTasks .pfItem button{flex-shrink:0}
+#ioTarget,#ioStatus{margin:12px 0;padding:14px;border-radius:9px}
+#ioTarget{background:#eaf3fb;color:#153e60;font-weight:600}
+#ioPins label{display:grid;grid-template-columns:1.2fr 1fr minmax(100px,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #dde5ef;overflow-wrap:anywhere}
+#ioCsv{font:13px/1.45 monospace;width:100%}
+#ioResults .row,#ioHome>.row,#ioBody>.row{margin:14px 0}
+#ioResults td{white-space:nowrap}
+
+#ioResults .ioDiff td{background:#fff0d9;color:#813c05;font-weight:700}
