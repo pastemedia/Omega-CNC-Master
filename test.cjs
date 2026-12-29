@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2224,6 +2224,39 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   Object.assign(bad.rows[0],patch)
   assert.throws(()=>dvtClean(bad))
  }
+}
+{
+ const original=defaults('CNC-002'),p=hubSeed(original),r=hubReview(p)
+ assert.deepEqual(r.checks,[])
+ assert.equal(original.fieldIO,undefined)
+ assert.deepEqual(hubSeed(p),p)
+ assert.equal(hubReview(original).canScan,false)
+ const s=newScan(),inputs=p.fieldIO.rows.map((x,i)=>i<2?100:0)
+ let f
+ for(let i=0;i<5;i++)f=hubScan(p,s,inputs,-1,false)
+ assert.equal(f.bus.find(x=>x.tag==='Q0').value,1)
+ assert.equal(f.panel.find(x=>x[2]==='Q0')[3],1)
+ f=hubScan(p,s,inputs,4,false)
+ assert.equal(f.values[4].signal,'OPEN')
+ assert.equal(f.values[4].bit,true)
+ const mixed={...p,modbus:{...p.modbus,source:'project'}}
+ assert.ok(hubReview(mixed).checks.some(t=>t.detail.includes('Source differs')))
+ assert.equal(hubScan(mixed,s,inputs,-1,false).bus.length,0)
+ const notes=Array(6).fill(null)
+ notes[0]={key:r.phases[0].key,note:'Observed'}
+ assert.equal(hubReview({...p,hubNotes:notes}).phases[0].stale,false)
+ assert.equal(hubReview({...p,hubNotes:notes,machineModel:'New machine'}).phases[0].stale,true)
+ assert.throws(()=>hubClean([{}]))
+ const q=hubSeed({...original,...feedDemo()})
+ assert.equal(q.fieldIO.source,'project')
+ assert.deepEqual(hubReview(q).checks,[])
+ const bad=structuredClone(q)
+ bad.fieldIO.rows[1].channel=0
+ assert.equal(hubReview(bad).canScan,false)
+ const files=hubFiles(p,r,[f])
+ assert.ok(files['Handoff.html'].includes('Suite/Review.csv'))
+ assert.ok(files['Field/Test.csv'].includes('OPEN'))
+ assert.equal(JSON.parse(files['Machine.ocnc']).project.id,p.id)
 }
 console.log('OK')
 `)

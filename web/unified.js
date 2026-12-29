@@ -151,8 +151,8 @@ function buildFaults(p){
   return {station:s.name,active:last.active,pass:last.active.includes('A'+i)&&!last.active.some(tag=>tag.startsWith('Q'))}
  })
 }
-function buildFiles(project){
- const p=validate(project),rows=buildReview(p),files={},omitted=[]
+function buildFiles(project,extra={}){
+ const p=validate(project),rows=buildReview(p),files={...extra},omitted=[]
  const json=v=>JSON.stringify(v,null,2)
  function include(folder,fn){
   try{
@@ -188,7 +188,7 @@ function buildFiles(project){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 6.9.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 7.0.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files
@@ -227,7 +227,7 @@ function buildView(){
  <div><div class="suKicker">DEVELOPMENT SUITE &nbsp; / &nbsp; OFFLINE</div>
  <h2>${esc(job.machineModel||job.name)}</h2><p>${esc(job.board)} · ${hw?job.axes+' axes · '+esc(job.controller):'OEM review'}</p>
  <div class="row">${hw?'<button id="suSetup">Connected setup</button>':''}
- <button onclick="tab=41;editor()">Machine assistant</button><button onclick="tab=42;editor()">Firmware deployment</button><button onclick="tab=43;editor()">Programmer hub</button><button onclick="guidedMode=false;tab=44;editor()">Engineering workspace</button><button onclick="guidedMode=false;tab=45;editor()">Controller integration</button><button onclick="guidedMode=false;tab=46;editor()">MCU bring-up</button><button onclick="guidedMode=false;tab=47;editor()">Firmware diagnostics</button><button onclick="guidedMode=false;tab=48;editor()">Automation studio</button><button onclick="guidedMode=false;tab=49;editor()">HMI designer</button><button onclick="guidedMode=false;tab=50;editor()">Modbus studio</button><button onclick="guidedMode=false;tab=51;editor()">Machine I/O</button><button onclick="guidedMode=false;tab=52;editor()">Motion drives</button><button id="suTest">${hw?'Test an axis':job.finish?'Test finishing PLC':'Open PLC simulator'}</button>
+ <button onclick="tab=41;editor()">Machine assistant</button><button onclick="tab=42;editor()">Firmware deployment</button><button onclick="tab=43;editor()">Programmer hub</button><button onclick="guidedMode=false;tab=44;editor()">Engineering workspace</button><button onclick="guidedMode=false;tab=45;editor()">Controller integration</button><button onclick="guidedMode=false;tab=46;editor()">MCU bring-up</button><button onclick="guidedMode=false;tab=47;editor()">Firmware diagnostics</button><button onclick="guidedMode=false;tab=48;editor()">Automation studio</button><button onclick="guidedMode=false;tab=49;editor()">HMI designer</button><button onclick="guidedMode=false;tab=50;editor()">Modbus studio</button><button onclick="guidedMode=false;tab=51;editor()">Machine I/O</button><button onclick="guidedMode=false;tab=53;editor()">Commissioning suite</button><button onclick="guidedMode=false;tab=52;editor()">Motion drives</button><button id="suTest">${hw?'Test an axis':job.finish?'Test finishing PLC':'Open PLC simulator'}</button>
  <button onclick="guidedMode=false;tab=0;editor()">All tools</button></div></div>
  <div class="suProgress"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#375468" stroke-width="7"/><circle cx="50" cy="50" r="42" fill="none" stroke="#63e6c2" stroke-width="7" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 50 50)"/><text x="50" y="56" fill="white" text-anchor="middle" font-size="20" font-weight="600">${pct}%</text></svg>
  <div><strong>${count} of ${rows.length}</strong><p>Recorded or simulated</p><small>Uncommissioned</small></div></div></div>

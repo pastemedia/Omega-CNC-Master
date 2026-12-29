@@ -1,12 +1,22 @@
-# Omega CNC Studio | 6.9.0 · Offline planning
+# Omega CNC Studio | 7.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.9.0 · Advanced CNC Motor, Servo and Motion Drive Configuration Studio
+## New in 7.0.0 · Unified CNC Machine Engineering and Commissioning Suite
+
+Open **Commissioning suite** in a project or from Engineering workspace. All checks use applied settings and virtual signals. They do not authorize physical operation.
+
+1. Use **New machine wizard** for a new project. For an existing machine, review its identity and the six phases. Choose a task to open its editor. Apply changes there and return to **Commissioning suite** to recompute the findings.
+2. Choose **Add missing studies** to fill gaps in the field map, drive study, panel and Modbus map. Existing studies are preserved. The field or communication source takes precedence, followed by panel selection and project ladder availability. Check the displayed source. A feeder demo can be used independently of the machine's firmware.
+3. Review differences in target boards, motor types, pulse scaling, motion limits, field channels and signal sources. Each phase accepts a note. Choose **Record note** and save the project. Changed settings can mark a note outdated. Notes cannot resolve findings.
+4. In the feeder demo, enable I0 and I1 and step 500 ms. Open X2.1 and step 100 ms. Compare the open field circuit with the Q0 request, HMI and Modbus values. Raise I3 to 50% or more and step to latch an alarm. Clear the input and step before acknowledging. Virtual outputs may resume.
+5. **Export machine ZIP** before leaving or saving to retain the last 500 shared scans. Extract the archive and open Handoff.html. Read Suite/Review.csv for open items and notes. Machine.ocnc contains the project. Reports depend on applied modules. Inspect unavailable reports and check for private project data before sharing.
+
+## 6.9.0 · Advanced CNC Motor, Servo and Motion Drive Configuration Studio
 
 Open **Motion drives** for a linear, rest-to-rest study across two to five axes. No controller settings change. The initial draft uses compatible GRBL or LinuxCNC setup values where available. Other values are examples. Check every field against the actual machine and drive specifications.
 
