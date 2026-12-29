@@ -1,12 +1,23 @@
-# Omega CNC Studio | 7.7.0 · Offline planning
+# Omega CNC Studio | 7.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.7.0 · Controller firmware and physical I/O planning
+## New in 7.8.0 · Microcontroller programming and deployment rehearsal
+
+Open **Deployment rehearsal** for Uno R3, Nano Classic, Mega 2560, STM32F103C8, RP2040, Pico W or ESP32. Start with **Run example** to inspect a failed deployment or recovery. **Reset files** returns to the saved plan.
+
+1. Enter the unit ID, observed signature or part marking, logic reference and hardware clock. Choose a compatible programmer and reserve. Fresh AVR plans require ISP. Existing serial bootloaders require a nonzero reserve.
+2. Import two independently acquired raw BIN captures of the entire modeled window. **Export original backup** requires matching baselines and a consistent target plan. The separate archive contains the original window and its SHA-256 checksum.
+3. Use **Build manager** to compile a bench program or load an external application. Choose BIN, contiguous AVR HEX, contiguous RP2040 UF2 or a matching Omega ELF. Compare an imported payload to the applied ELF or use that ELF for a rehearsal. Bench builds must stay offline.
+4. Load the deployment and recovery readbacks. Inspect region counts and changed blocks. The report ZIP contains the plan, CRC32 inventory and comparison tables without firmware binaries. Apply the plan and save your project to keep the settings. Reload files for each review.
+
+No device writes or reads occur here. The ESP32 model covers a 1 MiB application window only. Flash comparisons exclude EEPROM, option bytes, fuses and other storage. Keep the original backups and any separate configuration records.
+
+## 7.7.0 · Controller firmware and physical I/O planning
 
 Open **Controller I/O**. Start with the six-channel simulated feeder, choose **Project ladder** to infer digital channels or use **Applied field rack** for the project devices and their current requirements. Select **New schedule** to allocate available pins. Review suggested interfaces against your actual design.
 

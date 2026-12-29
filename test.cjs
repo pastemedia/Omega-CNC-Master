@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2450,6 +2450,46 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const files=pbrFiles(p,report.v)
   for(const k of ['pin_plan.h','controller.c','check.c'])fs.writeFileSync(process.env.PLC_DIR+'/'+k,files[k])
  }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p={...defaults('CNC-002'),board},e=fdrExample(p,0),r=fdrReview(p,e.v,e.files)
+  assert.deepEqual(r.issues,[])
+  assert.ok(r.checks.every(row=>row[4]==='Match'))
+  for(let i=1;i<=(r.d.avr?4:3);i++){
+   const a=fdrExample(p,i),review=fdrReview(p,a.v,a.files)
+   assert.equal(review.pages.length,1)
+   assert.equal(review.pages[0][2],1)
+   assert.ok(review.issues.length)
+  }
+  assert.throws(()=>fdrReview(p,e.v,{...e.files,before:new Uint8Array(3)}))
+  assert.throws(()=>fdrCandidate(p,e.v,new Uint8Array(r.d.capacity+1),'BIN'))
+  assert.ok(fdrIssues(p,{...e.v,probe:5}).length)
+  assert.ok(fdrReview(p,e.v,{}).issues.length)
+ }
+ const p=defaults('CNC-002'),{v,files}=fdrExample(p,0)
+ assert.ok(fdrCandidate(p,v,new TextEncoder().encode(blink(2)),'HEX').length)
+ assert.throws(()=>fdrCandidate(p,v,files.app,'UF2'))
+ assert.throws(()=>fdrClean({...v,reserve:23}))
+ assert.ok(fdrIssues(p,{...v,probe:1}).length)
+ assert.deepEqual(validate({...p,rehearsal:v}).rehearsal,v)
+ assert.ok(buildFiles({...p,rehearsal:v})['Rehearsal/Plan.json'])
+ assert.equal(fdrReview(p,v,{...files,linked:files.app.slice()}).checks[0][4],'Match')
+ assert.equal(fdrReview(p,v,{...files,linked:files.app.slice(2)}).checks[0][4],'Length mismatch')
+ const altered=files.app.slice()
+ altered[3]^=1
+ assert.equal(fdrReview(p,v,{...files,linked:altered}).checks[0][4],'Mismatch')
+ const update={...v,mode:'Update',probe:1}
+ const before=files.after.slice()
+ const pair={before,again:before.slice(),app:files.app,after:before.slice(),restored:before.slice()}
+ assert.deepEqual(fdrReview(p,update,pair).issues,[])
+ pair.after[32767]^=1
+ assert.equal(fdrReview(p,update,pair).pages[0][0],'Preserved boot')
+ const s={...p,board:'STM32'},sample=fdrExample(s,0)
+ sample.v.reserve=8192
+ const result=fdrReview(s,sample.v,sample.files)
+ assert.deepEqual(result.expected.slice(0,8192),sample.files.before.slice(0,8192))
+ assert.equal(result.expected[8193],1)
 }
 console.log('OK')
 `)

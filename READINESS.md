@@ -1,6 +1,12 @@
-# Omega CNC Studio 7.7.0 engineering assessment
+# Omega CNC Studio 7.8.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Deployment rehearsal
+
+The model compares a repeated baseline, the predicted deployment and a separate recovery readback. It assumes erased application padding (0xFF). An update retains the boot region. A fresh plan requires erased baseline bytes and, for a nonzero reserve, a full boot-region BIN. AVR reserves occupy the end of flash. STM32 reserves occupy the start. The RP2040 window assumes 2 MiB of external flash. The ESP32 window is a plaintext 1 MiB application partition model with relative offsets.
+
+The tool checks supplied metadata and bytes. It cannot verify whether captures came from independent reads, confirm actual boot straps, authorize a firmware image, verify flashed hardware or establish recovery of non-flash state. Generated ELF files are for offline analysis. Resolve discrepancies with the exact board documentation. Reports exclude binary images. The original backup archive is unencrypted and should be protected accordingly.
 
 ## Controller I/O
 
@@ -239,7 +245,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 7.7.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 7.8.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

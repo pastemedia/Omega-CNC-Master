@@ -68,6 +68,7 @@ function validate(p){
  if(p.feedback!==undefined)r.feedback=fbcClean(p.feedback)
  if(p.plcTarget!==undefined)r.plcTarget=ipbTarget(p.plcTarget)
  if(p.pinBridge!==undefined)r.pinBridge=pbrClean(p.pinBridge)
+ if(p.rehearsal!==undefined)r.rehearsal=fdrClean(p.rehearsal)
  if(p.hmi!==undefined)r.hmi=hmiClean(p.hmi)
  if(p.modbus!==undefined)r.modbus=mdbClean(p.modbus)
  if(p.fieldIO!==undefined)r.fieldIO=fioClean(p.fieldIO)
