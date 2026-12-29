@@ -1,5 +1,5 @@
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
  p=b.new_page(viewport={'width':1400,'height':920})
@@ -61,6 +61,6 @@ with sync_playwright() as w:
  assert 'ioMap' in p.inner_text('#uxChanges')
  click('Compare or restore')
  p.click('#versions summary')
- assert 'D22 → D35' in p.inner_text('#versions pre')
+ expect(p.locator("#versions pre")).to_contain_text("D22 → D35")
  assert not errors,errors
  print('Platform workspace passed')
