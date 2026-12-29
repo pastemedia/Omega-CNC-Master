@@ -137,7 +137,7 @@ function ioView(){
  <div class="lkGrid"><div><div class="spread"><h3>1 · Assign proposed pins</h3><button id="ioSuggest">Suggest free pins</button></div>
  <div id="ioPins"></div><p>Only tags used by this sequence are listed. Check shared peripherals and boot pins against the board schematic.</p>
  <h3>2 · Select sample data</h3>
- <div class="row"><select id="ioScenario" aria-label="Training scenario">${scFaults.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('')}</select><button id="ioGenerate">Generate example</button><button id="ioImport">Open sample CSV</button></div>
+ <div class="row"><select id="ioScenario" aria-label="Training scenario">${scFaults.slice(0,7).map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('')}</select><button id="ioGenerate">Generate example</button><button id="ioImport">Open sample CSV</button></div>
  <p>One row per scan from reset. Use elapsed milliseconds, decimal input bank, guard closed (0/1), stop requested (0/1) and observed output bank.</p>
  <textarea id="ioCsv" aria-label="Scan samples" maxlength="125000" rows="7" spellcheck="false"></textarea></div>
  <div><h3>3 · Compare controller response</h3><div id="ioStatus" aria-live="polite"></div>

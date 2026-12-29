@@ -105,6 +105,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/embedded.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/buildmanager.py
           OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/generator.py
+          OMEGA_CHROME="$(command -v google-chrome)" OMEGA_EMBED=dist python tools/visuallogic.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twin.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/twinlab.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/feedback.py
@@ -203,7 +204,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 8.6.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 8.7.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -217,9 +218,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v8.6.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 8.6.0 — Offline planning" \
-            --notes "Integrated firmware studio with no-code station timing, board assignments, generated C, compiler diagnostics, desktop replay tests and derived analysis images. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v8.6.0 --dir check
+          gh release create v8.7.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 8.7.0 — Offline planning" \
+            --notes "Visual logic adds drag-and-drop sequences, branches, interlocks, timed motor requests, counted repeats and scan debugging with signal traces. Virtual I/O only. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v8.7.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

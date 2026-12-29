@@ -139,7 +139,7 @@ function startBlocks(){
  const list=(a,i)=>a.map((x,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+esc(x)+'</option>').join('')
  const tags=prefix=>Array.from({length:8},(_,i)=>prefix+i)
  const buttons=['Save','Build','Zip'].filter(k=>el(k))
- el('Fault').innerHTML=list(scFaults,0)
+ el('Fault').innerHTML=list(scFaults.slice(0,7),0)
  function frame(n){
   if(!frames.length)return
   cursor=Math.min(frames.length-1,Math.max(0,n))

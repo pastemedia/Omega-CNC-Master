@@ -1120,3 +1120,24 @@ dialog:has(#genHome){width:min(1180px,97%);max-height:95vh}
 #genHome summary{color:#116957;cursor:pointer}
 #genTests{max-height:230px;overflow:auto}
 @media(max-width:1040px){.genLayout{grid-template-columns:1fr}}
+#genHome.vlActive>:not(.genHeader):not(#vlPanel),.vlActive #genStats,#vlPanel [hidden]{display:none!important}
+.vlGrid{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:18px;margin:14px 0}
+.vlGrid>div,#vlFields label,#vlFields input,#vlFields select{min-width:0}
+#vlFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+#vlCards{display:grid;gap:6px;max-height:420px;overflow:auto;margin-bottom:12px}
+#vlCards button{display:flex;align-items:center;gap:11px;text-align:left;padding:9px;cursor:grab}
+#vlCards button[aria-pressed=true]{background:#ddf7f1;border-color:#118d80;color:#115652}
+#vlCards .vlRunning{box-shadow:inset 4px 0 #fa9d46}
+#vlCards b{color:#14635e;background:#ecf5f7;border-radius:6px;padding:7px}
+#vlCards span{overflow-wrap:anywhere}
+#vlCards small{display:block;margin-top:3px;font-weight:400}
+#vlScreen{margin:12px 0;padding:14px;color:#e4f6fd;background:#122f45;border-radius:10px;font:13px monospace}
+#vlLights>div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:7px 0}
+#vlLights span{text-align:center;background:#28475f;padding:5px 0;border-radius:4px}
+#vlLights .vlOn{background:#70ebcf;color:#102c41}
+#vlWave svg,#vlSeek{width:100%}
+#vlSeek{padding:0;accent-color:#65d9cd}
+#vlStatus{background:#dcf6ef;color:#116157;padding:12px;border-radius:8px}
+#vlStatus.bad{background:#fff1e7;color:#9a3f10}
+@media(max-width:1060px){.vlGrid{grid-template-columns:1fr 1fr}.vlGrid>div:last-child{grid-column:1/-1}#vlWave svg{max-height:160px}}
+@media(max-width:680px){.vlGrid{grid-template-columns:1fr}}

@@ -1,5 +1,5 @@
 // Sampled state machine. Masks refer to virtual tags, never to physical ports.
-const scFaults=['Normal','Input missing','Guard open','Stop request','Scan overdue','Input lost','Contact bounce']
+const scFaults=['Normal','Input missing','Guard open','Stop request','Scan overdue','Input lost','Contact bounce','Interlock blocked','Interlock lost','Alternate branch']
 const scStates=['Waiting','Active','Complete','Timeout','Guard','Stop','Watchdog','Lost input']
 function scBase(board){
  const part=chipProfiles[board][0]
@@ -39,9 +39,9 @@ function scClean(v){
   const input=number(s.input,0,7,label+' input'),out=number(s.out,0,7,label+' output')
   const hold=number(s.hold,period,60000,label+' hold ms'),timeout=number(s.timeout,stable*period,60000,label+' timeout ms')
   if(hold%period||timeout%period)throw Error(label+' times must be multiples of '+period+' ms')
-  return {name:s.name.trim(),input,out,hold,timeout}
+  return {name:s.name.trim(),input,out,hold,timeout,...vlClean(s,i)}
  })
- if(repeat*steps.reduce((a,s)=>a+(s.hold+s.timeout)/period+1,0)>4000)throw Error('Reduce cycles or durations to stay within 4000 scans.')
+ if(repeat*steps.reduce((a,s)=>a+((s.hold+s.timeout)/period+1)*(s.logic?.count||1),0)>4000)throw Error('Reduce cycles or durations to stay within 4000 scans.')
  return {board,mhz,bits,divider,period,stable,watch,repeat,steps}
 }
 function scTarget(p,raw){
@@ -56,10 +56,10 @@ function scTarget(p,raw){
   scope:'Virtual I0–I7 and Q0–Q7 have no physical assignments. Timer clock, divisor and width are illustrative. Verify the exact part, oscillator, peripheral and toolchain independently.'}
 }
 // Faults are injected on the first cycle. Terminal scans hold all outputs off.
-function scReset(){return {pc:0,cycle:0,state:0,good:0,age:0}}
+function scReset(){return {iteration:0,request:0,pc:0,cycle:0,state:0,good:0,age:0}}
 function scAdvance(v,m,inputs,guard,stop,dt){
   let {pc,cycle,state,good,age}=m
-  const s=v.steps[pc],active=state===1,present=!!(inputs&(1<<s.input))
+  const s=v.steps[pc],active=state===1,present=vlPresent(s,inputs)
   let q=0
   if(state<2){
    if(stop)state=5
@@ -69,15 +69,19 @@ function scAdvance(v,m,inputs,guard,stop,dt){
    else if(active){
     if(++age>=s.hold/v.period){
      age=good=state=0
-     if(++pc===v.steps.length){
+     m.request=0
+     if(++m.iteration>=(s.logic?.count||1)){
+      m.iteration=0
+      if(++pc===v.steps.length){
       pc=0
       if(++cycle===v.repeat)state=2
+      }
      }
-    }else q=1<<s.out
+    }else q=m.request
    }else{
     good=present?good+1:0
     age++
-    if(good>=v.stable){state=1;age=0;q=1<<s.out}
+    if(good>=v.stable){state=1;age=0;q=m.request=vlOutput(s,inputs)}
     else if(age>=s.timeout/v.period)state=3
    }
   }
@@ -92,12 +96,17 @@ function scTrace(v,fault=0,at=0){
   const s=v.steps[pc],target=pc===at&&!cycle,active=state===1
   const inject=target?fault:0
   const present=inject!==1&&!(inject===5&&active)&&!(inject===6&&!active&&age===(v.stable===1?0:1))
-  const inputs=present?1<<s.input:0,guard=!(inject===2&&active),stop=inject===3&&active
+  const l=s.logic,gate=vlGate(l)
+  let inputs=present?1<<s.input:0
+  if(l?.gate>0)inputs|=gate
+  if(inject===7||inject===8&&active)inputs^=gate
+  if(l?.kind==='Branch'&&(inject===9?active:!active))inputs|=1<<l.selector
+  const guard=!(inject===2&&active),stop=inject===3&&active
   const dt=inject===4&&active?v.watch+1:v.period
   time+=dt
   const q=scAdvance(v,m,inputs,guard,stop,dt)
   ;({pc,cycle,state,age}=m)
-  frames.push({time,dt,inputs,guard:+guard,stop:+stop,pc,cycle,state,q})
+  frames.push({time,dt,iteration:m.iteration,age:m.age,good:m.good,inputs,guard:+guard,stop:+stop,pc,cycle,state,q})
   if(state>=2&&frames.at(-2)?.state===state)return frames
  }
  throw Error('Sequence exceeded simulation limit')
@@ -107,18 +116,20 @@ function scChecks(v){
  function check(fault,i,expected){
   const frames=scTrace(v,fault,i),last=frames.at(-1)
   const pass=last.state===expected&&last.q===0&&frames.at(-2).q===0&&
-   frames.every(f=>!f.q||(f.state===1&&f.guard&&!f.stop&&f.dt<=v.watch&&f.inputs===(1<<v.steps[f.pc].input)&&f.q===(1<<v.steps[f.pc].out)))&&
-   (expected!==2||frames.filter(f=>f.q).length===v.repeat*v.steps.reduce((a,s)=>a+s.hold/v.period,0))
+   frames.every(f=>!f.q||(f.state===1&&f.guard&&!f.stop&&f.dt<=v.watch&&vlPresent(v.steps[f.pc],f.inputs)&&f.q===vlOutput(v.steps[f.pc],fault===9&&i===f.pc&&!f.cycle?0:255)))&&
+   (expected!==2||frames.filter(f=>f.q).length===v.repeat*v.steps.reduce((a,s)=>a+(s.logic?.kind==='Timer'?0:s.hold/v.period*(s.logic?.count||1)),0))
   tests.push({stage:i+1,scenario:scFaults[fault],expected:scStates[expected],observed:scStates[last.state],pass})
  }
  check(0,0,2)
  v.steps.forEach((s,i)=>{
   const bounce=s.timeout/v.period>=v.stable+(v.stable===1?1:2)?2:3
-  ;[3,4,5,6,7,bounce].forEach((state,j)=>check(j+1,i,state))
+  for(const fault of vlScenarios(s))check(fault,i,[2,3,4,5,6,7,bounce,3,7,2][fault])
  })
  return tests
 }
 function scSource(v){
+ const extended=v.steps.some(s=>s.logic)
+ const present=extended?'((inputs & s->input) && (inputs & s->gate) == s->required)':'(inputs & s->input)'
  return `/* Omega 4.1 - logical controller only. No GPIO, scheduler or device drivers.
    Call omega_scan once per sample. Inputs are active high. Start with a zeroed
    Omega instance. Terminal states latch until the instance is reinitialized. */
@@ -130,10 +141,10 @@ function scSource(v){
 #define OMEGA_CYCLES ${v.repeat}u
 #define OMEGA_COUNT ${v.steps.length}u
 enum { WAITING, ACTIVE, COMPLETE, TIMEOUT, GUARD_OPEN, STOPPED, OVERDUE, LOST };
-typedef struct { uint8_t input, output; uint16_t hold, timeout; } Stage;
-typedef struct { uint8_t pc, cycle, state, good; uint16_t age; } Omega;
+typedef struct { uint8_t input, output; uint16_t hold, timeout;${extended?' uint8_t gate, required, count, selector, alternate;':''} } Stage;
+typedef struct { uint8_t pc, cycle, state, good; uint16_t age;${extended?' uint8_t iteration, request;':''} } Omega;
 static const Stage stages[] = {
-${v.steps.map(s=>'    {' + [1<<s.input,1<<s.out,s.hold/v.period,s.timeout/v.period].join(', ') + '}').join(',\n')}
+${v.steps.map(s=>'    {' + [1<<s.input,s.logic?.kind==='Timer'?0:1<<s.out,s.hold/v.period,s.timeout/v.period,...(extended?[vlGate(s.logic),s.logic?.gate>0?vlGate(s.logic):0,s.logic?.count||1,s.logic?.kind==='Branch'?1<<s.logic.selector:0,s.logic?.kind==='Branch'?1<<s.logic.alt:0]:[])].join(', ') + '}').join(',\n')}
 };
 uint8_t omega_scan(Omega *m, uint8_t inputs, uint8_t guard, uint8_t stop, uint16_t dt) {
     if (m->state >= COMPLETE || m->pc >= OMEGA_COUNT) return 0;
@@ -142,11 +153,14 @@ uint8_t omega_scan(Omega *m, uint8_t inputs, uint8_t guard, uint8_t stop, uint16
     else if (!guard) m->state = GUARD_OPEN;
     else if (dt > OMEGA_WATCH_MS) m->state = OVERDUE;
     else if (m->state == ACTIVE) {
-        if (!(inputs & s->input)) m->state = LOST;
-        else if (++m->age < s->hold) return s->output;
+        if (!${present}) m->state = LOST;
+        else if (++m->age < s->hold) return ${extended?'m->request':'s->output'};
         else {
             m->state = WAITING;
-            m->age = m->good = 0;
+            m->age = m->good = 0;${extended?`
+            m->request = 0;
+            if (++m->iteration < s->count) return 0;
+            m->iteration = 0;`:''}
             if (++m->pc == OMEGA_COUNT) {
                 m->pc = 0;
                 if (++m->cycle == OMEGA_CYCLES) m->state = COMPLETE;
@@ -154,11 +168,11 @@ uint8_t omega_scan(Omega *m, uint8_t inputs, uint8_t guard, uint8_t stop, uint16
         }
     } else {
         m->age++;
-        m->good = (inputs & s->input) ? m->good + 1 : 0;
+        m->good = ${present} ? m->good + 1 : 0;
         if (m->good >= OMEGA_STABLE) {
             m->age = 0;
             m->state = ACTIVE;
-            return s->output;
+            ${extended?'m->request = s->selector && !(inputs & s->selector) ? s->alternate : s->output;\n            return m->request;':'return s->output;'}
         }
         if (m->age >= s->timeout) m->state = TIMEOUT;
     }
@@ -195,12 +209,12 @@ function scFiles(p,raw){
  const json=x=>JSON.stringify(x,null,2)
  return {'controller.c':scSource(v),'verify.c':scHarness,'vectors.txt':vectors.join('\n')+'\n',
  'Sequence.json':json(v),'Target.json':json(profile),'Diagnostics.json':json(tests),
- 'Stages.csv':csvTable([['Stage','Input','Output','Hold ms','Timeout ms'],...v.steps.map(s=>[s.name,'I'+s.input,'Q'+s.out,s.hold,s.timeout])]),
+ 'Stages.csv':csvTable([['Stage','Input','Output','Hold ms','Timeout ms','Type','Interlock','Count','Alternate'],...v.steps.map(s=>[s.name,'I'+s.input,s.logic?.kind==='Timer'?'Off':'Q'+s.out,s.hold,s.timeout,...vlLabel(s)])]),
  'README.txt':['Omega logical controller · '+profile.part,profile.scope,
  'Desktop replay from this directory','cc -std=c99 -Wall -Werror verify.c -o verify','./verify < vectors.txt',
  'Columns are reset, inputs, guard closed, stop, elapsed ms, expected stage and cycle (zero based), state, output mask.',
  'States in order from zero · '+scStates.join(', '),
- 'Each stage waits for consecutive high samples. A release during hold latches a fault. Timeouts include debounce. Counts advance by scan, regardless of elapsed time. The overdue check runs only when called.',
+ 'Each pass waits for a stable high trigger and any configured interlock level. Loss during hold latches a fault. Branches sample once per activation. Timers keep outputs off. Timeouts include debounce. Counts advance by scan, regardless of elapsed time. The overdue check runs only when called.',
  'No hardware watchdog, real time guarantees, emergency stop circuit or safety approval. No flash image. Keep independent protection in place.'].join('\n')}
 }
 function scView(){
@@ -230,9 +244,9 @@ function startSequenceCore(){
   const f=frames[cursor],s=draft.steps[f.pc]
   const mask=n=>n?'Q'+Math.log2(n):'Off'
   el('Cursor').value=cursor
-  el('Frame').textContent=(cursor+1)+' / '+frames.length+' · '+f.time+' ms · '+scStates[f.state]+' · '+(f.state===2?'End':'Cycle '+(f.cycle+1)+' · '+s.name)+' · '+(f.inputs?'I'+Math.log2(f.inputs):'No input')+' → '+mask(f.q)
+  el('Frame').textContent=(cursor+1)+' / '+frames.length+' · '+f.time+' ms · '+scStates[f.state]+' · '+(f.state===2?'End':'Cycle '+(f.cycle+1)+' · '+s.name)+' · '+vlMask(f.inputs,'I')+' → '+mask(f.q)
   const start=Math.max(0,Math.min(cursor-16,frames.length-36)),part=frames.slice(start,start+36)
-  const lanes=(key,prefix,field)=>[...new Set(draft.steps.map(s=>s[key]))].sort().map(i=>[prefix+i,t=>t[field]&(1<<i)])
+  const lanes=(key,prefix,field)=>[...new Set(draft.steps.flatMap(s=>[s[key],...(key==='input'&&s.logic?.gate?[Math.abs(s.logic.gate)-1]:[]),...(s.logic?.kind==='Branch'?[key==='input'?s.logic.selector:s.logic.alt]:[])]))].sort().map(i=>[prefix+i,t=>t[field]&(1<<i)])
   const rows=[...lanes('input','I','inputs'),['Guard',t=>t.guard],['Stop',t=>t.stop],...lanes('out','Q','q'),['Fault',t=>t.state>=3]]
   const height=rows.length*22+24
   el('Wave').innerHTML='<svg role="img" aria-label="Digital scan history" viewBox="0 0 480 '+height+'">'+rows.map(([label,fn],i)=>{
@@ -248,6 +262,9 @@ function startSequenceCore(){
   el('Summary').textContent=el('Report').textContent=el('Code').textContent=el('Error').textContent=''
   try{
    const v=scClean(draft),profile=scTarget(p,v)
+   const allowed=[0,...vlScenarios(v.steps[+el("At").value])]
+   for(const option of el("Fault").options)option.disabled=!allowed.includes(+option.value)
+   if(!allowed.includes(+el("Fault").value))el("Fault").value=0
    const checks=scChecks(v),failed=checks.filter(t=>!t.pass)
    el('Summary').textContent=profile.board+' · '+profile.volts+' V · '+profile.timerBits+'-bit model · '+profile.ticks+' ticks per scan · '+profile.interface
    el('Report').innerHTML='<strong>'+(checks.length-failed.length)+' / '+checks.length+' virtual checks passed</strong><details><summary>Results by stage</summary><div class="scTests">'+checks.map(t=>'<p>'+t.stage+' · '+t.scenario+' → '+t.observed+(t.pass?' ✓':' · expected '+t.expected)+'</p>').join('')+'</div></details>'
@@ -278,7 +295,7 @@ function startSequenceCore(){
   const at=el('At').selectedIndex
   el('At').innerHTML=options(draft.steps.map((s,i)=>(i+1)+' · '+s.name))
   el('At').selectedIndex=Math.max(0,Math.min(at,draft.steps.length-1))
-  el('List').innerHTML=draft.steps.map((s,i)=>'<button class="'+(i===index?'primary':'')+'"><b>'+(i+1)+' · '+esc(s.name)+'</b><span>I'+s.input+' → Q'+s.out+' · '+(s.hold||0)+' ms</span></button>').join('')
+  el('List').innerHTML=draft.steps.map((s,i)=>'<button class="'+(i===index?'primary':'')+'"><b>'+(i+1)+' · '+esc(s.name)+'</b><span>I'+s.input+' → '+(s.logic?.kind==='Timer'?'Off':'Q'+s.out)+(s.logic?' · '+vlLabel(s).join(' '):'')+' · '+(s.hold||0)+' ms</span></button>').join('')
   Array.from(el('List').children).forEach((b,i)=>b.onclick=()=>{index=i;render()})
  }
  function render(){

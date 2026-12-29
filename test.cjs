@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2725,6 +2725,46 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   const data=result[r.target?'Analysis.bin':'Analysis.hex']
   assert.equal(ebCompare(r,report,data),report.image.length)
   for(const [name,value] of Object.entries(result))fs.writeFileSync(dir+'/'+name,value)
+ }
+}
+{
+ const cp=require('node:child_process')
+ for(const [i,board] of Object.keys(ebTargets).entries()){
+  const p=setupMachineProject({...wizardSeed('PKG-036'),board}).p
+  const v=p.sequenceCore
+  v.steps[0].logic={kind:'Branch',gate:-4,selector:1,alt:2,count:3}
+  v.steps[1].logic={...vlDefault(),kind:'Timer',gate:5}
+  v.steps[2].logic={...vlDefault(),kind:'Motor'}
+  v.repeat=2
+  for(const bad of [{gate:1},{selector:3},{count:21},{alt:0},{kind:'Unknown'}]){
+   const draft=structuredClone(v)
+   Object.assign(draft.steps[0].logic,bad)
+   assert.throws(()=>scClean(draft))
+  }
+  assert.equal(scTrace(v,7).at(-1).state,3)
+  assert.equal(scTrace(v,8).at(-1).state,7)
+  const frames=scTrace(v,9)
+  assert.deepEqual([...new Set(frames.filter(x=>!x.pc&&x.state===1).map(x=>x.iteration))],[0,1,2])
+  for(const x of frames.filter(x=>x.state===1)){
+   if(!x.pc)assert.equal(x.q,x.cycle?1:4)
+   if(x.pc===1)assert.equal(x.q,0)
+   if(x.pc===2)assert.equal(x.q,4)
+  }
+  const c={...p.embedded,studio:true},r=ebRecipe(p,c),f=ebFiles(p,c)
+  assert.match(f['Stages.csv'],/Branch/)
+  const root=process.env.OMEGA_STUDIO||process.env.OMEGA_EMBED
+  if(!root)continue
+  const dir=root+'/logic'+i
+  fs.mkdirSync(dir,{recursive:true})
+  const run=(tool,...args)=>cp.execFileSync(tool,args,{cwd:dir,encoding:'utf8'})
+  for(const [name,data] of Object.entries(f))fs.writeFileSync(dir+'/'+name,data)
+  run('gcc','-std=c99','-Wall','-Werror','Replay.c','-o','replay')
+  assert.match(run('./replay'),/PASS 42 scenarios/)
+  if(!process.env.OMEGA_EMBED&&r.target)continue
+  run(mtTool(board)+'-gcc',...mtArguments(r))
+  const bytes=fs.readFileSync(dir+'/build.elf')
+  assert.ok(ebInspect(r,bytes).fit)
+  fs.writeFileSync(dir+'/Logic.ocnc',JSON.stringify({version:7,project:validate({...p,embedded:{...c,elf:bytes.toString('base64')}})},null,2))
  }
 }
 console.log('OK')

@@ -1,12 +1,20 @@
-# Omega CNC Studio | 8.6.0 · Offline planning
+# Omega CNC Studio | 8.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v8.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 8.6.0 · Integrated CNC Firmware Generation and Compilation Studio
+## New in 8.7.0 · Advanced CNC Machine Logic and Visual Firmware Programming Studio
+
+Open **Build manager → Firmware studio → Visual logic**. Drag up to 16 stages into order or move them with the arrows. Each block waits for its trigger and optional high or low interlock to stay valid for the configured number of scans. Set 1–20 repetitions per block. The same held signal can qualify again without a new edge.
+
+Try a carton feeder with **Branch** on I0, interlock I3 low and selector I1. Choose Q0 if high and Q2 if low. Select **Alternate branch → Next activation**. Q2 stays selected for the hold even when I1 changes. Try **Interlock lost** and step once after activation to see the fault latch and requests clear. Use **Timer** for a dwell with outputs off. **Motor** labels a timed virtual request without generating motion pulses.
+
+Inspect the selected block’s signal traces, step through scans or export the trace CSV. Choose **Use program**, return to Build manager and apply the build settings before saving. The generated C and desktop replay cover both branch paths and interlock faults. Compilation needs a separate toolchain. All signals are memory-backed. No physical machine control or flashing.
+
+## 8.6.0 · Integrated CNC Firmware Generation and Compilation Studio
 
 Open **Build manager → Firmware studio** for Uno R3, Nano Classic, Mega 2560, STM32, RP2040, Pico W or ESP32. Try PKG-036 for a six-stage carton cutting example. This is a memory-backed controller simulation. Do not install the compiled analysis images on hardware.
 

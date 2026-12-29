@@ -23,7 +23,7 @@ function genReplay(r){
  const cfg=r.config,bank=(map,n)=>map.reduce((a,b,i)=>a|((n>>i&1)<<b),0)
  const vectors=[]
  for(let stage=0;stage<r.v.steps.length;stage++){
-  for(let fault=stage?1:0;fault<scFaults.length;fault++){
+  for(const fault of [...(stage?[]:[0]),...vlScenarios(r.v.steps[stage])]){
    let prev
    for(const f of scTrace(r.v,fault,stage)){
     const row=[stage+1,fault,bank(cfg.pinsIn,f.inputs^cfg.inputs),f.guard,f.stop,f.dt,bank(cfg.pinsOut,f.q^cfg.outputs),f.state,f.pc,f.cycle]
@@ -82,7 +82,7 @@ function genFiles(p,r,report){
  const files={'Replay.c':genReplay(r),
   'Scenario checks.csv':csvTable([['Stage','Condition','Expected state','Simulated state','Simulation'],...genChecks(r.v)]),
   'Board pins.csv':csvTable([['Machine','Board','Signal','Pin','Pool index'],...signals(p).map(key=>[p.id,p.board,key,r.profile.pins[key],platforms[p.board][2].indexOf(r.profile.pins[key])])]),
-  'Stages.csv':csvTable([['Stage','Name','Input','Output','Hold ms','Timeout ms'],...r.v.steps.map((s,i)=>[i+1,s.name,'I'+s.input,'Q'+s.out,s.hold,s.timeout])])}
+  'Stages.csv':csvTable([['Stage','Name','Input','Output','Hold ms','Timeout ms','Type','Interlock','Count','Alternate'],...r.v.steps.map((s,i)=>[i+1,s.name,'I'+s.input,s.logic?.kind==='Timer'?'Off':'Q'+s.out,s.hold,s.timeout,...vlLabel(s)])])}
  let artifact=''
  if(report?.fit){
   artifact=r.target?'Analysis.bin':'Analysis.hex'
@@ -109,7 +109,7 @@ function genStudio(p,raw,generate){
  const el=k=>document.getElementById('gen'+k)
  show('Firmware studio',`<section id="genHome"><div class="genHeader"><div><small>${esc(p.id)} · ${esc(p.board)}</small><h3>${esc(byID(p.id).name)}</h3></div><div id="genStats"></div></div>
  <p>${bldScope}</p>
- <div class="spread"><h3>Station program</h3><div class="row"><button id="genPreset">Machine template</button><button id="genCell">Use stations</button><button id="genReset">Current sequence</button></div></div>
+ <div class="spread"><h3>Station program</h3><div class="row"><button id="genLogic" class="primary">Visual logic</button><button id="genPreset">Machine template</button><button id="genCell">Use stations</button><button id="genReset">Current sequence</button></div></div>
  <div class="genLayout"><div>
  <div class="bldFields"><label>Scan · ms<input id="genperiod" type="number"></label><label>Stable scans<input id="genstable" type="number"></label><label>Watchdog · ms<input id="genwatch" type="number"></label><label>Cycles<input id="genrepeat" type="number"></label></div>
  <div id="genRows"></div><button id="genAdd">Add stage</button>
@@ -159,6 +159,7 @@ function genStudio(p,raw,generate){
     else field.maxLength=32
     field.setAttribute('aria-label','Stage '+(i+1)+' '+k)
     field.value=s[k]
+    if(k==="out"&&s.logic?.kind==="Timer"){field.replaceChildren(new Option("Off"));field.disabled=true}
     field.oninput=()=>{s[k]=tag?+field.value:k==='name'?field.value:field.valueAsNumber;check()}
     row.append(field)
    }
@@ -166,12 +167,14 @@ function genStudio(p,raw,generate){
    del.textContent='×';del.setAttribute('aria-label','Remove stage '+(i+1));del.disabled=seq.steps.length===1
    del.onclick=()=>{seq.steps.splice(i,1);draw()}
    row.append(del);el('Rows').append(row)
+   if(s.logic){const note=document.createElement("small");const [kind,gate,count,alt]=vlLabel(s);note.textContent=[kind+" × "+count,"Interlock "+gate,alt].filter(Boolean).join(" · ");el("Rows").append(note)}
   })
   el('Add').disabled=seq.steps.length>=16
   check()
  }
  el('Add').onclick=()=>{seq.steps.push({name:'Stage '+(seq.steps.length+1),input:0,out:0,hold:200,timeout:500});draw()}
  el('Cell').disabled=!p.cell;el('Reset').disabled=!current
+ el("Logic").onclick=()=>vlEditor(el("Home"),seq,next=>{seq=next;draw()})
  el('Preset').onclick=()=>{seq=genTemplate(p);draw()}
  el('Reset').onclick=()=>{seq=structuredClone(current);draw()}
  el('Cell').onclick=()=>{try{seq=scFromCell(p);draw()}catch(e){el('Status').textContent=e.message}}
