@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2187,6 +2187,43 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(platformReview({...p,fieldIO:v}).phases[1].tasks.some(t=>t.tab===51))
  v.rows[0].label='<test>'
  assert.ok(fioFiles(p,v,null,[])['Terminals.svg'].includes('&lt;test&gt;'))
+}
+{
+ const p=defaults('CNC-002'),v=dvtDefault(p)
+ assert.deepEqual(validate({...p,driveStudy:v}).driveStudy,v)
+ const x=v.rows[0]
+ Object.assign(x,{distance:100,rate:600,accel:100,kind:'Stepper',mass:10,force:0,inertia:0,eff:100})
+ v.rows.slice(1).forEach(a=>a.distance=0)
+ let run=dvtRun(p,v),a=run.axes[0]
+ assert.equal(a.scale,320)
+ assert.equal(a.hz,3200)
+ assert.equal(a.rpm,120)
+ assert.equal(a.ceiling,5625)
+ assert.ok(dvtCompare(p,v,-1)[2].run.total>run.total)
+ assert.ok(Math.abs(a.torque-0.005/(2*Math.PI))<1e-10)
+ assert.equal(run.total,10.1)
+ assert.equal(a.sample(5.05).command,50)
+ assert.equal(a.sample(5.05).feedback,null)
+ x.distance=.25
+ run=dvtRun(p,v)
+ assert.equal(run.total,.1)
+ x.distance=0
+ assert.equal(dvtRun(p,v).total,0)
+ Object.assign(x,{mechanism:'Belt',ratio:2,kind:'Pulse servo',distance:100,lag:0})
+ v.rows[1].distance=50
+ run=dvtRun(p,v)
+ assert.equal(run.axes[0].scale,200)
+ assert.equal(run.axes[0].resolution,.005)
+ assert.equal(run.axes[0].sample(run.total).feedback,100)
+ assert.equal(run.axes[1].sample(run.total).command,50)
+ assert.equal(dvtRun(p,v,0).axes[0].peak,100)
+ assert.ok(dvtRun(p,v,0).issues.some(s=>s.includes('Following error')))
+ assert.ok(platformReview({...p,driveStudy:v}).phases[4].tasks.some(t=>t.tab===52))
+ for(const patch of [{micro:1.1},{ratio:0},{eff:101},{counts:NaN},{kind:'fake'},{vertical:1}]){
+  const bad=structuredClone(v)
+  Object.assign(bad.rows[0],patch)
+  assert.throws(()=>dvtClean(bad))
+ }
 }
 console.log('OK')
 `)

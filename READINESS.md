@@ -1,6 +1,14 @@
-# Omega CNC Studio 6.8.0 engineering assessment
+# Omega CNC Studio 6.9.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Motion drives
+
+Only positive linear moves from rest to rest are modeled. The smallest feed-to-stroke and acceleration-to-stroke ratios constrain a shared trapezoidal or triangular progress curve. For A and B, check travel independently. Playback uses a fixed preview duration. The timeline reports simulated seconds.
+
+The sizing estimate evaluates the configured acceleration and feed separately. Effective travel per motor revolution is screw lead or belt pitch times teeth, divided by motor revolutions per output revolution. Torque includes translating mass, external opposing force, optional upward gravity and motor rotor inertia. Torque availability is a user input. Speed and acceleration ceilings have no safety factor.
+
+The encoder model delays the rounded command and quantizes it to encoder counts. The maximum reported error uses 201 samples during the move. Real peaks can be missed. Open-loop axes have no feedback prediction. The simulation omits servo dynamics, resonance, jerk limits, brake behavior, compliance, thermal limits, drive electronics and other rotating inertia. Confirm all actual torque-speed curves, travel, controller throughput and independent safety functions with qualified personnel. No tuning data is sent to hardware.
 
 ## Machine I/O
 
@@ -179,7 +187,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 6.8.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 6.9.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

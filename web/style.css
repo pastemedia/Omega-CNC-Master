@@ -810,3 +810,20 @@ dialog:has(#swHome){width:min(1000px,95vw);max-height:92vh}
 #fioHome summary{cursor:pointer;font-weight:600}
 #fioState,#fioInfo{font-weight:600;margin:12px 0}
 @media(max-width:1180px){#fioDesk{grid-template-columns:minmax(0,1fr)}}
+#dvtHome [hidden]{display:none!important}
+#dvtDesk{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:15px 0}
+#dvtDesk>div{min-width:0}
+#dvtHome h3{margin:13px 0 6px}
+.dvtGrid,#dvtMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.dvtGrid label{display:flex;flex-direction:column;justify-content:end;gap:4px}
+#dvtMetrics div{background:#eaf2f7;color:#36536c;border-radius:9px;padding:12px;font-size:12px;overflow-wrap:anywhere}
+#dvtMetrics strong{display:block;color:#12324a;font-size:19px}
+#dvtStatus{background:#def5ec;color:#116759;padding:12px;border-radius:8px;margin:10px 0}
+#dvtStatus.dvtAlert{background:#ffefe4;color:#933421}
+#dvtPlot{background:#112d46;border-radius:10px;padding:12px;margin:10px 0}
+#dvtPlot small{color:#eaf2f7}
+#dvtSeek{width:100%;accent-color:#037b70}
+#dvtHome table{width:100%}
+#dvtHome .spread,#dvtHome p{margin:9px 0}
+@media(max-width:1080px){#dvtDesk{grid-template-columns:1fr}}
+@media(max-width:660px){.dvtGrid,#dvtMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

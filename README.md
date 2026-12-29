@@ -1,12 +1,22 @@
-# Omega CNC Studio | 6.8.0 · Offline planning
+# Omega CNC Studio | 6.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v6.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 6.8.0 · Advanced CNC Machine I/O Mapping and Electrical Integration Studio
+## New in 6.9.0 · Advanced CNC Motor, Servo and Motion Drive Configuration Studio
+
+Open **Motion drives** for a linear, rest-to-rest study across two to five axes. No controller settings change. The initial draft uses compatible GRBL or LinuxCNC setup values where available. Other values are examples. Check every field against the actual machine and drive specifications.
+
+1. Choose each axis and select a stepper, closed-loop stepper or pulse servo. Enter motor full steps and microstepping or servo command pulses per motor revolution. Closed-loop configurations use decoded encoder counts per motor revolution.
+2. Choose screw lead or pulley teeth and belt pitch. Enter motor revolutions per output revolution, transmission efficiency, moving mass, rotor inertia and external opposing force. Vertical lift adds gravity automatically.
+3. Enter available torque at speed, motor RPM and pulse-rate limits. Set the stroke, feed and acceleration for each axis. A zero stroke leaves the axis stationary. All axes, including A and B, use millimetres in this study.
+4. Play or scrub the common move. Compare the pulse-rounded command with delayed, quantized feedback. Try a frozen encoder on a closed-loop axis. Compare 100%, 75% and 50% feed settings to see how simulated error and move time change.
+5. **Export ZIP** saves Drives.json, sizing, move and feed comparison CSVs and a review. **Import study** accepts the extracted JSON. **Apply study** and save the project to keep the draft. Fault selection is temporary. Reload project axes after changing the underlying machine setup.
+
+## 6.8.0 · Advanced CNC Machine I/O Mapping and Electrical Integration Studio
 
 Open **Machine I/O** in a project. The field rack is a virtual 24 V study. It has eight digital inputs, eight digital outputs, four analog inputs and four analog outputs. No physical connection is made.
 
