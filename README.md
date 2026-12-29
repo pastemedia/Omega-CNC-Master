@@ -1,12 +1,23 @@
-# Omega CNC Studio | 7.8.0 · Offline planning
+# Omega CNC Studio | 7.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v7.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 7.8.0 · Microcontroller programming and deployment rehearsal
+## New in 7.9.0 · Live controller diagnostics
+
+Open **Live monitor** in the Windows app. Use **Example** or **Open log** for offline review. The monitor only receives ASCII traffic. Opening a port can reset a board. Use a disconnected bench fixture with all motors, tools and machine wiring isolated.
+
+1. Refresh ports, independently confirm the COM port and choose a baud rate and duration. USB identifiers are adapter hints. Check the selected port again in the Windows confirmation prompt.
+2. Start listening for 10, 30 or 60 seconds. Stop early with **Stop listening**. The capture also ends at 32 KiB. A silent device may require polling by its own vendor software. This tool sends no queries.
+3. Inspect received XYZ reports, feed and spindle trends, input changes and fault messages. Drag the slider to inspect an earlier sample. **Follow latest** resumes tracking. Two seconds without a new position report marks the latest XYZ reading stale.
+4. Export the ZIP before leaving. It contains the ASCII log, Session.json, position and event tables, parameter differences and a compatibility report. Reopen Session.json to retain host receive times. Plain text logs have no timing. Review the archive for identifying details before sharing.
+
+The monitor recognizes GRBL, grblHAL, FluidNC and Marlin banners. Position support covers GRBL-style three-axis frames and basic Marlin XYZ lines with an identified Marlin banner. The graph uses report order. Confirm coordinate space and units separately.
+
+## 7.8.0 · Microcontroller programming and deployment rehearsal
 
 Open **Deployment rehearsal** for Uno R3, Nano Classic, Mega 2560, STM32F103C8, RP2040, Pico W or ESP32. Start with **Run example** to inspect a failed deployment or recovery. **Reset files** returns to the saved plan.
 

@@ -1,6 +1,7 @@
-Omega CNC Studio 7.8.0
+Omega CNC Studio 7.9.0
 Windows 10/11 x64 - offline planning and simulation
 
+Use 7.9 or later to reopen Live monitor sessions. Export before leaving the view. Logs can contain controller identifiers.
 Use 7.8 or later to keep deployment rehearsal settings. Export reports before leaving the rehearsal. Preserve separate copies of original captures.
 Use 7.7 or later to keep controller I/O schedules. Export your readings before changing a board, ladder or rack.
 Use 7.6 or later to keep the PLC target selection. Back up the ladder and HMI before applying a station example.

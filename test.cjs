@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivetune','commissionhub','connectiondesk','fwparams','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','sequencecore','targets','embedded','twin','harness','cabinet','motherroute','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,201)
@@ -2490,6 +2490,26 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  const result=fdrReview(s,sample.v,sample.files)
  assert.deepEqual(result.expected.slice(0,8192),sample.files.before.slice(0,8192))
  assert.equal(result.expected[8193],1)
+}
+{
+ const p=defaults('CNC-002'),r=lcmReview(p,lcmExample())
+ assert.equal(r.frames.length,40)
+ assert.equal(r.events.at(-1)[2],'Fault')
+ assert.equal(r.frames[0].ms,750)
+ const chunks=[[12,'Grbl 1.1h'+String.fromCharCode(13)],[55,String.fromCharCode(10)+'<Idle|MPos:0,0'],[210,',0><Run|WPos:1,2,3|FS:70,0|Pn:X>'],[2250,'']]
+ assert.equal(lcmReview(p,chunks.slice(0,2),true).frames.length,0)
+ const live=lcmReview(p,chunks,true)
+ assert.deepEqual(live.frames.map(f=>f.ms),[210,210])
+ assert.equal(live.silent,2040)
+ assert.equal(live.frames[1].space,'WPos')
+ assert.ok(live.issues.some(s=>s.includes('stale')))
+ assert.equal(lcmReview(p,[[0,cdxMarlin+String.fromCharCode(10)+'X:1.00 Y:2.00 Z:-5.0 E:0']]).frames[0].xyz[2],-5)
+ assert.equal(lcmReview(p,[[0,'<Idle|MPos:1,2>']]).events[0][2],'Invalid')
+ assert.equal(lcmReview(p,[[0,'grblHAL 1.1f']]).report.family,'grblHAL')
+ assert.equal(lcmReview(p,[[0,'FluidNC v3.7.1']]).report.family,'FluidNC')
+ assert.throws(()=>lcmReview(p,[[2,'a'],[1,'b']]))
+ assert.throws(()=>lcmClean([[0,'a'.repeat(32769)]]))
+ assert.deepEqual(JSON.parse(lcmFiles(p,chunks,'Test')['Session.json']).chunks,chunks)
 }
 console.log('OK')
 `)

@@ -1,6 +1,12 @@
-# Omega CNC Studio 7.8.0 engineering assessment
+# Omega CNC Studio 7.9.0 engineering assessment
 
 **Release scope** — Offline project planning, layout studies, training and simulation. Production machine operation is outside this release.
+
+## Live controller monitor
+
+The Windows serial bridge enumerates local COM ports and matches available VID/PID hints to the USB inventory. Each user-confirmed receive session uses 8N1 with handshake, DTR and RTS disabled. Opening a port may still reset hardware. No queries, movement commands or settings are sent. Only one receive session runs at a time. Leaving the view requests cancellation. The native smoke test checks the receive cap and cancellation using a memory fixture.
+
+The editor checks request token, port, baud, duration and batch offsets. The parser accepts up to 32 KiB and 4,096 lines. Incomplete records wait for a boundary during capture. Batch timestamps describe arrival on the host. They cannot establish controller timing, encoder accuracy or actual machine state. A missing banner leaves identification uncertain. Parameter comparison uses shared settings from a matching saved project snapshot. Device identity, physical adapter behavior and communication with real controllers require separate bench verification.
 
 ## Deployment rehearsal
 
@@ -245,7 +251,7 @@ All 201 templates have a default virtual transfer sequence. Tests check scan cou
 | Machine studio | Test all catalog layouts and stock timeouts, diagram persistence, range and overlap checks, guard event, playback, harness selection, exported ZIP integrity and project content. | Two-dimensional diagram with virtual block states. No dimensional fit, PLC synchronization, real-time control, physical wiring validation or mid-event response. ZIP availability depends on project configuration. |
 | 3D assembly | Exercise default timelines across all templates, each of the five contact pairs, initial contact, between-frame crossings, guard interruption, input timeout, settings persistence and report export. | Shared educational geometry and piecewise linear paths with smooth timing. No full mesh collision checks, dynamic forces, tool cutting models, deceleration or calibrated machine kinematics. |
 | Station profiles | Check each family, print unit count, event phases, guard interruption, legacy offset defaults, out-of-range values, feed-height and lane contacts, project round trip and ZIP report. | Seven generic mechanisms for 39 related templates. Finishing checks cover incoming stock only. These models do not reproduce the geometry or tolerances of any manufacturer. |
-| Persistence | The browser upgrade test loads 4.4.0 and 7.8.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
+| Persistence | The browser upgrade test loads 4.4.0 and 7.9.0 at the same origin, restores a draft, checks two revisions and imports a backup copy | Separate WebView2 installations, SQLite history migration and arbitrary past versions are not covered |
 | Windows | The workflow builds a self-contained x64 app, launches WebView2, installs twice, compares the executable hash and checks an additional user file | This tests reinstalling the same version. The installer and executable remain unsigned |
 | Controller studies | Simulated pins, signals, counters and alarms use software models | No connected motor, laser, press, cutter or production PLC has been tested |
 

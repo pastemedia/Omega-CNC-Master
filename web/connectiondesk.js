@@ -131,7 +131,7 @@ function cdxArchive(v){
 }
 function cdxView(){
  return `<section class="panel" id="cdxHome">
- <div class="spread"><h2>Controller diagnostics</h2><div class="row"><button id="cdxImport">Import archive</button><button id="cdxZip" class="primary">Export report ZIP</button></div></div>
+ <div class="spread"><h2>Controller diagnostics</h2><button onclick="tab=62;editor()">Live monitor</button><div class="row"><button id="cdxImport">Import archive</button><button id="cdxZip" class="primary">Export report ZIP</button></div></div>
  <p>Receive only · Opening a port can reset the board. Use an isolated test fixture with motors, tools and machine wiring disconnected. USB identifiers are model hints only.</p>
  <div id="cdxTools"><label>COM port<select id="cdxPort"><option value="">Refresh to select</option></select></label>
  <label>Baud<select id="cdxRate"></select></label><label>Duration<select id="cdxTime"></select></label>
