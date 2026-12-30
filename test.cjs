@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3423,6 +3423,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  const p=ucBuild(five,'Five axes','A','UNIT5')
  assert.ok(ucRun(p).ok)
  assert.equal(p.sequenceCore.steps[1].out,5)
+}
+{
+ const p=ucBuild(ucDefaults(),'Visual press','A','T01'),c=p.proCell.spec,v=vpSeed(c)
+ const [x,stamp,back]=v.blocks,delay={kind:'timer',ms:100},parallel={kind:'parallel',a:[x],b:[stamp]}
+ const condition={kind:'if',sensor:1,on:true,a:[parallel,back],b:[delay]}
+ const loop={kind:'loop',count:2,a:[condition]}
+ const run=(blocks,initial=3,changes=[])=>vpReplay(c,{...v,blocks,initial,changes})
+ const simple=run(v.blocks),both=run([loop])
+ assert.equal(simple.status,'Complete')
+ assert.equal(simple.frames.at(-1).scan-1,ucRun(p).runs[0].frames.length)
+ assert.equal(both.status,'Complete')
+ assert.equal(both.events.filter(e=>e[2]==='Join').length,2)
+ assert.ok(both.frames.some(f=>f.outputs===5))
+ assert.deepEqual(both.frames.at(-1).pos,[10,10])
+ assert.equal(run([loop],1).frames.length,21)
+ assert.equal(run([loop],1,[{scan:11,inputs:3}]).events.filter(e=>e[2]==='Then').length,1)
+ assert.equal(run([condition],3,[{scan:5,inputs:1}]).status,'Input lost at 1A.1B.1')
+ assert.equal(run([condition],3,[{scan:5,inputs:1}]).frames.at(-1).outputs,0)
+ assert.equal(run([back]).status,'X travel exceeded at 1')
+ const wait={kind:'wait',sensor:1,on:true,ms:100}
+ assert.match(run([wait],0).status,/timeout/)
+ assert.equal(run([wait,delay],0,[{scan:7,inputs:2}]).frames.length,17)
+ assert.throws(()=>run([{...parallel,b:[back]}]),/shares/)
+ assert.throws(()=>run([{...loop,count:0}]))
+ assert.throws(()=>run([{...delay,ms:11}]))
+ assert.throws(()=>run([x],3,[{scan:1,inputs:0},{scan:1,inputs:2}]))
+ assert.throws(()=>run([{kind:'unknown'}]))
+ assert.throws(()=>run([{...loop,count:20,a:[{...loop,count:20,a:[{...loop,count:20}]}]}]))
+ assert.equal(run([{...loop,a:[{...delay,ms:30000}]}]).status,'Scan limit')
+ const stop=vpMachine(c,v);stop.tick();stop.tick();assert.equal(stop.tick(true).outputs,0)
+ assert.equal(stop.status,'Stopped')
+ const project=validate({...p,visualProgram:{...v,blocks:[loop]}})
+ assert.equal(vpReplay(c,validate(JSON.parse(JSON.stringify(project))).visualProgram).status,'Complete')
+ assert.ok(vpFiles(project)['Trace.csv'].includes('Complete'))
+ assert.equal(ucRun(p).key,ucRun(project).key)
 }
 console.log('OK')
 `)

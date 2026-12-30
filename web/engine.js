@@ -84,6 +84,10 @@ function validate(p){
  if(p.blockStudio!==undefined)r.blockStudio=fbClean(p.blockStudio)
  if(p.sequenceCore!==undefined)r.sequenceCore=scClean(p.sequenceCore)
  if(p.proCell!==undefined)r.proCell=pc11Clean(p.proCell)
+ if(p.visualProgram!==undefined){
+  r.visualProgram=vpClean(r.proCell?.spec,p.visualProgram)
+  vpCompile(r.proCell.spec,r.visualProgram)
+ }
  if(p.lineBench!==undefined)r.lineBench=lbClean(p.lineBench)
  if(p.assembly!==undefined)r.assembly=asmClean(p.assembly)
  if(p.buildPlan!==undefined)r.buildPlan=cleanBuild(p.buildPlan)

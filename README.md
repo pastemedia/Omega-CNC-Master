@@ -1,12 +1,25 @@
-# Omega CNC Studio | 11.2.0 · Offline planning
+# Omega CNC Studio | 11.3.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.2.0 · Universal Custom Machine Builder
+## New in 11.3.0 · Advanced Visual Machine Programming Studio
+
+Choose **Professional builder → Custom machine** and create the engineering project. In the workspace choose **Visual programming**, or open it through **Station review**. The initial flow uses the custom machine's operations and cycle count.
+
+1. Drag a palette block into a lane or select **Main +**, **Body +**, **Then +**, **Else +** or a parallel lane and click a block. Drag a block by its title to insert it before another block. Use the arrows, Copy, ×, Undo and Redo to refine the program.
+2. Choose **If / else** to sample a normalized sensor once when entering a branch. **Wait for sensor** checks each scan until the condition is met or the timeout expires. **Timer** creates an unconditional delay. **Repeat** runs a body 1–20 times. Both sides of **Parallel** start together and the following block waits for both. Each side must use separate axes and actuators, including nested branches.
+3. Set the initial sensors and use **Run**, **Pause** or **Step**. Operation blocks retain their original trigger, condition, timing and cylinder return. Change a sensor while paused to record its state for the next scan. Reset retains the recording. Clear changes removes it. Replay evaluates the current flow from the start. Use the slider to inspect previous scans.
+4. Choose **Apply to project** and save the project. The engineering ZIP includes Visual program/Flow.json, Operations.json, Events.csv and Trace.csv. **Export simulation** also exports a valid draft without applying it. Exports replay the recorded inputs from the start. The manual Stop button ends only the current session.
+
+The model permits up to 64 blocks, five nested groups, 4096 block visits, 256 sensor changes and 4000 scans of 10 ms. Timers use 10 ms increments. Invalid shared resources block simulation. Input loss, travel violations and timeouts terminate a run with virtual demands off. A successful run covers only the tested sensor history.
+
+**Simulation scope**. These visual programs are separate from serial station checks, firmware, controller replay and PLC outputs. Applying one never authorizes hardware operation. Creating a revised machine starts a new visual flow.
+
+## 11.2.0 · Universal Custom Machine Builder
 
 Choose **Professional builder → Machine family → Custom machine** to start an indexing and stamping example. Use **Station review → Revise as new** to change a saved design. A revision starts with an empty unit ID and no test records.
 

@@ -245,7 +245,7 @@ function pc11Desk(){
   <button id="pcEnd">Last scan</button></div>
   <input id="pcScan" style="width:100%" type="range" min="1" aria-label="Scan"><p id="pcStatus"></p>
   <p>${pc11Stats(c)}</p>${c.family?`<p>${pfFamilies[c.family].review}</p>`:''}
-  ${c.custom?`<p>${ucScope}</p>`:''}<div class="row"><button onclick="pc11New(job)">Revise as new</button><button onclick="modal.close();tab=56;editor()">Build manager</button><button onclick="fmStudio(job)">First motion</button><button onclick="modal.close();uwOpen(7)">Commissioning</button></div>
+  ${c.custom?`<p>${ucScope}</p><button id="vpLaunch" onclick="vpOpen()">Visual programming studio</button> ${p.visualProgram?'Saved simulation · this station review covers the serial program.':''}`:''}<div class="row"><button onclick="pc11New(job)">Revise as new</button><button onclick="modal.close();tab=56;editor()">Build manager</button><button onclick="fmStudio(job)">First motion</button><button onclick="modal.close();uwOpen(7)">Commissioning</button></div>
   </section><section><h3>Commissioning records</h3><div id="pcRows"></div>
   <details id="pcEvidence"><summary>Add a fixture trace or report</summary>
   <p>Retain originals separately. Saving replaces the selected record. Use isolated fixture logs only.</p>
