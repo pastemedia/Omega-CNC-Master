@@ -1,12 +1,24 @@
-# Omega CNC Studio | 11.1.0 · Offline planning
+# Omega CNC Studio | 11.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.1.0 · Professional Machine Builder
+## New in 11.2.0 · Universal Custom Machine Builder
+
+Choose **Professional builder → Machine family → Custom machine** to start an indexing and stamping example. Use **Station review → Revise as new** to change a saved design. A revision starts with an empty unit ID and no test records.
+
+1. **Machine**. Name the asset and choose the closest job template, controller, supply and stepper driver. The template determines the job planner and may restrict axes. The custom sequence is in the Station folder.
+2. **Axes & motors**. Set 2–5 linear channels, subject to board limits. A and B are linear too. Set start, travel, pulses per revolution, microsteps, lead, gearing, speed, acceleration, home and direction. The study rounds moves to pulses, estimates a triangular or trapezoidal velocity profile and checks cumulative travel over every cycle.
+3. **Sensors**. Name 1–8 process sensors and choose active levels. S0–S7 are logical sequencer inputs. The firmware adapter handles inversion. Use normalized sensor bits in the fixture CSV. PLC I0–I5 are request bits, I6 is an independent proof and I7 is a permit.
+4. **Actuators**. Each axis and actuator consumes one of six virtual request channels. Add timed relays, vacuum outputs or single-acting spring-return cylinders. Enter bore, pressure, stroke and travel times. Inspect the functional diagram and ideal force and volume. Size and verify real components separately.
+5. **Operations**. Add, duplicate, reorder or remove operations. Each stage requires an asserted sensor and optionally a second asserted or clear condition. Enter signed relative millimetres for motion and milliseconds for dwell and actuator requests. Spring return inserts an off stage requiring the same sensor conditions. The limit is 16 compiled stages including returns, with a 4000-scan budget including timeouts.
+
+Create the project, open **Station review**, examine seven synthetic scenarios and export the engineering ZIP. Inspect Station/Design.json, Travel.csv, Sensors.csv, Actuators.csv, Cycle.csv and Pneumatics.svg when applicable. StationReplay.c tests logical requests and the PLC table on a host computer. Sequencing is serial. The model assumes ideal feedback, motion and returns. No pulse train, live sensor wiring, braking simulation or safety-rated controls are generated.
+
+## 11.1.0 · Professional Machine Builder
 
 Select **Professional builder → Machine family**. Choose a controller, give the machine a revision and unit ID, then enter stock, rates and process settings. The original automatic creaser is still available. Switching families loads a fresh form. Save your existing project first. **Revise as new** starts a separate study with empty bench records.
 

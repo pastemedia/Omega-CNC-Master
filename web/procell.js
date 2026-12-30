@@ -6,6 +6,7 @@ const pc11Expected=['Complete','Guard','Stop','Timeout','Timeout','Timeout','Int
 const pc11Checks=['Controller identity and isolated power','Backup and restore rehearsal','Measured travel and calibration','Independent guarding and safety assessment']
 const pc11Header='scan,time_ms,sensors,guard_closed,stop,request,plc_input,output'
 function pc11Spec(s){
+ if(s?.custom===true)return ucCheck(s).c
  if(s?.family!==undefined)return pfDesign(s).c
  const {pins,...c}=lbClean({...s,pins:lbDefault().pins})
  for(const [k,min,max] of [['width',20,5000],['repeat',1,5],['bore',5,200],['bar',.1,10],['lead',1,100]]){
@@ -55,6 +56,7 @@ function pc11Build(w,s,unit){
 }
 function pc11Finish(p,spec,unit){
  p.embedded={...ebDefault(p),studio:true}
+ if(spec.custom)p.embedded.inputs=ucCheck(spec).mask
  const c=cwSeed(p),build=ebRecipe(p,p.embedded).key
  p.rehearsal=cwCheck(p,{...c,unit})
  p.preparation=cleanPrep({...blankPrep(),target:p.board,identity:'',revision:p.revision,build,plan:c.plan})
@@ -67,7 +69,7 @@ function pc11Finish(p,spec,unit){
   if(aux)Object.assign(p.firstMotion,{aux,channel:'Q4'})
  }
  p.workspace=uwDefault()
- Object.assign(p,spec.family?pfLogic(pfFamilies[spec.family]):pc11Logic(spec))
+ Object.assign(p,spec.custom?ucLogic(spec):spec.family?pfLogic(pfFamilies[spec.family]):pc11Logic(spec))
  p.hmi=hmiTemplate(p,'project')
  p.fieldIO=fioFromLadder(p)
  p.proCell={spec,records:[],captures:[]}
@@ -83,6 +85,7 @@ function pc11Table(p){
 }
 function pc11Key(p){return platformHash([platformKey(p),p.proCell.spec,p.rungs,p.widgets,p.hmi,p.fieldIO,p.firstMotion,p.rehearsal,p.wizardSpec,p.components,p.ioMap,p.expansion,p.travelX,p.travelY,p.travelZ,p.acceptance,p.drives,p.limits,p.pinBridge,p.cabinet,p.layoutPlan,p.fwParams])}
 function pc11Run(p){
+ if(p.proCell.spec.custom)return ucRun(p)
  if(p.proCell.spec.family)return pfRun(p)
  const c=p.proCell.spec,logic=pc11Logic(c),issues=[]
  if(p.id!=='PAP-019'||p.axes!==3||p.travelX!==c.limit||p.travelY!==c.width||p.travelZ!==c.zLimit)issues.push('Machine travel or architecture differs from station design.')
@@ -150,6 +153,7 @@ function pc11Review(p,r){
 }
 const pc11Notice='HOLD · Independent engineering and safety review required. Operator records are unverified. The PLC and ideal position sensor are virtual. Firmware requests alone exclude these interlocks. Never wire them directly to actuators.'
 function pc11Stats(c){
+ if(c.custom)return ucCheck(c).stats
  if(c.family)return pfDesign(c).stats
  const area=Math.PI*(c.bore/2)**2
  return fmt(1600*c.speed/c.lead)+' pulses/s at 1/8 step · '+fmt(area*c.bar/10)+' N ideal extension · '+fmt(area*c.stroke/1000)+' mL swept volume. Excludes losses, rod and return.'
@@ -157,16 +161,17 @@ function pc11Stats(c){
 function pc11Files(p){
  const r=pc11Run(p),c=p.proCell.spec
  const files={
-  'Read me.txt':[pc11Notice,c.family?pfFamilies[c.family].review:lbScope,r.summary,'Configuration CRC '+r.key,'Unit '+(p.fresh?.start?.unit||'unassigned'),pc11Stats(c),
-   `Record isolated fixture scans as UTF-8 CSV using the header below. Decimal integers only, one sample per 10 ms including the terminal scan. Start at scan 1 and 10 ms. Guard opens or stop asserts from scan 4. Sensor and request masks use bits 0–${c.family?3:2}. PLC input and output masks use the tags in Signals.csv. Keep original captures externally.`,
+  'Read me.txt':[pc11Notice,c.custom?ucScope:c.family?pfFamilies[c.family].review:lbScope,r.summary,'Configuration CRC '+r.key,'Unit '+(p.fresh?.start?.unit||'unassigned'),pc11Stats(c),
+   `Record isolated fixture scans as UTF-8 CSV using the header below. Decimal integers only, one sample per 10 ms including the terminal scan. Start at scan 1 and 10 ms. Guard opens or stop asserts from scan 4. Sensor and request masks use bits 0–${c.custom?7:c.family?3:2}. PLC input and output masks use the tags in Signals.csv. Keep original captures externally.`,
    pc11Header,'Model files are synthetic. A matching trace cannot authenticate the recording or prove machine safety.'].join('\n'),
   'Signals.csv':csvTable([['Tag','Meaning'],...p.widgets.map(w=>[w.tag,w.label])]),
   'Station.st':plcST(p),
   'Logic.csv':csvTable([['Input byte','Output byte'],...r.table.map((q,i)=>[i,q])]),
-  'Cases.csv':csvTable([['Scenario','From scan','Expected','Observed','Match','Duration ms'],...r.runs.map((a,i)=>[a.name,a.at,(c.family?pfExpected:pc11Expected)[i],a.reason,a.pass,a.frames.at(-1).time])]),
+  'Cases.csv':csvTable([['Scenario','From scan','Expected','Observed','Match','Duration ms'],...r.runs.map((a,i)=>[a.name,a.at,(c.custom?ucExpected:c.family?pfExpected:pc11Expected)[i],a.reason,a.pass,a.frames.at(-1).time])]),
   'Review.csv':csvTable([['Check','Status'],...pc11Review(p,r)]),
   'Evidence.json':JSON.stringify(p.proCell,null,2)
  }
+ if(c.custom)Object.assign(files,ucFiles(c))
  if(c.family)Object.assign(files,pfFiles(c))
  if(r.ok)files['StationReplay.c']=pc11Host(p,r)
  r.runs.forEach((a,i)=>files['Model-'+i+'.csv']=pc11Trace(a))
@@ -189,13 +194,15 @@ dialog:has(#pcForm),dialog:has(.pcDesk){width:min(1220px,96vw);max-height:96vh}
 @media(max-width:800px){.pcDesk{grid-template-columns:1fr}.pcFlow>div{padding:6px}}
 </style>`
 function pc11Flow(v,c,stage){
+ if(c.custom)return ucFlow(c,stage)
  if(c.family)return pfFlow(c,stage)
  return '<div class="pcFlow">'+v.steps.map((s,i)=>`<div class="${i===stage?'active':''}">0${i+1} · ${['Stock','Mark + position','Ram returned'][i]}<strong>${esc(s.name)} · ${s.hold} ms</strong>Q${i}${i<2&&c.vacuum!==pc11Modes[1-i]?' + Q3 vacuum':''}</div>`).join('')+'</div>'
 }
 function pc11New(previous,id=previous?.proCell.spec.family||'PAP-019'){
+ if(id==='CUSTOM'||previous?.proCell.spec.custom)return ucEditor(previous)
  const f=pfFamilies[id],w=previous?.wizardSpec||wizardSeed(id),s=previous?.proCell.spec||(f?pfDefaults(id):pc11Default)
  const labels=f?Object.fromEntries(Object.keys(s).slice(1).map(k=>[k,pfLabels[k]])):pc11Labels
- const choices=[['PAP-019','Automatic sheet creaser'],...Object.entries(pfFamilies).map(([k,v])=>[k,v.title])]
+ const choices=[['CUSTOM','Custom machine'],['PAP-019','Automatic sheet creaser'],...Object.entries(pfFamilies).map(([k,v])=>[k,v.title])]
  show('Professional machine builder',pc11Style+`<div class="row">${cwField('family','Machine family',id,choices)}<b>${id} · ${esc(byID(id).name)}</b></div>
  <p>${f?f.review:'X feeder, Y guide and Z pneumatic press.'} Each new design starts with empty test records.</p>
  <div class="pcGrid" id="pcForm">${cwField('asset','Machine name',w.asset)+cwField('revision','Revision',w.revision)+cwField('board','Controller',w.board,Object.keys(ebTargets))+cwField('unit','Unit ID','')+
@@ -238,7 +245,7 @@ function pc11Desk(){
   <button id="pcEnd">Last scan</button></div>
   <input id="pcScan" style="width:100%" type="range" min="1" aria-label="Scan"><p id="pcStatus"></p>
   <p>${pc11Stats(c)}</p>${c.family?`<p>${pfFamilies[c.family].review}</p>`:''}
-  <div class="row"><button onclick="pc11New(job)">Revise as new</button><button onclick="modal.close();tab=56;editor()">Build manager</button><button onclick="fmStudio(job)">First motion</button><button onclick="modal.close();uwOpen(7)">Commissioning</button></div>
+  ${c.custom?`<p>${ucScope}</p>`:''}<div class="row"><button onclick="pc11New(job)">Revise as new</button><button onclick="modal.close();tab=56;editor()">Build manager</button><button onclick="fmStudio(job)">First motion</button><button onclick="modal.close();uwOpen(7)">Commissioning</button></div>
   </section><section><h3>Commissioning records</h3><div id="pcRows"></div>
   <details id="pcEvidence"><summary>Add a fixture trace or report</summary>
   <p>Retain originals separately. Saving replaces the selected record. Use isolated fixture logs only.</p>
@@ -250,7 +257,7 @@ function pc11Desk(){
   const slider=el('Scan'),run=()=>r.runs[+el('Case').value]
   function draw(){
    const a=run(),f=a.frames[+slider.value-1]
-   el('Scene').innerHTML=c.family?pfScene(c,f):lbScene({...c,pins:lbDefault().pins},f)
+   el('Scene').innerHTML=c.custom?ucScene(c,f):c.family?pfScene(c,f):lbScene({...c,pins:lbDefault().pins},f)
    el('Stages').innerHTML=pc11Flow(p.sequenceCore,c,f.stage)
    if(c.family)el('Status').title=pfFamilies[c.family].review
    el('Status').textContent='Scan '+f.scan+' / '+a.frames.length+' · '+f.time+' ms · demand '+f.request+' · PLC inputs '+f.plcInputs+' · outputs '+f.outputs+' · '+(f.scan===a.frames.length?a.reason:scStates[f.state])
@@ -306,7 +313,7 @@ int main(void) {
         const unsigned *s=samples[i];
         if(s[1]==1) m=(Omega){0};
         unsigned request=omega_scan(&m,s[2],s[3],s[4],OMEGA_SCAN_MS);
-        unsigned inputs=${p.proCell.spec.family?'(s[6]&224u)|(s[2]?16u:0u)|request':'(s[6]&192u)|s[2]|(request<<3)'};
+        unsigned inputs=${p.proCell.spec.custom?'(s[6]&192u)|request':p.proCell.spec.family?'(s[6]&224u)|(s[2]?16u:0u)|request':'(s[6]&192u)|s[2]|(request<<3)'};
         if(request!=s[5] || inputs>255 || inputs!=s[6] || gate[inputs]!=s[7]){
             fprintf(stderr,"Mismatch in scenario %u at scan %u\\n",s[0],s[1]);
             return 1;

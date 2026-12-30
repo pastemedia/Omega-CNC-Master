@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3385,6 +3385,44 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(pfDesign(pfDefaults('BND-013')).layout.spine,6.9)
  const m=pc11Build(wizardSeed('BND-001'),{...pfDefaults('BND-001'),repeat:3},'FOLDER')
  assert.equal(pc11Run(m).runs[0].frames.at(-1).cycle,3)
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p=ucBuild({...ucDefaults(),board},'Custom line','A','T01'),r=ucRun(p)
+  assert.ok(r.ok,r.summary)
+  assert.deepEqual(r.runs.map(a=>a.reason),ucExpected)
+  assert.ok(r.runs.every(a=>!a.frames.at(-1).outputs))
+  assert.equal(p.embedded.inputs,2)
+  assert.deepEqual(r.runs[0].frames.at(-1).pos,[10,10])
+  assert.equal(Math.max(...r.runs[0].frames.map(f=>f.pos[0])),50)
+  assert.equal(p.sequenceCore.steps[2].logic.kind,'Timer')
+  const restored=validate(JSON.parse(JSON.stringify(p)))
+  assert.equal(pc11Run(restored).key,r.key)
+  assert.ok(pc11Files(p)['StationReplay.c'])
+  for(const [i,q] of r.table.entries()){
+   const req=i&63
+   assert.equal(q,i>=192&&[1,2,4].includes(req)?req:0)
+  }
+  p.embedded.inputs=0
+  assert.ok(!pc11Run(p).ok)
+  assert.ok(!pc11Files(p)['StationReplay.c'])
+ }
+ const change=fn=>{const s=ucDefaults();fn(s);return s}
+ assert.throws(()=>ucCheck(change(s=>{s.repeat=2;s.axes[0].travel=75;s.steps.pop()})),/Cycle 2/)
+ assert.throws(()=>ucCheck(change(s=>s.steps[0].amount=-11)),/travel/)
+ assert.throws(()=>ucCheck(change(s=>s.steps[1].amount=40)),/extend/)
+ assert.throws(()=>ucCheck(change(s=>s.devices=[])),/removed/)
+ assert.throws(()=>ucCheck(change(s=>s.inputs.pop())),/Trigger/)
+ assert.throws(()=>ucCheck(change(s=>s.steps[0].gate=1)),/trigger/)
+ assert.throws(()=>ucCheck(change(s=>s.inputs[0].name='<img>')))
+ assert.throws(()=>ucCheck(change(s=>s.axes[0].micro=3)))
+ const five=change(s=>{
+  for(const i of [2,3,4])s.axes.push({...wizardAxis(i),start:0})
+  s.steps[0].target='B';s.steps[2].target='B';s.steps[1].gate=-1
+ })
+ const p=ucBuild(five,'Five axes','A','UNIT5')
+ assert.ok(ucRun(p).ok)
+ assert.equal(p.sequenceCore.steps[1].out,5)
 }
 console.log('OK')
 `)
