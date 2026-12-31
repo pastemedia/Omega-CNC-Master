@@ -188,7 +188,7 @@ function acPlot(row){
 }
 function acView(){
  return `<div class="spread"><h2>Commissioning &amp; calibration</h2><div class="row">
- <button id="acReset">New inspection</button><button id="acZip">Report ZIP</button><button class="primary" id="acApply">Apply record</button></div></div>
+ <button id="mpLaunch" onclick="safe(mpStudio)">Multi-point calibration</button><button id="acReset">New inspection</button><button id="acZip">Report ZIP</button><button class="primary" id="acApply">Apply record</button></div></div>
  <div id="acStatus" role="status"></div>
  <div class="acGrid"><div class="panel"><div id="acTabs" class="row"></div><div id="acEdit"></div></div>
  <div class="panel"><h3>Measurement review</h3><div id="acResults"></div></div></div>

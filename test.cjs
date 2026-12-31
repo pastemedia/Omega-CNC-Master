@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -1078,6 +1078,11 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.deepEqual(validate(JSON.parse(JSON.stringify(saved))).acceptance,v)
  assert.equal(acReview(validate(JSON.parse(JSON.stringify(saved))),v).stale,false)
  assert(engineeringFiles(saved)['Acceptance.html'].includes('DEMO 36'))
+ const study={...mpBlank(saved),unit:'LAB',report:'R1',inspector:'Training',instrument:'G1',date:v.date,due:'2027-01-01',reviewer:'QA',reference:'QA01'}
+ study.axes.forEach((a,i)=>Object.assign(a,{scale:Number(v.rows[i].scale),tol:.05,gap:.025,spread:.02,points:[.1,.5,.9].map(k=>Array(7).fill(k*a.travel))}))
+ study.reviewKey=mpReview(saved,study).reviewKey
+ assert.equal(mpReview(saved,study).status,'Recorded criteria met')
+ assert.equal(mpReview({...saved,acceptance:{...v,notes:'Modified'}},study).status,'Review required')
  const x=v.rows[0]
  x.trials='9.8 9.81 9.79'
  assert.equal(report().runs[0].distance.suggested,204.082)
@@ -3535,6 +3540,49 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
   p.revision='R2'
   assert.ok(hbReview(p,v).stale)
  }
+}
+{
+ const p=ucBuild(ucDefaults(),'Test','R1','U01'),v={...mpBlank(p),asset:'Press',unit:'U01',report:'LAB01',inspector:'Rao',date:'2020-04-04',due:'2021-01-01',instrument:'G1'}
+ for(const a of v.axes)Object.assign(a,{scale:200,tol:.05,gap:.025,spread:.02,points:[10,50,90].map(x=>[x,...Array(6).fill(x)])})
+ assert.equal(mpReview(p,v).axes[0].status,'Within limits')
+ assert.equal(mpReview(p,v).status,'Incomplete')
+ assert.deepEqual(mpImport(mpBlank(p),mpCSV(v)).axes,v.axes)
+ for(const broken of [mpCSV(v).replace(v.key,'00000000'),mpCSV(v).replace('0.05','0.01'),mpCSV(v).replace('0.05','1e20'),mpCSV(v).split(String.fromCharCode(10)).slice(0,3).join(String.fromCharCode(10))])assert.throws(()=>mpImport(v,broken))
+ const a=v.axes[0],result=()=>mpReview(p,v).axes[0]
+ const measure=(gain,offset=0)=>a.points=[100,500,900].map(x=>[x,...Array(6).fill(x*gain+offset)])
+ a.points=[10,50,90].map(x=>[x,...Array(6).fill(x*.99)])
+ assert.equal(result().suggested,null)
+ measure(.99)
+ assert.ok(Math.abs(result().suggested-200/.99)<1e-8)
+ p.acceptance=acBlank(p)
+ p.acceptance.rows[0].readback='210'
+ assert.equal(result().suggested,null)
+ delete p.acceptance
+ for(const j of [4,5,6])a.points[1][j]+=.1
+ assert.ok(result().reversal>.099)
+ assert.equal(result().suggested,null)
+ measure(.99);a.points[1][1]+=.03
+ assert.ok(result().repeat>.029)
+ assert.equal(result().suggested,null)
+ measure(.99,.1);assert.equal(result().suggested,null)
+ measure(1);a.points[2][0]=50;assert.equal(result().status,'Review')
+ measure(1);v.reviewer='Rao';v.reference='QA01'
+ assert.equal(mpReview(p,v).independent,false)
+ v.reviewer='Singh';v.reviewKey=mpReview(p,v).reviewKey
+ assert.equal(mpReview(p,v).checks.at(-1).status,'Recorded')
+ a.points[0][1]+=0.001
+ assert.equal(mpReview(p,v).checks.at(-1).status,'Review')
+ p.multiPoint=v
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).multiPoint,v)
+ assert.equal(mpState({...p,revision:'R2'})[0],'Outdated')
+ v.asset='<script>'
+ const files=mpFiles(p)
+ assert.ok(!files['Acceptance.html'].includes('<script>'))
+ assert.equal(JSON.parse(files['Inspection.json']).axes.length,2)
+ const d=ucDefaults()
+ for(const i of [2,3,4])d.axes.push({...wizardAxis(i),start:0})
+ const p5=ucBuild(d,'Large','R1','U05')
+ assert.equal(mpReview(p5,mpBlank(p5)).axes.length,5)
 }
 console.log('OK')
 `)

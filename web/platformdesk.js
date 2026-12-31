@@ -108,6 +108,7 @@ function uxAudit(p){
   const cases=vtcChecks(p,p.twinLab),passed=cases.filter(t=>t[3]==='Expected').length
   return [passed===cases.length?'Simulated':'Review',passed+' / '+cases.length+' expected responses · '+p.twinLab.source]
  })
+ if(p.multiPoint)check(7,29,'Multi-point calibration',()=>mpState(p))
  check(7,53,'Commissioning',()=>{
   const phases=hubReview(p).phases
   const stale=phases.filter(x=>x.stale).length,open=phases.reduce((n,a)=>n+a.open,0)
@@ -157,7 +158,7 @@ function uxDesk(open,canLeave,setMode){
   const list=el('List')
   data.forEach(row=>{
    const index=['Motherboard','Firmware build','PLC ladder','Automation cycle','First motion','Digital twin','Commissioning'].indexOf(row.name)
-   const b=button('',()=>row.name==='Hardware bench'?safe(hbStudio):row.name==='Machine station'?pc11Desk():launch(Math.max(index,0)))
+   const b=button('',()=>row.name==='Multi-point calibration'?safe(mpStudio):row.name==='Hardware bench'?safe(hbStudio):row.name==='Machine station'?pc11Desk():launch(Math.max(index,0)))
    b.className='uxCheck';b.dataset.state=row.status
    b.innerHTML='<strong>'+esc(row.name)+'</strong><span>'+esc(row.status)+'</span>'+(advanced?'<small>'+esc(row.detail)+'</small>':'')
    b.title=row.detail;list.append(b)

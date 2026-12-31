@@ -133,6 +133,7 @@ function buildReview(p){
   if(failures.length)return inspect(failures.map(t=>t.station+' · unexpected output during sensor loss'))
   return r.fault?['Review','Check station transfer.']:['Simulated',p.cell.length+' stations · '+r.frames.length+' scans · sensor loss tested']
  })
+ if(p.multiPoint)add(29,'Multi-point calibration','Inspect bidirectional positioning errors.',()=>mpState(p))
  if(hw)add(29,'Commissioning','Record inspection, measurements and independent checks.',()=>{
    if(!p.acceptance)return
    const r=acReview(p,p.acceptance)
@@ -194,6 +195,7 @@ function buildFiles(project,extra={}){
  }
  include('Service',()=>mtFiles(p))
  include('Dashboard',()=>suiteExport(p,rows))
+ if(p.multiPoint)include('Multi-point',()=>mpFiles(p))
  if(p.hardwareBench)include('Hardware bench',()=>hbFiles(p))
  if(p.visualProgram)include('Visual firmware',()=>vcFiles(p))
  if(p.visualProgram)include('Visual program',()=>vpFiles(p))
@@ -217,7 +219,7 @@ function buildFiles(project,extra={}){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,integration,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 11.5.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 11.6.0 and choose Guided build.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])
  return files

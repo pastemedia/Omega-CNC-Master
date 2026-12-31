@@ -1,6 +1,7 @@
-Omega CNC Studio 11.5.0
+Omega CNC Studio 11.6.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 11.6. Earlier versions may drop multi-point measurements. Archive the acceptance ZIP before replacing a study. Protect inspector and machine details.
 Back up before using 11.5. Export bench records before changing controller settings. Older versions can drop records. Protect inspector and fixture details.
 Back up before using 11.4. Visual build images and inspections are temporary. Export the build ZIP before returning to the editor. Never flash an analysis image.
 Back up before using 11.3. Earlier versions may drop visual programs and recorded sensor changes. Keep the project and simulation export.

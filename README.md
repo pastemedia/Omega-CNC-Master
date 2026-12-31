@@ -1,12 +1,24 @@
-# Omega CNC Studio | 11.5.0 · Offline planning
+# Omega CNC Studio | 11.6.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.5.0 · Controller Hardware Integration and Bench Testing Studio
+## New in 11.6.0 · Advanced CNC Machine Commissioning and Calibration Studio
+
+Open **Multi-point calibration** from the engineering workspace. Use measurements from an independent inspection of linear axes. This offline tool sends no commands and changes no settings.
+
+1. Record the asset, controller unit, inspection ID, inspector, instrument, inspection date and calibration due date. Use your approved acceptance limits and the controller readback for each axis.
+2. Enter 3–20 increasing target positions per axis in millimetres. Record three absolute readings from each approach direction using a common datum. **Worksheet CSV** provides the column order and configuration ID. Import replaces only the listed axes. Keep the ID as text and use a decimal point.
+3. Inspect the error graph, individual peak error, reversal and repeat range. Reversal compares directional means and can reflect backlash, compliance or other effects. The repeat range is the worst same-direction spread. The report includes sample standard deviations.
+4. For a stable linear scale error, the worksheet divides steps/mm by the fitted slope of bidirectional means. It withholds estimates for spans below half travel, excessive offset, residuals, reversal or spread, conflicting records and other failed checks. This coverage rule is a software screening choice. Review the sampled span and retest independently after any adjustment.
+5. Complete the separate commissioning worksheet. Reference an independent review, choose **Apply study** and save the project. **Acceptance ZIP** includes a printable HTML report, readings, axis and position CSV files and JSON evidence. Archive it before starting another inspection.
+
+A changed study or linked record requires review again. The reviewer reference documents an external check and does not authenticate the reviewer. Criteria apply to measured points only. The separate commissioning worksheet covers XYZ, so auxiliary axes still require external review. No result certifies machine safety or authorizes operation.
+
+## 11.5.0 · Controller Hardware Integration and Bench Testing Studio
 
 Open **Hardware bench** in an engineering workspace with a supported embedded controller and a sequence. Keep all machine wiring, tools, drives and motor power disconnected. Only trained personnel should work with an isolated fixture.
 

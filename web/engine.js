@@ -95,6 +95,7 @@ function validate(p){
  if(p.fresh!==undefined)r.fresh=freshClean(p.fresh)
  if(p.boardStudio!==undefined)r.boardStudio=mbClean(p.boardStudio)
  if(p.cycleLab!==undefined)r.cycleLab=labProgram(p.id,p.cycleLab).blocks
+ if(p.multiPoint!==undefined)r.multiPoint=mpClean(p.multiPoint)
  if(p.acceptance!==undefined)r.acceptance=acClean(p.acceptance)
  if(p.fwScript!==undefined)r.fwScript=fwClean(p.fwScript)
  if(p.homing!==undefined)r.homing=cleanHome(r,p.homing)
