@@ -1,6 +1,6 @@
 // Structured 10 ms simulation. Only virtual demands, no device adapters.
 const vpTypes={op:'Operation',timer:'Timer',wait:'Wait for sensor',if:'If / else',loop:'Repeat',parallel:'Parallel'}
-const vpScope='Visual simulation only. Parallel demands are independent of the serial PLC, firmware and station evidence. No machine commands.'
+const vpScope='Visual simulation and memory-only C analysis. Parallel demands are separate from the serial PLC and station evidence. No machine commands.'
 function vpSeed(c){
  const body=c.steps.map((_,index)=>({kind:'op',index}))
  return {design:platformHash(c),initial:(1<<c.inputs.length)-1,changes:[],blocks:c.repeat===1?body:[{kind:'loop',count:c.repeat,a:body}]}
@@ -221,7 +221,7 @@ function vpOpen(){
  <p id="vpCount"></p><input id="vpSeek" type="range" min="0" max="0" value="0" aria-label="Inspect scan">
  <div class="row"><button id="vpReplay">Replay trace</button><button id="vpErase">Clear changes</button></div>
  <p id="vpEvents"></p></section>
- </div><div id="vpActions"><button id="vpBack">Station review</button> <button id="vpSave">Apply to project</button> <button id="vpZip">Export simulation</button><small id="vpState"></small></div>`)
+ </div><div id="vpActions"><button id="vpBack">Station review</button> <button id="vpSave">Apply to project</button> <button id="vpFirmware">Firmware compiler</button><button id="vpZip">Export simulation</button><small id="vpState"></small></div><div id="vcPanel" hidden></div>`)
  const palette=el('Palette'),canvas=el('Canvas'),warn=el('Warn'),seek=el('Seek')
  let applied=JSON.stringify(v)
  const demands=[...c.axes.map((_,i)=>ucAxis[i]),...c.devices.map(a=>a.name)]
@@ -409,6 +409,17 @@ function vpOpen(){
    job.visualProgram=flow;applied=JSON.stringify(v);markDirty();warn.textContent=''
    state('Applied to project · save the project to keep this simulation.')
   }catch(e){warn.textContent=e.message}
+ }
+ el('Firmware').onclick=()=>{
+  pause()
+  const panel=$('#vcPanel')
+  function toggle(open){
+   panel.hidden=!open
+   el('Grid').style.display=el('Actions').style.display=open?'none':''
+   modal.scrollTop=0
+  }
+  toggle(true)
+  vcPanel(job,v,panel,()=>{panel.replaceChildren();toggle(false)})
  }
  el('Zip').onclick=()=>safe(()=>download('Visual-program.zip',engineeringZip(vpFiles({...job,visualProgram:vpClean(c,v)})),'application/zip'))
  render()

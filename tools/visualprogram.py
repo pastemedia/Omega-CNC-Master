@@ -66,6 +66,42 @@ with sync_playwright() as w:
  p.click('#vpRun')
  p.click('#vpStop')
  expect(p.locator('#vpMonitor')).to_contain_text('Stopped')
+ import pathlib,subprocess,tempfile
+ p.click('#vpFirmware')
+ expect(p.locator('#vcStats')).to_contain_text('atmega2560')
+ with p.expect_download() as source:p.click('#vcZip')
+ with tempfile.TemporaryDirectory() as folder:
+  with zipfile.ZipFile(source.value.path()) as z:
+   z.extract('build.c',folder)
+   z.extract('Replay.c',folder)
+  def run(*args):subprocess.run(args,cwd=folder,check=True)
+  run('cc','-std=c99','-Wall','-Werror','Replay.c','-o','replay')
+  run('./replay')
+  run('avr-gcc','-std=c99','-Wall','-Werror','-mmcu=atmega2560','-Os','build.c','-o','build.elf')
+  elf=pathlib.Path(folder)/'build.elf'
+  p.set_input_files('#vcFile',elf)
+  expect(p.locator('#vcInfo')).to_contain_text('Fits configured')
+  if os.getenv('VC_SCREEN'):p.locator('dialog').screenshot(path=os.environ['VC_SCREEN'])
+  with p.expect_download() as measured:p.click('#vcZip')
+  with zipfile.ZipFile(measured.value.path()) as z:
+   assert json.loads(z.read('Memory.json'))['fit'] and z.read('build.elf')==elf.read_bytes()
+  p.set_input_files('#vcFile',pathlib.Path(folder)/'build.c')
+  expect(p.locator('#vcError')).to_contain_text('ELF')
+  expect(p.locator('#vcMemory')).to_be_empty()
+  p.click('#vcBack')
+  p.evaluate("""() => {
+   const bridge = window.chrome = {webview:new EventTarget()}
+   bridge.webview.postMessage=msg=>{
+    const req=JSON.parse(msg.slice(9))
+    if(req.mcu==='atmega2560'&&req.source.includes('visual_scan'))
+     bridge.webview.dispatchEvent(new MessageEvent('message',{data:{avrBuild:req.id,error:'Build cancelled.'}}))
+   }
+  }""")
+  p.click('#vpFirmware')
+  p.click('#vcBuild')
+  expect(p.locator('#vcError')).to_contain_text('Build cancelled.')
+  p.click('#vcBack')
+  p.evaluate('delete window.chrome.webview')
  p.click('#vpSave')
  expect(p.locator('#vpState')).to_contain_text('Applied')
  p.click('#vpBack')
@@ -80,6 +116,7 @@ with sync_playwright() as w:
   data=json.loads(z.read('Machine.ocnc'))['project']
   assert p.evaluate('data=>validate(data).visualProgram.blocks[0].kind',data)=='if'
   assert b'Join' in z.read('Visual program/Events.csv')
+  assert 'Visual firmware/build.c' in z.namelist()
   assert 'Station/StationReplay.c' in z.namelist()
  assert not errors
  print('Visual editor, parallel lanes, drag, simulation and handoff passed')

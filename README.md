@@ -1,12 +1,23 @@
-# Omega CNC Studio | 11.3.0 · Offline planning
+# Omega CNC Studio | 11.4.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.3.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.3.0 · Advanced Visual Machine Programming Studio
+## New in 11.4.0 · Visual Program-to-Firmware Compiler
+
+Open **Professional builder → Custom machine**, create the project, then choose **Visual programming → Firmware compiler**. The compiler reads the open draft. Choose **Apply to project** in the editor to include that flow in the engineering handoff.
+
+1. Review the target, instruction count and conservative travel bounds. The compiler includes both sides of each condition and every loop iteration. It blocks potential overtravel even if the recorded inputs avoid that path. Parallel branches must use separate resources.
+2. Use **Compile on Windows** and select a trusted local GCC executable. AVR profiles use avr-gcc, STM32 and Pico profiles use arm-none-eabi-gcc, and ESP32 uses xtensa-esp32-elf-gcc. Alternatively, export the build ZIP and use the target command in Read me.txt. Toolchains are supplied separately.
+3. **Inspect ELF** checks a linked image against the target architecture, memory windows and build marker. Compare linked flash and static RAM with boot and stack reserves. Export the build ZIP before leaving the panel to retain Memory.json and a fitting image. Wrong targets and mismatched builds are rejected. The marker detects mismatches and does not authenticate files.
+4. Compile Replay.c alone with desktop C99 and run it. The harness compares demands and controller states scan by scan against the visual model for recorded, asserted, clear and signal-loss histories. It also checks guard and stop latching. Expected.csv lists model outcomes, including expected faults. The harness tests logical behavior on a desktop.
+
+The generated C handles sequencing, conditions, loops, timers, sensor waits and parallel requests. It assumes initialized memory and an external 10 ms sample clock. These analysis images have no machine drivers, position feedback or physical safety function. **Never flash them.** The original serial station, its build image and its commissioning evidence remain separate.
+
+## 11.3.0 · Advanced Visual Machine Programming Studio
 
 Choose **Professional builder → Custom machine** and create the engineering project. In the workspace choose **Visual programming**, or open it through **Station review**. The initial flow uses the custom machine's operations and cycle count.
 

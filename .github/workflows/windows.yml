@@ -224,7 +224,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 11.3.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 11.4.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -238,9 +238,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v11.3.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 11.3.0 — Offline planning" \
-            --notes "Advanced Visual Machine Programming Studio for custom machine simulations. Drag and drop blocks, branch on sensors, run parallel lanes, repeat, time and replay. Serial firmware stays separate. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v11.3.0 --dir check
+          gh release create v11.4.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 11.4.0 — Offline planning" \
+            --notes "Visual Program-to-Firmware Compiler. Generate memory-only C99 studies with controller-specific builds, ELF budget checks and host replay. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v11.4.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
