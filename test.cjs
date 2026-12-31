@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3583,6 +3583,48 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  for(const i of [2,3,4])d.axes.push({...wizardAxis(i),start:0})
  const p5=ucBuild(d,'Large','R1','U05')
  assert.equal(mpReview(p5,mpBlank(p5)).axes.length,5)
+}
+{
+ const p=ucBuild(ucDefaults(),'Test','R1','U01')
+ const study=(day,error)=>{
+  const v={...mpBlank(p),asset:'<Press>',unit:'U01',report:'LAB0'+day,inspector:'Rao',date:'2020-04-0'+day,due:'2021-01-01',instrument:'G1'}
+  for(const a of v.axes)Object.assign(a,{scale:200,tol:.04,gap:.025,spread:.02,points:[10,50,90].map(x=>[x,...Array(6).fill(x+error)])})
+  return v
+ }
+ for(const i of [2,1,3]){
+  p.multiPoint=study(i,i*.01)
+  p.healthHistory=mhCapture(p)
+  assert.throws(()=>mhCapture(p))
+ }
+ const report=()=>mhReport(p,'2020-04-05')
+ assert.equal(report().trends.length,6)
+ assert.equal(report().trends[0].state,'Recheck')
+ assert.equal(report().trends[0].due,'2020-04-04')
+ assert.equal(report().trends[0].rows.length,3)
+ assert.ok(mhFiles(p)['Health.html'].includes('<polyline'))
+ assert.equal(mhTrend([{date:'2020-04-01',value:.01},{date:'2020-04-01',value:.02},{date:'2020-04-03',value:.03}],.04,'2020-04-05').due,'')
+ p.multiPoint.instrument='G2'
+ assert.equal(report().trends[0].rows.length,1)
+ p.multiPoint.instrument='G1'
+ p.multiPoint.axes[0].points[0][0]=11
+ assert.equal(report().trends[0].due,'')
+ p.multiPoint=study(3,.03)
+ const base={by:'Rao',ref:'run 4',part:'X',date:'2020-04-05',key:mpKey(p)}
+ const sensor={...base,kind:3,idle:'Low',active:'High',released:'High',expected:'High'}
+ Object.assign(p,mhAddTest(p,sensor))
+ Object.assign(p,mhAddTest(p,{...sensor,released:'Low'}))
+ assert.equal(report().book.faults.length,1)
+ assert.equal(report().tests[1].fault,false)
+ assert.throws(()=>mhAddTest(p,{...sensor,date:'2099-04-05'}))
+ assert.throws(()=>mhAddTest(p,{...sensor,active:''}))
+ assert.throws(()=>mhAddTest(p,{...base,kind:1,reading:-1,limit:3}))
+ assert.equal(mhInspect({...base,kind:0,reading:70,limit:70}).fault,false)
+ assert.equal(mhInspect({...base,kind:1,reading:4,limit:3}).fault,true)
+ assert.equal(mhInspect({...base,kind:2,code:'A05'}).fault,true)
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(p))).healthHistory,p.healthHistory)
+ assert.equal(mhReport({...p,revision:'R2'}).trends.length,0)
+ assert.ok(!mhFiles(p)['Health.html'].includes('<Press>'))
+ assert.equal(mhState(p)[0],'Review')
 }
 console.log('OK')
 `)

@@ -364,6 +364,7 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Machine health','Archive applied multi-point inspections before replacing them. Keep the gauge, targets and limits consistent. Review a component reading against the manufacturer specification before recording it. Exceptions open faults. Add service intervals and use Maintenance to record work and verification. Export Service ZIP and save your project.'],
  ['Multi-point calibration','Open Multi-point calibration in the workspace. Enter the gauge and inspection details, readback and limits per linear axis. Use Worksheet CSV for 3–20 positions with three readings in each direction. Review errors and link an independent inspection. Apply study, save the project and export Acceptance ZIP. Estimates require independent testing. No settings are changed.'],
  ['Controller hardware bench','In a controller workspace open Hardware bench. Enter the unit ID and confirm an isolated fixture before using the Windows signature reader or serial listener. Enter the approved external firmware ID, report ID and date. Use Fixture format for an independent CSV capture. Add three forward and return measurements per axis. Apply the record and save the project. Never flash analysis images.'],
  ['Visual firmware compiler','Open Visual programming on a custom machine and choose Firmware compiler. Inspect all-path limits. Compile on Windows with a trusted target GCC or export the build ZIP. Use Inspect ELF to measure linked memory. Export before returning to the flow. Run Replay.c with desktop C99 to compare sensor cases. This memory-only test image must never be flashed.'],
@@ -533,13 +534,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 11.6.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 11.7.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 11.6.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 11.7.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

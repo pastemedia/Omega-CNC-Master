@@ -1,12 +1,25 @@
-# Omega CNC Studio | 11.6.0 · Offline planning
+# Omega CNC Studio | 11.7.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.6.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.6.0 · Advanced CNC Machine Commissioning and Calibration Studio
+## New in 11.7.0 · Machine Diagnostics and Predictive Maintenance
+
+Open **Machine health** in the engineering workspace. The dashboard brings together calibration trends, diagnostic evidence, service reminders, stock alerts and open faults.
+
+1. Apply a multi-point inspection and choose **Archive applied inspection** before replacing it. Use a unique report ID each time. Up to 30 studies and 200 component checks are retained per project. Save the project after each update.
+2. Compare peak position error, reversal and repeat range. History matches the current setup, asset, unit, gauge, axis plan, limits and target positions. Only the current study and matching earlier observations are plotted. The current report ID counts once.
+3. For three or more strictly rising samples on distinct dates, the rate is the change from first to last divided by elapsed days. A projected limit date appears only within one observed time span beyond the latest reading. **Recheck** means that estimate has arrived. These prompts do not predict equipment failure.
+4. Under **Diagnose a component**, enter evidence from a qualified inspection. Compare temperature or current with the manufacturer's maximum in matching units. For a driver, record its exact alarm code or NONE for a confirmed absence of alarms. For a sensor, compare the intended active level against idle, active and released observations. Review the finding before recording it.
+5. A failed observation opens a maintenance fault. Use **Maintenance journal** to document repairs and independent verification. A passing observation cannot close a fault. Schedule recurring tasks in calendar days, operating hours or both. Update the cumulative meter in the journal. The first limit reached makes the task due.
+6. **Service ZIP** contains printable health and service reports, trend and observation CSVs and JSON records. Protect technician names, machine identifiers and inspection evidence.
+
+All checks use entered records. This release has no live condition monitoring, automatic machine intervention or safety certification.
+
+## 11.6.0 · Advanced CNC Machine Commissioning and Calibration Studio
 
 Open **Multi-point calibration** from the engineering workspace. Use measurements from an independent inspection of linear axes. This offline tool sends no commands and changes no settings.
 

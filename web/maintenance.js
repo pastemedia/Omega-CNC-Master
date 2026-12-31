@@ -4,7 +4,10 @@ const mtFaults=[
  ['Limit or homing fault','Did the input fail to return to its idle level?','Keep motion inhibited. Review the switch, harness and contact model with a qualified technician.','Compare home offsets, switch polarity and channel assignments in Commissioning.'],
  ['Drive alarm','Is a drive alarm code available?','Match the exact drive model and code to the vendor service manual. Attach the findings.','Preserve the controller log and obtain the drive diagnostic record before further review.'],
  ['Material misfeed','Does the fault recur at the same station?','Review that station’s sensor history and roller wear records.','Compare stock size, thickness and registration with the last successful job.'],
- ['Guard or emergency stop','Has the fault already been reviewed by qualified safety personnel?','Record independent verification and any outstanding actions. Do not infer authorization from this log.','Keep equipment out of service and escalate for independent safety inspection. Never bypass a protective circuit.']
+ ['Guard or emergency stop','Has the fault already been reviewed by qualified safety personnel?','Record independent verification and any outstanding actions. Do not infer authorization from this log.','Keep equipment out of service and escalate for independent safety inspection. Never bypass a protective circuit.'],
+ ['Motor temperature','Is the measured temperature above the specified maximum?','Refer cooling, loading and binding checks to a technician.','Confirm gauge accuracy, location and the rated temperature.'],
+ ['Driver current','Does current exceed the specified maximum?','Compare the current specification, measurement method and drive settings with a technician.','Check the meter range and whether the values use RMS or peak current.'],
+ ['Sensor transition','Did the signal fail to release?','Review sensor return, obstruction and alignment with a technician.','Review sensor wiring, assignment and polarity with a technician.']
 ]
 const mtActions=['Meter','Schedule','Service','New part','Receive','Replace','Fault','Resolve','Calibration','Retire']
 function mtDay(date){
