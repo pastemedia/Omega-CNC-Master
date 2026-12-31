@@ -77,6 +77,7 @@ function validate(p){
  if(p.fieldIO!==undefined)r.fieldIO=fioClean(p.fieldIO)
  if(p.driveStudy!==undefined)r.driveStudy=dvtClean(p.driveStudy)
  if(p.hubNotes!==undefined)r.hubNotes=hubClean(p.hubNotes)
+ if(p.configVault!==undefined)r.configVault=cvClean(p.configVault)
  if(p.connectionDesk!==undefined)r.connectionDesk=cdxClean(p.connectionDesk)
  if(p.fwParams!==undefined)r.fwParams=fwpClean(p.fwParams)
  if(p.buildHistory!==undefined)r.buildHistory=bldClean(p.buildHistory)

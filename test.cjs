@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','telemetry','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','telemetry','vault','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3649,6 +3649,41 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(inspect(lines('Grbl 1.1h','Marlin 2.1.0','$13=0')).settings.length,0)
  assert.match(tmFiles(r)['Parameters.csv'],/X steps/)
  assert.match(tmFiles(r)['Input history.csv'],/Reported/)
+}
+{
+ const p=setupMachineProject(wizardSeed('CNC-002')).p
+ const values={...Object.fromEntries(Object.keys(linkNames).map(k=>['$'+k,0])),...fwpValues(fwpSeed(p,'GRBL')),$110:500,$111:500,$112:500}
+ const profile=(name,x,factory=false)=>({unit:'LAB1',ref:'E1',factory,snap:{name,key:linkKey(p),board:p.board,time:'2025-01-01T00:00:00Z',family:'GRBL',version:'1.1h',example:false,values:{...values,...x}}})
+ const a=profile('Target',{}),b=profile('Backup',{$100:255,$20:0}),f=profile('Manufacturer',{$100:300},true)
+ const v={...cvBlank(),profiles:[a,b,f],target:0,source:1,factory:2,metric:true}
+ v.key=cvReview(p,v).key;v.selected=['$100']
+ const r=cvReview(p,v)
+ assert.deepEqual(r.issues,[])
+ assert.equal(r.after.$100,255)
+ assert.equal(r.after.$20,1)
+ assert.equal(r.rows.find(x=>x.id==='$100').factory,'Different')
+ const files=cvFiles(p,v)
+ assert.ok(files['Rollback worksheet.csv'].includes('255'))
+ assert.deepEqual(cvImport(files['Target-before.json']),a)
+ assert.throws(()=>cvImport(files['Target-before.json'].replace('LAB1','LAB9')))
+ assert.throws(()=>cvAppend(v,a))
+ assert.throws(()=>cvAppend(v,{...a,factory:true,ref:'Other'}))
+ const m={...b,snap:{...b.snap,family:'Marlin',version:'2.1.2',values:{'M203.X':10,'M92.X':240,'M201.X':100}}}
+ const migration={...v,profiles:[a,m,f],mode:1,selected:[]}
+ migration.key=cvReview(p,migration).key;migration.selected=['$110']
+ assert.equal(cvReview(p,migration).after.$110,600)
+ assert.equal(cvReview(p,migration).rows.find(x=>x.id==='$110').original,10)
+ assert.ok(!cvFiles(p,{...migration,metric:false})['Rollback worksheet.csv'])
+ assert.throws(()=>cvClean({...v,source:2}))
+ assert.equal(cvReview(p,{...v,selected:['$20']}).after,null)
+ assert.equal(cvReview({...p,revision:'New'},v).after,null)
+ assert.equal(cvReview(p,{...v,profiles:[a,{...b,unit:'different'},f],selected:[]}).after,null)
+ assert.equal(cvReview(p,{...v,mode:2,selected:[]}).rows.find(x=>x.id==='$100').candidate,200)
+ assert.deepEqual(cvMap('GRBL','Marlin',{$110:1200,$21:1}),{out:{'M203.X':{id:'$110',n:20}},unmapped:['$21']})
+ assert.equal(cvMap('Marlin','GRBL',{'M203.Z':5}).out.$112.n,300)
+ assert.ok(cvConflicts('GRBL',{$20:1,$22:0},p).length)
+ assert.ok(cvConflicts('GRBL',{$100:2000,$110:2000},p).length)
+ assert.deepEqual(validate({...p,configVault:v}).configVault,v)
 }
 console.log('OK')
 `)

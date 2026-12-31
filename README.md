@@ -1,12 +1,24 @@
-# Omega CNC Studio | 11.8.0 · Offline planning
+# Omega CNC Studio | 11.9.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.8.0 · Advanced CNC Controller Communication and Live Monitoring Studio
+## New in 11.9.0 · Controller Configuration and Parameter Backup Studio
+
+Open **Controller profiles** from the engineering workspace or **Controller diagnostics**. The studio creates offline review and rollback worksheets. It does not write settings or restore a controller.
+
+1. Preserve a complete backup using the manufacturer's procedure. In Controller diagnostics, save a snapshot from a numeric settings report with a firmware banner. In Controller profiles, add the unit ID and evidence reference. Save up to 16 profiles per project or import a previously exported profile JSON.
+2. Select the current target backup. For **Restore review**, select a backup for the same unit, board, firmware family and version. For **Controller migration**, select the donor profile. **Machine template** uses the matching current firmware draft when available, otherwise project mechanics with fallback values. Independently verify every assumption.
+3. For a factory comparison, save a separate, documented manufacturer record as **Factory reference**. The board, family and version must match the target. Missing values stay unknown. The software cannot authenticate manufacturer records or physical device identity.
+4. Confirm metric motion units. Review the source reading, converted value and original target. Only XYZ steps/mm, maximum feed and acceleration are selectable for GRBL 1.1 and Marlin 2.x. GRBL feed uses mm/min and Marlin M203 uses mm/s. Conversion uses a factor of 60 and rounds to six decimal places. Other settings require separate review. FluidNC and grblHAL support comparison only.
+5. Select changes and export the ZIP. Incomplete target parameters, example data, stale selections and validation conflicts block the proposed change and rollback worksheets. The review and original profiles remain available. The target copy contains reported numeric parameters only. Retain all vendor backups and verify a fresh readback and independent commissioning after service.
+
+Save the project to retain profiles. Each ZIP includes all stored profiles, including unit IDs and evidence references. The profile checksum catches accidental changes and provides no proof of origin.
+
+## 11.8.0 · Advanced CNC Controller Communication and Live Monitoring Studio
 
 Open **Live monitor** from the controller workspace. Choose **Example** to practice without hardware.
 

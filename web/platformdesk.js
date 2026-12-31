@@ -93,6 +93,7 @@ function uxAudit(p){
   const r=cyRun(p,p.cycleStudio)
   return r.issues.length?['Review',r.issues.join(' · ')]:['Simulated',r.checks.length+' virtual checks · '+r.frames.at(-1).time+' ms batch']
  })
+ if(p.configVault)check(5,44,"Controller profiles",()=>cvState(p))
  if(p.hardwareBench)check(5,44,'Hardware bench',()=>{
   const r=hbReview(p,p.hardwareBench)
   return [r.stale?'Outdated':r.issues.length?'Review':'Checked',r.issues[0]||'Operator evidence only · independent review required']
@@ -159,7 +160,7 @@ function uxDesk(open,canLeave,setMode){
   const list=el('List')
   data.forEach(row=>{
    const index=['Motherboard','Firmware build','PLC ladder','Automation cycle','First motion','Digital twin','Commissioning'].indexOf(row.name)
-   const b=button('',()=>row.name==='Machine health'?safe(mhStudio):row.name==='Multi-point calibration'?safe(mpStudio):row.name==='Hardware bench'?safe(hbStudio):row.name==='Machine station'?pc11Desk():launch(Math.max(index,0)))
+   const b=button('',()=>row.name==='Controller profiles'?safe(cvStudio):row.name==='Machine health'?safe(mhStudio):row.name==='Multi-point calibration'?safe(mpStudio):row.name==='Hardware bench'?safe(hbStudio):row.name==='Machine station'?pc11Desk():launch(Math.max(index,0)))
    b.className='uxCheck';b.dataset.state=row.status
    b.innerHTML='<strong>'+esc(row.name)+'</strong><span>'+esc(row.status)+'</span>'+(advanced?'<small>'+esc(row.detail)+'</small>':'')
    b.title=row.detail;list.append(b)
