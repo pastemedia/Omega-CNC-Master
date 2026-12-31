@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3501,6 +3501,39 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
    run('cc',['-std=c99','-Wall','-Werror','Replay.c','-o','replay'])
    assert.match(run('./replay'),/PASS/)
   }
+ }
+}
+{
+ for(const board of Object.keys(ebTargets)){
+  const p=ucBuild({...ucDefaults(),board},'Test','R1','U01')
+  p.embedded.pinsIn.reverse();p.embedded.pinsOut.reverse()
+  const v={...hbStart(p),identity:fdrProfile(board).part,operator:'Test',reference:'LAB01',instrument:'G1',date:'2020-04-04',due:'2021-01-01',firmware:'Vendor01',origin:'File',axes:Array.from({length:2},()=>[10,.1,10,10,10,10,10,10])}
+  const lines=[hbContract(p,v)]
+  function sample(stim,req,g=1,s=0){
+   const reverse=n=>parseInt(n.toString(2).padStart(8,'0').split('').reverse().join(''),2)
+   lines.push([lines.length,lines.length*10,stim,reverse(stim^2),req,reverse(g&&!s?req:0),g,s].join(','))
+  }
+  sample(0,0);sample(1,0);sample(2,0)
+  for(const q of [1,2,4]){sample(0,q);sample(0,q,0);sample(0,q,1,1)}
+  sample(0,0)
+  v.trace=lines.join(String.fromCharCode(10))
+  p.hardwareBench=v
+  const saved=validate(JSON.parse(JSON.stringify(p))),r=hbReview(saved,saved.hardwareBench)
+  assert.deepEqual(r.issues,[])
+  assert.equal(r.io.channels.length,11)
+  assert.ok(hbFiles(p)['Samples.csv'])
+  assert.throws(()=>hbTrace(p,{...v,unit:'U02'}))
+  assert.throws(()=>hbTrace(p,{...v,firmware:'other'}))
+  assert.throws(()=>hbTrace(p,{...v,trace:v.trace.replace('1,10,','2,10,')}))
+  assert.ok(hbReview(p,{...v,due:'2019-01-01'}).issues.length)
+  assert.ok(hbReview(p,{...v,firmware:r.builds[0]}).issues.length)
+  const bad=lines.slice();bad[5]=bad[5].split(',').map((a,i)=>i===5?'128':a).join(',')
+  assert.match(hbTrace(p,{...v,trace:bad.join(String.fromCharCode(10))}).issues[0],/Output XOR/)
+  assert.ok(hbTrace(p,{...v,trace:lines.slice(0,4).concat(lines.at(-1).replace('13,130','4,130')).join(String.fromCharCode(10))}).issues.length)
+  v.axes[0][5]=10.2
+  assert.match(hbReview(p,v).issues[0],/tolerance/)
+  p.revision='R2'
+  assert.ok(hbReview(p,v).stale)
  }
 }
 console.log('OK')

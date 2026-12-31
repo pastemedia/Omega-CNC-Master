@@ -33,6 +33,13 @@ internal sealed class Bench(Window window)
         "-U","hfuse:r:high.bin:r","-U","efuse:r:ext.bin:r","-U","lock:r:lock.bin:r",
         "-U","eeprom:r:ee.bin:r","-U","flash:r:before.bin:r"
     };
+    private static readonly string[] IdentifyArgs = { "-n","-U","signature:r:id.bin:r" };
+    private static string Identify(bool mega,byte[] bytes)
+    {
+        var signature=Convert.ToHexString(bytes);
+        if(signature!=(mega?"1E9801":"1E950F"))throw new IOException("Signature differs from the requested chip.");
+        return signature;
+    }
     private static object Snapshot(bool mega,Func<string,byte[]> read)
     {
         byte[] Field(string key,int length)
@@ -41,12 +48,11 @@ internal sealed class Bench(Window window)
             if(bytes.Length!=length)throw new IOException("Incomplete "+key+" read. Discard the capture.");
             return bytes;
         }
-        var signature=Convert.ToHexString(Field("id",3));
-        if(signature!=(mega?"1E9801":"1E950F"))throw new IOException("Signature differs from the requested chip.");
+        var signature=Identify(mega,Field("id",3));
         var config=new[]{"low","high","ext","lock"}.Select(k=>(int)Field(k,1)[0]).ToArray();
         return new { signature,config,flash=Field("before",mega?262144:32768),eeprom=Field("ee",mega?4096:1024) };
     }
-    private async Task Capture(CoreWebView2 core,string request,bool mega)
+    private async Task Capture(CoreWebView2 core,string request,bool mega,bool identify=false)
     {
         var title=window.Title;
         string dir=null;
@@ -58,11 +64,12 @@ internal sealed class Bench(Window window)
             var picker=new Microsoft.Win32.OpenFileDialog { Title="Choose trusted AVRDUDE for a USBasp read",Filter="AVRDUDE|avrdude.exe" };
             if(picker.ShowDialog(window)!=true)return;
             string chip=mega?"ATmega2560":"ATmega328P";
-            if(MessageBox.Show(window,$"Read {chip} on an isolated USBasp fixture? ISP resets the target. Disconnect machinery, drivers and tools first. Confirm the supply, signal levels and ISP wiring. Flash, EEPROM and configuration will be held in the editor until you leave. Only read hardware you are authorized to inspect.","Read controller memory",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+            var scope=identify?"Read only the three-byte device signature.":"Read flash, EEPROM and configuration into the editor.";
+            if(MessageBox.Show(window,$"Read {chip} on an isolated USBasp fixture? ISP resets the target. Disconnect machinery, drivers and tools first. Confirm the supply, signal levels and ISP wiring. {scope} Only read hardware you are authorized to inspect.",identify?"Identify controller":"Read controller memory",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             dir=Directory.CreateTempSubdirectory("OmegaRead").FullName;
             window.Title="Omega CNC Studio — Reading "+chip+". Keep connected.";
-            await ExecuteAvr(picker.FileName,dir,mega,SnapshotArgs);
-            snapshot=Snapshot(mega,k=>File.ReadAllBytes(Path.Combine(dir,k+".bin")));
+            await ExecuteAvr(picker.FileName,dir,mega,identify?IdentifyArgs:SnapshotArgs);
+            snapshot=identify ? new {signature=Identify(mega,File.ReadAllBytes(Path.Combine(dir,"id.bin")))} : Snapshot(mega,k=>File.ReadAllBytes(Path.Combine(dir,k+".bin")));
             error=null;
         }
         catch(Exception ex)
@@ -106,6 +113,10 @@ internal sealed class Bench(Window window)
     {
         if(busy || e.Source!="https://omega.invalid/index.html")return;
         string msg=e.TryGetWebMessageAsString();
+        if(System.Text.RegularExpressions.Regex.IsMatch(msg,@"^identify:(328p|2560):[0-9a-f-]{36}$")){
+            await Capture((CoreWebView2)sender,msg,msg.StartsWith("identify:2560:"),true);
+            return;
+        }
         if(System.Text.RegularExpressions.Regex.IsMatch(msg,@"^mcu:(328p|2560):[0-9a-f-]{36}$")){
             await Capture((CoreWebView2)sender,msg,msg.StartsWith("mcu:2560:"));
             return;
@@ -198,6 +209,8 @@ internal sealed class Bench(Window window)
         if(MatchesFixture(Read,After))return false;
         programmed[^1]=255;
         if(MatchesFixture(Read,k=>k=="ee"?new byte[1024]:After(k)))return false;
+        if(!IdentifyArgs.SequenceEqual(new[]{"-n","-U","signature:r:id.bin:r"}) || Identify(false,Read("id"))!="1E950F")return false;
+        try { Identify(true,Read("id"));return false; } catch(IOException){}
         Snapshot(false,Read);
         Snapshot(true,k=>k switch {
             "id"=>new byte[]{0x1e,0x98,0x01},"before"=>new byte[262144],"ee"=>new byte[4096],_=>Read(k)

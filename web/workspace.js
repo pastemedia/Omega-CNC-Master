@@ -46,7 +46,7 @@ const uwFields=[
  'boardStudio fresh cabinet components expansion carrier ioMap ports partCosts driverType limitType fieldIO pinBridge inputs outputs pins drives limits',
  'visualProgram sequenceCore embedded fwParams buildHistory blockStudio fwScript ioStudy preparation',
  'cycleStudio sequence sensor repeat delay timeout rungs widgets plcTarget automation feedback hmi modbus cell line finish',
- 'controllerLink connectionDesk benchDesk deployment rehearsal engineering',
+ 'controllerLink connectionDesk hardwareBench benchDesk deployment rehearsal engineering',
  'firstMotion grblSetup linuxSetup motionLab digitalTwin twinLab lineBench assembly driveStudy guide rig homing',
  'proCell maintenanceBook serviceLog acceptance hubNotes maintenance'
 ].map(s=>typeof s==='string'?s.split(' '):s)
@@ -156,7 +156,7 @@ function uwView(){
  <div class="uwHero"><div><small>OMEGA &nbsp; / &nbsp; UNIFIED WORKSPACE</small>
  <h2>${esc(job.machineModel||job.name)}</h2>
  <p>${esc(job.board)} &nbsp; · &nbsp; ${job.axes} axes &nbsp; · &nbsp; ${esc(job.controller)} &nbsp; · &nbsp; ${esc(job.revision||'Draft')}</p>
- <div class="row"><button id="uwNext"></button><button id="uwRun">Run project checks</button><button onclick="indLibrary(job.wizardSpec||wizardSeed(job.id))">Machine profiles</button><button onclick="setupWizard(job.wizardSpec||wizardSeed(job.id),true,true)">New controller project</button>${job.proCell?'<button onclick="pc11Desk()">Station review</button>':''}${job.proCell?.spec.custom?'<button onclick="vpOpen()">Visual programming</button>':''}<button id="uwZip">Export handoff ZIP</button></div></div>
+ <div class="row"><button id="uwNext"></button><button id="uwRun">Run project checks</button><button onclick="indLibrary(job.wizardSpec||wizardSeed(job.id))">Machine profiles</button><button onclick="setupWizard(job.wizardSpec||wizardSeed(job.id),true,true)">New controller project</button>${job.proCell?'<button onclick="pc11Desk()">Station review</button>':''}${job.proCell?.spec.custom?'<button onclick="vpOpen()">Visual programming</button>':''}${job.embedded&&job.sequenceCore&&Object.hasOwn(ebTargets,job.board)?'<button onclick="safe(hbStudio)">Hardware bench</button>':''}<button id="uwZip">Export handoff ZIP</button></div></div>
  <div class="uwIllustration">${machine(byID(job.id))}</div></div>
  <div id="uxDesk" class="panel"></div>
  <div class="spread uwToolbar"><div class="row"><label>Workflow<select id="uwRoute">${uwRoutes.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>

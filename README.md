@@ -1,12 +1,24 @@
-# Omega CNC Studio | 11.4.0 · Offline planning
+# Omega CNC Studio | 11.5.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.4.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.5.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.4.0 · Visual Program-to-Firmware Compiler
+## New in 11.5.0 · Controller Hardware Integration and Bench Testing Studio
+
+Open **Hardware bench** in an engineering workspace with a supported embedded controller and a sequence. Keep all machine wiring, tools, drives and motor power disconnected. Only trained personnel should work with an isolated fixture.
+
+1. Enter the unit ID. On Windows, **Scan USB** lists adapters and driver status. With one healthy USBasp, confirm isolation and select **Read AVR signature** within ten seconds. This uses a trusted local AVRDUDE and a signature-only read. ISP resets the target. For STM32, ESP32 and RP2040 profiles enter the observed part from the vendor tool. Verify the board variant separately.
+2. Enter the independently approved fixture firmware ID, inspector, report ID and inspection date. Open **Fixture format and channel map**. Download the header for a separately operated logger. Import ASCII CSV under 32 KiB or use the Windows five-second receive-only listener. Opening a serial port can reset a board. Omega never sends stimulus from this studio.
+3. Review the first mismatched sample and per-channel coverage. The log must start and end at idle. For each input record one isolated stimulus with no demand. For each output record an isolated logical demand with no stimulus under normal, guard-open and stop conditions. Raw input and output bytes include mapped bit order and polarity. Inhibited demand must produce the inactive output bank. Use consecutive sequence numbers from 1 and strictly increasing elapsed milliseconds.
+4. Enter the gauge ID, due date, target, tolerance and three pairs of positive forward and return measurements in mm. The review checks maximum absolute error, the full range and the difference between directional means. The gauge must have been in calibration on the inspection date. Results never change machine settings.
+5. **Check analysis firmware** optionally inspects a linked serial or visual ELF for the selected project. The bench ZIP includes this session's memory summary. The binary is excluded. Never install an analysis image. Fixture firmware ID comparison cannot authenticate a device or its firmware.
+
+Apply the record and save the project. Configuration changes mark earlier evidence stale. Archive the ZIP before replacing the record. Changing the unit clears the draft identity, measurements and trace. Protect the operator, unit and log data included in projects and handoffs.
+
+## 11.4.0 · Visual Program-to-Firmware Compiler
 
 Open **Professional builder → Custom machine**, create the project, then choose **Visual programming → Firmware compiler**. The compiler reads the open draft. Choose **Apply to project** in the editor to include that flow in the engineering handoff.
 
