@@ -1,5 +1,7 @@
-Omega CNC Studio 12.1.0
+Omega CNC Studio 12.2.0
 Windows 10/11 x64 - offline planning and simulation
+
+Back up before using 12.2. Save the full project and export reusable lanes separately. Groups require the same station design. Recheck travel and parallel outputs before applying older sequences.
 
 Back up before using 12.1. Earlier versions may discard sensor and current requirements from custom presets. Keep the original preset JSON and setup ZIP. Review example dimensions before starting a new project.
 Back up before using 12.0. Earlier projects open with no dashboard checkpoints. Select the correct controller path and confirm its unit ID. Older releases can discard these records. Archive the project and engineering package separately.

@@ -1,0 +1,66 @@
+import os
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
+ p=b.new_page(viewport={'width':1400,'height':920})
+ errors=[]
+ def error(e):
+  errors.append(str(e));print('ERR',e)
+ p.on('pageerror',error)
+ p.on('console',lambda x:print(x.text[:160]) if x.type=='error' else None)
+ p.set_default_timeout(20000)
+ p.route('http://localhost/**',lambda r:r.fulfill(path='Omega.html',content_type='text/html'))
+ p.goto('http://localhost/',timeout=90000)
+ print(p.locator('body').inner_text()[:100])
+ def click(label):
+  button=p.get_by_text(label,exact=True).first
+  button.evaluate("b=>b.scrollIntoView({block:'center'})")
+  button.click()
+ import json,zipfile
+ p.on('dialog',lambda d:d.accept())
+ click('Professional builder')
+ p.select_option('#cwfamily','CUSTOM')
+ p.select_option('#seqStarter','2')
+ p.click('#seqLoad')
+ expect(p.locator('#cwuc0')).to_have_value('Packaging · carton fold')
+ p.click('#pcCreate')
+ p.click('#vpLaunch')
+ p.click('#seqGroups summary')
+ p.fill('#seqName','Folding pass')
+ with p.expect_download() as group:p.click('#seqSave')
+ p.click('#vpClear')
+ with p.expect_file_chooser() as picker:p.click('#seqImport')
+ picker.value.set_files(group.value.path())
+ p.locator('#vpPalette').get_by_text('Group · Folding pass').drag_to(p.locator('#vpCanvas').get_by_text('Main +'))
+ expect(p.locator('#vpCanvas')).to_contain_text('Fold flap')
+ p.click('#seqPanel summary')
+ p.click('#seqCheck')
+ expect(p.locator('#seqResults')).to_contain_text('7 / 7 expected')
+ p.locator('#seqResults [data-trial="2"]').click()
+ expect(p.locator('#vpMonitor')).to_contain_text('Guard open')
+ expect(p.locator('#vpMonitor')).to_contain_text('Off')
+ expect(p.locator('#vpStep')).to_be_disabled()
+ p.click('#seqPrev')
+ expect(p.locator('#vpMonitor')).to_contain_text('Q0 X')
+ p.click('#seqNext')
+ expect(p.locator('#vpMonitor')).to_contain_text('Off')
+ p.locator('#seqResults [data-trial="4"]').click()
+ expect(p.locator('#vpMonitor')).to_contain_text('Input lost')
+ if os.getenv('SEQ_SCREEN'):p.locator('dialog').screenshot(path=os.environ['SEQ_SCREEN'])
+ p.click('#vpReset')
+ p.evaluate("() => {document.querySelector('#vpRun').click();document.querySelector('#vpStop').click()}")
+ expect(p.locator('#vpMonitor')).to_contain_text('Stopped')
+ p.click('#vpReset')
+ p.click('#vpStep')
+ p.click('#seqGuard')
+ expect(p.locator('#vpMonitor')).to_contain_text('Guard open')
+ p.click('#vpReset')
+ p.click('#vpSave')
+ expect(p.locator('#vpState')).to_contain_text('Applied')
+ with p.expect_download() as archive:p.click('#vpZip')
+ with zipfile.ZipFile(archive.value.path()) as z:
+  assert len(json.loads(z.read('Sequence tests.json'))['tests'])==7
+  assert b'Guard open' in z.read('Fault tests.csv')
+  assert json.loads(z.read('Flow.json'))['blocks'][0]['count']==1
+ assert not errors,errors
+ print('Industry starters, group exchange, fault injection and scan review passed')

@@ -364,6 +364,7 @@ function equipmentShelf(){
  })
 }
 const lessons=[
+ ['Machine sequencing','Open Professional builder and select Custom machine. Load an industry starter, create a project and open Visual programming studio. Drag operations and groups into a lane. Run fault tests and inspect the preceding scan. Reset starts a new virtual run. Apply the flow and save the project. Export a lane to reuse it on the same design. All requests remain virtual.'],
  ['Template compatibility','Open Machine profiles. Search by model, machine or industry and choose a template. Set travel, supply and sensor counts. Expand Motor, driver and sensor requirements for current, voltage and pin reserve checks. Review all warnings, then save and export your preset. The suggested board is a planning candidate only.'],
  ['Machine dashboard','Start engineering or open the Unified workspace. Select Fresh controller or Existing controller. Set the unit ID and inspect each stage. Use Professional view to see all checks. Record the reviewer and evidence reference per stage. Save your project and export the engineering package. Compare the previous Machine review.json after a revision. No controller writes.'],
  ['Controller profiles','Save a numeric snapshot under Controller diagnostics, then open Controller profiles. Add a unit ID and evidence reference, choose the target and source, and optionally select a board-specific manufacturer reference. Confirm units and select XYZ changes. Save the project and export the review ZIP. Keep a separate complete vendor backup. No settings are written.'],
@@ -538,13 +539,13 @@ const lessons=[
  ['Readiness and limitations','Checked means a software calculation passed. Project review and Diagnostics identify issues to investigate. Export a planning report for independent review.','No machine has been commissioned. Posts, virtual PLC models, electrical drafts and illustrative 3D views do not certify operation. Independent hardware protection, machine-specific validation and supervised commissioning remain necessary.']
 ]
 function guide(){
- show('Offline manual · 12.1.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
+ show('Offline manual · 12.2.0','<label>Find a tutorial<input type="search" id="manualSearch" placeholder="Try DXF, feeder or backups"></label><div id="lessons"></div><div class="row"><button id="manualFile">Download manual</button><button onclick="catalogCSV()">Machine catalog CSV</button></div>')
  function render(){
   const query=$('#manualSearch').value.trim().toLowerCase()
   $('#lessons').innerHTML=lessons.filter(a=>a.join(' ').toLowerCase().includes(query)).map(([title,...steps],i)=>'<details '+(!i?'open':'')+'><summary>'+esc(title)+'</summary>'+steps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>').join('')||'<p>No matching topic. Try one keyword.</p>'
  }
  $('#manualSearch').oninput=render;render()
- $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 12.1.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
+ $('#manualFile').onclick=()=>download('Omega-Manual.txt',['Omega CNC Studio 12.2.0',...lessons.map(row=>row.join('\r\n'))].join('\r\n\r\n'))
 }
 function saveStatus(){
  const maintenanceTab=$('#mtTab')

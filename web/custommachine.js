@@ -205,10 +205,18 @@ function ucEditor(previous){
  #ucPage label{min-width:0}
  #ucProblem{color:#aa3722;font-weight:bold}
  </style><div class="spread">${cwField('family','Machine family','CUSTOM',families)}<div id="ucNav" class="row"></div></div>
+ <div class="row"><label>Industry starter<select id="seqStarter">${seqExamples.map(([name],i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('')}</select></label><button id="seqLoad">Load starter</button></div>
  <div id="ucPage"></div><div class="spread"><b id="ucSummary"></b><div class="row"><button id="ucNext"></button><button id="pcCreate">Create engineering project</button></div></div>
  <p id="ucProblem" role="alert"></p><div id="ucPreview"></div>`)
  const page=$('#ucPage'),create=$('#pcCreate'),problem=$('#ucProblem')
  let area=0,fields=[],actions=[]
+ $('#seqLoad').onclick=()=>safe(()=>{
+  if(!confirm('Replace the current builder draft with a virtual example?'))return
+  const example=seqExample(+$('#seqStarter').value)
+  Object.assign(c,example.c)
+  Object.assign(meta,{asset:example.name,revision:'Rev A',unit:''})
+  area=0;render()
+ })
  $('#cwfamily').onchange=e=>pc11New(null,e.target.value)
  function field(obj,k,title,options,update=false){
   const id='uc'+fields.length,raw=obj[k]
@@ -253,7 +261,7 @@ function ucEditor(previous){
   const bool=[[false,'No'],[true,'Yes']]
   let html=''
   if(area===0){
-   html='<p>Start with an indexing and stamping example. Choose the catalog entry for job planning. Configure the actual process on the next four tabs. A new project has no inspection records.</p>'+
+   html='<p>Load an industry starter or customize the current station. Choose the catalog entry for job planning. Configure the actual process on the next four tabs. A new project has no inspection records.</p>'+
     card('Project',field(meta,'asset','Machine name')+field(meta,'revision','Revision')+field(meta,'unit','Unit ID · optional')+field(c,'repeat','Cycles · 1–10'))+
     card('Planning and controller',field(c,'base','Job template',library.map(t=>[t.id,t.id+' · '+t.name]))+field(c,'board','Controller',Object.keys(ebTargets))+field(c,'part','Stepper driver',['DRV8825','A4988'])+field(c,'supply','Motor supply · V')+field(c,'sensors','Limit sensors',sensorCounts))+
     '<p>Each linear axis and actuator uses one of six virtual requests. Up to eight process inputs are separate from axis limits. Recheck catalog-specific axis restrictions and controller resources.</p>'

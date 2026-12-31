@@ -224,7 +224,7 @@ function buildFiles(project,extra={}){
  const scope='Offline review only. No authorization to fabricate, flash, wire or operate. Only applied project data is included.'
  const review={scope,rows,integration,omitted,unavailable,findings:suiteFindings(p,rows)}
  files['Review.json']=json(review)
- files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine dashboard/Machine review.html for checkpoints. Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 12.1.0 and open the Unified workspace.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
+ files['Start here.txt']=[p.machineModel||p.name,p.id+' · '+p.board,scope,'Open Machine dashboard/Machine review.html for checkpoints. Open Handoff.html for diagnostics, unavailable reports and a clickable file index.','Open Machine.ocnc in Omega CNC Studio 12.2.0 and open the Unified workspace.','',...rows.map(r=>r.state+' · '+r.name+' — '+r.detail),'','Operator notes',p.buildPlan?.notes||'None','','Export errors',...omitted,'Unavailable reports',...unavailable].join('\r\n')
  files['Handoff.html']=suiteIndex(p,review,files)
  files['Checksums.csv']=csvTable([['File','CRC32'],...Object.entries(files).map(([name,body])=>[name,ebCRC(body instanceof Uint8Array?body:new TextEncoder().encode(body))])])
  files['Index.csv']=csvTable([['File','Bytes'],...Object.entries(files).map(([k,v])=>[k,v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length])])

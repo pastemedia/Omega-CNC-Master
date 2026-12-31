@@ -92,6 +92,11 @@ function journeyReview(p,base=buildReview(p)){
  if(fresh||p.sequenceCore)study(3,34,'Sequence firmware','Build the sequence and simulate faults.')
  if(fresh||p.embedded)study(3,56,'Firmware build','Compile for analysis and inspect the matching ELF.')
  if(p.rungs?.length||p.finish)add(3,59,'PLC networks','Check the PLC program.',()=>{if(p.rungs?.length){checkPLC(p);return ['Checked',p.rungs.length+' networks · structure only']}})
+ if(p.proCell?.spec.custom)add(3,'visual','Visual sequence','Build and test a virtual flow.',()=>{
+  if(!p.visualProgram)return
+  const r=seqAudit(p.proCell.spec,p.visualProgram)
+  return [r.status,r.summary]
+ })
  if(p.motionLab)study(3,31,'Controller program','Test the motion program.')
  if(p.finish)study(4,18,'Finishing setup','Test the virtual finishing cycle.')
  else study(4,36,'Digital twin','Test the virtual harness and motor tracking.')
@@ -194,7 +199,7 @@ function journeyStart(open,persist,setMode,canLeave){
   if(tool==='identity'){el('Unit').focus();return}
   if(typeof tool==='number'){open(tool);return}
   if(!canLeave())return
-  const launch={station:pc11Desk,bench:hbStudio,motion:()=>fmStudio(job),calibration:mpStudio,health:mhStudio,profiles:cvStudio}
+  const launch={visual:vpOpen,station:pc11Desk,bench:hbStudio,motion:()=>fmStudio(job),calibration:mpStudio,health:mhStudio,profiles:cvStudio}
   safe(launch[tool])
   modal.addEventListener('close',()=>{if(root.isConnected)paint()},{once:true})
  }

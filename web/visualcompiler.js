@@ -187,13 +187,15 @@ function vcVectors(c,r){
  const high=(1<<c.inputs.length)-1
  const cases=[['Recorded',r.flow],['All asserted',{...r.flow,initial:high,changes:[]}],['All clear',{...r.flow,initial:0,changes:[]}],['Signal loss',{...r.flow,initial:high,changes:[{scan:4,inputs:0}]}]]
  const rows=[],results=[]
- for(const [name,flow] of cases){
-  const run=vpReplay(c,flow)
+ const injected=seqAudit(c,r.flow).tests.slice(1)
+ for(const t of injected)cases.push([t.label+' @ scan '+t.scan,r.flow,t])
+ for(const [name,flow,test] of cases){
+  const run=test?seqTrial(c,flow,test):vpReplay(c,flow)
   results.push([name,run.frames.length,run.status])
   for(const f of run.frames){
    const state=vcStates.findIndex(s=>f.status.startsWith(s))
    if(state<0)throw Error('Unexpected model result · '+f.status)
-   const values=[f.scan===1?1:0,bank(f.inputs^config.inputs,config.pinsIn),bank(f.outputs,config.pinsOut),state]
+   const values=[f.scan===1?1:0,bank(f.inputs^config.inputs,config.pinsIn),bank(f.outputs,config.pinsOut),state,+(test?.kind==='guard'&&f.scan===test.scan),+(test?.kind==='stop'&&f.scan===test.scan)]
    const last=rows.at(-1)
    if(!values[0]&&last&&last.slice(1).every((x,i)=>x===values[i]))last[0]++
    else rows.push([1,...values])
@@ -203,7 +205,7 @@ function vcVectors(c,r){
 #define OMEGA_HOST
 #include "build.c"
 #include <stdio.h>
-static const unsigned cases[][5]={
+static const unsigned cases[][7]={
 ${rows.map(row=>'    {' + row.join(',')+'}').join(',\n')}
 };
 int main(void){
@@ -212,8 +214,9 @@ int main(void){
         const unsigned *row=cases[i];
         if(row[1]) { visual_reset(); ++scenario; }
         for(unsigned j=0;j<row[0];++j){
-            unsigned actual=visual_scan(row[2],1,0);
+            unsigned actual=visual_scan(row[2],!row[5],row[6]);
             ++total;
+            if ((row[5] || row[6]) && (visual_scan(row[2],1,0) || status!=row[4])) return 4;
             if(actual!=row[3] || status!=row[4]){
                 fprintf(stderr,"Mismatch case %u scan %u: expected %u/%u got %u/%u\\n",scenario,scans,row[3],row[4],actual,(unsigned)status);
                 return 1;

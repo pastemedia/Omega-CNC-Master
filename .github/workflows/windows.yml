@@ -92,6 +92,7 @@ jobs:
           OMEGA_CHROME="$(command -v google-chrome)" python tools/multipoint.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/health.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/visualprogram.py
+          OMEGA_CHROME="$(command -v google-chrome)" python tools/sequencing.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/automation.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/hmi.py
           OMEGA_CHROME="$(command -v google-chrome)" python tools/modbus.py
@@ -230,7 +231,7 @@ jobs:
 
   release:
     needs: [windows, editor]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 12.1.0]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release 12.2.0]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -244,9 +245,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v12.1.0 installer/* --target "$GITHUB_SHA" --latest \
-            --title "Omega CNC Studio 12.1.0 — Offline planning" \
-            --notes "Machine template and controller compatibility library. Explore 54 tailored examples, compare seven board models, check driver and sensor constraints and share custom presets. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
-          gh release download v12.1.0 --dir check
+          gh release create v12.2.0 installer/* --target "$GITHUB_SHA" --latest \
+            --title "Omega CNC Studio 12.2.0 — Offline planning" \
+            --notes "No-code machine sequencing. Load industry starters, reuse lane groups, review motion conflicts and replay virtual stop, guard and sensor tests. Back up projects before upgrading. Unsigned Windows x64. Requires Edge WebView2. Planning, simulation and isolated bench diagnostics. Opening a port can reset a board. Use isolated blank fixtures with all machinery disconnected. Do not flash test builds or fabricate drafts. No physical machine control or certified hardware."
+          gh release download v12.2.0 --dir check
           cd check
           tr -d '\r' < SHA256SUMS.txt | sha256sum --check -

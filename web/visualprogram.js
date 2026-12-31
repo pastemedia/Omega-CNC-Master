@@ -138,11 +138,12 @@ function vpMachine(c,raw){
   }
  }
  const main=walk(v.blocks,'')
- function tick(stop=false){
+ function tick(stop=false,guard=false){
   if(status!=='Running')return frames.at(-1)
   scan++
   sample={active:[],outputs:0,pos:pos.slice()}
   try{
+   if(guard)throw Error('Guard open')
    if(stop)throw Error('Stopped')
    if(main.next().done)status='Complete'
    else if(scan>=4000)throw Error('Scan limit')
@@ -165,7 +166,7 @@ function vpReplay(c,v){
 }
 function vpFiles(p){
  const c=p.proCell.spec,v=p.visualProgram,r=vpReplay(c,v)
- return {'Flow.json':JSON.stringify(v,null,2),'Operations.json':JSON.stringify(c,null,2),
+ return {...seqFiles(c,v),'Flow.json':JSON.stringify(v,null,2),'Operations.json':JSON.stringify(c,null,2),
   'Read me.txt':[vpScope,r.status+' · '+r.frames.length+' scans · 10 ms per scan','S bits are normalized. A and B identify child lanes or conditional paths. A loop uses A. Test both branch outcomes and validate travel independently.'].join('\n'),
   'Events.csv':csvTable([['Scan','Block','Event'],...r.events]),
   'Trace.csv':csvTable([['Scan','Inputs','Demand','Active blocks','Status',...c.axes.map((_,i)=>ucAxis[i]+' mm')],...r.frames.map(f=>[f.scan,f.inputs,f.outputs,f.active.join(' + '),f.status,...f.pos])])}
@@ -212,15 +213,29 @@ function vpOpen(){
  @media(max-width:1000px){#vpGrid{grid-template-columns:160px minmax(300px,1fr)}#vpGrid section:last-child{grid-column:1/-1}}
  @media(max-width:610px){#vpGrid{display:block}#vpPalette{max-height:160px;overflow:auto}}
  </style>
- <p>${vpScope}</p><div id="vpGrid">
- <section><h3>Blocks</h3><p>Drag a block or select a lane and click a block.</p><div id="vpPalette"></div></section>
+ <style>
+ #seqPanel{padding:10px;background:#edf5f7;border-radius:8px;margin:10px 0;font-size:13px}
+ #seqPanel summary,#seqGroups summary{font-weight:bold;cursor:pointer;color:#12635f}
+ #seqResults{max-height:290px;overflow:auto;margin-top:8px}
+ #seqResults button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;width:100%;margin:4px 0;background:white}
+ #seqResults button[aria-pressed=true]{border-color:#077568;background:#d8f1e9}
+ #seqResults small{display:block;font-weight:normal;margin-top:4px}
+ #seqGroups button{width:100%;margin:4px 0}
+ #seqGroups input{width:100%}
+ #vpMonitor small{color:#dfefef}
+ </style>
+ <p>${vpScope} Cylinder position is a linear timing estimate, not sensor feedback.</p><div id="vpGrid">
+ <section><h3>Blocks</h3><p>Drag a block or select a lane and click a block.</p><div id="vpPalette"></div>
+ <details id="seqGroups"><summary>Reusable groups</summary><p>Export the selected lane. Import on the same station design to add a draggable group.</p>
+ <label>Group name<input id="seqName" maxlength="60"></label><button id="seqSave">Export lane</button><button id="seqImport">Import group</button></details></section>
  <section><div class="spread"><b>Program · 10 ms scans</b><div class="row"><button id="vpUndo">Undo</button><button id="vpRedo">Redo</button><button id="vpClear">Clear</button></div></div>
  <div id="vpCanvas"></div><p id="vpWarn" role="alert"></p></section>
  <section><div id="vpMonitor"></div><h3>Sensor inputs</h3><div id="vpSensors"></div>
  <div class="row"><button id="vpRun">Run</button><button id="vpStep">Step</button><button id="vpStop">Stop</button><button id="vpReset">Reset</button></div>
  <p id="vpCount"></p><input id="vpSeek" type="range" min="0" max="0" value="0" aria-label="Inspect scan">
  <div class="row"><button id="vpReplay">Replay trace</button><button id="vpErase">Clear changes</button></div>
- <p id="vpEvents"></p></section>
+ <div class="row"><button id="seqPrev">Previous scan</button><button id="seqNext">Next scan</button></div>
+ <p id="vpEvents"></p>${seqPanel()}</section>
  </div><div id="vpActions"><button id="vpBack">Station review</button> <button id="vpSave">Apply to project</button> <button id="vpFirmware">Firmware compiler</button><button id="vpZip">Export simulation</button><small id="vpState"></small></div><div id="vcPanel" hidden></div>`)
  const palette=el('Palette'),canvas=el('Canvas'),warn=el('Warn'),seek=el('Seek')
  let applied=JSON.stringify(v)
@@ -241,14 +256,28 @@ function vpOpen(){
  const state=msg=>el('State').textContent=msg
  function pause(){clearInterval(timer);timer=null;if(el('Run'))el('Run').textContent='Run'}
  modal.addEventListener('close',dispose)
+ const seqEl=k=>$('#seq'+k)
+ let trial='',analysis=null
+ function clearTests(){
+  analysis=null;trial='';seqEl('Results').replaceChildren()
+ }
  function reset(){
+  clearTests()
   pause();sim=null;seek.value=seek.max=0;warn.textContent=''
-  try{vpCompile(c,v)}catch(e){warn.textContent=e.message}
+  try{vcTravel(vpCompile(c,v))}catch(e){warn.textContent=e.message}
   inspect()
  }
  function inspect(){
   const f=sim?.frames[+seek.value-1],inputs=f?.inputs??v.initial
   el('Monitor').innerHTML=`<strong>${esc(f&&+seek.value<sim.frames.length?'Inspecting':f?.status||'Ready')}</strong> · ${(f?.scan||0)*10} ms<br>Virtual demand · ${f?.outputs?Array.from({length:6},(_,i)=>f.outputs&1<<i?'Q'+i+' '+esc(demands[i]):'').filter(Boolean).join(' + '):'Off'}<hr>${c.axes.map((a,i)=>`<div>${ucAxis[i]} &nbsp; ${f?.pos[i]??a.start} / ${a.travel} mm<progress value="${f?.pos[i]??a.start}" max="${a.travel}"></progress></div>`).join('')}`
+  el('Monitor').insertAdjacentHTML('beforeend',seqCylinder(c,sim,f))
+  if(trial)el('Monitor').insertAdjacentHTML('beforeend','<small>Test · '+esc(trial)+'</small>')
+  const locked=!!sim&&sim.status!=='Running'
+  for(const name of ['Run','Step','Stop'])el(name).disabled=locked
+  seqEl('Guard').disabled=!sim||locked
+  seqEl('Prev').disabled=!f||f.scan<=1
+  seqEl('Next').disabled=!sim||+seek.value>=sim.frames.length
+  if(locked)el('Monitor').insertAdjacentHTML('beforeend','<small>Reset for a new run · '+esc(sim.status)+'</small>')
   el('Count').textContent='Scan '+seek.value+' / '+seek.max+' · '+v.changes.length+' input changes'
   canvas.querySelectorAll('.vpNode').forEach(n=>n.classList.toggle('vpLive',!!f?.active.includes(n.dataset.path)))
   el('Sensors').querySelectorAll('input').forEach((x,i)=>{x.checked=!!(inputs&1<<i);x.disabled=!!sim&&(sim.status!=='Running'||seek.value!==seek.max)})
@@ -269,16 +298,44 @@ function vpOpen(){
    seek.value=seek.max;inspect()
   }catch(e){pause();warn.textContent=e.message}
  }
+ function browseScan(delta){
+  pause();seek.value=Math.max(1,+seek.value+delta);inspect()
+ }
+ seqEl('Prev').onclick=()=>browseScan(-1)
+ seqEl('Next').onclick=()=>browseScan(1)
+ seqEl('Check').onclick=()=>{
+  reset()
+  try{
+   analysis=seqAudit(c,v)
+   seqEl('Results').innerHTML=seqResults(analysis)
+  }catch(e){warn.textContent=e.message;seqEl('Results').textContent=e.message}
+ }
+ seqEl('Results').onclick=e=>{
+  const b=e.target.closest('[data-trial]')
+  if(!b||!analysis)return
+  pause()
+  const t=analysis.tests[+b.dataset.trial]
+  sim=seqTrial(c,v,t);trial=t.label
+  el('Monitor').scrollIntoView({block:'nearest'})
+  for(const x of seqEl('Results').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b))
+  seek.max=sim.frames.length;seek.value=seek.max;inspect()
+ }
+ seqEl('Guard').onclick=()=>{
+  pause()
+  if(sim?.status==='Running'){sim.tick(false,true);seek.max=sim.frames.length;seek.value=seek.max;inspect()}
+ }
  seek.oninput=()=>{pause();inspect()}
  el('Run').onclick=()=>{
   if(timer){pause();return}
   el('Run').textContent='Pause'
   timer=setInterval(step,10)
+  step()
  }
  el('Step').onclick=()=>{pause();step()}
  el('Stop').onclick=()=>{
   pause()
-  if(sim?.status==='Running'){sim.tick(true);seek.max=sim.frames.length;seek.value=seek.max;inspect()}
+  if(!sim)return
+  if(sim.status==='Running'){sim.tick(true);seek.max=sim.frames.length;seek.value=seek.max;inspect()}
  }
  el('Reset').onclick=reset
  el('Replay').onclick=()=>{
@@ -288,6 +345,7 @@ function vpOpen(){
  el('Sensors').innerHTML=c.inputs.map((a,i)=>`<label><input type="checkbox">S${i} · ${esc(a.name)}</label>`).join('')
  el('Sensors').querySelectorAll('input').forEach((x,i)=>x.onchange=()=>{
   pause()
+  clearTests()
   if(!sim){v.initial^=1<<i;v.changes=v.changes.filter(e=>e.scan!==1);inspect()}
   else{
    const scan=sim.frames.length+1
@@ -350,6 +408,23 @@ function vpOpen(){
  add('If / else',{kind:'if',sensor:0,on:true,a:[],b:[]})
  add('Repeat',{kind:'loop',count:2,a:[]})
  add('Parallel',{kind:'parallel',a:[],b:[]})
+ for(const [name,block] of seqPatterns(c))add(name,block)
+ seqEl('Save').onclick=()=>safe(()=>{
+  pause()
+  const group=seqBundle(c,lane,seqEl('Name').value)
+  download('Sequence-group.json',JSON.stringify(group,null,2),'application/json')
+ })
+ seqEl('Import').onclick=()=>{
+  pause()
+  pick('.json',text=>{
+   if(!palette.isConnected)return
+   try{
+    const group=seqRead(c,text)
+    add('Group · '+group.name,{kind:'loop',count:1,a:group.blocks})
+    state('Group added to palette for this session. Insert it and apply the flow to keep it.')
+   }catch(e){warn.textContent=e.message}
+  })
+ }
  function draw(items,path,title){
   const group=document.createElement('div')
   group.className='vpLane'+(items===lane?' vpTarget':'')
@@ -405,7 +480,7 @@ function vpOpen(){
  el('Save').onclick=()=>{
   pause()
   try{
-   const flow=vpClean(c,v);vpCompile(c,flow)
+   const flow=vpClean(c,v);vcTravel(vpCompile(c,flow))
    job.visualProgram=flow;applied=JSON.stringify(v);markDirty();warn.textContent=''
    state('Applied to project · save the project to keep this simulation.')
   }catch(e){warn.textContent=e.message}

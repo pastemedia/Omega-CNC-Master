@@ -1,12 +1,21 @@
-# Omega CNC Studio | 12.1.0 · Offline planning
+# Omega CNC Studio | 12.2.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v12.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v12.2.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 12.1.0 · Machine Template and Controller Compatibility Library
+## New in 12.2.0 · No-code machine sequences
+
+1. Open **Professional builder**, select the custom machine family and choose an **Industry starter**. Load a sheet register, vacuum fixture, carton folder, cover press or label station. Loading replaces the draft station settings. Review the illustrative travel, sensor assignments and timings before creating the project.
+2. Open the visual programming studio. Drag a conditional cycle, material wait or repeated cycle onto a lane. Under **Reusable groups**, name and export the selected lane. Import its JSON on the same station design and drag the named group from the palette. The group carries blocks only. Keep the project separately for sensor recordings.
+3. Open **Stop, guard and sensor tests** and choose **Run fault tests**. Select a result and step back one scan to compare active demand with the response. Reset before another manual run. Each virtual scan represents 10 ms. The limit is 4,000 scans.
+4. Review untested branches and operations. Adjust the simulated inputs and rerun. Resolve parallel output conflicts and travel violations before applying. The sequence ZIP includes fault results, travel and coverage tables and machine-readable test data. Generated desktop C replay checks include the injected scenarios.
+
+An expected fault means the model removed virtual demand as predicted. It cannot establish braking distance, pneumatic pressure release, safe wiring or real interlock performance. Cylinder position is a timing estimate. No controller is connected or programmed by these tests.
+
+## 12.1.0 · Machine Template and Controller Compatibility Library
 
 Open **Machine profiles** from the library or unified workspace. The catalog has 225 machine types and 54 tailored examples. The 30 additional examples cover printing and prepress, paper handling, folding and binding, signage, packaging and label finishing. Search by industry, ID, machine name or a listed model reference. Examples use illustrative dimensions and sequences. Model references do not establish OEM controller compatibility.
 
