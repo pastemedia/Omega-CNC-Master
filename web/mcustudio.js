@@ -111,6 +111,7 @@ function startMcu(){
  let request='',generation=0,report,candidate=null,originalHex=null,busy=false,timeout
  const unit=()=>el('Unit').value.trim()
  if(p.deployment?.board===board)el('Unit').value=p.deployment.unit
+ else if(p.workspace?.journey?.unit)el('Unit').value=p.workspace.journey.unit
  function render(note=''){
   report=null
   el('Zip').disabled=el('Record').disabled=true

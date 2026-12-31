@@ -1,6 +1,7 @@
-Omega CNC Studio 11.9.0
+Omega CNC Studio 12.0.0
 Windows 10/11 x64 - offline planning and simulation
 
+Back up before using 12.0. Earlier projects open with no dashboard checkpoints. Select the correct controller path and confirm its unit ID. Older releases can discard these records. Archive the project and engineering package separately.
 Back up before using 11.9. Older versions may discard controller profiles. Export the profile ZIP separately and keep the complete manufacturer backup. Do not use review worksheets as commands.
 Back up before using 11.8. Export serial sessions before leaving Live monitor. Earlier Session.json files remain readable. Opening a COM port may reset hardware. Use isolated bench fixtures only.
 Back up before using 11.7. Older releases may drop health history or reject new fault types. Keep the original project and export Service ZIP before switching versions.

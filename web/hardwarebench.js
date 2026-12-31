@@ -5,7 +5,7 @@ function hbKey(p){
  return platformHash([platformKey(p),fmKey(p),p.visualProgram,p.rehearsal,p.firstMotion,p.fieldIO,p.proCell?.spec])
 }
 function hbStart(p){
- return {key:hbKey(p),unit:p.fresh?.start?.unit||p.rehearsal?.unit||'',identity:'',source:'Manual',firmware:'',operator:'',reference:'',instrument:'',date:'',due:'',trace:'',origin:'None',axes:Array.from({length:p.axes},()=>Array(8).fill(null))}
+ return {key:hbKey(p),unit:p.fresh?.start?.unit||p.rehearsal?.unit||p.workspace?.journey?.unit||'',identity:'',source:'Manual',firmware:'',operator:'',reference:'',instrument:'',date:'',due:'',trace:'',origin:'None',axes:Array.from({length:p.axes},()=>Array(8).fill(null))}
 }
 function hbDate(s){
  const n=Date.parse(s)

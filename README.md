@@ -1,12 +1,28 @@
-# Omega CNC Studio | 11.9.0 · Offline planning
+# Omega CNC Studio | 12.0.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.9.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v12.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.9.0 · Controller Configuration and Parameter Backup Studio
+## New in 12.0.0 · Unified Professional CNC Machine Programming and Commissioning Platform
+
+Choose **Start engineering** to create a project or **Unified workspace** to open an existing machine. The **Machine dashboard** connects seven stages from machine identity through handoff. Beginner view focuses on the current stage. Professional view lists the checks across all seven stages. The workspace's Guided and Advanced modes follow this selection.
+
+1. **Identify the machine.** Select Fresh controller or Existing controller. Enter the controller unit ID separately from the machine serial number. New setup forms can reuse this ID. Check it against the physical label before recording evidence. A conflicting target profile, first-start, deployment, rehearsal, bench or calibration ID creates a hold. Existing evidence retains its original ID.
+2. **Review board and signals.** Open the board, field wiring and controller I/O tools. Apply each study before returning to the workspace.
+3. **Prepare the controller.** The fresh path includes chip preparation, programmer inventory and supported MCU checks. The existing path starts with a diagnostic snapshot and parameter comparison. Deployment rehearsals use local evidence files that must be reloaded separately.
+4. **Review programming.** Check the firmware parameter draft, sequence, PLC networks and available build evidence. Firmware builds are for analysis only.
+5. **Run virtual tests.** Review the applicable digital twin or finishing simulation and the 3D commissioning study. Simulation cannot verify physical equipment.
+6. **Record commissioning evidence.** Review first motion, bench observations where applicable, inspection and multi-point calibration. External checks remain open for independent verification.
+7. **Prepare the handoff.** Review maintenance tasks and outstanding stages. Record the reviewer and evidence reference at each checkpoint. Changing a relevant study or route can invalidate a checkpoint. Recording one cannot clear a conflicting or pending task.
+
+**Save the project** to retain checkpoints. **Engineering package** exports applied data and a printable report in the Machine dashboard folder. Open Handoff.html for the file index and unavailable reports. Checksums.csv contains CRC32 values for all files except the checksum and index lists. These checks detect accidental changes and do not authenticate the package.
+
+Use **Compare handoff** to open an earlier Machine review.json for the same machine ID, asset and nonempty unit ID. The comparison distinguishes changed evidence from changed checkpoints. It never imports settings or replaces the project.
+
+## 11.9.0 · Controller Configuration and Parameter Backup Studio
 
 Open **Controller profiles** from the engineering workspace or **Controller diagnostics**. The studio creates offline review and rollback worksheets. It does not write settings or restore a controller.
 

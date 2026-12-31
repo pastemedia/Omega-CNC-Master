@@ -3,7 +3,7 @@ const firstScope='Offline review only. Verify the exact hardware, boot configura
 const firstStates=['Unrecorded','Observed','Failed']
 function firstDefault(p,v){
  const supported=Object.hasOwn(ebTargets,p.board)
- return {board:p.board,unit:'',identity:'',build:'',mode:v.plan.form==='Fresh chip'?'Fresh':'Update',
+ return {board:p.board,unit:p.workspace?.journey?.unit||'',identity:'',build:'',mode:v.plan.form==='Fresh chip'?'Fresh':'Update',
   reserve:supported?(p.embedded?.board===p.board&&fdrProfile(p.board).reserves.includes(p.embedded.boot)?p.embedded.boot:fdrDefault(p).reserve):0,
   peak:null,reset:0,heartbeat:0,isolated:0,notes:''}
 }

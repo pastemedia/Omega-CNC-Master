@@ -16,7 +16,7 @@ function mpPlan(p,i){
 function mpBlank(p){
  const b=p.hardwareBench
  const current=b&&b.key===hbKey(p)?b:null
- return {key:mpKey(p),asset:p.acceptance?.asset||'',unit:p.fresh?.start?.unit||p.rehearsal?.unit||current?.unit||'',report:'',inspector:'',date:'',instrument:'',due:'',reviewer:'',reference:'',reviewKey:'',
+ return {key:mpKey(p),asset:p.acceptance?.asset||'',unit:p.fresh?.start?.unit||p.rehearsal?.unit||current?.unit||p.workspace?.journey?.unit||'',report:'',inspector:'',date:'',instrument:'',due:'',reviewer:'',reference:'',reviewKey:'',
   axes:Array.from({length:p.axes},(_,i)=>({travel:mpPlan(p,i).travel,scale:null,tol:null,gap:null,spread:null,points:Array.from({length:3},()=>Array(7).fill(null))}))}
 }
 function mpClean(raw){

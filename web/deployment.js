@@ -88,7 +88,7 @@ function startDeploy(){
  if(!el('Studio'))return
  const root=el('Studio')
  const saved=p.deployment?.board===board?p.deployment:null
- el('Unit').value=saved?.unit||''
+ el('Unit').value=saved?.unit||p.workspace?.journey?.unit||''
  el('Mode').value=saved?.mode||'update'
  el('Boot').value=saved?.boot??imageTargets[board][2]
  el('Sig').value=p.preparation?.identity||''

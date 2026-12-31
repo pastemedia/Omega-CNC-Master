@@ -13,7 +13,7 @@ function fdrProfile(board){
 }
 function fdrDefault(p){
  const board=p.board,d=fdrProfile(board),plan=p.deployment?.board===board?p.deployment:null
- return {board,unit:plan?.unit||'',mode:plan?.mode==='blank'?'Fresh':'Update',probe:d.paths[0],
+ return {board,unit:plan?.unit||p.workspace?.journey?.unit||'',mode:plan?.mode==='blank'||!plan&&p.workspace?.journey?.path===0?'Fresh':'Update',probe:d.paths[0],
   reserve:plan?.boot??(d.avr?imageTargets[board][2]:0),identity:'',volts:'',clock:''}
 }
 function fdrClean(raw){

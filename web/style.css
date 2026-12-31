@@ -1432,3 +1432,31 @@ dialog:has(#vxHome){width:min(1020px,95vw);max-height:92vh}
 #lmHome details{margin:12px 0}
 #lmHome summary{font-weight:bold;cursor:pointer}
 #lmHome .asScroll{overflow:auto;max-height:310px}
+
+#jrHome{margin:16px 0;color:#18364c}
+#jrHome h2,#jrHome h3{margin:4px 0}
+#jrHome .row{flex-wrap:wrap;gap:8px;align-items:end}
+#jrHome label{display:flex;flex-direction:column;gap:4px}
+#jrHome select,#jrHome input{width:auto;margin:0;max-width:100%}
+#jrHome button{width:auto}
+#jrHome .jrGrid{display:grid;grid-template-columns:minmax(230px,28%) minmax(0,1fr);gap:22px;margin:15px 0}
+#jrStages{display:flex;flex-direction:column;gap:5px;padding:10px;background:#15354d;border-radius:12px;position:static}
+#jrStages button{display:grid;grid-template-columns:26px 1fr;align-items:center;background:transparent;border:1px solid transparent;color:#fff;text-align:left;padding:10px;gap:3px;width:100%}
+#jrStages button:hover{border-color:#64d4c6}
+#jrStages button[aria-pressed=true]{background:#0c766f;border-color:#68daca}
+#jrStages button span{grid-row:span 2;color:#86e3d6}
+#jrStages small{color:#d4e7f1}
+#jrHome .jrBody{min-width:0}
+#jrHome #jrUnitBox[hidden]{display:none}
+#jrHome #jrTasks{overflow:auto;max-height:335px;margin:12px 0}
+#jrHome #jrTasks button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:12px;margin:4px 0;background:#f1f6f8;color:#17394f;border:1px solid #d5e1e7}
+#jrHome #jrTasks button:hover{border-color:#007c76}
+#jrTasks small{display:block;color:#476177;margin-top:4px;white-space:normal;overflow-wrap:anywhere}
+#jrTasks strong{white-space:nowrap;color:#086861}
+#jrHome .jrFlag{color:#993713}
+#jrDetails{padding:12px;background:#eef6f4;border-radius:8px}
+#jrDetails summary{cursor:pointer;font-weight:bold}
+#jrResult{overflow:auto;color:#12565c;margin:10px 0}
+#jrResult table{width:100%;border-collapse:collapse}
+#jrResult th,#jrResult td{padding:6px;text-align:left;border-bottom:1px solid #dae5ea}
+@media(max-width:830px){#jrHome .jrGrid{grid-template-columns:1fr}#jrStages{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}}

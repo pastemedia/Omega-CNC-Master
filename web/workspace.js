@@ -24,7 +24,7 @@ function uwClean(raw){
   return {note:m.note.trim(),time:m.time,keys:m.keys.slice()}
  })
  if(raw.mode!==undefined&&!['Guided','Advanced'].includes(raw.mode))throw Error('Invalid workspace mode.')
- return {route:raw.route,area:raw.area,marks,...(raw.mode?{mode:raw.mode}:{})}
+ return {route:raw.route,area:raw.area,marks,...(raw.journey!==undefined?{journey:journeyClean(raw.journey)}:{}),...(raw.mode?{mode:raw.mode}:{})}
 }
 function uwTools(p,i){
  const hw=!!platforms[p.board],path=kind(byID(p.id))==='path'
@@ -158,6 +158,7 @@ function uwView(){
  <p>${esc(job.board)} &nbsp; · &nbsp; ${job.axes} axes &nbsp; · &nbsp; ${esc(job.controller)} &nbsp; · &nbsp; ${esc(job.revision||'Draft')}</p>
  <div class="row"><button id="uwNext"></button><button id="uwRun">Run project checks</button><button onclick="indLibrary(job.wizardSpec||wizardSeed(job.id))">Machine profiles</button><button onclick="setupWizard(job.wizardSpec||wizardSeed(job.id),true,true)">New controller project</button>${job.proCell?'<button onclick="pc11Desk()">Station review</button>':''}${job.proCell?.spec.custom?'<button onclick="vpOpen()">Visual programming</button>':''}${job.embedded&&job.sequenceCore&&Object.hasOwn(ebTargets,job.board)?'<button onclick="safe(hbStudio)">Hardware bench</button>':''}<button onclick="safe(cvStudio)">Controller profiles</button><button onclick="safe(mhStudio)">Machine health</button><button onclick="safe(mpStudio)">Multi-point calibration</button><button id="uwZip">Export handoff ZIP</button></div></div>
  <div class="uwIllustration">${machine(byID(job.id))}</div></div>
+ <section id="jrHome" class="panel"></section>
  <div id="uxDesk" class="panel"></div>
  <div class="spread uwToolbar"><div class="row"><label>Workflow<select id="uwRoute">${uwRoutes.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>
  <label>Find a tool<input id="uwSearch" type="search" placeholder="Try ladder, CAM or chip"></label></div>
@@ -271,8 +272,9 @@ function startWorkspace(){
   toast(review.omitted.length||review.unavailable.length?'Check Handoff.html for unavailable reports.':'Handoff prepared for review.')
  })
  function modeChange(mode){
-  persist({...w,mode});report=uwReview(job);uxDesk(open,canLeave,modeChange);render()
+  persist({...w,mode});report=uwReview(job);uxDesk(open,canLeave,modeChange);journeyStart(open,persist,modeChange,canLeave);render()
  }
  uxDesk(open,canLeave,modeChange)
+ journeyStart(open,persist,modeChange,canLeave)
  render()
 }

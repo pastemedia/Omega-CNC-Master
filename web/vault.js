@@ -269,6 +269,7 @@ function cvStudio(){
  el('Only').onchange=paint
  el('Clear').onclick=run(()=>reset(v))
  el('Export').onclick=run(()=>download('Controller-profiles.zip',engineeringZip(cvFiles(p,v)),'application/zip'))
+ el('Unit').value=p.workspace?.journey?.unit||''
  el('AddPanel').open=!v.profiles.length
  paint()
 }
