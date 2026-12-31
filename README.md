@@ -1,12 +1,22 @@
-# Omega CNC Studio | 12.0.0 · Offline planning
+# Omega CNC Studio | 12.1.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v12.0.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v12.1.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 12.0.0 · Unified Professional CNC Machine Programming and Commissioning Platform
+## New in 12.1.0 · Machine Template and Controller Compatibility Library
+
+Open **Machine profiles** from the library or unified workspace. The catalog has 225 machine types and 54 tailored examples. The 30 additional examples cover printing and prepress, paper handling, folding and binding, signage, packaging and label finishing. Search by industry, ID, machine name or a listed model reference. Examples use illustrative dimensions and sequences. Model references do not establish OEM controller compatibility.
+
+1. Select a template, enter a custom machine name and adjust travel, feed, microsteps, cylinders and sensors. The setup assumes linear axes and one stepper driver type across all axes.
+2. Expand **Motor, driver and sensor requirements**. Enter comparable per-phase current ratings, driver input HIGH threshold, conditioned sensor peak at the MCU and desired spare base pins. Changing the driver clears its carrier rating and threshold. Verify cooling, wiring, timing and electrical margins independently.
+3. Compare seven board studies including Arduino Uno R3, Nano Classic and Mega 2560, Raspberry Pi Pico and Pico W, ESP32-DevKitC and an STM32F103C8 Blue Pill study. The provisional suggestion excludes blocked configurations, ranks by fewest review notes and uses spare pins to break ties. Missing ratings remain review items. Firmware candidates require independent verification of the specific board, build and pin map.
+4. Check the I/O budget. Sensor inputs include axis sensors, extra inputs and two feedback signals per cylinder. Auxiliary outputs include cylinder valves and a head request when applicable. Expansion inputs and outputs use separate eight-channel module counts. STEP/DIR counts are separate from auxiliary outputs. Expansion is a conceptual study with no implemented field bus.
+5. Save a named preset locally or share the JSON. Export the setup ZIP for the board comparison, Compatibility.json, IO budget.csv and project. The setup wizard carries the selected interface into the machine project. The engineering handoff keeps the original template study separate from later design edits.
+
+## 12.0.0 · Unified Professional CNC Machine Programming and Commissioning Platform
 
 Choose **Start engineering** to create a project or **Unified workspace** to open an existing machine. The **Machine dashboard** connects seven stages from machine identity through handoff. Beginner view focuses on the current stage. Professional view lists the checks across all seven stages. The workspace's Guided and Advanced modes follow this selection.
 

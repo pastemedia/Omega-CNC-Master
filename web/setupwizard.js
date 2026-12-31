@@ -42,10 +42,12 @@ function wizardClean(v){
  const {id,board,axes,supply,width,contact,head,rpm,sensors,cylinders,extra}=v
  cleanLayout({...initialLayout({axes}),head,rpm,sensors,cylinders,extra})
  const timing=wizardSequence(v).steps.map(({hold,timeout})=>({hold,timeout}))
- return {id,timing,asset:v.asset.trim(),revision:v.revision.trim(),board,axes,part:v.part,supply,width,contact,head,rpm,sensors,cylinders,extra,rows}
+ return {...(v.fit!==undefined?{fit:fitClean(v.fit)}:{}),id,timing,asset:v.asset.trim(),revision:v.revision.trim(),board,axes,part:v.part,supply,width,contact,head,rpm,sensors,cylinders,extra,rows}
 }
 function setupMachineProject(raw){
  const v=wizardClean(raw),{id,board,axes,asset,revision,rows}=v
+ const fit=fitReview(v)
+ if(fit.errors.length)throw Error(fit.errors.join(" "))
  const avr=[unoTarget,'Nano Classic · ATmega328P'].includes(board)
  const controller=id==='CNC-002'?(board===unoTarget?'GRBL 1.1 XYZ':'LinuxCNC XYZ'):id==='SIG-001'?'HP-GL review':id==='LAS-001'?'GRBL 1.1':'Unspecified'
  const rate=Math.min(...rows.map(r=>r.rate)),W=Math.min(900,rows[0].travel),H=Math.min(640,rows[1].travel)
@@ -54,7 +56,13 @@ function setupMachineProject(raw){
   travelX:rows[0].travel,travelY:rows[1].travel,travelZ:rows[2]?.travel||0,maxFeed:rate,rapid:Math.min(1800,rate),feed:Math.min(300,rate),plunge:Math.min(80,rate),
   W,H,w:Math.min(210,W/2),h:Math.min(297,H/2),m:1,q:1,limitType:v.contact,drives:v.part,firmware:'Training sequence · unverified',notes:setupScope})
  p.components.supply=v.supply;p.components.width=v.width
- for(const r of p.components.rows)r.part=v.part
+ for(const r of p.components.rows){
+  r.part=v.part
+  if(v.fit&&v.sensors!=='None'){
+   const {sensor,input,peak}=v.fit
+   Object.assign(r,{sensor,input,peak})
+  }
+ }
  const fixed=fixedAxisPins(p)
  p.boardStudio.reserved=fixed?[]:({
   [unoTarget]:['D11','D12'],'Nano Classic · ATmega328P':['D11','D12'],'Mega 2560':['D50','D51','D52','D53'],
@@ -80,7 +88,10 @@ function setupMachineProject(raw){
  if(rack.issues.length)throw Error(rack.issues[0])
  const recipeData=ebRecipe(p,p.embedded),review=mbInspect(p)
  if(review.errors.length)throw Error(review.errors[0])
- const checks=[...review.warnings]
+ const used=new Set([...Object.values(review.map),...p.boardStudio.reserved])
+ const free=platforms[board][2].filter(pin=>!used.has(pin)).length
+ if(free<(v.fit?.reserve||0))throw Error('Only '+free+' spare base pins. Reduce the reserve or choose another board.')
+ const checks=[...review.warnings,...fit.notes]
  if(!mode)checks.unshift('Motor settings remain a planning worksheet. Confirm the controller and OEM interface separately.')
  if(board!==unoTarget&&mode)checks.unshift('LinuxCNC host worksheet only. This embedded target is a separate sequence study.')
  if(id==='LAS-001'&&!avr)checks.unshift('GRBL simulation only. Verify the actual laser controller and its firmware independently.')
@@ -95,7 +106,7 @@ function setupMachineFiles(result){
  const profile={scope:setupScope,board:p.board,controller:p.controller,asset:p.machineModel,revision:p.revision,axes,
   pulseUs:v.width,driver:v.part,supplyV:v.supply,contact:v.contact,channels,sequence:p.sequenceCore,buildKey:recipeData.key,
   motion:componentReview(p,p.components).parameters}
- return {'Machine.ocnc':JSON.stringify({version:7,project:p},null,2),'Controller.json':JSON.stringify(profile,null,2),
+ return {...fitFiles(result),'Machine.ocnc':JSON.stringify({version:7,project:p},null,2),'Controller.json':JSON.stringify(profile,null,2),
   'Pins.csv':csvTable([['Function','Group','Proposed terminal'],...channels]),
   'Motors.csv':csvTable([['Axis','Travel mm','Steps per mm','Peak Hz','Feed mm per min','Acceleration mm per s2'],...axes.map(r=>[r.axis,r.travel,r.scale,r.frequency,r.rate,r.accel])]),
   'Sequence.csv':csvTable([['Stage','Virtual input','Virtual request','Hold ms','Timeout ms'],...p.sequenceCore.steps.map(r=>[r.name,'I'+r.input,'Q'+r.out,r.hold,r.timeout])]),
@@ -141,8 +152,11 @@ function setupWizard(seed,unified=false,advanced=false){
    const options=['CNC-002','LAS-001','SIG-001'].includes(t.id)?[draft.axes]:[2,3,4,5]
    page.innerHTML='<div class="swFields">'+field('board','Controller board',Object.keys(ebTargets))+field('axes','Linear channels',options)+field('part','Stepper driver IC',['A4988','DRV8825'])+field('contact','Limit contact',switchTypes)+field('supply','Motor supply · V')+field('width','STEP high · µs')+field('head','Tool head',toolHeads)+(draft.head.startsWith('Spindle')?field('rpm','Spindle nameplate · RPM'):'')+field('sensors','Axis sensors',sensorCounts)+field('extra','Extra digital inputs')+field('cylinders','Cylinders')+'</div>'+
     '<div class="swInfo"><b>'+esc(chipProfiles[draft.board][0])+' · '+platforms[draft.board][1]+' V logic · up to '+wizardAxisLimit(draft.board)+' linear channels</b><p>'+esc(boards[draft.board])+' · '+draft.part+' nominal range '+driverParts[draft.part].low+'–'+driverParts[draft.part].high+' V</p></div>'
+   page.insertAdjacentHTML('beforeend',fitFields())
+   fitBind(draft,()=>{el('Error').textContent=''})
    bind(['supply','width','contact','sensors','extra','cylinders',...(el('rpm')?['rpm']:[])])
    for(const k of ['board','part','axes','head'])el(k).onchange=()=>{
+    if(k==='part')fitResetDrive(draft)
     draft[k]=k==='axes'?Number(el(k).value):el(k).value
     if(k==='axes')draft.rows=Array.from({length:draft.axes},(_,i)=>draft.rows[i]||wizardAxis(i))
     if(k==='head'&&!draft.head.startsWith('Spindle'))draft.rpm=0

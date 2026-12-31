@@ -1,0 +1,76 @@
+import os
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.environ.get('OMEGA_CHROME','/usr/bin/chromium'))
+ p=b.new_page(viewport={'width':1400,'height':920})
+ errors=[]
+ def error(e):
+  errors.append(str(e));print('ERR',e)
+ p.on('pageerror',error)
+ p.on('console',lambda x:print(x.text[:160]) if x.type=='error' else None)
+ p.set_default_timeout(20000)
+ p.route('http://localhost/**',lambda r:r.fulfill(path='Omega.html',content_type='text/html'))
+ p.goto('http://localhost/',timeout=90000)
+ print(p.locator('body').inner_text()[:100])
+ def click(label):
+  button=p.get_by_text(label,exact=True).first
+  button.evaluate("b=>b.scrollIntoView({block:'center'})")
+  button.click()
+ import json,zipfile
+ p.on('dialog',lambda d:d.accept())
+ click('Machine profiles')
+ p.check('#indTuned')
+ assert p.locator('#indMachine option').count()==55
+ p.fill('#indSearch','Komori')
+ p.select_option('#indMachine','PRT-003')
+ expect(p.locator('#indBrief')).to_contain_text('Komori')
+ p.fill('#indAsset','Press A')
+ p.fill('#indAxis0','995')
+ p.select_option('#indSensors','Both ends')
+ p.click('#fitRatings summary')
+ p.select_option('#fitsensor','PNP sensor')
+ assert p.is_disabled('#indStart')
+ p.select_option('#fitinput','Isolated input')
+ p.fill('#fitpeak','5')
+ p.fill('#fitphase','1.2')
+ p.fill('#fitcapacity','1')
+ assert p.is_disabled('#indStart')
+ p.fill('#fitcapacity','1.6')
+ p.fill('#fitthreshold','2.1')
+ p.fill('#fitreserve','3')
+ p.select_option('#indDriver','A4988')
+ expect(p.locator('#fitcapacity')).to_have_value('')
+ expect(p.locator('#fitthreshold')).to_have_value('')
+ p.click('#indBrief summary')
+ p.fill('#indRate0','600')
+ p.select_option('#indMicro0','32')
+ expect(p.locator('#indStatus')).to_contain_text('microstep')
+ p.select_option('#indDriver','DRV8825')
+ p.fill('#fitcapacity','1.6')
+ p.fill('#fitthreshold','2.1')
+ p.click('[data-board="RP2040"]')
+ expect(p.locator('#indStatus')).to_contain_text('logic rail')
+ p.click('#fitChoose')
+ expect(p.locator('#indStart')).to_be_enabled()
+ expect(p.locator('#fitSummary')).to_contain_text('24')
+ p.fill('#indName','Press A installation')
+ if os.getenv('FIT_SCREEN'):p.locator('dialog').screenshot(path=os.environ['FIT_SCREEN'])
+ with p.expect_download() as archive:p.click('#indZip')
+ with zipfile.ZipFile(archive.value.path()) as z:
+  settings=json.loads(z.read('Compatibility.json'))
+  assert settings['inputs']==24 and settings['maker']=='Arduino'
+  assert b'Expansion inputs' in z.read('IO budget.csv')
+  assert json.loads(z.read('Machine.ocnc'))['project']['wizardSpec']['rows'][0]['travel']==995
+ p.click('#indSave')
+ p.reload()
+ click('Machine profiles')
+ p.select_option('#indSaved','Press A installation')
+ expect(p.locator('#fitcapacity')).to_have_value('1.6')
+ p.click('#indStart')
+ p.click('#swNext')
+ expect(p.locator('#fitpeak')).to_have_value('5')
+ for i in range(4):p.click('#swNext')
+ p.locator('#uwHome').wait_for()
+ assert p.evaluate("job.components.rows[0].sensor")=='PNP sensor'
+ assert not errors,errors
+ print('Template screening, sensor limits, custom presets and I/O budget passed')

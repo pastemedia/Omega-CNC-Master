@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','telemetry','vault','journey','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','telemetry','vault','journey','compatibility','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -2561,7 +2561,7 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.ok(uwTrials(q).some(row=>row[0]===34))
 }
 {
- assert.equal(Object.keys(indSpecs).length,24)
+ assert.equal(Object.keys(indSpecs).length,54)
  for(const id of Object.keys(indSpecs)){
   const v=wizardSeed(id),rows=indCompare(v)
   assert.equal(rows.length,7)
@@ -3719,6 +3719,30 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.throws(()=>journeyDiff(report(),saved))
  assert.throws(()=>journeyClean({...j,stage:7}))
  assert.throws(()=>journeyClean({...j,records:[]}))
+}
+{
+ const seed=wizardSeed('PRT-003'),fit={...fitBlank(),phase:1.2,capacity:1.6,sensor:'PNP sensor',input:'Isolated input',peak:5,threshold:2.1,reserve:3}
+ const v={...seed,fit,sensors:'Both ends'}
+ const rows=indCompare(v)
+ assert.equal(rows.length,7)
+ assert.ok(rows.every(r=>fitModels[r.board]))
+ assert.ok(rows.filter(r=>r.logic===3.3).every(r=>r.error.includes('logic rail')))
+ assert.ok(fitPick(rows).logic===5)
+ const result=setupMachineProject(v),r=fitReview(v)
+ assert.equal(r.inputs,24)
+ assert.equal(r.outputs,4)
+ assert.equal(r.expansionIn,result.rack.required.filter(n=>n.type==='IN').length)
+ assert.equal(r.slots,result.p.expansion.slots.length)
+ assert.equal(result.p.components.rows[0].sensor,'PNP sensor')
+ assert.deepEqual(validate(result.p).wizardSpec.fit,fit)
+ assert.deepEqual(indPreset({format:'Omega machine preset 1',name:'Press',spec:v}).spec.fit,fit)
+ assert.equal(JSON.parse(fitFiles(result)['Compatibility.json']).maker,'Arduino')
+ for(const change of [{phase:2},{peak:24},{threshold:5},{reserve:32},{input:'Board pull-up'},{reserve:-1},{capacity:0}]){
+  assert.throws(()=>setupMachineProject({...v,fit:{...fit,...change}}))
+ }
+ assert.match(fitFirmware({...wizardSeed('CNC-002'),board:'ESP32'}),/FluidNC/)
+ assert.match(fitFirmware(wizardSeed('CNC-002')),/GRBL/)
+ assert.ok(!fitPick(indCompare({...v,fit:{...fit,peak:24}})))
 }
 console.log('OK')
 `)

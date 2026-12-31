@@ -1460,3 +1460,23 @@ dialog:has(#vxHome){width:min(1020px,95vw);max-height:92vh}
 #jrResult table{width:100%;border-collapse:collapse}
 #jrResult th,#jrResult td{padding:6px;text-align:left;border-bottom:1px solid #dae5ea}
 @media(max-width:830px){#jrHome .jrGrid{grid-template-columns:1fr}#jrStages{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}}
+
+dialog:has(#indHome){width:min(1290px,97vw)}
+#indHome .fitToggle{display:flex;flex-direction:row;align-items:center;gap:7px}
+#indHome .fitToggle input{width:16px;height:16px}
+#indBrief small,#fitSummary small{display:block;line-height:1.5;overflow-wrap:anywhere}
+#indBrief .fields{gap:8px}
+#fitSummary{padding:12px;background:#17394f;border-radius:10px;color:white}
+#fitSummary small,#fitSummary p{color:#d9eaee}
+#fitSummary p{margin:9px 0}
+.fitMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px;margin-top:9px}
+.fitMetrics span{background:#24495f;border-radius:7px;padding:9px;font-size:12px}
+.fitMetrics b{display:block;font-size:18px;margin-top:3px}
+.fitChoice{display:flex;align-items:center;justify-content:space-between;background:#d9f1ec;color:#114940;border-radius:7px;padding:9px;gap:9px}
+#fitSummary .fitChoice small{color:#285651}
+.fitChoice button{flex:none}
+.fitFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px;align-items:end;margin:8px 0}
+.fitFields input,.fitFields select{width:100%;min-width:0}
+#fitRatings summary{cursor:pointer;font-weight:bold}
+#indTable td:last-child{max-width:200px}
+#indStatus{position:sticky;bottom:0;background:white;color:#933c1d;padding:10px}
