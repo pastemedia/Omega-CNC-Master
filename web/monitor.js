@@ -74,14 +74,14 @@ function lcmReview(p,raw,running=false){
  if(elapsed-last>=2000)issues.unshift('No bytes received for '+(elapsed-last)+' ms. Last readings may be stale.')
  if(body.includes('\u0000'))issues.push('Binary data detected. Check the port and baud rate.')
  const baseline=p.connectionDesk?.history.find(b=>!b.example&&b.key===linkKey(p)&&b.family===report.family)
- const changes=baseline?cdxDiff(report,baseline).filter(r=>r[4]==='Changed'):[]
+ const comparison=cdxDiff(report,baseline),changes=comparison.filter(r=>r[4]==='Changed')
  if(baseline&&baseline.version!==report.version)issues.push('Firmware differs from saved snapshot '+baseline.name+'.')
  if(changes.length)issues.push(changes.length+' shared settings differ from '+baseline.name+'.')
- return {chunks,text,elapsed,age,gap:Math.max(gap,elapsed-last),silent:elapsed-last,frames,events,report,issues,changes,baseline:baseline?.name||'',pending:text.length-end}
+ return {chunks,text,elapsed,age,gap:Math.max(gap,elapsed-last),silent:elapsed-last,frames,events,report,issues,changes,comparison,baseline:baseline?.name||'',pending:text.length-end}
 }
 function lcmFiles(p,chunks,source){
  const r=lcmReview(p,chunks)
- return {'Session.json':JSON.stringify({format:'Omega serial monitor 1',source,chunks:r.chunks}),
+ return {...tmFiles(r),'Session.json':JSON.stringify({format:'Omega serial monitor 1',source,chunks:r.chunks}),
   'Traffic.txt':r.text,
   'Positions.csv':csvTable([['Received ms','Line','State','Space','X','Y','Z','Feed','Spindle','Inputs','Accessories'],...r.frames.map(f=>[f.ms,f.line,f.state,f.space,...f.xyz,f.feed??'',f.rpm??'',f.pins,f.accessories])]),
   'Events.csv':csvTable([['Received ms','Line','Event','Detail'],...r.events]),
@@ -118,18 +118,18 @@ function lcmView(){
  <select id="lmSeconds" aria-label="Monitor duration"><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
  <button id="lmStart" class="primary">Start listening</button><button id="lmStop">Stop listening</button></div>
  <p id="lmAdapter"></p><div id="lmState" role="status"></div>
- <div id="lmSummary"></div>
+ <div id="lmSummary"></div>${tmView()}
  <div id="lmDesk"><div>
  <div class="spread"><h3>Reported position</h3><button id="lmLatest">Follow latest</button></div>
  <div id="lmPosition"></div><div id="lmChart"></div>
  <input type="range" min="0" value="0" id="lmSeek" aria-label="Position report number">
- <p id="lmPoint"></p>
+ <p id="lmPoint"></p><div id="lmPins"></div>
  <small>Horizontal axis · report number. Host timestamps reflect receive batches. Plain text imports have no timing.</small>
  </div><div>
  <div class="spread"><h3>Events</h3><label><input id="lmFilter" type="checkbox"> Faults only</label></div>
  <div id="lmEvents"></div>
  <h3>Diagnostics</h3><div id="lmIssues"></div></div></div>
- <div id="lmChanges"></div>
+ ${tmPanel()}<div id="lmChanges"></div>
  <details><summary>Received ASCII · latest 4,000 characters</summary><pre id="lmRaw"></pre></details>
  <p>The session stays in memory until you leave. Exports include received text and may contain identifying information. Open Session.json to inspect an exported session.</p>
  </section>`
@@ -139,23 +139,62 @@ function startMonitor(){
  let q=null,timer,rows=[],chunks=[],source='',report,index=0,follow=true,closed=false
  const state=s=>el('State').textContent=s
  const selected=()=>rows.find(row=>row[0]===el('Port').value)
+ let playTimer,playing=false,cursor=-1,info,deadline=0,remaining=null,rate=1
+ function pause(){
+  if(playing)remaining=Math.max(0,deadline-performance.now())*rate
+  clearTimeout(playTimer);playing=false
+  el('Play').textContent='Play session'
+ }
+ function rewind(){
+  pause();cursor=-1;remaining=null
+ }
+ function stepTo(i){
+  remaining=null
+  cursor=Math.max(0,Math.min(chunks.length-1,i))
+  follow=true
+  render()
+  state('Playback · '+source+' · '+(cursor+1)+' / '+chunks.length+' batches')
+ }
+ function advance(){
+  if(cursor>=chunks.length-1){pause();controls();return}
+  deadline+=(remaining??(chunks[cursor+1][0]-chunks[cursor][0]))/rate
+  const delay=Math.max(0,deadline-performance.now())
+  playTimer=setTimeout(()=>{
+   if(closed||q||!playing)return
+   stepTo(cursor+1);advance()
+  },delay)
+ }
+ function registers(){
+  const term=el('Find').value.trim().toLowerCase()
+  const settings=(info?.settings||[]).filter(row=>row.slice(0,2).join(' ').toLowerCase().includes(term))
+  el('Count').textContent=settings.length+' / '+(info?.settings.length||0)
+  el('Regs').innerHTML=settings.length?assistTable(tmRegHeader,settings):'No matching settings received.'
+ }
  function controls(){
+  const end=chunks.length-1,at=cursor<0?end:cursor
+  el('Time').textContent=chunks.length?(at+1)+' / '+chunks.length+' batches · '+chunks[at][0]+' ms':'No batches'
+  el('Play').disabled=!!q||!report||end<1||chunks[end][0]===chunks[0][0]
+  el('Play').textContent=playing?'Pause':'Play session'
+  el('Back').disabled=!!q||!report||at<=0
+  el('Next').disabled=!!q||!report||at>=end
+  el('Speed').disabled=!!q||playing
   for(const k of ['Port','Rate','Seconds','Demo','Import'])el(k).disabled=!!q
   el('Scan').disabled=!!q||!bridge
   el('Start').disabled=!!q||!bridge||!selected()
   el('Stop').disabled=!q?.port||q.stopping
-  el('Export').disabled=!!q||!report?.text
+  el('Export').disabled=!!q||!report||!chunks.some(row=>row[1])
   el('Adapter').textContent=selected()?.join(' · ')||'Windows USB adapter IDs are hints only. Confirm your device independently.'
  }
  function seek(n){
   const frames=report?.frames||[]
   index=Math.max(0,Math.min(n,frames.length-1))
   const f=frames[index]
-  el('Seek').disabled=el('Latest').disabled=!f
+  el('Seek').disabled=!f;el('Latest').disabled=!f&&cursor<0
   el('Seek').max=Math.max(0,frames.length-1)
   el('Seek').value=index
   el('Position').classList.toggle('lmStale',!!f&&follow&&report.age>=2000)
   el('Position').innerHTML=f?['X','Y','Z'].map((a,i)=>'<span>'+a+'<strong>'+f.xyz[i]+'</strong></span>').join(''):'Waiting for XYZ reports'
+  el('Pins').innerHTML=tmPoint(f)
   el('Chart').innerHTML=f?lcmChart(frames,index):''
   el('Point').textContent=f?[follow?(report.age>=2000?'Stale':'Latest'):'Inspecting',index+1+' / '+frames.length,f.ms+' ms',f.state,f.space,'Feed '+(f.feed??'—'),'Spindle '+(f.rpm??'—'),'Pins '+(f.pins||'—')].join(' · '):''
  }
@@ -164,7 +203,12 @@ function startMonitor(){
   el('Events').innerHTML=rows.length?assistTable(['ms','Event','Detail'],rows.slice(-50).reverse().map(([time,,kind,detail])=>[time,kind,detail])):'No matching events'
  }
  function render(){
-  report=lcmReview(job,chunks,!!q?.port)
+  report=lcmReview(job,cursor<0?chunks:tmPrefix(chunks,cursor),!!q?.port||cursor>=0&&cursor<chunks.length-1)
+  info=tmInspect(report)
+  el('Identity').textContent=info.evidence
+  el('Guide').innerHTML=assistTable(['Finding','Next check'],info.guide)
+  el('Edges').innerHTML=info.inputs.length?assistTable(tmPinHeader,info.inputs.slice(-80).reverse()):'No supported input history.'
+  registers()
   const r=report
   el('Summary').innerHTML=[['Firmware',r.report.family+' '+r.report.version],['ASCII bytes',r.text.length],['XYZ reports',r.frames.length],['Faults',r.events.filter(e=>e[2]==='Fault').length],['Longest gap',r.gap+' ms']].map(([name,value])=>'<div>'+name+'<strong>'+esc(value)+'</strong></div>').join('')
   el('Summary').classList.toggle('lmAlert',r.silent>=2000||r.events.some(e=>e[2]==='Fault'))
@@ -174,10 +218,10 @@ function startMonitor(){
   events();seek(follow?r.frames.length-1:index);controls()
  }
  function finish(message){
-  clearTimeout(timer);q=null
+  rewind();clearTimeout(timer);q=null
   try{render()}catch(e){
-   report=null;message=e.message
-   for(const k of ['Summary','Changes','Issues','Raw'])el(k).textContent=''
+   report=null;info=null;chunks=[];source='';message=e.message;registers()
+   for(const k of ['Summary','Changes','Issues','Raw','Guide','Edges','Identity'])el(k).textContent=''
    seek(0);events()
   }
   state(message);controls()
@@ -188,6 +232,7 @@ function startMonitor(){
  }
  function request(port){
   if(q||!bridge||port&&!selected())return
+  rewind();follow=true;if(report)render()
   const token=crypto.randomUUID(),baud=+el('Rate').value,seconds=port?+el('Seconds').value:5
   q={token,port,baud,seconds,usb:port?null:'usb-list:'+token,offset:0,elapsed:0}
   if(!port){rows=[];el('Port').replaceChildren(new Option('Select COM port',''))}
@@ -233,13 +278,22 @@ function startMonitor(){
    }
   }catch(e){abort(e.message)}
  }
+ tmHelp()
  el('Scan').onclick=()=>request('')
  el('Port').onchange=controls
  el('Rate').value=job.connectionDesk?.baud||115200
  el('Start').onclick=()=>request(el('Port').value)
  el('Stop').onclick=()=>{if(q?.port){q.stopping=true;controls();state('Stopping capture…');bridge.postMessage('watch-stop:'+q.token)}}
- el('Seek').oninput=()=>{follow=false;seek(+el('Seek').value)}
- el('Latest').onclick=()=>{follow=true;seek(report.frames.length-1)}
+ el('Find').oninput=registers
+ el('Play').onclick=()=>{
+  if(playing){pause();controls();return}
+  if(cursor<0||cursor===chunks.length-1)stepTo(0)
+  rate=Number(el('Speed').value);deadline=performance.now();playing=true;controls();advance()
+ }
+ el('Back').onclick=()=>{pause();stepTo((cursor<0?chunks.length-1:cursor)-1)}
+ el('Next').onclick=()=>{pause();stepTo(cursor+1)}
+ el('Seek').oninput=()=>{pause();controls();follow=false;seek(+el('Seek').value)}
+ el('Latest').onclick=()=>{rewind();follow=true;render();if(!q)state(source+' · End of session')}
  el('Filter').onchange=events
  el('Demo').onclick=()=>{source='Simulated controller';chunks=lcmExample();follow=true;finish(source)}
  el('Import').onclick=()=>pick('.json,.txt,.log',text=>{
@@ -256,7 +310,7 @@ function startMonitor(){
  el('Export').onclick=()=>safe(()=>download('Controller-monitor.zip',engineeringZip(lcmFiles(job,chunks,source)),'application/zip'))
  bridge?.addEventListener('message',receive)
  linkCleanup=()=>{
-  closed=true;clearTimeout(timer);bridge?.removeEventListener('message',receive)
+  closed=true;pause();clearTimeout(timer);bridge?.removeEventListener('message',receive)
   if(q?.port)bridge.postMessage('watch-stop:'+q.token)
   q=null;linkCleanup=()=>{}
  }

@@ -1,12 +1,23 @@
-# Omega CNC Studio | 11.7.0 · Offline planning
+# Omega CNC Studio | 11.8.0 · Offline planning
 
 [![Windows build](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml/badge.svg)](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml)
 
 ## Download
 
-Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.7.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
+Use the [stable release](https://github.com/pastemedia/Omega-CNC-Master/releases/tag/v11.8.0) for the unsigned installer, portable archive and SHA-256 checksums. For development builds, sign in to GitHub, open [Windows builds](https://github.com/pastemedia/Omega-CNC-Master/actions/workflows/windows.yml), select a successful run on main, then download **Omega-Windows-x64** under Artifacts. Every push to main builds a fresh preview.
 
-## New in 11.7.0 · Machine Diagnostics and Predictive Maintenance
+## New in 11.8.0 · Advanced CNC Controller Communication and Live Monitoring Studio
+
+Open **Live monitor** from the controller workspace. Choose **Example** to practice without hardware.
+
+- **Windows capture** — Only use an isolated bench fixture with machinery, motors and tools disconnected. Opening a port can reset a board. Refresh ports, confirm the physical adapter and baud independently and approve the timed listening window. The app reads ASCII serial data (8N1) for 10, 30 or 60 seconds, up to 32 KiB. It sends no queries, motion commands or settings. Many GRBL boards remain silent without a status request.
+- **Identification** — Firmware banners identify GRBL, grblHAL, FluidNC and selected Marlin reports. A compatible position frame without a banner is labelled unverified. USB IDs are adapter hints. Confirm the controller and firmware version independently.
+- **Status and inputs** — Inspect GRBL-style XYZ, feed, spindle, alarms, overrides and named input assertions. The second position is derived only if the same frame supplies WCO. The input list records what the firmware reported. An unlisted signal does not establish a voltage, an inactive circuit or a safe state. Marlin XYZ lines provide positions only.
+- **Playback** — Open an exported Session.json and choose **Play session**. Pause, change speed or step between receive batches. The dashboard includes only data through the selected batch. The position slider inspects a frame within that interval. **Follow latest** returns to the full capture. Timing reflects host reception. Plain text logs lack playback timing.
+- **Diagnosis** — Select a connection problem and answer the question for the next check. Search received parameters by name or number. Compare with a matching Connection desk snapshot when available. Repeated values are excluded. No parameter writes are supported.
+- **Export** — Export before leaving the monitor. Even during playback the ZIP includes the full session, raw traffic, positions, events, input history, parameters, changes and connection findings. Protect equipment identifiers in shared logs.
+
+## 11.7.0 · Machine Diagnostics and Predictive Maintenance
 
 Open **Machine health** in the engineering workspace. The dashboard brings together calibration trends, diagnostic evidence, service reminders, stock alerts and open faults.
 

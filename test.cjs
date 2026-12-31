@@ -1,6 +1,6 @@
 const ClipperLib=require('clipper-lib')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
+const src=['catalog','artwork','cam','process','plc','nest','engine','art','hardware','controller','traces','studio','camview','cad','workflow','stable','commission','program','verify','builder','layout','backplane','preflight','axis','guide','finishing','line','components','carrier','routing','bringup','configurator','cyclelab','engineering','stations','assembly','cell','homing','firmware','acceptance','maintenance','motionlab','pcbcheck','boardstudio','customboard','integrated','fabrication','production','deployment','connectivity','platform','iointegration','mcustudio','diagnostics','setupwizard','automation','hmi','modbus','fieldio','drivebench','drivetune','commissionhub','devicecheck','connectiondesk','fwparams','visuallogic','linebench','modular','lineproject','benchdesk','generator','buildmanager','twinlab','feedback','plcbench','pinbridge','rehearsal','monitor','telemetry','workspace','profiles','sequencecore','targets','embedded','variants','boardlink','fieldloop','chipdesk','hardwarewatch','recoverylab','firstmotion','cycleflow','platformdesk','controllerwizard','verificationdesk','limitboard','relayboard','procell','families','custommachine','visualprogram','visualcompiler','hardwarebench','multipoint','health','twin','harness','distribution','cabinet','motherroute','firststart','fresh','blocks','comms','assistant','suite','unified','app'].map(f=>fs.readFileSync(__dirname+'/web/'+f+'.js','utf8')).join('\n').split("$('#open').innerHTML")[0].replace("/*OMEGA_LD*/''",JSON.stringify(fs.readFileSync(__dirname+'/web/analysis.ld','utf8')))
 const document={querySelector:()=>({})}
 eval(src+`
 assert.equal(library.length,225)
@@ -3625,6 +3625,30 @@ for(const board of Object.keys(platforms))for(let axes=2;axes<=5;axes++)for(cons
  assert.equal(mhReport({...p,revision:'R2'}).trends.length,0)
  assert.ok(!mhFiles(p)['Health.html'].includes('<Press>'))
  assert.equal(mhState(p)[0],'Review')
+}
+{
+ const p=defaults('CNC-002'),chunks=lcmExample(),r=lcmReview(p,chunks),v=tmInspect(r)
+ assert.match(v.evidence,/GRBL 1.1h/)
+ assert.equal(v.settings[1][1],'X steps/mm')
+ assert.equal(v.inputs.length,9)
+ assert.equal(v.inputs.at(-1)[3],'Reported')
+ const first=tmInspect(lcmReview(p,tmPrefix(chunks,1),true))
+ assert.equal(first.settings.length,1)
+ assert.equal(first.inputs.length,0)
+ assert.ok(!first.guide.some(row=>row[0]==='Alarm or error'))
+ assert.ok(v.guide.some(row=>row[0]==='Alarm or error'))
+ const pin=linkFrame('Idle|MPos:1,2,3|WCO:-2,1,3|Pn:PD|Ov:80,100,90')
+ assert.ok(tmPoint(pin).includes('Work XYZ · 3 / 1 / 0'))
+ assert.equal(tmPins(pin).filter(t=>t[1]==='Reported').length,2)
+ assert.equal(tmPins({space:'XYZ'}).length,0)
+ const inspect=text=>tmInspect(lcmReview(p,[[0,text]]))
+ assert.match(inspect('<Idle|WPos:1,2,3>').evidence,/unverified/)
+ assert.equal(inspect('').guide[0][0],'No bytes')
+ const lines=(...s)=>s.join(String.fromCharCode(10))
+ assert.equal(inspect(lines('Grbl 1.1h','$13=0','$13=1')).settings.length,0)
+ assert.equal(inspect(lines('Grbl 1.1h','Marlin 2.1.0','$13=0')).settings.length,0)
+ assert.match(tmFiles(r)['Parameters.csv'],/X steps/)
+ assert.match(tmFiles(r)['Input history.csv'],/Reported/)
 }
 console.log('OK')
 `)
